@@ -1,0 +1,35 @@
+import type { StaffRole } from '../db/schema';
+
+/**
+ * Who may do what. Doctors are further limited to their own appointments and
+ * patients inside the services. Admin never gets call reminders.
+ */
+export const PERMISSIONS = {
+  'appointments.view': ['admin', 'reception', 'doctor'],
+  'appointments.manage': ['admin', 'reception'],
+  'reminders.calls': ['reception'],
+  'patients.view': ['admin', 'reception', 'doctor'],
+  'patients.manage': ['admin', 'reception'],
+  'patientLinks.review': ['admin', 'reception'],
+  'invoices.view': ['admin', 'reception'],
+  'payments.create': ['admin', 'reception'],
+  'refunds.create': ['admin'],
+  'files.upload': ['admin', 'reception', 'doctor'],
+  'files.view': ['admin', 'reception', 'doctor'],
+  'files.share': ['admin', 'doctor'],
+  'visits.work': ['admin', 'doctor'],
+  'teeth.write': ['admin', 'doctor'],
+  'rooms.manage': ['admin', 'reception'],
+  'catalog.view': ['admin', 'reception', 'doctor'],
+  'prices.manage': ['admin'],
+  'stock.manage': ['admin'],
+  'team.manage': ['admin'],
+  'settings.manage': ['admin'],
+  'reports.view': ['admin'],
+} as const satisfies Record<string, readonly StaffRole[]>;
+
+export type Permission = keyof typeof PERMISSIONS;
+
+export function can(role: StaffRole, permission: Permission): boolean {
+  return (PERMISSIONS[permission] as readonly StaffRole[]).includes(role);
+}

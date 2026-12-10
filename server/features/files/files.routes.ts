@@ -1,0 +1,74 @@
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import multer from 'multer';
+import { z } from 'zod';
+import type { AppDeps } from '../../app';
+import { AppError, badRequest } from '../../lib/errors';
+import { handle, paramId } from '../../lib/http';
+import { parseInput } from '../../lib/validate';
+import { currentStaff, requireStaff } from '../auth/auth.middleware';
+import { MAX_FILE_BYTES } from './file-type';
+import * as service from './files.service';
+
+const modeSchema = z.enum(['view', 'download'], { message: 'mode нь view эсвэл download байна.' });
+
+const uploader = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
+
+/** Accepts one multipart field "file" and turns multer errors into Mongolian ones. */
+function singleFile(req: Request, res: Response, next: NextFunction): void {
+  uploader.single('file')(req, res, (err: unknown) => {
+    if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
+      return next(new AppError(413, 'file_too_large', 'Файл 20MB-аас ихгүй байна. Жижиг файл сонгоно уу.'));
+    }
+    if (err) return next(badRequest('upload_failed', 'Файл илгээхэд алдаа гарлаа. Дахин оролдоно уу.'));
+    next();
+  });
+}
+
+export function fileRoutes(deps: AppDeps): Router {
+  const r = Router();
+
+  r.post(
+    '/patients/:id/files',
+    requireStaff('files.upload'),
+    singleFile,
+    handle(async (req, res) => {
+      if (!req.file) throw badRequest('file_missing', 'Оруулах файлаа сонгоно уу.');
+      const row = await service.upload(deps.db, deps.storage, currentStaff(req), paramId(req), req.file);
+      res.status(201).json({ file: service.toFileDto(row) });
+    }),
+  );
+
+  r.get(
+    '/patients/:id/files',
+    requireStaff('files.view'),
+    handle(async (req, res) => {
+      const rows = await service.listForStaff(deps.db, currentStaff(req), paramId(req));
+      res.json({ files: rows.map(service.toFileDto) });
+    }),
+  );
+
+  r.get(
+    '/files/:id/link',
+    requireStaff('files.view'),
+    handle(async (req, res) => {
+      const mode = parseInput(modeSchema, req.query.mode ?? 'view');
+      res.json(await service.linkForStaff(deps.db, deps.storage, currentStaff(req), paramId(req), mode));
+    }),
+  );
+
+  r.patch(
+    '/files/:id/share',
+    requireStaff('files.share'),
+    handle(async (req, res) => {
+      const { shared } = parseInput(
+        z.object({ shared: z.boolean({ message: 'shared нь true/false байна.' }) }),
+        req.body,
+      );
+      const row = await service.share(deps.db, currentStaff(req), paramId(req), shared);
+      res.json({ file: service.toFileDto(row) });
+    }),
+  );
+  return r;
+}
+
+export { modeSchema };

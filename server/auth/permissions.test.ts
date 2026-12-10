@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { can, PERMISSIONS, type Permission } from './permissions';
+import type { StaffRole } from '../db/schema';
+
+const expected: Record<StaffRole, Permission[]> = {
+  reception: [
+    'appointments.view',
+    'appointments.manage',
+    'reminders.calls',
+    'patients.view',
+    'patients.manage',
+    'patientLinks.review',
+    'invoices.view',
+    'payments.create',
+    'files.upload',
+    'files.view',
+    'rooms.manage',
+    'catalog.view',
+  ],
+  doctor: [
+    'appointments.view',
+    'patients.view',
+    'files.upload',
+    'files.view',
+    'files.share',
+    'visits.work',
+    'teeth.write',
+    'catalog.view',
+  ],
+  admin: (Object.keys(PERMISSIONS) as Permission[]).filter((p) => p !== 'reminders.calls'),
+};
+
+describe('Эрхийн хүснэгт', () => {
+  for (const role of ['admin', 'reception', 'doctor'] as const) {
+    for (const permission of Object.keys(PERMISSIONS) as Permission[]) {
+      const allowed = expected[role].includes(permission);
+      it(`${role} ${allowed ? 'зөвшөөрнө' : 'татгалзана'}: ${permission}`, () => {
+        expect(can(role, permission)).toBe(allowed);
+      });
+    }
+  }
+
+  it('ресепшн буцаалт, үнэ өөрчлөх, файл хуваалцах эрхгүй', () => {
+    expect(can('reception', 'refunds.create')).toBe(false);
+    expect(can('reception', 'prices.manage')).toBe(false);
+    expect(can('reception', 'files.share')).toBe(false);
+  });
+
+  it('админ дуудлагын сануулга авахгүй', () => {
+    expect(can('admin', 'reminders.calls')).toBe(false);
+  });
+});

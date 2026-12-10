@@ -1,0 +1,42 @@
+import type { Db } from '../../db/client';
+import { writeAudit } from '../../lib/audit';
+import { conflict } from '../../lib/errors';
+import { addMinutes, clinicDayRange } from '../../lib/time';
+import type { StaffRow } from '../auth/auth.types';
+import * as repo from '../appointments/appointments.repository';
+import { mustFind } from '../appointments/appointments.service';
+import { getSettings } from '../settings/settings.repository';
+import { isCallDue, parseLeadMinutes, SNOOZE_MINUTES } from './call-reminders';
+
+/** Rule 5 list plus the "call to inform" items created by staff changes. */
+export async function listReminders(db: Db, now: Date, leadQuery: unknown) {
+  const settings = await getSettings(db);
+  const leadMinutes = parseLeadMinutes(leadQuery, settings.reminderLeadMinutes);
+  const { start, end } = clinicDayRange(now);
+  const candidates = await repo.listTodayReminderCandidates(db, start, end);
+  return {
+    leadMinutes,
+    calls: candidates.filter((a) => isCallDue(a, now, leadMinutes)),
+    inform: await repo.listInformNeeded(db),
+  };
+}
+
+type Mark = 'called' | 'snooze' | 'informed';
+
+export async function mark(db: Db, now: Date, actor: StaffRow, id: string, what: Mark) {
+  return db.transaction(async (tx) => {
+    const appt = await mustFind(tx, id);
+    if (what === 'informed' && !appt.informNeeded) {
+      throw conflict('nothing_to_inform', 'Энэ цагт мэдэгдэх дуудлага байхгүй байна.');
+    }
+    const values =
+      what === 'called'
+        ? { calledAt: now }
+        : what === 'snooze'
+          ? { snoozedUntil: addMinutes(now, SNOOZE_MINUTES) }
+          : { informNeeded: false };
+    const updated = await repo.updateAppointment(tx, id, values);
+    await writeAudit(tx, { kind: 'staff', id: actor.id }, `appointment.${what}`, 'appointment', id);
+    return updated;
+  });
+}

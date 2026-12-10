@@ -1,0 +1,117 @@
+import { randomUUID } from 'node:crypto';
+import type { Db } from '../../db/client';
+import { writeAudit, type Actor } from '../../lib/audit';
+import { badRequest, notFound } from '../../lib/errors';
+import type { FileStorage } from '../../storage/storage';
+import type { StaffRow } from '../auth/auth.types';
+import { assertCanSeePatient } from '../patients/patients.access';
+import { detectFileType, EXTENSIONS, MAX_FILE_BYTES, PATIENT_FILES_BUCKET, SIGNED_URL_SECONDS } from './file-type';
+import * as repo from './files.repository';
+
+export type AccessMode = 'view' | 'download';
+
+/** Public shape: never exposes the storage path. */
+export function toFileDto(f: repo.FileRow) {
+  return {
+    id: f.id,
+    patientId: f.patientId,
+    mimeType: f.mimeType,
+    sizeBytes: f.sizeBytes,
+    originalName: f.originalName,
+    sharedWithPatient: f.sharedWithPatient,
+    createdAt: f.createdAt,
+  };
+}
+
+export async function upload(
+  db: Db,
+  storage: FileStorage,
+  actor: StaffRow,
+  patientId: string,
+  file: { buffer: Buffer; originalname: string; size: number },
+) {
+  await assertCanSeePatient(db, actor, patientId);
+  if (file.size > MAX_FILE_BYTES) throw badRequest('file_too_large', 'Файл 20MB-аас ихгүй байна.');
+  const mimeType = detectFileType(file.buffer);
+  if (!mimeType) throw badRequest('file_type', 'Зөвхөн JPG, PNG эсвэл PDF файл оруулна уу.');
+
+  const storagePath = `patients/${patientId}/${randomUUID()}.${EXTENSIONS[mimeType]}`;
+  await storage.upload(PATIENT_FILES_BUCKET, storagePath, file.buffer, mimeType);
+  return db.transaction(async (tx) => {
+    const row = await repo.insertFile(tx, {
+      patientId,
+      storagePath,
+      mimeType,
+      sizeBytes: file.size,
+      originalName: file.originalname.slice(0, 200),
+      uploadedBy: actor.id,
+    });
+    await writeAudit(tx, { kind: 'staff', id: actor.id }, 'file.upload', 'file', row.id, {
+      patientId,
+      mimeType,
+      sizeBytes: file.size,
+    });
+    return row;
+  });
+}
+
+export async function listForStaff(db: Db, actor: StaffRow, patientId: string) {
+  await assertCanSeePatient(db, actor, patientId);
+  return repo.listPatientFiles(db, patientId, { sharedOnly: false });
+}
+
+async function mustFindForStaff(db: Db, actor: StaffRow, id: string) {
+  const file = await repo.findFile(db, id);
+  if (!file) throw notFound('Файл олдсонгүй.');
+  await assertCanSeePatient(db, actor, file.patientId);
+  return file;
+}
+
+/** Only a doctor (own patient) or admin may change sharing. */
+export async function share(db: Db, actor: StaffRow, id: string, shared: boolean) {
+  const file = await mustFindForStaff(db, actor, id);
+  return db.transaction(async (tx) => {
+    const row = await repo.setShared(tx, file.id, shared);
+    await writeAudit(tx, { kind: 'staff', id: actor.id }, 'file.share', 'file', file.id, { shared });
+    return row;
+  });
+}
+
+async function signedLink(
+  db: Db,
+  storage: FileStorage,
+  file: repo.FileRow,
+  mode: AccessMode,
+  who: { staffId?: string; patientAccountId?: string },
+  actor: Actor,
+) {
+  const url = await storage.signedUrl(
+    PATIENT_FILES_BUCKET,
+    file.storagePath,
+    SIGNED_URL_SECONDS,
+    mode === 'download' ? file.originalName || `file.${EXTENSIONS[file.mimeType]}` : undefined,
+  );
+  await db.transaction(async (tx) => {
+    await repo.logAccess(tx, { fileId: file.id, action: mode, ...who });
+    await writeAudit(tx, actor, `file.${mode}`, 'file', file.id);
+  });
+  return { url, expiresIn: SIGNED_URL_SECONDS };
+}
+
+export async function linkForStaff(db: Db, storage: FileStorage, actor: StaffRow, id: string, mode: AccessMode) {
+  const file = await mustFindForStaff(db, actor, id);
+  return signedLink(db, storage, file, mode, { staffId: actor.id }, { kind: 'staff', id: actor.id });
+}
+
+/** A patient only reaches files that are their own and shared with them. */
+export async function linkForPatient(
+  db: Db,
+  storage: FileStorage,
+  account: { id: string; patientId: string },
+  id: string,
+  mode: AccessMode,
+) {
+  const file = await repo.findFile(db, id);
+  if (!file || file.patientId !== account.patientId || !file.sharedWithPatient) throw notFound('Файл олдсонгүй.');
+  return signedLink(db, storage, file, mode, { patientAccountId: account.id }, { kind: 'patient', id: account.id });
+}
