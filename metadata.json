@@ -1,0 +1,6 @@
+{
+  "name": "Шүдний эмнэлгийн удирдлагын систем",
+  "description": "Шүдний эмнэлгийн цаг захиалга, эмчилгээ, санхүү болон агуулахын удирдлагын систем.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
