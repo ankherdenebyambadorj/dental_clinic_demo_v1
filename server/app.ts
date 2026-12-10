@@ -1,0 +1,66 @@
+import express, { type Express } from 'express';
+import type { AuthVerifier } from './auth/verifier';
+import type { Db } from './db/client';
+import { appointmentRoutes } from './features/appointments/appointments.routes';
+import { authenticate } from './features/auth/auth.middleware';
+import { publicRoutes } from './features/booking/public.routes';
+import type { BookingLimits } from './features/booking/rate-limit';
+import { catalogRoutes } from './features/catalog/catalog.routes';
+import { createClinicInfo } from './features/clinic/clinic.service';
+import { fileRoutes } from './features/files/files.routes';
+import { meRoutes } from './features/me/me.routes';
+import { patientLinkRoutes } from './features/patients/patient-links.routes';
+import { patientRoutes } from './features/patients/patients.routes';
+import { paymentRoutes } from './features/payments/payments.routes';
+import { reminderRoutes } from './features/reminders/reminders.routes';
+import { reportRoutes } from './features/reports/reports.routes';
+import { settingsRoutes } from './features/settings/settings.routes';
+import { teamRoutes } from './features/team/team.routes';
+import { visitRoutes } from './features/visits/visits.routes';
+import { errorHandler, notFound } from './lib/errors';
+import type { Clock } from './lib/time';
+import type { FileStorage } from './storage/storage';
+
+/** What the browser needs to start Google sign-in. Only the publishable key is exposed. */
+export type PublicAuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
+
+export interface AppDeps {
+  db: Db;
+  verifier: AuthVerifier;
+  storage: FileStorage;
+  clock: Clock;
+  adminEmail: string | null;
+  publicAuth: PublicAuthConfig;
+  bookingLimits: BookingLimits;
+}
+
+/** The API. Static files for the web app are added by server/index.ts. */
+export function createApp(deps: AppDeps): Express {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  const api = express.Router();
+  api.use(express.json({ limit: '100kb' }));
+  api.use(authenticate({ db: deps.db, verifier: deps.verifier, adminEmail: deps.adminEmail }));
+
+  const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
+  api.use('/public', publicRoutes(deps, clinic));
+  api.use('/me', meRoutes(deps));
+  api.use(appointmentRoutes(deps));
+  api.use(reminderRoutes(deps));
+  api.use(visitRoutes(deps));
+  api.use(patientRoutes(deps));
+  api.use(patientLinkRoutes(deps));
+  api.use(paymentRoutes(deps));
+  api.use(fileRoutes(deps));
+  api.use(catalogRoutes(deps));
+  api.use(teamRoutes(deps));
+  api.use(settingsRoutes(deps, () => clinic.invalidate()));
+  api.use(reportRoutes(deps));
+  api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
+
+  app.use('/api', api);
+  app.use('/api', errorHandler);
+  return app;
+}

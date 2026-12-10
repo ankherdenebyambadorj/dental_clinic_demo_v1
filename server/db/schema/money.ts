@@ -1,0 +1,81 @@
+import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+const tz = (name: string) => timestamp(name, { withTimezone: true });
+
+export type PaymentMethod = 'cash' | 'card' | 'transfer';
+export type FileMimeType = 'image/jpeg' | 'image/png' | 'application/pdf';
+
+export const invoices = pgTable('invoices', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  patientId: uuid('patient_id').notNull(),
+  visitId: uuid('visit_id'),
+  total: integer('total').notNull(),
+  createdBy: uuid('created_by'),
+  createdAt: tz('created_at').notNull().defaultNow(),
+  voidedAt: tz('voided_at'),
+  voidReason: text('void_reason'),
+});
+
+export const payments = pgTable('payments', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  invoiceId: uuid('invoice_id').notNull(),
+  amount: integer('amount').notNull(),
+  method: text('method').$type<PaymentMethod>().notNull(),
+  receivedBy: uuid('received_by').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+  voidedAt: tz('voided_at'),
+  voidReason: text('void_reason'),
+});
+
+export const refunds = pgTable('refunds', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  invoiceId: uuid('invoice_id').notNull(),
+  amount: integer('amount').notNull(),
+  reason: text('reason').notNull(),
+  refundedBy: uuid('refunded_by').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});
+
+export const files = pgTable('files', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  patientId: uuid('patient_id').notNull(),
+  visitId: uuid('visit_id'),
+  storagePath: text('storage_path').notNull(),
+  mimeType: text('mime_type').$type<FileMimeType>().notNull(),
+  sizeBytes: integer('size_bytes').notNull(),
+  originalName: text('original_name').notNull().default(''),
+  sharedWithPatient: boolean('shared_with_patient').notNull().default(false),
+  uploadedBy: uuid('uploaded_by').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+  voidedAt: tz('voided_at'),
+  voidReason: text('void_reason'),
+});
+
+export const fileAccessLog = pgTable('file_access_log', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  fileId: uuid('file_id').notNull(),
+  staffId: uuid('staff_id'),
+  patientAccountId: uuid('patient_account_id'),
+  action: text('action').$type<'view' | 'download'>().notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});
+
+export type AuditActorKind = 'staff' | 'patient' | 'public' | 'system';
+
+export const auditLog = pgTable('audit_log', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  actorKind: text('actor_kind').$type<AuditActorKind>().notNull(),
+  actorId: uuid('actor_id'),
+  action: text('action').notNull(),
+  entity: text('entity').notNull(),
+  entityId: text('entity_id'),
+  details: jsonb('details').$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});
+
+export const rateLimitHits = pgTable('rate_limit_hits', {
+  id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+  bucket: text('bucket').notNull(),
+  keyHash: text('key_hash').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});

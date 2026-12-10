@@ -1,0 +1,52 @@
+import path from 'node:path';
+import express from 'express';
+import { createApp, type PublicAuthConfig } from './app';
+import { DevAuthVerifier, SupabaseAuthVerifier } from './auth/verifier';
+import { ConfigError, loadConfig } from './config';
+import { createDb, createPool } from './db/client';
+import { DEFAULT_BOOKING_LIMITS } from './features/booking/rate-limit';
+import { systemClock } from './lib/time';
+import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
+
+async function main(): Promise<void> {
+  const config = loadConfig(process.env);
+  const db = createDb(createPool(config.databaseUrl));
+
+  const supabase = config.supabase;
+  const publicAuth: PublicAuthConfig = supabase
+    ? { mode: 'supabase', supabaseUrl: supabase.url, publishableKey: supabase.publishableKey }
+    : { mode: 'dev' };
+
+  const app = createApp({
+    db,
+    // Without Supabase secrets (development only) a fake sign-in and in-memory storage are used.
+    verifier: supabase ? new SupabaseAuthVerifier(supabase) : new DevAuthVerifier(),
+    storage: supabase ? new SupabaseFileStorage(supabase) : new FakeFileStorage(),
+    clock: systemClock,
+    adminEmail: config.adminEmail,
+    publicAuth,
+    bookingLimits: DEFAULT_BOOKING_LIMITS,
+  });
+
+  if (config.production) {
+    const clientDir = path.resolve(import.meta.dirname, '../client');
+    app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
+    // Single-page app: /, /book, /app, /doctor all load index.html.
+    app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(clientDir, 'index.html')));
+  } else {
+    const { createServer } = await import('vite');
+    const vite = await createServer({ server: { middlewareMode: true }, appType: 'spa' });
+    app.use(vite.middlewares);
+  }
+
+  app.listen(config.port, () => console.log(`[server] listening on port ${config.port}`));
+}
+
+main().catch((err: unknown) => {
+  if (err instanceof ConfigError) {
+    console.error(`[config] ${err.message}`);
+  } else {
+    console.error('[server] failed to start', err instanceof Error ? err.name : 'unknown');
+  }
+  process.exit(1);
+});

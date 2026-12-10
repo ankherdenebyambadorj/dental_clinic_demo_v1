@@ -1,0 +1,66 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import type { AppDeps } from '../../app';
+import { handle, paramId } from '../../lib/http';
+import { reasonField } from '../../lib/schemas';
+import { parseInput } from '../../lib/validate';
+import { currentStaff, requireStaff } from '../auth/auth.middleware';
+import { parsePaymentMethod } from './money-rules';
+import * as repo from './payments.repository';
+import * as service from './payments.service';
+
+const amountField = z.number({ message: 'Дүнгээ тоогоор оруулна уу.' });
+
+const paymentSchema = z.object({
+  amount: amountField,
+  method: z.unknown().transform((v, ctx) => {
+    const method = parsePaymentMethod(v);
+    if (!method) {
+      ctx.addIssue({ code: 'custom', message: 'Төлбөрийн хэлбэр Бэлэн, Карт эсвэл Данс байна. Нэгийг сонгоно уу.' });
+      return z.NEVER;
+    }
+    return method;
+  }),
+});
+
+const refundSchema = z.object({ amount: amountField, reason: reasonField });
+
+export function paymentRoutes(deps: AppDeps): Router {
+  const r = Router();
+
+  r.get(
+    '/invoices',
+    requireStaff('invoices.view'),
+    handle(async (req, res) => {
+      const patientId = typeof req.query.patientId === 'string' ? parseInput(z.uuid(), req.query.patientId) : undefined;
+      res.json({ invoices: await repo.listInvoices(deps.db, patientId) });
+    }),
+  );
+
+  r.get(
+    '/invoices/:id',
+    requireStaff('invoices.view'),
+    handle(async (req, res) => {
+      res.json(await service.invoiceSummary(deps.db, paramId(req)));
+    }),
+  );
+
+  r.post(
+    '/invoices/:id/payments',
+    requireStaff('payments.create'),
+    handle(async (req, res) => {
+      const input = parseInput(paymentSchema, req.body);
+      res.status(201).json(await service.recordPayment(deps.db, currentStaff(req), paramId(req), input));
+    }),
+  );
+
+  r.post(
+    '/invoices/:id/refunds',
+    requireStaff('refunds.create'),
+    handle(async (req, res) => {
+      const input = parseInput(refundSchema, req.body);
+      res.status(201).json(await service.recordRefund(deps.db, currentStaff(req), paramId(req), input));
+    }),
+  );
+  return r;
+}

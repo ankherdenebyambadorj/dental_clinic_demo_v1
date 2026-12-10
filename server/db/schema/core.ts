@@ -1,0 +1,85 @@
+import { sql } from 'drizzle-orm';
+import { boolean, date, integer, jsonb, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
+
+const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
+
+export type StaffRole = 'admin' | 'reception' | 'doctor';
+export type RoomStatus = 'ready' | 'cleaning' | 'out_of_service';
+/** Keys mon..sat; each value is ["HH:MM", "HH:MM"]. A missing day is closed. */
+export type OpeningHours = Partial<Record<string, [string, string]>>;
+
+export const branches = pgTable('branches', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  address: text('address').notNull().default(''),
+  phone: text('phone'),
+  openingHours: jsonb('opening_hours')
+    .$type<OpeningHours>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
+  active: boolean('active').notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const rooms = pgTable('rooms', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  branchId: uuid('branch_id').notNull(),
+  name: text('name').notNull(),
+  status: text('status').$type<RoomStatus>().notNull().default('ready'),
+  active: boolean('active').notNull().default(true),
+  createdAt: createdAt(),
+});
+
+export const staff = pgTable('staff', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  authUserId: uuid('auth_user_id'),
+  email: text('email').notNull(),
+  fullName: text('full_name').notNull().default(''),
+  role: text('role').$type<StaffRole>().notNull(),
+  branchId: uuid('branch_id'),
+  photoPath: text('photo_path'),
+  active: boolean('active').notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const staffInvites = pgTable('staff_invites', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  email: text('email').notNull(),
+  role: text('role').$type<StaffRole>().notNull(),
+  branchId: uuid('branch_id'),
+  fullName: text('full_name').notNull().default(''),
+  invitedBy: uuid('invited_by'),
+  acceptedStaffId: uuid('accepted_staff_id'),
+  acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
+export const doctorSchedules = pgTable('doctor_schedules', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  doctorId: uuid('doctor_id').notNull(),
+  workDate: date('work_date').notNull(),
+  isDayOff: boolean('is_day_off').notNull().default(false),
+  startTime: time('start_time'),
+  endTime: time('end_time'),
+  note: text('note').notNull().default(''),
+  createdAt: createdAt(),
+});
+
+export const settings = pgTable('settings', {
+  id: boolean('id').primaryKey().default(true),
+  clinicName: text('clinic_name').notNull().default(''),
+  clinicPhone: text('clinic_phone').notNull().default(''),
+  clinicAddress: text('clinic_address').notNull().default(''),
+  clinicSiteUrl: text('clinic_site_url').notNull().default(''),
+  clinicLogo: text('clinic_logo').notNull().default(''),
+  freeHours: integer('free_hours').notNull().default(24),
+  lockHours: integer('lock_hours').notNull().default(2),
+  maxMoves: integer('max_moves').notNull().default(2),
+  noShowLimit: integer('no_show_limit').notNull().default(3),
+  noShowWindowDays: integer('no_show_window_days').notNull().default(90),
+  reminderLeadMinutes: integer('reminder_lead_minutes').notNull().default(10),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: uuid('updated_by'),
+});
