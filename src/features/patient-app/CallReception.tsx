@@ -2,7 +2,7 @@ import { Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { Clinic } from '../clinic/useClinic';
 import { receptionPhones } from '../clinic/receptionPhones';
-import { Button, Sheet } from './ui';
+import { Button, Sheet } from '../mobile/ui';
 
 /** "Ресепшн рүү залгах": a sheet with tel: links per branch. Hidden when there is no phone at all. */
 export function CallReceptionButton({ clinic, variant = 'ghost' }: { clinic: Clinic; variant?: 'primary' | 'ghost' }) {

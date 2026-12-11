@@ -8,6 +8,8 @@ export function ToothChart(props: {
   marks: Partial<Record<number, ToothMark>>;
   selected?: number | null;
   onPick?: (tooth: number) => void;
+  /** What the colours mean; plans by default. */
+  legend?: string;
 }) {
   const row = (teeth: number[]) => (
     <div className="flex justify-center gap-1">
@@ -41,7 +43,7 @@ export function ToothChart(props: {
     <div className="flex flex-col gap-2 overflow-x-auto py-1" data-testid="tooth-chart">
       {row(UPPER)}
       {row(LOWER)}
-      <p className="text-center text-xs text-white/75">Шар: төлөвлөсөн · Ногоон: хийсэн</p>
+      <p className="text-center text-xs text-white/75">{props.legend ?? 'Шар: төлөвлөсөн · Ногоон: хийсэн'}</p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { usePatient } from './context';
 import { ReminderSwitch } from './HomeTab';
-import { Button, Card, Switch } from './ui';
+import { Button, Card, Switch } from '../mobile/ui';
 
 export function ProfileTab() {
   const { data, email, pictureUrl, offlineCopyEnabled, setOfflineCopyEnabled, signOut } = usePatient();

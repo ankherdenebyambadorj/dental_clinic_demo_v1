@@ -29,8 +29,10 @@ const expected: Record<StaffRole, Permission[]> = {
     'catalog.view',
     'plans.view',
     'plans.write',
+    'doctorApp.use',
   ],
-  admin: (Object.keys(PERMISSIONS) as Permission[]).filter((p) => p !== 'reminders.calls'),
+  // The doctor app (/doctor) is for doctors only: it shows the signed-in doctor's own day.
+  admin: (Object.keys(PERMISSIONS) as Permission[]).filter((p) => p !== 'reminders.calls' && p !== 'doctorApp.use'),
 };
 
 describe('Эрхийн хүснэгт', () => {

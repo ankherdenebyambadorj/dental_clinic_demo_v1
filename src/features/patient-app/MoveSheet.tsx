@@ -4,7 +4,7 @@ import { usePatient } from './context';
 import { formatDateTime, openDates } from './format';
 import { DAYS_AHEAD, TimeChooser } from './TimeChooser';
 import type { Appointment } from './types';
-import { Button, ErrorText, Sheet } from './ui';
+import { Button, ErrorText, Sheet } from '../mobile/ui';
 
 const ALL_WEEKDAYS = { mon: 1, tue: 1, wed: 1, thu: 1, fri: 1, sat: 1 };
 

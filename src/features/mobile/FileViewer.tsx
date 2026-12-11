@@ -1,19 +1,33 @@
 import { Download, ExternalLink, Minus, Plus, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '../../lib/api';
-import { usePatient } from './context';
-import type { PatientFile } from './types';
 import { ErrorText } from './ui';
+
+export interface ViewableFile {
+  id: string;
+  mimeType: string;
+  originalName: string;
+}
 
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 4;
 
 /**
- * Full-screen viewer. The file comes from a 5-minute signed link each time it is opened;
- * nothing is stored on the device.
+ * Full-screen viewer for the patient and doctor apps. The file comes from a 5-minute signed
+ * link each time it is opened (`getLink`); nothing is stored on the device.
  */
-export function FileViewer({ file, onClose }: { file: PatientFile; onClose: () => void }) {
-  const { read, canChange } = usePatient();
+export function FileViewer(props: {
+  file: ViewableFile;
+  getLink: (mode: 'view' | 'download') => Promise<{ url: string }>;
+  canDownload: boolean;
+  onClose: () => void;
+}) {
+  const { file, getLink, canDownload: canChange, onClose } = props;
+  // The link function may be a new arrow on every render; only a new file opens a new link.
+  const linkRef = useRef(getLink);
+  useEffect(() => {
+    linkRef.current = getLink;
+  }, [getLink]);
   const [url, setUrl] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -21,17 +35,18 @@ export function FileViewer({ file, onClose }: { file: PatientFile; onClose: () =
 
   useEffect(() => {
     let alive = true;
-    read<{ url: string }>(`/me/files/${file.id}/link?mode=view`)
+    linkRef
+      .current('view')
       .then((r) => alive && setUrl(r.url))
       .catch((err: unknown) => alive && setError(err instanceof ApiError ? err.message : 'Файл нээж чадсангүй.'));
     return () => {
       alive = false;
     };
-  }, [file.id, read]);
+  }, [file.id]);
 
   const download = async () => {
     try {
-      const r = await read<{ url: string }>(`/me/files/${file.id}/link?mode=download`);
+      const r = await getLink('download');
       window.location.assign(r.url);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Татаж чадсангүй.');

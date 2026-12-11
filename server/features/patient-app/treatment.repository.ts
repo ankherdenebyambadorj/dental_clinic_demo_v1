@@ -39,12 +39,13 @@ export async function listPatientPlans(db: Executor, patientId: string) {
   return plans.map((p) => ({ ...p, steps: steps.filter((s) => s.planId === p.id) }));
 }
 
-/** Finished visits with the service and the tooth chart entries made during them. */
+/** Finished visits with the service, the doctor's advice and the tooth chart entries made during them. */
 export async function listPatientHistory(db: Executor, patientId: string) {
   const rows = await db
     .select({
       visitId: visits.id,
       finishedAt: visits.finishedAt,
+      advice: visits.patientAdvice,
       startsAt: appointments.startsAt,
       doctorName: staff.fullName,
       serviceName: services.name,
@@ -80,6 +81,7 @@ export async function listPatientHistory(db: Executor, patientId: string) {
     date: r.finishedAt ?? r.startsAt,
     doctorName: r.doctorName,
     serviceName: r.serviceName,
+    advice: r.advice,
     teeth: teeth
       .filter((t) => t.visitId === r.visitId)
       .map(({ tooth, surface, condition }) => ({ tooth, surface, condition })),

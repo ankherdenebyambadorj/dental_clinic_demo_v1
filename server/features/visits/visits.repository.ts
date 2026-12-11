@@ -1,9 +1,11 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
 import { invoices, materials, rooms, serviceMaterials, visits } from '../../db/schema';
 
-export async function findVisit(db: Executor, id: string) {
-  const [row] = await db.select().from(visits).where(eq(visits.id, id)).for('update');
+/** With `lock`, the row stays locked until the transaction ends. */
+export async function findVisit(db: Executor, id: string, opts: { lock?: boolean } = {}) {
+  const query = db.select().from(visits).where(eq(visits.id, id));
+  const [row] = opts.lock ? await query.for('update') : await query;
   return row ?? null;
 }
 
@@ -15,6 +17,22 @@ export async function insertVisit(db: Executor, values: typeof visits.$inferInse
 export async function updateVisit(db: Executor, id: string, values: Partial<typeof visits.$inferInsert>) {
   const [row] = await db.update(visits).set(values).where(eq(visits.id, id)).returning();
   return row;
+}
+
+/** What finishing will use: the service's materials with the current stock. */
+export async function listServiceMaterials(db: Executor, serviceId: string) {
+  return db
+    .select({
+      id: materials.id,
+      name: materials.name,
+      unit: materials.unit,
+      qty: serviceMaterials.qty,
+      stock: materials.qty,
+    })
+    .from(serviceMaterials)
+    .innerJoin(materials, eq(materials.id, serviceMaterials.materialId))
+    .where(eq(serviceMaterials.serviceId, serviceId))
+    .orderBy(asc(materials.name));
 }
 
 /** Subtracts the service's materials, never below 0. Returns the updated materials. */

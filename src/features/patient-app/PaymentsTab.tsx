@@ -4,7 +4,7 @@ import { CallReceptionButton } from './CallReception';
 import { usePatient } from './context';
 import { formatDate, formatMoney } from './format';
 import { totalBalance } from './HomeTab';
-import { Button, Card, Empty, Sheet } from './ui';
+import { Button, Card, Empty, Sheet } from '../mobile/ui';
 
 /** Balance and invoices. Payments are made at reception; there is no online payment. */
 export function PaymentsTab() {

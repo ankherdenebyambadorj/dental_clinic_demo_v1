@@ -3,7 +3,7 @@ import { ApiError } from '../../lib/api';
 import { usePatient } from './context';
 import { formatDateTime } from './format';
 import { LATE_CANCEL_LABEL, type Appointment } from './types';
-import { Button, ErrorText, Sheet } from './ui';
+import { Button, ErrorText, Sheet } from '../mobile/ui';
 
 export function CancelSheet({ appointment: a, onClose }: { appointment: Appointment; onClose: () => void }) {
   const { change, reload, canChange } = usePatient();
