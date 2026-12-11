@@ -50,7 +50,9 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('payments.create'),
     handle(async (req, res) => {
       const input = parseInput(paymentSchema, req.body);
-      res.status(201).json(await service.recordPayment(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
+      res
+        .status(201)
+        .json(await service.recordPayment(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
     }),
   );
 
@@ -59,7 +61,9 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('refunds.create'),
     handle(async (req, res) => {
       const input = parseInput(refundSchema, req.body);
-      res.status(201).json(await service.recordRefund(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
+      res
+        .status(201)
+        .json(await service.recordRefund(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
     }),
   );
   return r;

@@ -16,6 +16,15 @@ function installProcessGuards(): void {
   process.on('uncaughtException', (err) => console.error('[process] uncaught exception', describe(err)));
 }
 
+/** Development only: serves the in-memory files so logos, photos and previews show. */
+function serveFakeStorage(storage: FakeFileStorage): express.RequestHandler {
+  return (req, res) => {
+    const object = storage.objects.get(decodeURIComponent(req.path.slice(1)));
+    if (!object) return void res.status(404).json({ code: 'not_found', message: 'Файл олдсонгүй.' });
+    res.type(object.contentType).send(Buffer.from(object.data));
+  };
+}
+
 async function main(): Promise<void> {
   installProcessGuards();
   const config = loadConfig(process.env);
@@ -26,16 +35,19 @@ async function main(): Promise<void> {
     ? { mode: 'supabase', supabaseUrl: supabase.url, publishableKey: supabase.publishableKey }
     : { mode: 'dev' };
 
+  // Without Supabase secrets (development only) a fake sign-in and in-memory storage are used.
+  const storage = supabase ? new SupabaseFileStorage(supabase) : new FakeFileStorage();
   const app = createApp({
     db,
-    // Without Supabase secrets (development only) a fake sign-in and in-memory storage are used.
     verifier: supabase ? new SupabaseAuthVerifier(supabase) : new DevAuthVerifier(),
-    storage: supabase ? new SupabaseFileStorage(supabase) : new FakeFileStorage(),
+    storage,
     clock: systemClock,
     adminEmail: config.adminEmail,
     publicAuth,
     bookingLimits: DEFAULT_BOOKING_LIMITS,
   });
+
+  if (storage instanceof FakeFileStorage) app.use('/fake-storage', serveFakeStorage(storage));
 
   if (config.production) {
     const clientDir = path.resolve(import.meta.dirname, '../client');

@@ -12,7 +12,7 @@ import { freeRoomsFor, seatPatient } from './seat.service';
 const createSchema = z.object({
   patientId: idField('Үйлчлүүлэгч'),
   doctorId: idField('Эмч'),
-  roomId: idField('Өрөө'),
+  roomId: idField('Өрөө').optional(),
   serviceId: idField('Үйлчилгээ'),
   startsAt: dateTimeField,
 });
@@ -42,6 +42,14 @@ export function appointmentRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const date = parseInput(dateField, req.query.date);
       res.json({ appointments: await service.listForDay(deps.db, currentStaff(req), date) });
+    }),
+  );
+
+  r.get(
+    '/appointments/requests',
+    requireStaff('appointments.view'),
+    handle(async (req, res) => {
+      res.json({ appointments: await service.listRequests(deps.db, now(), currentStaff(req)) });
     }),
   );
 

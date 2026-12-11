@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import { api, errorMessage } from '../../lib/api';
+import { money } from '../../lib/format';
+import { useApi } from '../../lib/useApi';
+import type { PatientListItem } from '../../lib/types';
+import { useToast } from '../shell/toast';
+import { Button, Card, Dialog, Empty, ErrorText, Field, TextInput } from '../shell/ui';
+import { useStaff } from '../staff/context';
+import { LinkRequests } from './LinkRequests';
+import { PatientRecord } from './PatientRecord';
+
+/** Search with filters Бүгд / Өнөөдөр / Үлдэгдэлтэй; a patient id in the route opens the record. */
+export function PatientsSection({ tab, detail }: { tab: string; detail: string }) {
+  const { token, me, go } = useStaff();
+  const [q, setQ] = useState('');
+  const [debounced, setDebounced] = useState('');
+  const [adding, setAdding] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(q.trim()), 250);
+    return () => clearTimeout(t);
+  }, [q]);
+  const list = useApi<{ patients: PatientListItem[] }>(
+    detail ? null : `/patients?filter=${tab}${debounced ? `&q=${encodeURIComponent(debounced)}` : ''}`,
+    token,
+  );
+
+  if (detail) return <PatientRecord id={detail} onBack={() => go('patients', tab)} />;
+  return (
+    <>
+      {me.role !== 'doctor' && <LinkRequests />}
+      <Card
+        title="Өвчтөнүүд"
+        testId="patient-list"
+        actions={
+          me.role !== 'doctor' && (
+            <Button size="sm" onClick={() => setAdding(true)}>
+              + Өвчтөн нэмэх
+            </Button>
+          )
+        }
+      >
+        <TextInput value={q} onChange={setQ} placeholder="Нэр эсвэл утсаар хайх" ariaLabel="Өвчтөн хайх" />
+        <ErrorText>{list.error}</ErrorText>
+        {list.data?.patients.length === 0 && <Empty>Өвчтөн олдсонгүй.</Empty>}
+        <ul className="mt-3 flex flex-col gap-2">
+          {list.data?.patients.map((p) => (
+            <li key={p.id}>
+              <button
+                type="button"
+                data-testid="patient-row"
+                onClick={() => go('patients', tab, p.id)}
+                className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3 text-left hover:bg-white/20"
+              >
+                <span className="flex-1 font-medium">
+                  {p.fullName} {p.allergy && <span title={`Харшил: ${p.allergy}`}>⚠️</span>}
+                </span>
+                <span className="text-sm">{p.phone}</span>
+                {p.balance > 0 && (
+                  <span className="rounded-full bg-rose-500/70 px-2 text-xs">Үлдэгдэл {money(p.balance)}</span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      {adding && (
+        <NewPatientDialog
+          onClose={() => setAdding(false)}
+          onDone={(id) => {
+            setAdding(false);
+            go('patients', tab, id);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function NewPatientDialog({ onClose, onDone }: { onClose: () => void; onDone: (id: string) => void }) {
+  const { token } = useStaff();
+  const toast = useToast();
+  const [name, setName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [allergy, setAllergy] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    setError(null);
+    if (!/^[0-9]{8}$/.test(phone)) return setError('Утасны дугаар 8 оронтой тоо байна.');
+    try {
+      const res = await api<{ patient: { id: string } }>('/patients', {
+        token,
+        body: { fullName: name, phone, birthDate: birthDate || null, allergy },
+      });
+      toast('Өвчтөн нэмлээ');
+      onDone(res.patient.id);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+  return (
+    <Dialog title="Шинэ өвчтөн" onClose={onClose}>
+      <div className="flex flex-col gap-3">
+        <Field label="Овог нэр">
+          <TextInput value={name} onChange={setName} ariaLabel="Овог нэр" />
+        </Field>
+        <Field label="Утас (8 орон)">
+          <TextInput
+            value={phone}
+            onChange={(v) => setPhone(v.replace(/\D/g, ''))}
+            inputMode="numeric"
+            maxLength={8}
+            ariaLabel="Утас"
+          />
+        </Field>
+        <Field label="Төрсөн огноо (заавал биш)">
+          <TextInput value={birthDate} onChange={setBirthDate} type="date" ariaLabel="Төрсөн огноо" />
+        </Field>
+        <Field label="Харшил (заавал биш)">
+          <TextInput value={allergy} onChange={setAllergy} ariaLabel="Харшил" />
+        </Field>
+        <ErrorText>{error}</ErrorText>
+        <Button disabled={!name.trim() || phone.length !== 8} onClick={() => void save()}>
+          Хадгалах
+        </Button>
+      </div>
+    </Dialog>
+  );
+}

@@ -1,0 +1,190 @@
+import { useEffect, useMemo, useState } from 'react';
+import { api, errorMessage } from '../../lib/api';
+import { hourOf, isoDay, money, time } from '../../lib/format';
+import { useApi } from '../../lib/useApi';
+import { STATUS_LABELS, type DayAppointment, type Material, type Room } from '../../lib/types';
+import { useToast } from '../shell/toast';
+import { Button, Card, Empty, ErrorText } from '../shell/ui';
+import { useStaff } from '../staff/context';
+import { mainAction } from './actions';
+import { HourlyChart } from './HourlyChart';
+import { useAppointmentActions } from './useAppointmentActions';
+
+const ROOM_STATUS = { ready: 'Бэлэн', cleaning: 'Цэвэрлэж байна', out_of_service: 'Ажиллахгүй' } as const;
+
+/** Today: the room tile and current visit, the list with one action per status, hourly load and room status. */
+export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null; refreshKey?: number }) {
+  const { token, me, rooms } = useStaff();
+  const today = isoDay();
+  const list = useApi<{ appointments: DayAppointment[] }>(`/appointments?date=${today}`, token);
+  const { reload } = list;
+  // Changes made elsewhere on the page (call reminders) refresh this list.
+  useEffect(() => {
+    if (refreshKey) reload();
+  }, [refreshKey, reload]);
+  const [hour, setHour] = useState<number | null>(null);
+  const actions = useAppointmentActions(list.reload);
+  const appts = useMemo(() => list.data?.appointments ?? [], [list.data]);
+  const room = rooms.find((r) => r.id === roomTab) ?? null;
+  const shown = appts.filter(
+    (a) => (hour === null || hourOf(a.startsAt) === hour) && (roomTab !== 'waiting' || a.status === 'arrived'),
+  );
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      <div className="flex flex-col gap-4 lg:col-span-2">
+        {room && <RoomPanel room={room} appts={appts} onChanged={list.reload} />}
+        <Card
+          title={roomTab === 'waiting' ? 'Хүлээлгийн өрөө' : 'Өнөөдрийн жагсаалт'}
+          testId="today-list"
+          actions={
+            <Button size="sm" variant="ghost" onClick={list.reload}>
+              Шинэчлэх
+            </Button>
+          }
+        >
+          <ErrorText>{list.error}</ErrorText>
+          {!list.loading && shown.length === 0 && <Empty>Захиалга алга.</Empty>}
+          <ul className="flex flex-col gap-2">
+            {shown.map((a) => {
+              const action = mainAction(a.status, me.role);
+              return (
+                <li
+                  key={a.id}
+                  className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3"
+                  data-testid="today-item"
+                >
+                  <span className="w-12 font-semibold tabular-nums">{time(a.startsAt)}</span>
+                  <span className="min-w-40 flex-1">
+                    <span className="block font-medium">
+                      {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}
+                    </span>
+                    <span className="block text-sm text-white/80">
+                      {a.serviceName} · {a.doctorName} · {a.roomName}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">{STATUS_LABELS[a.status]}</span>
+                  <Button
+                    size="sm"
+                    disabled={Boolean(action.disabledReason) || actions.busy}
+                    title={action.disabledReason}
+                    onClick={() => void actions.run(a)}
+                  >
+                    {action.label}
+                    {action.disabledReason && <span className="text-xs">({action.disabledReason})</span>}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      </div>
+      <div className="flex flex-col gap-4">
+        <HourlyChart appointments={appts} hour={hour} onHour={setHour} />
+        <RoomStatus rooms={rooms} onChanged={list.reload} />
+      </div>
+      {actions.dialog}
+    </div>
+  );
+}
+
+function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointment[]; onChanged: () => void }) {
+  const { token, me, go, services } = useStaff();
+  const materials = useApi<{ materials: Material[] }>('/materials', token);
+  const actions = useAppointmentActions(onChanged);
+  const here = appts.filter((a) => a.roomId === room.id);
+  const current =
+    here.find((a) => a.status === 'in_treatment') ??
+    here.find((a) => ['arrived', 'confirmed', 'requested'].includes(a.status));
+  const service = services.find((s) => s.id === current?.serviceId);
+  const used = (service?.materials ?? []).map((u) => {
+    const m = materials.data?.materials.find((x) => x.id === u.materialId);
+    return m ? `${m.name} ${u.qty} ${m.unit}` : '';
+  });
+
+  return (
+    <Card
+      title={`${room.name} өрөө`}
+      testId="room-panel"
+      actions={<span className="text-sm">{ROOM_STATUS[room.status]}</span>}
+    >
+      {!current && <Empty>Энэ өрөөнд одоогоор үйлчлүүлэгч алга.</Empty>}
+      {current && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Info label="Үйлчлүүлэгч" value={current.patientName} />
+          <Info label="Үйлчилгээ" value={current.serviceName} />
+          <Info label="Эмч" value={current.doctorName} />
+          <Info label="Үнэ" value={money(current.price)} />
+          <Info label="Харшил" value={current.allergy || 'Тэмдэглээгүй'} warn={Boolean(current.allergy)} />
+          <Info label="Материал" value={used.filter(Boolean).join(', ') || 'Тохируулаагүй'} />
+          <p className="text-sm text-white/80 sm:col-span-2">
+            {time(current.startsAt)}–{time(current.endsAt)} · {STATUS_LABELS[current.status]}
+          </p>
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <Button
+              disabled={current.status !== 'in_treatment' || me.role === 'reception'}
+              title={
+                me.role === 'reception'
+                  ? 'Эмч дуусгана'
+                  : current.status !== 'in_treatment'
+                    ? 'Үзлэг эхлээгүй'
+                    : undefined
+              }
+              onClick={() => void actions.run(current, 'finish')}
+            >
+              Үзлэг дуусгах
+            </Button>
+            <Button variant="ghost" onClick={() => go('patients', 'all', current.patientId)}>
+              Өвчтөний карт
+            </Button>
+          </div>
+        </div>
+      )}
+      {actions.dialog}
+    </Card>
+  );
+}
+
+function Info({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
+  return (
+    <div className={`rounded-2xl p-3 ${warn ? 'bg-amber-400/30' : 'bg-white/10'}`}>
+      <div className="text-xs text-white/75">{label}</div>
+      <div className="font-medium">{value}</div>
+    </div>
+  );
+}
+
+function RoomStatus({ rooms, onChanged }: { rooms: Room[]; onChanged: () => void }) {
+  const { token, me, reloadLists } = useStaff();
+  const toast = useToast();
+  const ready = async (room: Room) => {
+    try {
+      await api(`/rooms/${room.id}/ready`, { token, body: {} });
+      toast(`${room.name} өрөө бэлэн боллоо`);
+      reloadLists();
+      onChanged();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+  const visible = rooms.filter((r) => r.active && (!me.branchId || r.branchId === me.branchId));
+  return (
+    <Card title="Өрөөний төлөв" testId="room-status">
+      <ul className="flex flex-col gap-2">
+        {visible.map((r) => (
+          <li key={r.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2">
+            <span>{r.name}</span>
+            <span className="flex items-center gap-2 text-sm">
+              {ROOM_STATUS[r.status]}
+              {r.status === 'cleaning' && me.role !== 'doctor' && (
+                <Button size="sm" onClick={() => void ready(r)}>
+                  Бэлэн болгох
+                </Button>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}

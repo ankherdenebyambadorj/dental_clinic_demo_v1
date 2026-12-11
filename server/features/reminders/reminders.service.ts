@@ -1,4 +1,6 @@
+import { inArray } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { patients } from '../../db/schema';
 import { writeAudit } from '../../lib/audit';
 import { conflict } from '../../lib/errors';
 import { addMinutes, clinicDayRange } from '../../lib/time';
@@ -14,11 +16,20 @@ export async function listReminders(db: Db, now: Date, leadQuery: unknown) {
   const leadMinutes = parseLeadMinutes(leadQuery, settings.reminderLeadMinutes);
   const { start, end } = clinicDayRange(now);
   const candidates = await repo.listTodayReminderCandidates(db, start, end);
-  return {
-    leadMinutes,
-    calls: candidates.filter((a) => isCallDue(a, now, leadMinutes)),
-    inform: await repo.listInformNeeded(db),
+  const calls = candidates.filter((a) => isCallDue(a, now, leadMinutes));
+  const inform = await repo.listInformNeeded(db);
+  const ids = [...new Set([...calls, ...inform].map((a) => a.patientId))];
+  const people = ids.length
+    ? await db
+        .select({ id: patients.id, fullName: patients.fullName, phone: patients.phone })
+        .from(patients)
+        .where(inArray(patients.id, ids))
+    : [];
+  const named = <T extends { patientId: string }>(a: T) => {
+    const p = people.find((x) => x.id === a.patientId);
+    return { ...a, patientName: p?.fullName ?? '', patientPhone: p?.phone ?? '' };
   };
+  return { leadMinutes, calls: calls.map(named), inform: inform.map(named) };
 }
 
 type Mark = 'called' | 'snooze' | 'informed';

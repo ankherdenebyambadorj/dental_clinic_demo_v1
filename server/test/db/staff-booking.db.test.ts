@@ -211,3 +211,51 @@ describe('Өнөөдрийн жагсаалт ба өрөөнд оруулах',
     expect((await ctx.as('doctor2').post(`/api/appointments/${id}/seat`).send({})).status).toBe(403);
   });
 });
+
+describe('Шидтэнгээс захиалах', () => {
+  it('өрөө сонгоогүй бол эмчийн салбарын сул өрөөг сонгоно', async () => {
+    await book(ctx, b, localIso('2026-12-15', '10:00'), { doctorId: b.doctor2, patientId: b.patient2 });
+    const res = await ctx
+      .as('reception')
+      .post('/api/appointments')
+      .send({
+        patientId: b.patient1,
+        doctorId: b.doctor,
+        serviceId: b.filling,
+        startsAt: localIso('2026-12-15', '10:00'),
+      });
+    expect(res.status).toBe(201);
+    expect(res.body.appointment.roomId).toBe(b.room2);
+  });
+
+  it('сул өрөө байхгүй бол "Өрөөгүй" гэж татгалзана', async () => {
+    await ctx.as('admin').patch(`/api/rooms/${b.room2}`).send({ active: false });
+    await book(ctx, b, localIso('2026-12-15', '10:00'), { doctorId: b.doctor2, patientId: b.patient2 });
+    const res = await ctx
+      .as('reception')
+      .post('/api/appointments')
+      .send({
+        patientId: b.patient1,
+        doctorId: b.doctor,
+        serviceId: b.filling,
+        startsAt: localIso('2026-12-15', '10:00'),
+      });
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('no_free_room');
+  });
+
+  it('хүсэлтүүдийн жагсаалт ирээдүйн хүсэлтийг гаргана; эмч зөвхөн өөрийнхийг', async () => {
+    await ctx.api.post('/api/public/bookings').send({
+      branchId: b.branchId,
+      serviceId: b.filling,
+      doctorId: b.doctor2,
+      startsAt: localIso('2026-12-16', '10:00'),
+      fullName: 'Онлайн Туршилт',
+      phone: '88001100',
+    });
+    const res = await ctx.as('reception').get('/api/appointments/requests');
+    expect(res.body.appointments).toHaveLength(1);
+    expect(res.body.appointments[0]).toMatchObject({ status: 'requested', patientName: 'Онлайн Туршилт' });
+    expect((await ctx.as('doctor').get('/api/appointments/requests')).body.appointments).toHaveLength(0);
+  });
+});

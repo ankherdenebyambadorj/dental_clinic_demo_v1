@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, errorMessage } from '../../lib/api';
+import type { StaffMe } from '../../lib/types';
 import { getAuthClient, type AuthClient } from './authClient';
 
 export type Me =
-  | { kind: 'staff'; staff: { id: string; email: string; fullName: string; role: 'admin' | 'reception' | 'doctor' } }
+  | { kind: 'staff'; staff: StaffMe }
   | {
       kind: 'patient';
       status: 'pending' | 'linked' | 'rejected';

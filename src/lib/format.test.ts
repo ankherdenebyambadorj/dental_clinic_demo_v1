@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { addDays, date, dayLabel, isoDay, money, time, weekdayShort } from './format';
+
+describe('Формат', () => {
+  it('мөнгийг 150,000₮ хэлбэрээр', () => {
+    expect(money(150000)).toBe('150,000₮');
+    expect(money(0)).toBe('0₮');
+  });
+  it('огноо, цагийг Улаанбаатарын цагаар', () => {
+    const utc = '2026-12-05T01:30:00Z'; // 09:30 in Ulaanbaatar
+    expect(date(utc)).toBe('2026.12.05');
+    expect(time(utc)).toBe('09:30');
+    expect(isoDay('2026-12-05T17:00:00Z')).toBe('2026-12-06');
+  });
+  it('өдөр нэмэх, гараг', () => {
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(dayLabel('2026-12-05')).toBe('2026.12.05');
+    expect(weekdayShort('2026-12-13')).toBe('Ня');
+  });
+});

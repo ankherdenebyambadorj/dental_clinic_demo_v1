@@ -1,0 +1,174 @@
+import { expect, test } from '@playwright/test';
+import { openAs, PNG, rail, toast, visitAllTabs } from './support/staff';
+
+// One database for the whole file: admin, then reception, then doctor.
+test.describe.configure({ mode: 'serial' });
+
+const SLOT_REASON = /Өнгөрсөн|Багтахгүй|Эмч завгүй|Давхцана|Өрөөгүй/;
+
+test('админ: бүх хэсэг, үзлэг дуусгаж төлбөр авах, эмнэлгийн мэдээлэл солих', async ({ page }) => {
+  const errors = await openAs(page, 'admin');
+  await expect(rail(page).getByRole('button')).toHaveText([
+    /Нүүр/,
+    /Захиалга/,
+    /Эмчилгээ/,
+    /Өвчтөн/,
+    /Төлбөр/,
+    /Профайл/,
+  ]);
+
+  // Нүүр: period cards, no call reminders for the admin.
+  await visitAllTabs(page, 'Нүүр');
+  await expect(page.getByTestId('admin-cards')).toBeVisible();
+  await page.getByRole('tab', { name: 'Өнөөдөр' }).click();
+  await expect(page.getByTestId('call-reminders')).toHaveCount(0);
+
+  // Arrived → room → finish → bill → partial payment → refund.
+  const item = page.getByTestId('today-item').filter({ hasText: 'Демо Бат-Эрдэнэ' });
+  await item.getByRole('button', { name: 'Өрөөнд оруулах' }).click();
+  await toast(page, 'Демо Бат-Эрдэнэ өрөөнд орлоо');
+  await item.getByRole('button', { name: 'Дуусгах' }).click();
+  await toast(page, /Үзлэг дууслаа/);
+  await item.getByRole('button', { name: 'Тооцоо' }).click();
+  await expect(page.getByTestId('invoice-detail')).toContainText('80,000₮');
+  await page.getByRole('textbox', { name: 'Төлөх дүн' }).fill('30000');
+  await page.getByRole('button', { name: 'Карт', exact: true }).click();
+  await page.getByRole('button', { name: 'Төлбөр бүртгэх' }).click();
+  await toast(page, '30,000₮ төлбөр бүртгэлээ');
+  await page.getByRole('button', { name: 'Бүтэн' }).click();
+  await page.getByRole('button', { name: 'Төлбөр бүртгэх' }).click();
+  await toast(page, '50,000₮ төлбөр бүртгэлээ');
+  await expect(page.getByTestId('payment-form')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Буцаалт хийх' }).click();
+  await page.getByRole('textbox', { name: 'Буцаах дүн' }).fill('5000');
+  await page.getByRole('textbox', { name: 'Буцаалтын шалтгаан' }).fill('Туршилтын буцаалт');
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
+  await page.getByRole('button', { name: 'Тийм, буцаах' }).click();
+  await toast(page, 'Буцаалт бүртгэлээ');
+  await expect(page.getByTestId('payment-history')).toContainText('Туршилтын буцаалт');
+
+  for (const section of ['Захиалга', 'Эмчилгээ', 'Өвчтөн', 'Төлбөр', 'Профайл']) await visitAllTabs(page, section);
+
+  // Эмнэлэг: SVG refused, PNG previewed, saved name shows at once in the clinic chip and title.
+  await page.getByRole('tab', { name: 'Эмнэлэг' }).click();
+  const card = page.getByTestId('clinic-info-card');
+  await card
+    .getByLabel('Лого сонгох')
+    .setInputFiles({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg/>') });
+  await expect(card.getByRole('alert')).toContainText('Зөвхөн PNG, JPG эсвэл WebP');
+  await card.getByLabel('Лого сонгох').setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
+  await expect(card.getByTestId('logo-preview').locator('img')).toBeVisible();
+  await card.getByRole('textbox', { name: 'Эмнэлгийн нэр' }).fill('Туршилтын Инээмсэглэл');
+  await card.getByRole('button', { name: 'Хадгалах' }).click();
+  await toast(page, 'Хадгаллаа');
+  await expect(page.getByTestId('clinic-name')).toHaveText('Туршилтын Инээмсэглэл');
+  await expect(page).toHaveTitle(/Туршилтын Инээмсэглэл/);
+  await card.getByRole('button', { name: 'Лого устгах' }).click();
+  await card.getByRole('button', { name: 'Хадгалах' }).click();
+  await expect(card.getByTestId('logo-preview')).toHaveText('🦷');
+
+  // A new room appears in the list.
+  const rooms = page.getByTestId('rooms-card');
+  await rooms.getByRole('button', { name: '+ Өрөө' }).click();
+  await page.getByRole('textbox', { name: 'Өрөөний нэр' }).fill('103');
+  await page.getByRole('dialog').getByRole('button', { name: 'Хадгалах' }).click();
+  await expect(rooms).toContainText('103');
+
+  // Settings tab shows the saved clinic info.
+  await page.getByRole('tab', { name: 'Тохиргоо' }).click();
+  await expect(page.getByTestId('clinic-readonly')).toContainText('Туршилтын Инээмсэглэл');
+  await expect(page.getByTestId('limits-card')).toBeVisible();
+
+  expect(errors).toEqual([]);
+});
+
+test('ресепшн: залгах сануулга, баталгаажуулах, ирсэн, шинэ захиалга', async ({ page }) => {
+  const errors = await openAs(page, 'reception');
+  await expect(rail(page).getByRole('button')).toHaveText([/Нүүр/, /Захиалга/, /Өвчтөн/, /Төлбөр/, /Профайл/]);
+
+  const calls = page.getByTestId('call-reminders');
+  await expect(calls.getByTestId('call-item')).toContainText('Демо Оюунчимэг');
+  await toast(page, /минутын дараа: Демо Оюунчимэг руу холбогдоорой/);
+  await calls.getByRole('button', { name: '5 мин дараа' }).click();
+  await toast(page, '5 минутын дараа дахин сануулна');
+
+  await page
+    .getByTestId('today-item')
+    .filter({ hasText: 'Демо Ганзориг' })
+    .getByRole('button', { name: 'Баталгаажуулах' })
+    .click();
+  await toast(page, 'Баталгаажлаа');
+  await page
+    .getByTestId('today-item')
+    .filter({ hasText: 'Демо Оюунчимэг' })
+    .first()
+    .getByRole('button', { name: 'Ирсэн' })
+    .click();
+  await toast(page, 'Демо Оюунчимэг ирлээ');
+  await visitAllTabs(page, 'Нүүр');
+
+  // Wizard: one question per screen; disabled times say why.
+  await rail(page).getByRole('button', { name: 'Захиалга' }).click();
+  await page.getByRole('button', { name: '+ Шинэ захиалга' }).click();
+  const wizard = page.getByRole('dialog');
+  await wizard.getByRole('textbox', { name: 'Өвчтөн хайх' }).fill('Ганзориг');
+  await wizard.getByRole('button', { name: /Демо Ганзориг/ }).click();
+  await wizard.getByRole('button', { name: /Үзлэг, зөвлөгөө/ }).click();
+  await wizard.getByRole('button', { name: 'Демо Эмч Сарнай' }).click();
+  let booked = false;
+  for (let day = 1; day < 6 && !booked; day += 1) {
+    await page.getByTestId('wizard-day').getByRole('button').nth(day).click();
+    const grid = wizard.getByTestId('time-grid');
+    await expect(grid.or(wizard.getByText(/салбар амарна/))).toBeVisible();
+    if (!(await grid.isVisible()) || (await grid.locator('button:enabled').count()) === 0) {
+      await wizard.getByRole('button', { name: 'Буцах' }).click();
+      continue;
+    }
+    for (const disabled of await grid.locator('button:disabled').all())
+      await expect(disabled).toContainText(SLOT_REASON);
+    await grid.locator('button:enabled').first().click();
+    await wizard.getByRole('button', { name: 'Захиалах' }).click();
+    booked = true;
+  }
+  await toast(page, /Захиалга үүслээ: Демо Ганзориг/);
+
+  for (const section of ['Захиалга', 'Өвчтөн', 'Төлбөр', 'Профайл']) await visitAllTabs(page, section);
+  await expect(page.getByRole('tab', { name: 'Эмнэлэг' })).toHaveCount(0);
+
+  // Patient record: files are visible, the share switch is for doctors and admins only.
+  await rail(page).getByRole('button', { name: 'Өвчтөн' }).click();
+  await page.getByTestId('patient-row').filter({ hasText: 'Демо Бат-Эрдэнэ' }).click();
+  await expect(page.getByTestId('patient-record')).toBeVisible();
+  await page.getByRole('tab', { name: 'Зураг, баримт' }).click();
+  await page.getByLabel('Файл сонгох').setInputFiles({ name: 'xray.png', mimeType: 'image/png', buffer: PNG });
+  await toast(page, 'Файл нэмлээ. Өвчтөнд харагдахгүй.');
+  await expect(page.getByTestId('file-row').first()).toContainText('Нууц');
+  await expect(page.getByRole('switch', { name: 'Өвчтөнд харуулах' })).toHaveCount(0);
+
+  expect(errors).toEqual([]);
+});
+
+test('эмч: дараагийн өвчтөн, файлыг өвчтөнд харуулах, өөрийн профайл', async ({ page }) => {
+  const errors = await openAs(page, 'doctor');
+  await expect(rail(page).getByRole('button')).toHaveText([/Нүүр/, /Захиалга/, /Эмчилгээ/, /Өвчтөн/, /Профайл/]);
+  await expect(page.getByTestId('next-patient')).toContainText('Демо Оюунчимэг');
+  for (const section of ['Нүүр', 'Захиалга', 'Эмчилгээ', 'Өвчтөн', 'Профайл']) await visitAllTabs(page, section);
+
+  await rail(page).getByRole('button', { name: 'Өвчтөн' }).click();
+  await page.getByRole('tab', { name: 'Бүгд' }).click();
+  await page.getByTestId('patient-row').filter({ hasText: 'Демо Бат-Эрдэнэ' }).click();
+  await page.getByRole('tab', { name: 'Зураг, баримт' }).click();
+  const share = page.getByRole('switch', { name: 'Өвчтөнд харуулах' }).first();
+  await expect(share).toHaveAttribute('aria-checked', 'false');
+  await share.click();
+  await toast(page, 'Өвчтөнд харуулна');
+  await expect(share).toHaveAttribute('aria-checked', 'true');
+
+  await rail(page).getByRole('button', { name: 'Профайл' }).click();
+  await page.getByRole('tab', { name: 'Профайл' }).click();
+  await page.getByRole('textbox', { name: 'Утас' }).fill('99112233');
+  await page.getByTestId('my-profile').getByRole('button', { name: 'Хадгалах' }).click();
+  await toast(page, 'Хадгаллаа');
+
+  expect(errors).toEqual([]);
+});
