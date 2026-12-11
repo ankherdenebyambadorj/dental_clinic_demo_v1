@@ -9,6 +9,8 @@ export interface FileStorage {
   signedUrl(bucket: string, path: string, seconds: number, downloadName?: string): Promise<string>;
   /** Public bucket URL, for branding files only (clinic logo, doctor photos). */
   publicUrl(bucket: string, path: string): string;
+  /** Server-side read: the patient's ZIP export and the app icon made from the logo. */
+  download(bucket: string, path: string): Promise<Uint8Array>;
 }
 
 export class SupabaseFileStorage implements FileStorage {
@@ -36,6 +38,12 @@ export class SupabaseFileStorage implements FileStorage {
   publicUrl(bucket: string, path: string): string {
     return `${this.config.url}/storage/v1/object/public/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`;
   }
+
+  async download(bucket: string, path: string): Promise<Uint8Array> {
+    const { data, error } = await this.client.storage.from(bucket).download(path);
+    if (error || !data) throw new Error(`storage download failed: ${error?.message ?? 'empty'}`);
+    return new Uint8Array(await data.arrayBuffer());
+  }
 }
 
 /** Tests and local development only. Production always uses Supabase Storage. */
@@ -53,5 +61,11 @@ export class FakeFileStorage implements FileStorage {
 
   publicUrl(bucket: string, path: string): string {
     return `/fake-storage/${bucket}/${path}`;
+  }
+
+  async download(bucket: string, path: string): Promise<Uint8Array> {
+    const object = this.objects.get(`${bucket}/${path}`);
+    if (!object) throw new Error('fake storage: object not found');
+    return object.data;
   }
 }

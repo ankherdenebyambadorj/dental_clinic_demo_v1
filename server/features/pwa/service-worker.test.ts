@@ -1,0 +1,88 @@
+import vm from 'node:vm';
+import { describe, expect, it } from 'vitest';
+import { PATIENT_AREA } from './pwa-areas';
+import { serviceWorkerSource } from './service-worker';
+
+type Listener = (event: FakeEvent) => void;
+interface FakeEvent {
+  request?: { url: string; method: string; mode: string };
+  respondWith(p: Promise<unknown>): void;
+  waitUntil(p: Promise<unknown>): void;
+}
+
+/** Runs the worker source with fake browser APIs and returns its fetch handler. */
+function loadWorker(online: boolean) {
+  const listeners: Record<string, Listener> = {};
+  const store = new Map<string, unknown>();
+  const cache = {
+    put: async (req: string | { url: string }, res: unknown) =>
+      void store.set(typeof req === 'string' ? req : req.url, res),
+    add: async (url: string) => void store.set(url, 'shell'),
+  };
+  const fetched: string[] = [];
+  const sandbox = {
+    URL,
+    self: {
+      location: { origin: 'https://clinic.example' },
+      addEventListener: (type: string, fn: Listener) => (listeners[type] = fn),
+      skipWaiting: async () => undefined,
+      clients: { claim: async () => undefined },
+    },
+    caches: {
+      open: async () => cache,
+      keys: async () => [],
+      delete: async () => true,
+      match: async (req: string | { url: string }) =>
+        store.get(typeof req === 'string' ? req : new URL(req.url).pathname === '/app' ? '/app' : req.url),
+    },
+    fetch: async (req: string | { url: string }) => {
+      fetched.push(typeof req === 'string' ? req : req.url);
+      if (!online) throw new TypeError('offline');
+      return { ok: true, clone: () => ({ ok: true }) };
+    },
+  };
+  vm.runInNewContext(serviceWorkerSource(PATIENT_AREA, 'test'), sandbox);
+  const onFetch = (url: string, init: { method?: string; mode?: string } = {}) => {
+    let responded: Promise<unknown> | null = null;
+    listeners.fetch({
+      request: { url, method: init.method ?? 'GET', mode: init.mode ?? 'cors' },
+      respondWith: (p) => (responded = p),
+      waitUntil: () => undefined,
+    });
+    return responded as Promise<unknown> | null;
+  };
+  return { onFetch, store, listeners };
+}
+
+describe('Service worker (сүлжээгүй горим)', () => {
+  it('API, файл, бусад домэйн (X-ray холбоос) болон өөрчлөлтийг хэзээ ч кэшлэхгүй', () => {
+    const { onFetch } = loadWorker(true);
+    expect(onFetch('https://clinic.example/api/me/appointments')).toBeNull();
+    expect(onFetch('https://clinic.example/api/me/files/1/link?mode=view')).toBeNull();
+    expect(onFetch('https://project.supabase.co/storage/v1/object/sign/patient-files/x.png')).toBeNull();
+    expect(onFetch('https://clinic.example/fake-storage/patient-files/x.png')).toBeNull();
+    expect(onFetch('https://clinic.example/assets/index.js', { method: 'POST' })).toBeNull();
+  });
+
+  it('аппын бүрхүүлийг (JS, дүрс) кэшлэнэ', async () => {
+    const { onFetch, store } = loadWorker(true);
+    await onFetch('https://clinic.example/assets/index-abc.js');
+    await onFetch('https://clinic.example/app/icons/192.png?v=1');
+    await new Promise((r) => setTimeout(r, 0));
+    expect([...store.keys()]).toEqual(
+      expect.arrayContaining([
+        'https://clinic.example/assets/index-abc.js',
+        'https://clinic.example/app/icons/192.png?v=1',
+      ]),
+    );
+  });
+
+  it('интернэтгүй үед /app хуудсыг кэшээс нээнэ', async () => {
+    const { onFetch, listeners } = loadWorker(false);
+    let installed: Promise<unknown> = Promise.resolve();
+    listeners.install({ respondWith: () => undefined, waitUntil: (p) => (installed = p) });
+    await installed;
+    const res = await onFetch('https://clinic.example/app/treatment', { mode: 'navigate' });
+    expect(res).toBe('shell');
+  });
+});
