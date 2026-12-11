@@ -67,7 +67,7 @@ export function PlansTab() {
                 </Button>
               }
             >
-              <p className="mb-2 text-sm text-white/80">
+              <p className="mb-2 text-sm text-ink-2">
                 {p.doctorName} · Нийт {money(total)}
               </p>
               <ToothChart marks={marks} />
@@ -75,7 +75,7 @@ export function PlansTab() {
                 {p.steps.map((s) => (
                   <li
                     key={s.id}
-                    className={`flex flex-wrap items-center gap-2 rounded-2xl bg-white/10 px-3 py-2 ${s.status === 'cancelled' ? 'opacity-50' : ''}`}
+                    className={`flex flex-wrap items-center gap-2 rounded-2xl bg-white/40 px-3 py-2 ${s.status === 'cancelled' ? 'opacity-50' : ''}`}
                   >
                     <span className="flex-1">
                       {s.tooth ? `${s.tooth}: ` : ''}

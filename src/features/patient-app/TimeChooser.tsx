@@ -40,7 +40,7 @@ export function TimeChooser(props: {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h3 className="mb-2 font-medium">Аль өдөр ирэх вэ?</h3>
+        <h3 className="mb-2 font-bold">Аль өдөр ирэх вэ?</h3>
         <div className="flex gap-2 overflow-x-auto pb-1">
           {props.dates.map((d) => (
             <button
@@ -49,19 +49,19 @@ export function TimeChooser(props: {
               onClick={() => pickDate(d)}
               aria-pressed={d === date}
               data-testid="date-option"
-              className={`flex min-w-20 flex-col items-center rounded-2xl px-3 py-2 text-sm ${d === date ? 'bg-white text-slate-800' : 'bg-white/15'}`}
+              className={`flex min-w-20 flex-col items-center rounded-2xl px-3 py-2 text-sm ${d === date ? 'bg-ink text-white' : 'bg-white/45'}`}
             >
               <span>{weekdayLabel(d)}</span>
-              <span className="font-semibold">{formatDate(`${d}T04:00:00Z`).slice(5)}</span>
+              <span className="font-extrabold">{formatDate(`${d}T04:00:00Z`).slice(5)}</span>
             </button>
           ))}
         </div>
       </div>
       {date && (
         <div>
-          <h3 className="mb-2 font-medium">Хэдэн цагт?</h3>
+          <h3 className="mb-2 font-bold">Хэдэн цагт?</h3>
           <ErrorText text={error} />
-          {times === null && !error && <p className="text-white/80">Ачаалж байна…</p>}
+          {times === null && !error && <p className="text-ink-2">Ачаалж байна…</p>}
           {times?.length === 0 && <Empty text="Энэ өдөр сул цаг алга. Өөр өдөр сонгоно уу." />}
           <div className="grid grid-cols-4 gap-2">
             {times?.map((t) => (
@@ -70,7 +70,7 @@ export function TimeChooser(props: {
                 type="button"
                 onClick={() => props.onPick(t)}
                 data-testid="time-option"
-                className="rounded-xl bg-white/20 py-2 text-sm font-medium hover:bg-white/30"
+                className="rounded-xl bg-white/50 py-2 text-sm font-bold hover:bg-white/60"
               >
                 {formatTime(t)}
               </button>

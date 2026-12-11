@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchSlots } from './bookingApi';
 import { ANY_DOCTOR, type BookingOptions, type Draft, type Slot } from './flow';
 import { clinicToday, formatDate, formatMoney, upcomingDates, weekdayName } from './format';
+import { ToothMark } from '../shell/Glass';
 import { Alert, Choice, Question } from './BookingUi';
 
 export function BranchStep(props: { options: BookingOptions; draft: Draft; onPick: (id: string) => void }) {
@@ -11,8 +12,8 @@ export function BranchStep(props: { options: BookingOptions; draft: Draft; onPic
       {props.options.branches.map((b) => (
         <Choice key={b.id} selected={props.draft.branchId === b.id} onClick={() => props.onPick(b.id)}>
           <span className="flex flex-col">
-            <span className="font-medium">{b.name}</span>
-            {b.address && <span className="text-sm text-white/80">{b.address}</span>}
+            <span className="text-[16.5px] font-extrabold">{b.name}</span>
+            {b.address && <span className="muted text-[13px]">{b.address}</span>}
           </span>
         </Choice>
       ))}
@@ -27,10 +28,10 @@ export function ServiceStep(props: { options: BookingOptions; draft: Draft; onPi
       {props.options.services.map((s) => (
         <Choice key={s.id} selected={props.draft.serviceId === s.id} onClick={() => props.onPick(s.id)}>
           <span className="flex flex-1 flex-col">
-            <span className="font-medium">{s.name}</span>
-            <span className="text-sm text-white/80">{s.minutes} минут</span>
+            <span className="text-[16.5px] font-extrabold">{s.name}</span>
+            <span className="muted text-[13px]">{s.minutes} минут</span>
           </span>
-          <span className="text-sm font-medium">{s.price > 0 ? formatMoney(s.price) : 'Үнэгүй'}</span>
+          <span className="text-sm font-extrabold">{s.price > 0 ? formatMoney(s.price) : 'Үнэгүй'}</span>
         </Choice>
       ))}
     </div>
@@ -38,9 +39,12 @@ export function ServiceStep(props: { options: BookingOptions; draft: Draft; onPi
 }
 
 function DoctorPhoto({ name, url }: { name: string; url: string | null }) {
-  if (url) return <img src={url} alt="" className="h-12 w-12 shrink-0 rounded-full bg-white/60 object-cover" />;
+  if (url) return <img src={url} alt="" className="h-12 w-12 shrink-0 rounded-full bg-mist object-cover" />;
   return (
-    <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/25 text-lg">
+    <span
+      aria-hidden
+      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white"
+    >
       {name.trim().charAt(0) || '🦷'}
     </span>
   );
@@ -54,16 +58,16 @@ export function DoctorStep(props: { options: BookingOptions; draft: Draft; onPic
       <Choice selected={props.draft.doctorId === ANY_DOCTOR} onClick={() => props.onPick(ANY_DOCTOR)}>
         <span
           aria-hidden
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/25 text-xl"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-white"
         >
-          🦷
+          <ToothMark size={24} />
         </span>
-        <span className="font-medium">Аль ч эмч</span>
+        <span className="text-[16.5px] font-extrabold">Аль ч эмч</span>
       </Choice>
       {doctors.map((d) => (
         <Choice key={d.id} selected={props.draft.doctorId === d.id} onClick={() => props.onPick(d.id)}>
           <DoctorPhoto name={d.fullName} url={d.photoUrl} />
-          <span className="font-medium">{d.fullName}</span>
+          <span className="text-[16.5px] font-extrabold">{d.fullName}</span>
         </Choice>
       ))}
     </div>
@@ -78,10 +82,10 @@ export function DateStep(props: { options: BookingOptions; draft: Draft; onPick:
       <Question>Аль өдөр ирэх вэ?</Question>
       <div className="grid grid-cols-2 gap-2">
         {dates.map((date) => (
-          <Choice key={date} selected={props.draft.date === date} onClick={() => props.onPick(date)}>
+          <Choice key={date} chevron={false} selected={props.draft.date === date} onClick={() => props.onPick(date)}>
             <span className="flex flex-col">
-              <span className="font-medium">{formatDate(date)}</span>
-              <span className="text-sm text-white/80">{weekdayName(date)}</span>
+              <span className="text-[16.5px] font-extrabold">{formatDate(date)}</span>
+              <span className="muted text-[13px]">{weekdayName(date)}</span>
             </span>
           </Choice>
         ))}
@@ -115,7 +119,12 @@ export function TimeStep(props: { draft: Draft; notice: string | null; onPick: (
     <div className="flex flex-col gap-3">
       <Question>Хэдэн цагт ирэх вэ?</Question>
       {props.notice && <Alert>{props.notice}</Alert>}
-      {loading && <p role="status">Сул цагийг ачаалж байна…</p>}
+      {loading && (
+        <p role="status" className="flex items-center gap-3 font-bold">
+          <span className="spinner" aria-hidden />
+          Сул цагийг ачаалж байна…
+        </p>
+      )}
       {!loading && state.error && <Alert>{state.error}</Alert>}
       {!loading && !state.error && state.slots?.length === 0 && (
         <p role="status">Энэ өдөр сул цаг алга. Өөр өдөр сонгоно уу.</p>
@@ -123,8 +132,13 @@ export function TimeStep(props: { draft: Draft; notice: string | null; onPick: (
       {!loading && (
         <div className="grid grid-cols-3 gap-2">
           {state.slots?.map((s) => (
-            <Choice key={s.startsAt} selected={draft.slot?.startsAt === s.startsAt} onClick={() => props.onPick(s)}>
-              <span className="w-full text-center font-medium">{s.time}</span>
+            <Choice
+              key={s.startsAt}
+              chevron={false}
+              selected={draft.slot?.startsAt === s.startsAt}
+              onClick={() => props.onPick(s)}
+            >
+              <span className="w-full text-center text-base font-extrabold">{s.time}</span>
             </Choice>
           ))}
         </div>

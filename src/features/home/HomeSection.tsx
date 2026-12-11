@@ -50,12 +50,12 @@ function NextPatient() {
       {!next && <Empty>Өнөөдөр дараагийн өвчтөн алга.</Empty>}
       {next && (
         <div className="flex flex-wrap items-center gap-4">
-          <span className="text-3xl font-semibold tabular-nums">{time(next.startsAt)}</span>
+          <span className="text-3xl font-extrabold tabular-nums">{time(next.startsAt)}</span>
           <span className="flex-1">
-            <span className="block text-lg font-medium">
-              {next.patientName} {next.allergy && <span className="text-amber-200">⚠️ {next.allergy}</span>}
+            <span className="block text-lg font-bold">
+              {next.patientName} {next.allergy && <span className="pill pill-bad">⚠️ {next.allergy}</span>}
             </span>
-            <span className="block text-sm text-white/80">
+            <span className="block text-sm text-ink-2">
               {next.serviceName} · {next.roomName} · {STATUS_LABELS[next.status]}
             </span>
           </span>

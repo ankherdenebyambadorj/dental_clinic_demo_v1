@@ -35,7 +35,7 @@ function VisitsTab() {
       {visits.data?.visits.length === 0 && <Empty>Дууссан үзлэг алга.</Empty>}
       <ul className="flex flex-col gap-2">
         {visits.data?.visits.map((v) => (
-          <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3">
+          <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
             <span className="flex-1">
               <b>{v.finishedAt ? dateTime(v.finishedAt) : ''}</b> {v.patientName} · {v.serviceName} · {v.doctorName}
             </span>

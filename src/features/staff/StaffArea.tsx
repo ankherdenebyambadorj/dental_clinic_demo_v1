@@ -1,8 +1,7 @@
 import type { Clinic } from '../clinic/useClinic';
 import { SignInScreen } from '../auth/SignInScreen';
 import type { Session } from '../auth/useSession';
-import { ClinicHeader, GlassButton, GlassPage, SessionErrorCard } from '../shell/Glass';
-import { PrefsProvider } from '../shell/prefs';
+import { ClinicHeader, GlassButton, GlassPage, LoadingCard, SessionErrorCard } from '../shell/Glass';
 import { ToastProvider } from '../shell/toast';
 import { StaffApp } from './StaffApp';
 
@@ -18,7 +17,7 @@ export function StaffArea({
   session: Session;
   reloadClinic: (fresh?: Partial<Clinic>) => void;
 }) {
-  if (session.state === 'loading') return <GlassPage>{null}</GlassPage>;
+  if (session.state === 'loading') return <LoadingCard />;
   if (session.state === 'error') {
     return <SessionErrorCard clinic={clinic} message={session.message} code={session.code} onRetry={session.retry} />;
   }
@@ -28,18 +27,16 @@ export function StaffArea({
   if (session.me.kind !== 'staff') return <Message clinic={clinic} text={NOT_STAFF_TEXT} onSignOut={signOut} />;
 
   return (
-    <PrefsProvider>
-      <ToastProvider>
-        <StaffApp
-          me={session.me.staff}
-          token={session.token}
-          clinic={clinic}
-          reloadClinic={reloadClinic}
-          refreshMe={session.refresh}
-          onSignOut={signOut}
-        />
-      </ToastProvider>
-    </PrefsProvider>
+    <ToastProvider>
+      <StaffApp
+        me={session.me.staff}
+        token={session.token}
+        clinic={clinic}
+        reloadClinic={reloadClinic}
+        refreshMe={session.refresh}
+        onSignOut={signOut}
+      />
+    </ToastProvider>
   );
 }
 

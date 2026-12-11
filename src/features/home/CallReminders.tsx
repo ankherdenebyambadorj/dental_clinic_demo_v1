@@ -73,8 +73,8 @@ export function CallReminders({ onChanged }: { onChanged: () => void }) {
           <ErrorText>{data.error}</ErrorText>
           {data.data && data.data.calls.length === 0 && <Empty>Одоогоор залгах хүн алга.</Empty>}
           {data.data?.calls.map((c) => (
-            <div key={c.id} className="rounded-2xl bg-white/10 p-3" data-testid="call-item">
-              <div className="font-medium">
+            <div key={c.id} className="rounded-2xl bg-white/40 p-3" data-testid="call-item">
+              <div className="font-bold">
                 {time(c.startsAt)} · {c.patientName}
               </div>
               <a className="text-sm underline" href={`tel:${c.patientPhone}`}>
@@ -97,10 +97,10 @@ export function CallReminders({ onChanged }: { onChanged: () => void }) {
               </div>
             </div>
           ))}
-          {(data.data?.inform.length ?? 0) > 0 && <h3 className="mt-2 font-semibold">Мэдэгдэх дуудлага</h3>}
+          {(data.data?.inform.length ?? 0) > 0 && <h3 className="mt-2 font-extrabold">Мэдэгдэх дуудлага</h3>}
           {data.data?.inform.map((c) => (
-            <div key={c.id} className="rounded-2xl bg-amber-400/25 p-3" data-testid="inform-item">
-              <div className="font-medium">{c.patientName}</div>
+            <div key={c.id} className="rounded-[18px] bg-warn-bg p-3 text-warn-fg" data-testid="inform-item">
+              <div className="font-bold">{c.patientName}</div>
               <div className="text-sm">
                 {dateTime(c.startsAt)} ·{' '}
                 {c.status === 'cancelled' ? `Цуцлагдсан: ${c.cancelReason ?? ''}` : 'Цаг өөрчлөгдсөн'}

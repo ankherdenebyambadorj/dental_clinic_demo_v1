@@ -55,7 +55,7 @@ export function AppointmentDialog({
           <p>
             {appt.doctorName} · {appt.roomName} өрөө
           </p>
-          {appt.allergy && <p className="rounded-xl bg-amber-400/30 px-2 py-1">Харшил: {appt.allergy}</p>}
+          {appt.allergy && <p className="note-bad">Харшил: {appt.allergy}</p>}
           {appt.cancelReason && <p>Цуцалсан шалтгаан: {appt.cancelReason}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {canManage && appt.status === 'requested' && (
@@ -108,7 +108,7 @@ export function AppointmentDialog({
             <Button size="sm" variant="ghost" onClick={() => setDay(addDays(day, -1))}>
               ‹
             </Button>
-            <span className="font-medium">{dayLabel(day)}</span>
+            <span className="font-bold">{dayLabel(day)}</span>
             <Button size="sm" variant="ghost" onClick={() => setDay(addDays(day, 1))}>
               ›
             </Button>

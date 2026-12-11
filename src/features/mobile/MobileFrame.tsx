@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
+import { ClinicLogo } from '../shell/Glass';
 
 export interface FrameTab<T extends string> {
   tab: T;
@@ -8,8 +9,8 @@ export interface FrameTab<T extends string> {
 }
 
 /**
- * The phone frame shared by the patient app (/app) and the doctor app (/doctor): gradient
- * background, clinic logo and name on top, the tab bar at the bottom.
+ * The phone frame shared by the patient app (/app) and the doctor app (/doctor), after
+ * design/glass/PatientGlass.dc.html: glass chip on top, glass pane, floating tab bar at the bottom.
  */
 export function MobileFrame<T extends string>(props: {
   clinic: Clinic;
@@ -22,31 +23,28 @@ export function MobileFrame<T extends string>(props: {
 }) {
   const { clinic } = props;
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-sky-500 via-cyan-500 to-teal-400 text-white">
-      <div className="pointer-events-none fixed -top-24 -left-24 h-80 w-80 rounded-full bg-white/25 blur-3xl" />
-      <div className="pointer-events-none fixed -right-16 -bottom-24 h-96 w-96 rounded-full bg-indigo-400/30 blur-3xl" />
+    <div className="min-h-dvh text-ink">
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-white/20 bg-white/10 px-4 py-3 backdrop-blur-xl">
-          {clinic.logoUrl ? (
-            <img src={clinic.logoUrl} alt="" className="h-9 w-9 rounded-xl bg-white/80 object-contain p-0.5" />
-          ) : (
-            <div aria-hidden className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/25 text-xl">
-              🦷
-            </div>
-          )}
-          <h1 className="truncate text-lg font-semibold" data-testid="clinic-name">
-            {clinic.name}
-          </h1>
+        <header className="sticky top-0 z-30 flex items-center gap-3 px-3.5 pt-5 pb-3">
+          <div className="glass flex h-14 min-w-0 items-center gap-2.5 rounded-[28px] py-1.5 pr-[18px] pl-1.5">
+            <ClinicLogo clinic={clinic} size={44} />
+            <h1 className="truncate text-base leading-tight font-extrabold" data-testid="clinic-name">
+              {clinic.name}
+            </h1>
+          </div>
           {props.badge && (
-            <span className="ml-auto shrink-0 rounded-full bg-white/25 px-3 py-0.5 text-xs font-medium">
+            <span className="glass ml-auto flex h-14 shrink-0 items-center rounded-[28px] px-5 text-[13px] font-extrabold">
               {props.badge}
             </span>
           )}
         </header>
-        <main className="flex flex-1 flex-col gap-4 px-4 pt-4 pb-28">{props.children}</main>
+        <main className="glass-pane rise mx-2.5 mb-[92px] flex flex-1 flex-col gap-3 rounded-[36px] p-3">
+          {props.children}
+        </main>
         <nav
           aria-label="Цэс"
-          className="fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md justify-around border-t border-white/20 bg-white/15 px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl"
+          className="glass fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 mx-auto grid h-[66px] w-[calc(100%-20px)] max-w-[calc(28rem-20px)] gap-0 rounded-[33px] p-1.5"
+          style={{ gridTemplateColumns: `repeat(${props.tabs.length}, minmax(0, 1fr))` }}
         >
           {props.tabs.map((t) => (
             <button
@@ -54,7 +52,7 @@ export function MobileFrame<T extends string>(props: {
               type="button"
               aria-current={props.current === t.tab ? 'page' : undefined}
               onClick={() => props.onTab(t.tab)}
-              className={`flex flex-1 flex-col items-center gap-0.5 rounded-xl py-1 text-xs ${props.current === t.tab ? 'bg-white/25 font-semibold' : 'text-white/85'}`}
+              className={`flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[26px] text-[10.5px] font-extrabold transition-colors ${props.current === t.tab ? 'bg-ink text-white shadow-[0_10px_22px_-10px_rgb(17_45_78/0.8)]' : 'text-ink hover:bg-white/60'}`}
             >
               {t.icon}
               {t.label}

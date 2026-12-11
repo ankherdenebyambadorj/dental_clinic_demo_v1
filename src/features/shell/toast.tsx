@@ -14,14 +14,28 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className="pointer-events-none fixed bottom-20 left-1/2 z-[60] flex -translate-x-1/2 flex-col gap-2 md:bottom-6">
+      <div className="pointer-events-none fixed bottom-24 left-1/2 z-[60] flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-2 md:bottom-6">
         {toasts.map((t) => (
           <div
             key={t.id}
             role="status"
             data-testid="toast"
-            className={`rounded-2xl px-4 py-2 text-sm font-medium shadow-xl ${t.tone === 'ok' ? 'bg-white text-slate-800' : 'bg-rose-500 text-white'}`}
+            className={`rise flex min-h-[46px] items-center gap-2.5 rounded-[26px] py-1.5 pr-5 pl-2 text-[13.5px] font-bold text-white shadow-[0_20px_50px_-18px_rgb(17_45_78/0.7)] ${t.tone === 'ok' ? 'bg-ink' : 'bg-bad-fg'}`}
           >
+            <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d={t.tone === 'ok' ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 7v6M12 16.5v.1'} />
+              </svg>
+            </span>
             {t.text}
           </div>
         ))}

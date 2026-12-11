@@ -9,6 +9,7 @@ import { useStaff } from '../staff/context';
 import { mainAction } from './actions';
 import { HourlyChart } from './HourlyChart';
 import { useAppointmentActions } from './useAppointmentActions';
+import { StatusPill } from '../shell/StatusPill';
 
 const ROOM_STATUS = { ready: 'Бэлэн', cleaning: 'Цэвэрлэж байна', out_of_service: 'Ажиллахгүй' } as const;
 
@@ -51,19 +52,19 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
               return (
                 <li
                   key={a.id}
-                  className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3"
+                  className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
                   data-testid="today-item"
                 >
-                  <span className="w-12 font-semibold tabular-nums">{time(a.startsAt)}</span>
+                  <span className="w-12 font-extrabold tabular-nums">{time(a.startsAt)}</span>
                   <span className="min-w-40 flex-1">
-                    <span className="block font-medium">
+                    <span className="block font-bold">
                       {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}
                     </span>
-                    <span className="block text-sm text-white/80">
+                    <span className="block text-sm text-ink-2">
                       {a.serviceName} · {a.doctorName} · {a.roomName}
                     </span>
                   </span>
-                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">{STATUS_LABELS[a.status]}</span>
+                  <StatusPill status={a.status} />
                   <Button
                     size="sm"
                     disabled={Boolean(action.disabledReason) || actions.busy}
@@ -106,7 +107,7 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
     <Card
       title={`${room.name} өрөө`}
       testId="room-panel"
-      actions={<span className="text-sm">{ROOM_STATUS[room.status]}</span>}
+      actions={<span className="pill">{ROOM_STATUS[room.status]}</span>}
     >
       {!current && <Empty>Энэ өрөөнд одоогоор үйлчлүүлэгч алга.</Empty>}
       {current && (
@@ -117,7 +118,7 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
           <Info label="Үнэ" value={money(current.price)} />
           <Info label="Харшил" value={current.allergy || 'Тэмдэглээгүй'} warn={Boolean(current.allergy)} />
           <Info label="Материал" value={used.filter(Boolean).join(', ') || 'Тохируулаагүй'} />
-          <p className="text-sm text-white/80 sm:col-span-2">
+          <p className="text-sm text-ink-2 sm:col-span-2">
             {time(current.startsAt)}–{time(current.endsAt)} · {STATUS_LABELS[current.status]}
           </p>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
@@ -147,9 +148,9 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
 
 function Info({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <div className={`rounded-2xl p-3 ${warn ? 'bg-amber-400/30' : 'bg-white/10'}`}>
-      <div className="text-xs text-white/75">{label}</div>
-      <div className="font-medium">{value}</div>
+    <div className={`rounded-2xl p-3 ${warn ? 'bg-warn-bg text-warn-fg' : 'glass-item'}`}>
+      <div className="text-xs text-ink-2">{label}</div>
+      <div className="font-bold">{value}</div>
     </div>
   );
 }
@@ -172,8 +173,8 @@ function RoomStatus({ rooms, onChanged }: { rooms: Room[]; onChanged: () => void
     <Card title="Өрөөний төлөв" testId="room-status">
       <ul className="flex flex-col gap-2">
         {visible.map((r) => (
-          <li key={r.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2">
-            <span>{r.name}</span>
+          <li key={r.id} className="glass-item flex min-h-12 items-center justify-between gap-2 px-3.5 py-2">
+            <span className="font-extrabold">{r.name}</span>
             <span className="flex items-center gap-2 text-sm">
               {ROOM_STATUS[r.status]}
               {r.status === 'cleaning' && me.role !== 'doctor' && (

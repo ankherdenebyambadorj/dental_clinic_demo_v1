@@ -9,6 +9,7 @@ import { useDoctor } from './context';
 import { nextPatient, STATUS_LABELS } from './schedule';
 import type { DoctorAppointment } from './types';
 import { VisitSheet } from './VisitSheet';
+import { StatusPill } from '../shell/StatusPill';
 
 /** Өнөөдөр: the next patient with the allergy warning, start and finish, then today's list. */
 export function TodayTab() {
@@ -29,7 +30,7 @@ export function TodayTab() {
         </Card>
       )}
       <Card>
-        <h2 className="mb-3 font-semibold">
+        <h2 className="mb-3 font-extrabold">
           Өнөөдрийн жагсаалт {today?.hours ? `· ${today.hours[0]}–${today.hours[1]}` : ''}
         </h2>
         {appointments.length === 0 ? (
@@ -70,11 +71,11 @@ function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointme
   return (
     <Card testId="next-patient">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 className="text-sm text-white/80">Дараагийн өвчтөн</h2>
-        <span className="rounded-full bg-white/25 px-3 py-0.5 text-xs">{STATUS_LABELS[a.status]}</span>
+        <h2 className="text-sm text-ink-2">Дараагийн өвчтөн</h2>
+        <StatusPill status={a.status} labels={STATUS_LABELS} />
       </div>
-      <p className="text-2xl font-semibold">{a.patientName}</p>
-      <p className="mb-3 text-white/85">
+      <p className="text-2xl font-extrabold">{a.patientName}</p>
+      <p className="mb-3 text-ink-2">
         {time(a.startsAt)}–{time(a.endsAt)} · {a.serviceName} · {a.roomName}
       </p>
       <div className="flex flex-col gap-2">
@@ -91,7 +92,7 @@ function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointme
               Үзлэг эхлүүлэх
             </Button>
             {a.status !== 'arrived' && (
-              <p className="text-center text-xs text-white/80">Ресепшн "Ирсэн" гэж тэмдэглэсний дараа эхэлнэ.</p>
+              <p className="text-center text-xs text-ink-2">Ресепшн "Ирсэн" гэж тэмдэглэсний дараа эхэлнэ.</p>
             )}
           </>
         )}

@@ -52,11 +52,11 @@ export function BranchesCard() {
     >
       <ul className="flex flex-col gap-2">
         {branches.map((b) => (
-          <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3">
+          <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
             <span className="flex-1">
               <b>{b.name}</b> · {b.phone ?? `${clinic.phone ?? ''} (эмнэлгийн)`}
               <br />
-              <span className="text-xs text-white/80">{hoursText(b.openingHours)}</span>
+              <span className="text-xs text-ink-2">{hoursText(b.openingHours)}</span>
             </span>
             <Switch label="Идэвхтэй" checked={b.active} onChange={() => void toggle(b)} />
             <Button

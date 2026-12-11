@@ -64,6 +64,15 @@ describe('Service worker (сүлжээгүй горим)', () => {
     expect(onFetch('https://clinic.example/assets/index.js', { method: 'POST' })).toBeNull();
   });
 
+  it('дэвсгэр видео, зургийг service worker кэшлэхгүй: зөвхөн энгийн HTTP кэш', async () => {
+    const { onFetch, store } = loadWorker(true);
+    expect(onFetch('https://clinic.example/media/bg-loop.mp4')).toBeNull();
+    expect(onFetch('https://clinic.example/media/bg-loop-720.mp4')).toBeNull();
+    expect(onFetch('https://clinic.example/media/bg-poster.jpg')).toBeNull();
+    await new Promise((r) => setTimeout(r, 0));
+    expect([...store.keys()].some((k) => k.includes('/media/'))).toBe(false);
+  });
+
   it('аппын бүрхүүлийг (JS, дүрс) кэшлэнэ', async () => {
     const { onFetch, store } = loadWorker(true);
     await onFetch('https://clinic.example/assets/index-abc.js');

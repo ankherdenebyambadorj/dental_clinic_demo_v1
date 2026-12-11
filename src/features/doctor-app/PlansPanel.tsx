@@ -12,7 +12,7 @@ const STEP_LABELS: Record<PlanStep['status'], string> = {
   cancelled: 'Цуцалсан',
 };
 const input =
-  'w-full rounded-2xl border border-white/40 bg-white/20 px-3 py-2 text-white placeholder-white/60 outline-none focus:border-white';
+  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white';
 
 /** Active treatment plans of this patient: new plan, steps with tooth and service, step done. */
 export function PlansPanel({ patientId }: { patientId: string }) {
@@ -44,14 +44,14 @@ export function PlansPanel({ patientId }: { patientId: string }) {
       )}
       {plans.data?.plans.map((p) => (
         <Card key={p.id} testId="plan">
-          <h3 className="mb-2 font-semibold">{p.title}</h3>
+          <h3 className="mb-2 font-extrabold">{p.title}</h3>
           <ol className="mb-3 flex flex-col gap-2">
             {p.steps.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2">
+              <li key={s.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white/40 px-3 py-2">
                 <span className={s.status === 'cancelled' ? 'line-through opacity-60' : ''}>
                   {s.seq}. {s.serviceName ?? (s.note || 'Алхам')}
                   {s.tooth ? ` · шүд ${s.tooth}` : ''}
-                  <span className="block text-xs text-white/80">{money(s.price)}</span>
+                  <span className="block text-xs text-ink-2">{money(s.price)}</span>
                 </span>
                 {s.status === 'planned' ? (
                   <Button
@@ -132,7 +132,7 @@ function StepSheet(props: { plan: Plan; onClose: () => void; onSave: (body: obje
         <ErrorText text={services.error} />
         <select
           aria-label="Үйлчилгээ"
-          className={`${input} [&>option]:text-slate-800`}
+          className={`${input} [&>option]:text-ink`}
           value={serviceId}
           onChange={(e) => setServiceId(e.target.value)}
         >

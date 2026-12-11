@@ -17,12 +17,12 @@ export function ToothChart(props: {
         const mark = props.marks[t];
         const look =
           props.selected === t
-            ? 'bg-white text-slate-800'
+            ? 'bg-ink text-white'
             : mark === 'done'
-              ? 'bg-emerald-400/80'
+              ? 'bg-accent text-white'
               : mark === 'planned'
-                ? 'bg-amber-300/80 text-slate-900'
-                : 'bg-white/15';
+                ? 'bg-warn-bg text-warn-fg'
+                : 'bg-white/45';
         return (
           <button
             key={t}
@@ -31,7 +31,7 @@ export function ToothChart(props: {
             aria-label={`${t}-р шүд`}
             aria-pressed={props.selected === t}
             onClick={() => props.onPick?.(t)}
-            className={`h-9 w-7 rounded-b-xl rounded-t-md text-[10px] font-medium transition sm:w-8 ${look}`}
+            className={`h-9 w-7 rounded-b-xl rounded-t-md text-[10px] font-bold transition sm:w-8 ${look}`}
           >
             {t}
           </button>
@@ -43,7 +43,7 @@ export function ToothChart(props: {
     <div className="flex flex-col gap-2 overflow-x-auto py-1" data-testid="tooth-chart">
       {row(UPPER)}
       {row(LOWER)}
-      <p className="text-center text-xs text-white/75">{props.legend ?? 'Шар: төлөвлөсөн · Ногоон: хийсэн'}</p>
+      <p className="text-center text-xs text-ink-2">{props.legend ?? 'Шар: төлөвлөсөн · Ногоон: хийсэн'}</p>
     </div>
   );
 }

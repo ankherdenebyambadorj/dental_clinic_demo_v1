@@ -10,15 +10,6 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   profile: 'Профайл',
 };
 
-export const SECTION_ICONS: Record<SectionId, string> = {
-  home: '🏠',
-  booking: '📅',
-  treatment: '🦷',
-  patients: '👥',
-  payments: '💳',
-  profile: '⚙️',
-};
-
 /** The side rail by role. The server checks every request on its own as well. */
 export function sectionsFor(role: Role): SectionId[] {
   if (role === 'doctor') return ['home', 'booking', 'treatment', 'patients', 'profile'];

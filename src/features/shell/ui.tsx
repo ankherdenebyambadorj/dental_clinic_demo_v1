@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
-/** Frosted-glass building blocks shared by every staff screen. */
+/** Glass building blocks shared by every staff screen (design/glass/GlassReception.dc.html). */
 export function Card(props: {
   title?: ReactNode;
   actions?: ReactNode;
@@ -9,13 +10,10 @@ export function Card(props: {
   testId?: string;
 }) {
   return (
-    <section
-      data-testid={props.testId}
-      className={`tilt rounded-3xl border border-white/30 bg-white/15 p-5 text-white shadow-xl backdrop-blur-xl ${props.className ?? ''}`}
-    >
+    <section data-testid={props.testId} className={`tilt glass-card rise ${props.className ?? ''}`}>
       {(props.title || props.actions) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {props.title && <h2 className="text-lg font-semibold">{props.title}</h2>}
+          {props.title && <h2 className="text-base leading-snug font-extrabold">{props.title}</h2>}
           {props.actions && <div className="flex flex-wrap gap-2">{props.actions}</div>}
         </header>
       )}
@@ -36,34 +34,29 @@ type ButtonProps = {
 };
 
 export function Button({ variant = 'primary', size = 'md', type = 'button', ...p }: ButtonProps) {
-  const look = {
-    primary: 'bg-white text-slate-800 hover:bg-white/90',
-    ghost: 'border border-white/50 text-white hover:bg-white/10',
-    danger: 'bg-rose-500 text-white hover:bg-rose-600',
-  }[variant];
-  const pad = size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2';
+  const look = { primary: 'btn', ghost: 'btn2', danger: 'btn-bad' }[variant];
+  const pad = size === 'sm' ? 'btn-sm' : '';
   return (
     <button
       type={type}
       onClick={p.onClick}
       disabled={p.disabled}
       title={p.title}
-      className={`inline-flex items-center justify-center gap-2 rounded-2xl font-medium shadow transition disabled:cursor-not-allowed disabled:opacity-50 ${look} ${pad} ${p.className ?? ''}`}
+      className={`${look} ${pad} ${p.className ?? ''}`}
     >
       {p.children}
     </button>
   );
 }
 
-const inputLook =
-  'w-full rounded-2xl border border-white/40 bg-white/20 px-3 py-2 text-white placeholder-white/60 outline-none focus:border-white focus:bg-white/25';
+const inputLook = 'field';
 
 export function Field(props: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="text-white/90">{props.label}</span>
+      <span className="muted">{props.label}</span>
       {props.children}
-      {props.hint && <span className="text-xs text-white/70">{props.hint}</span>}
+      {props.hint && <span className="muted text-xs">{props.hint}</span>}
     </label>
   );
 }
@@ -99,7 +92,7 @@ export function Select(props: {
 }) {
   return (
     <select
-      className={`${inputLook} [&>option]:text-slate-800`}
+      className={inputLook}
       value={props.value}
       aria-label={props.ariaLabel}
       onChange={(e) => props.onChange(e.target.value)}
@@ -119,28 +112,25 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [props]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4" role="presentation">
+  // Portal: a fixed layer inside a glass card (backdrop-filter) would be trapped in that card.
+  return createPortal(
+    <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={props.title}
-        className={`max-h-[90dvh] w-full overflow-y-auto rounded-3xl border border-white/30 bg-cyan-800/80 p-6 text-white shadow-2xl backdrop-blur-xl ${props.wide ? 'max-w-3xl' : 'max-w-md'}`}
+        className={`glass-dialog rise max-h-[90dvh] w-full overflow-y-auto p-6 ${props.wide ? 'max-w-3xl' : 'max-w-[460px]'}`}
       >
         <header className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-lg font-semibold">{props.title}</h2>
-          <button
-            type="button"
-            aria-label="Хаах"
-            className="text-2xl leading-none text-white/80"
-            onClick={props.onClose}
-          >
+          <h2 className="text-xl font-extrabold">{props.title}</h2>
+          <button type="button" aria-label="Хаах" className="btn2 btn-sm min-w-11 text-xl" onClick={props.onClose}>
             ×
           </button>
         </header>
         {props.children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -151,7 +141,11 @@ export function Tabs<T extends string>(props: {
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={props.label} className="flex flex-wrap gap-2">
+    <div
+      role="tablist"
+      aria-label={props.label}
+      className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-[28px] p-1"
+    >
       {props.tabs.map((t) => (
         <button
           key={t.id}
@@ -159,8 +153,8 @@ export function Tabs<T extends string>(props: {
           role="tab"
           aria-selected={t.id === props.value}
           onClick={() => props.onChange(t.id)}
-          className={`rounded-2xl px-4 py-1.5 text-sm font-medium transition ${
-            t.id === props.value ? 'bg-white text-slate-800 shadow' : 'bg-white/15 text-white hover:bg-white/25'
+          className={`min-h-11 shrink-0 rounded-[23px] px-5 text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+            t.id === props.value ? 'bg-ink text-white' : 'text-ink hover:bg-white/70'
           }`}
         >
           {t.label}
@@ -184,8 +178,8 @@ export function Chip(props: {
       disabled={props.disabled}
       title={props.title}
       onClick={props.onClick}
-      className={`rounded-full px-3 py-1 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
-        props.active ? 'bg-white text-slate-800' : 'bg-white/15 text-white hover:bg-white/25'
+      className={`min-h-11 rounded-full px-3.5 text-[12.5px] font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+        props.active ? 'bg-ink text-white' : 'border border-white/90 bg-white/60 text-ink hover:bg-white/90'
       }`}
     >
       {props.children}
@@ -196,7 +190,7 @@ export function Chip(props: {
 export function Switch(props: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <label className="flex cursor-pointer items-center justify-between gap-3">
-      <span>{props.label}</span>
+      <span className="font-bold">{props.label}</span>
       <button
         type="button"
         role="switch"
@@ -204,10 +198,10 @@ export function Switch(props: { checked: boolean; onChange: (v: boolean) => void
         aria-label={props.label}
         disabled={props.disabled}
         onClick={() => props.onChange(!props.checked)}
-        className={`relative h-7 w-12 rounded-full transition disabled:opacity-50 ${props.checked ? 'bg-emerald-400' : 'bg-white/30'}`}
+        className={`relative h-[34px] w-[62px] shrink-0 rounded-full transition-colors disabled:opacity-50 ${props.checked ? 'bg-accent' : 'bg-ink/25'}`}
       >
         <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${props.checked ? 'left-6' : 'left-1'}`}
+          className={`absolute top-[3px] h-7 w-7 rounded-full bg-white shadow-md transition-[left] ${props.checked ? 'left-[31px]' : 'left-[3px]'}`}
         />
       </button>
     </label>
@@ -217,20 +211,20 @@ export function Switch(props: { checked: boolean; onChange: (v: boolean) => void
 export function CountBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="ml-auto min-w-5 rounded-full bg-rose-500 px-1.5 text-center text-xs font-semibold text-white">
+    <span className="ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-warn-strong px-1.5 text-[10.5px] font-extrabold text-white">
       {n > 99 ? '99+' : n}
     </span>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-4 text-center text-sm text-white/75">{children}</p>;
+  return <p className="muted py-4 text-center text-sm">{children}</p>;
 }
 
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-2xl bg-rose-500/30 px-3 py-2 text-sm text-white">
+    <p role="alert" className="note-bad text-sm">
       {children}
     </p>
   );
@@ -238,9 +232,12 @@ export function ErrorText({ children }: { children: ReactNode }) {
 
 export function Avatar({ url, name, size = 40 }: { url: string | null; name: string; size?: number }) {
   const style = { width: size, height: size };
-  if (url) return <img src={url} alt="" style={style} className="rounded-full bg-white/70 object-cover" />;
+  if (url) return <img src={url} alt="" style={style} className="shrink-0 rounded-full bg-mist object-cover" />;
   return (
-    <span style={style} className="flex items-center justify-center rounded-full bg-white/25 font-semibold">
+    <span
+      style={style}
+      className="flex shrink-0 items-center justify-center rounded-full bg-accent font-extrabold text-white"
+    >
       {name.trim().slice(0, 1) || '•'}
     </span>
   );

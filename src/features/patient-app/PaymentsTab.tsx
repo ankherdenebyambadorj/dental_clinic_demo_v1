@@ -13,8 +13,8 @@ export function PaymentsTab() {
   return (
     <div className="flex flex-col gap-4">
       <Card>
-        <h2 className="text-sm text-white/80">Нийт үлдэгдэл</h2>
-        <p className="text-3xl font-semibold" data-testid="total-balance">
+        <h2 className="text-sm text-ink-2">Нийт үлдэгдэл</h2>
+        <p className="text-3xl font-extrabold" data-testid="total-balance">
           {formatMoney(totalBalance(data.invoices))}
         </p>
       </Card>
@@ -26,20 +26,18 @@ export function PaymentsTab() {
       {data.invoices.map((i) => (
         <Card key={i.id} testId="invoice">
           <div className="flex items-center justify-between">
-            <p className="font-semibold">{formatDate(i.createdAt)}</p>
-            <span
-              className={`rounded-full px-3 py-1 text-xs ${i.balance > 0 ? 'bg-amber-400/80 text-slate-900' : 'bg-emerald-400/80 text-slate-900'}`}
-            >
+            <p className="font-extrabold">{formatDate(i.createdAt)}</p>
+            <span className={`pill ${i.balance > 0 ? 'pill-warn' : 'pill-ok'}`}>
               {i.balance > 0 ? 'Үлдэгдэлтэй' : 'Төлөгдсөн'}
             </span>
           </div>
           <dl className="mt-2 grid grid-cols-2 gap-1 text-sm">
-            <dt className="text-white/80">Нийт</dt>
+            <dt className="text-ink-2">Нийт</dt>
             <dd className="text-right">{formatMoney(i.total)}</dd>
-            <dt className="text-white/80">Төлсөн</dt>
+            <dt className="text-ink-2">Төлсөн</dt>
             <dd className="text-right">{formatMoney(i.paid - i.refunded)}</dd>
-            <dt className="text-white/80">Үлдэгдэл</dt>
-            <dd className="text-right font-semibold">{formatMoney(Math.max(i.balance, 0))}</dd>
+            <dt className="text-ink-2">Үлдэгдэл</dt>
+            <dd className="text-right font-extrabold">{formatMoney(Math.max(i.balance, 0))}</dd>
           </dl>
         </Card>
       ))}

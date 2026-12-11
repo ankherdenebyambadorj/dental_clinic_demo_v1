@@ -7,7 +7,7 @@ import { useDoctor } from './context';
 import type { VisitDetail } from './types';
 
 const textArea =
-  'w-full rounded-2xl border border-white/40 bg-white/20 px-3 py-2 text-white placeholder-white/60 outline-none focus:border-white disabled:opacity-60';
+  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white disabled:opacity-60';
 
 /**
  * One visit: the internal note (staff only) and the advice for the patient, kept apart.
@@ -72,12 +72,12 @@ export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () 
     <Sheet title={confirming ? 'Үзлэг дуусгах' : 'Үзлэг'} onClose={onClose}>
       <div className="flex flex-col gap-3">
         <ErrorText text={error} />
-        {!detail && !error && <p className="text-white/80">Ачаалж байна…</p>}
+        {!detail && !error && <p className="text-ink-2">Ачаалж байна…</p>}
         {detail && !confirming && (
           <>
             <div>
-              <p className="text-lg font-semibold">{detail.patient.fullName}</p>
-              <p className="text-sm text-white/80">{detail.serviceName}</p>
+              <p className="text-lg font-extrabold">{detail.patient.fullName}</p>
+              <p className="text-sm text-ink-2">{detail.serviceName}</p>
             </div>
             <AllergyNote allergy={detail.patient.allergy} />
             <label className="flex flex-col gap-1 text-sm">
@@ -140,10 +140,10 @@ function FinishConfirm(props: { detail: VisitDetail; busy: boolean; onBack: () =
   return (
     <div className="flex flex-col gap-3" data-testid="finish-confirm">
       <p>
-        <span className="font-semibold">{props.detail.patient.fullName}</span> · {props.detail.serviceName}
+        <span className="font-extrabold">{props.detail.patient.fullName}</span> · {props.detail.serviceName}
       </p>
       <div>
-        <h3 className="mb-1 text-sm text-white/80">Ашиглах материал</h3>
+        <h3 className="mb-1 text-sm text-ink-2">Ашиглах материал</h3>
         {materials.length === 0 ? (
           <p className="text-sm">Материал хасагдахгүй.</p>
         ) : (
@@ -153,16 +153,16 @@ function FinishConfirm(props: { detail: VisitDetail; busy: boolean; onBack: () =
                 <span>{m.name}</span>
                 <span>
                   {m.qty} {m.unit}
-                  {m.stock < m.qty && <span className="ml-1 text-amber-200">(үлдэгдэл {m.stock})</span>}
+                  {m.stock < m.qty && <span className="pill pill-warn ml-1">(үлдэгдэл {m.stock})</span>}
                 </span>
               </li>
             ))}
           </ul>
         )}
       </div>
-      <div className="flex items-center justify-between rounded-2xl bg-white/15 px-4 py-3">
+      <div className="flex items-center justify-between rounded-2xl bg-white/45 px-4 py-3">
         <span>Нэхэмжлэх</span>
-        <span className="text-lg font-semibold" data-testid="invoice-total">
+        <span className="text-lg font-extrabold" data-testid="invoice-total">
           {invoiceTotal > 0 ? money(invoiceTotal) : 'Үүсэхгүй (үнэгүй)'}
         </span>
       </div>

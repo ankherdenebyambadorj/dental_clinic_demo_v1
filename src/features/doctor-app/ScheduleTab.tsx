@@ -31,7 +31,7 @@ export function ScheduleTab() {
           aria-label="Өмнөх 7 хоног"
           disabled={week === 0}
           onClick={() => setWeek((w) => w - 1)}
-          className="rounded-full p-1 hover:bg-white/15 disabled:opacity-40"
+          className="rounded-full p-1 hover:bg-white/45 disabled:opacity-40"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -47,10 +47,10 @@ export function ScheduleTab() {
                 aria-selected={active}
                 aria-label={dayLabel(d.date)}
                 onClick={() => setSelected(index)}
-                className={`flex flex-1 flex-col items-center rounded-2xl py-1.5 text-xs transition ${active ? 'bg-white text-slate-800 shadow' : 'bg-white/15'} ${d.hours ? '' : 'opacity-60'}`}
+                className={`flex flex-1 flex-col items-center rounded-2xl py-1.5 text-xs transition ${active ? 'bg-ink text-white shadow' : 'bg-white/45'} ${d.hours ? '' : 'opacity-60'}`}
               >
                 <span>{weekdayShort(d.date)}</span>
-                <span className="text-base font-semibold">{Number(d.date.slice(8))}</span>
+                <span className="text-base font-extrabold">{Number(d.date.slice(8))}</span>
                 <span className="h-1.5">
                   {d.appointments.length > 0 && '•'.repeat(Math.min(d.appointments.length, 3))}
                 </span>
@@ -63,14 +63,14 @@ export function ScheduleTab() {
           aria-label="Дараагийн 7 хоног"
           disabled={week >= weeks - 1}
           onClick={() => setWeek((w) => w + 1)}
-          className="rounded-full p-1 hover:bg-white/15 disabled:opacity-40"
+          className="rounded-full p-1 hover:bg-white/45 disabled:opacity-40"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
       {day && (
         <Card testId="day-view">
-          <h2 className="mb-3 font-semibold">
+          <h2 className="mb-3 font-extrabold">
             {dayLabel(day.date)} · {day.hours ? `${day.hours[0]}–${day.hours[1]}` : 'Амралтын өдөр'}
           </h2>
           {day.appointments.length === 0 && day.gaps.length === 0 && <Empty text="Цаг алга." />}
@@ -90,7 +90,7 @@ export function ScheduleTab() {
                 <li
                   key={`gap-${item.gap.start}`}
                   data-testid="free-gap"
-                  className="rounded-2xl border border-dashed border-white/50 px-3 py-2 text-sm"
+                  className="rounded-2xl border border-dashed border-white/80 px-3 py-2 text-sm"
                 >
                   Сул: {item.gap.start}–{item.gap.end} ({minutesLabel(item.gap.minutes)})
                 </li>

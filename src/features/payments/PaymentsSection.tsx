@@ -25,7 +25,7 @@ export function PaymentsSection({ tab, detail }: { tab: string; detail: string }
     <Card
       title={patientId && rows[0] ? `${rows[0].patientName} — нэхэмжлэх` : 'Нэхэмжлэх'}
       testId="invoice-list"
-      actions={due > 0 && <span className="rounded-full bg-rose-500/70 px-3 py-1 text-sm">Үлдэгдэл {money(due)}</span>}
+      actions={due > 0 && <span className="pill pill-bad min-h-8 px-3 text-[12.5px]">Үлдэгдэл {money(due)}</span>}
     >
       <ErrorText>{list.error}</ErrorText>
       {list.data && rows.length === 0 && <Empty>Нэхэмжлэх алга.</Empty>}
@@ -36,17 +36,17 @@ export function PaymentsSection({ tab, detail }: { tab: string; detail: string }
               type="button"
               data-testid="invoice-row"
               onClick={() => go('payments', tab, i.id)}
-              className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3 text-left hover:bg-white/20"
+              className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3 text-left hover:bg-white/50"
             >
-              <span className="flex-1 font-medium">{i.patientName}</span>
+              <span className="flex-1 font-bold">{i.patientName}</span>
               <span className="text-sm">{date(i.createdAt)}</span>
               <span className="text-sm">{money(i.total)}</span>
               {i.voidedAt ? (
                 <span className="text-xs">Хүчингүй</span>
               ) : i.balance > 0 ? (
-                <span className="rounded-full bg-rose-500/70 px-2 text-xs">Үлдэгдэл {money(i.balance)}</span>
+                <span className="pill pill-bad">Үлдэгдэл {money(i.balance)}</span>
               ) : (
-                <span className="rounded-full bg-emerald-500/70 px-2 text-xs">Төлөгдсөн</span>
+                <span className="pill pill-ok">Төлөгдсөн</span>
               )}
             </button>
           </li>

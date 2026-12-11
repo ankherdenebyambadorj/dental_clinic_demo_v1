@@ -87,7 +87,7 @@ export function FilesTab({ patientId }: { patientId: string }) {
         {files.data?.files.map((f) => (
           <li
             key={f.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3"
+            className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
             data-testid="file-row"
           >
             <span className="flex-1 text-sm">

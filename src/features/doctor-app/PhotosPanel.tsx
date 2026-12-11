@@ -76,7 +76,7 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
           Файл
         </Button>
       </div>
-      <p className="mb-2 text-xs text-white/75">JPG, PNG эсвэл PDF, 20MB хүртэл.</p>
+      <p className="mb-2 text-xs text-ink-2">JPG, PNG эсвэл PDF, 20MB хүртэл.</p>
       <ErrorText text={files.error ?? error} />
       {notice && (
         <p role="status" className="mb-2 text-sm">
@@ -86,10 +86,10 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
       {files.data?.files.length === 0 && <Empty text="Зураг, файл алга." />}
       <ul className="flex flex-col gap-2" data-testid="file-list">
         {files.data?.files.map((f) => (
-          <li key={f.id} className="rounded-2xl bg-white/10 px-3 py-2">
+          <li key={f.id} className="rounded-2xl bg-white/40 px-3 py-2">
             <button type="button" className="w-full text-left hover:underline" onClick={() => setOpen(f)}>
-              <span className="block truncate font-medium">{f.originalName || 'Файл'}</span>
-              <span className="text-xs text-white/80">{dateTime(f.createdAt)}</span>
+              <span className="block truncate font-bold">{f.originalName || 'Файл'}</span>
+              <span className="text-xs text-ink-2">{dateTime(f.createdAt)}</span>
             </button>
             <Switch
               label="Өвчтөнд харуулах"

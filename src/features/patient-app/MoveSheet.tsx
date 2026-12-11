@@ -40,7 +40,7 @@ export function MoveSheet({ appointment: a, onClose }: { appointment: Appointmen
           <p>
             {formatDateTime(a.startsAt)} → <strong>{formatDateTime(picked)}</strong>
           </p>
-          <p className="text-sm text-white/80">Шинэ цагийг ресепшн дахин баталгаажуулна.</p>
+          <p className="text-sm text-ink-2">Шинэ цагийг ресепшн дахин баталгаажуулна.</p>
           <ErrorText text={error} />
           <Button disabled={busy || !canChange} onClick={submit}>
             Солихыг баталгаажуулах

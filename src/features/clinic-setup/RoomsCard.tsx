@@ -48,12 +48,12 @@ export function RoomsCard() {
     >
       {branches.map((b) => (
         <div key={b.id} className="mb-3">
-          <h3 className="mb-2 text-sm font-semibold">{b.name}</h3>
+          <h3 className="mb-2 text-sm font-extrabold">{b.name}</h3>
           <ul className="flex flex-col gap-2">
             {rooms
               .filter((r) => r.branchId === b.id)
               .map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3">
+                <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
                   <span className="flex-1">{r.name}</span>
                   <Switch label="Идэвхтэй" checked={r.active} onChange={() => void toggle(r)} />
                   <Button
