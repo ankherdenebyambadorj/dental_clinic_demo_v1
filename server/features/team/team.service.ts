@@ -1,6 +1,6 @@
-import { and, asc, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, gte, isNull } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { doctorSchedules, staff, staffInvites, type StaffRole } from '../../db/schema';
+import { doctorSchedules, staff, staffInvites, type OpeningHours, type StaffRole } from '../../db/schema';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, conflict, notFound } from '../../lib/errors';
 import type { StaffRow } from '../auth/auth.types';
@@ -65,7 +65,7 @@ export async function updateStaff(
   db: Db,
   actor: StaffRow,
   id: string,
-  input: { active?: boolean; role?: StaffRole; branchId?: string | null; fullName?: string },
+  input: { active?: boolean; role?: StaffRole; branchId?: string | null; fullName?: string; phone?: string | null },
 ) {
   if (id === actor.id && (input.active === false || (input.role && input.role !== 'admin'))) {
     throw badRequest('self_change', 'Өөрийн эрхийг хасах боломжгүй. Өөр админаар хийлгэнэ үү.');
@@ -123,4 +123,38 @@ export async function setDoctorDay(
     });
     return row;
   });
+}
+
+async function mustFindDoctor(db: Db, doctorId: string) {
+  const [doctor] = await db
+    .select()
+    .from(staff)
+    .where(and(eq(staff.id, doctorId), eq(staff.role, 'doctor')));
+  if (!doctor) throw notFound('Эмч олдсонгүй.');
+  return doctor;
+}
+
+/** Weekly working days and hours. An empty object means the branch hours apply. */
+export async function setDoctorHours(db: Db, actor: StaffRow, doctorId: string, workHours: OpeningHours) {
+  await mustFindDoctor(db, doctorId);
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(staff)
+      .set({ workHours, updatedAt: new Date() })
+      .where(eq(staff.id, doctorId))
+      .returning();
+    await writeAudit(tx, actorOf(actor), 'doctor_hours.set', 'staff', doctorId, { days: Object.keys(workHours) });
+    return row.workHours;
+  });
+}
+
+/** Weekly hours plus the day-off and special-hours rows from `fromDate` on. */
+export async function doctorSchedule(db: Db, doctorId: string, fromDate: string) {
+  const doctor = await mustFindDoctor(db, doctorId);
+  const days = await db
+    .select()
+    .from(doctorSchedules)
+    .where(and(eq(doctorSchedules.doctorId, doctorId), gte(doctorSchedules.workDate, fromDate)))
+    .orderBy(asc(doctorSchedules.workDate));
+  return { workHours: doctor.workHours, days };
 }

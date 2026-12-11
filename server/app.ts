@@ -6,16 +6,20 @@ import { authenticate } from './features/auth/auth.middleware';
 import { publicRoutes } from './features/booking/public.routes';
 import type { BookingLimits } from './features/booking/rate-limit';
 import { catalogRoutes } from './features/catalog/catalog.routes';
-import { createClinicInfo } from './features/clinic/clinic.service';
+import { createClinicInfo, webManifest } from './features/clinic/clinic.service';
+import { clinicAdminRoutes } from './features/clinic-admin/clinic-admin.routes';
+import { locationRoutes } from './features/locations/locations.routes';
 import { fileRoutes } from './features/files/files.routes';
 import { meRoutes } from './features/me/me.routes';
 import { patientLinkRoutes } from './features/patients/patient-links.routes';
 import { patientRoutes } from './features/patients/patients.routes';
 import { paymentRoutes } from './features/payments/payments.routes';
+import { profileRoutes } from './features/profile/profile.routes';
 import { reminderRoutes } from './features/reminders/reminders.routes';
 import { reportRoutes } from './features/reports/reports.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
 import { teamRoutes } from './features/team/team.routes';
+import { treatmentRoutes } from './features/treatment/treatment.routes';
 import { visitRoutes } from './features/visits/visits.routes';
 import { errorHandler, notFound, responseDeadline } from './lib/errors';
 import { requestLog } from './lib/log';
@@ -71,9 +75,21 @@ export function createApp(deps: AppDeps): Express {
   api.use(catalogRoutes(deps));
   api.use(teamRoutes(deps));
   api.use(settingsRoutes(deps, () => clinic.invalidate()));
+  api.use(clinicAdminRoutes(deps, () => clinic.invalidate()));
+  api.use(locationRoutes(deps, () => clinic.invalidate()));
   api.use(reportRoutes(deps));
+  api.use(treatmentRoutes(deps));
+  api.use(profileRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
+  app.get('/manifest.webmanifest', async (req, res, next) => {
+    try {
+      const info = await clinic.get();
+      res.type('application/manifest+json').json(webManifest(info, String(req.query.start ?? '/')));
+    } catch (err) {
+      next(err);
+    }
+  });
   app.use('/api', api);
   app.use('/api', errorHandler);
   return app;

@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
-import { invoices, payments, refunds } from '../../db/schema';
+import { appointments, invoices, patients, payments, refunds, services, visits } from '../../db/schema';
 
 export async function findInvoice(db: Executor, id: string, opts: { lock?: boolean } = {}) {
   const q = db.select().from(invoices).where(eq(invoices.id, id));
@@ -45,4 +45,28 @@ export async function insertPayment(db: Executor, values: typeof payments.$infer
 export async function insertRefund(db: Executor, values: typeof refunds.$inferInsert) {
   const [row] = await db.insert(refunds).values(values).returning();
   return row;
+}
+
+export async function listInvoicesWithPatient(db: Executor, patientId?: string) {
+  return db
+    .select({ invoice: invoices, patientName: patients.fullName })
+    .from(invoices)
+    .innerJoin(patients, eq(patients.id, invoices.patientId))
+    .where(patientId ? eq(invoices.patientId, patientId) : undefined)
+    .orderBy(desc(invoices.createdAt))
+    .limit(300);
+}
+
+/** Patient name and the service of the visit, for the invoice detail. */
+export async function invoiceLabels(db: Executor, invoice: { patientId: string; visitId: string | null }) {
+  const [p] = await db.select({ name: patients.fullName }).from(patients).where(eq(patients.id, invoice.patientId));
+  const [s] = invoice.visitId
+    ? await db
+        .select({ name: services.name })
+        .from(visits)
+        .innerJoin(appointments, eq(appointments.id, visits.appointmentId))
+        .innerJoin(services, eq(services.id, appointments.serviceId))
+        .where(eq(visits.id, invoice.visitId))
+    : [];
+  return { patientName: p?.name ?? '', serviceName: s?.name ?? '' };
 }

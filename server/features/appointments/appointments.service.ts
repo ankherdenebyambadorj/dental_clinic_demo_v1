@@ -46,7 +46,7 @@ export async function createByStaff(db: Db, now: Date, actor: StaffRow, input: S
 export async function listForDay(db: Db, actor: StaffRow, date: string) {
   const from = zonedToUtc(date, 0);
   const { end } = clinicDayRange(from);
-  return repo.listAppointmentsBetween(db, from, end, actor.role === 'doctor' ? actor.id : undefined);
+  return repo.listDayDetails(db, from, end, actor.role === 'doctor' ? actor.id : undefined);
 }
 
 type Transition = { from: AppointmentStatus[]; message: string };

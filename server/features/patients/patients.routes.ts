@@ -10,7 +10,18 @@ import { isFdiTooth } from './fdi';
 import * as repo from './patients.repository';
 import * as service from './patients.service';
 
-const createSchema = z.object({ fullName: nameField, phone: phoneField, birthDate: dateField.nullish() });
+const allergyField = z.string().trim().max(500, { message: 'Харшлын мэдээлэл 500 тэмдэгтээс хэтрэхгүй.' });
+const createSchema = z.object({
+  fullName: nameField,
+  phone: phoneField,
+  birthDate: dateField.nullish(),
+  allergy: allergyField.optional(),
+});
+const patchSchema = z
+  .object({ fullName: nameField, phone: phoneField, birthDate: dateField.nullable(), allergy: allergyField })
+  .partial()
+  .strict();
+const filterSchema = z.enum(['all', 'today', 'balance'], { message: 'Шүүлтүүр буруу байна.' }).default('all');
 
 const toothSchema = z.object({
   tooth: z.number().refine(isFdiTooth, { message: 'Шүдний дугаар FDI системээр (11-48, 51-85) байна.' }),
@@ -28,7 +39,8 @@ export function patientRoutes(deps: AppDeps): Router {
     requireStaff('patients.view'),
     handle(async (req, res) => {
       const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
-      res.json({ patients: await service.search(deps.db, currentStaff(req), q) });
+      const filter = parseInput(filterSchema, req.query.filter);
+      res.json({ patients: await service.search(deps.db, currentStaff(req), deps.clock.now(), q, filter) });
     }),
   );
 
@@ -46,6 +58,23 @@ export function patientRoutes(deps: AppDeps): Router {
     requireStaff('patients.view'),
     handle(async (req, res) => {
       res.json({ patient: await assertCanSeePatient(deps.db, currentStaff(req), paramId(req)) });
+    }),
+  );
+
+  r.patch(
+    '/patients/:id',
+    requireStaff('patients.view'),
+    handle(async (req, res) => {
+      const input = parseInput(patchSchema, req.body);
+      res.json({ patient: await service.update(deps.db, currentStaff(req), paramId(req), input) });
+    }),
+  );
+
+  r.get(
+    '/patients/:id/history',
+    requireStaff('patients.view'),
+    handle(async (req, res) => {
+      res.json(await service.history(deps.db, currentStaff(req), paramId(req)));
     }),
   );
 

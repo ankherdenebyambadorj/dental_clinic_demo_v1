@@ -6,6 +6,8 @@ import { dateField, dateTimeField, idField, reasonField } from '../../lib/schema
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import * as service from './appointments.service';
+import { dayAvailability } from './availability.service';
+import { freeRoomsFor, seatPatient } from './seat.service';
 
 const createSchema = z.object({
   patientId: idField('Үйлчлүүлэгч'),
@@ -13,6 +15,14 @@ const createSchema = z.object({
   roomId: idField('Өрөө'),
   serviceId: idField('Үйлчилгээ'),
   startsAt: dateTimeField,
+});
+
+const availabilitySchema = z.object({
+  date: dateField,
+  serviceId: idField('Үйлчилгээ'),
+  doctorId: idField('Эмч'),
+  patientId: idField('Үйлчлүүлэгч').optional(),
+  exceptAppointmentId: idField('Цаг захиалга').optional(),
 });
 
 const moveSchema = z.object({
@@ -32,6 +42,32 @@ export function appointmentRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const date = parseInput(dateField, req.query.date);
       res.json({ appointments: await service.listForDay(deps.db, currentStaff(req), date) });
+    }),
+  );
+
+  r.get(
+    '/appointments/availability',
+    requireStaff('appointments.manage'),
+    handle(async (req, res) => {
+      res.json(await dayAvailability(deps.db, now(), parseInput(availabilitySchema, req.query)));
+    }),
+  );
+
+  r.get(
+    '/appointments/:id/free-rooms',
+    requireStaff('appointments.view'),
+    handle(async (req, res) => {
+      res.json({ rooms: await freeRoomsFor(deps.db, currentStaff(req), paramId(req)) });
+    }),
+  );
+
+  r.post(
+    '/appointments/:id/seat',
+    requireStaff('appointments.view'),
+    handle(async (req, res) => {
+      const { roomId } = parseInput(z.object({ roomId: idField('Өрөө').optional() }), req.body ?? {});
+      const visit = await seatPatient(deps.db, now(), currentStaff(req), paramId(req), roomId);
+      res.status(201).json({ visit });
     }),
   );
 

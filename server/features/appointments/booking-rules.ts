@@ -74,3 +74,21 @@ const OVERLAP_CONSTRAINTS: Record<string, OverlapRefusal> = {
 export function overlapFromConstraint(constraint: string | undefined): OverlapRefusal | null {
   return (constraint && OVERLAP_CONSTRAINTS[constraint]) || null;
 }
+
+/**
+ * The doctor's rules for one date: a dated row (day off or special hours) wins;
+ * otherwise the weekly hours, where a missing weekday is a day off.
+ * Empty weekly hours: only the branch hours apply.
+ */
+export function effectiveDoctorDay(
+  override: DoctorDay | null,
+  workHours: OpeningHours,
+  weekday: string,
+): DoctorDay | null {
+  if (override) return override;
+  if (Object.keys(workHours).length === 0) return null;
+  const hours = workHours[weekday];
+  return hours
+    ? { isDayOff: false, startTime: hours[0], endTime: hours[1] }
+    : { isDayOff: true, startTime: null, endTime: null };
+}

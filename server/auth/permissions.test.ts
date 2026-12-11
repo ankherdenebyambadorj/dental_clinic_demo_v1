@@ -16,6 +16,7 @@ const expected: Record<StaffRole, Permission[]> = {
     'files.view',
     'rooms.manage',
     'catalog.view',
+    'plans.view',
   ],
   doctor: [
     'appointments.view',
@@ -26,6 +27,8 @@ const expected: Record<StaffRole, Permission[]> = {
     'visits.work',
     'teeth.write',
     'catalog.view',
+    'plans.view',
+    'plans.write',
   ],
   admin: (Object.keys(PERMISSIONS) as Permission[]).filter((p) => p !== 'reminders.calls'),
 };
