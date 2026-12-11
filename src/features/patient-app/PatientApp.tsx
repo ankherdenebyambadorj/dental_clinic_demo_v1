@@ -52,8 +52,13 @@ export function PatientApp(props: {
   }, [auth]);
 
   useEffect(() => {
-    if (!token && online) window.location.reload();
-  }, [token, online]);
+    // Saved copy without a session: start again once the network comes back (not on every render,
+    // or a reachable network with a down server would reload forever).
+    if (token) return;
+    const restart = () => window.location.reload();
+    window.addEventListener('online', restart);
+    return () => window.removeEventListener('online', restart);
+  }, [token]);
 
   useEffect(() => {
     const onPop = () => setTab(tabFromPath(window.location.pathname));

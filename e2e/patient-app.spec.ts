@@ -309,4 +309,9 @@ test('сервер хүрэхгүй үед сүүлд хадгалсан мэд�
   await expect(page.getByTestId('offline-banner')).toContainText('Сүүлд хадгалсан мэдээлэл');
   await expect(page.getByTestId('clinic-name')).toHaveText(CLINIC.name);
   await expect(page.getByRole('button', { name: 'Цуцлах' })).toBeDisabled();
+  // A down server with a working network must not reload the page again and again.
+  const navigations: string[] = [];
+  page.on('framenavigated', (f) => navigations.push(f.url()));
+  await page.waitForTimeout(1500);
+  expect(navigations).toEqual([]);
 });
