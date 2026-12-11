@@ -1,0 +1,1368 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Эмнэлгийн веб: шилэн дашбоард</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+button,input,textarea{font-family:inherit;color:#112D4E}
+button{cursor:pointer;padding:0}
+button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #3F72AF;outline-offset:2px}
+.sky{background:#DBE2EF url(/_blob/36f53d2dff43196eab332b4577258647) center/cover}
+.glass{box-sizing:border-box;backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);border:1px solid rgba(255,255,255,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 30px 70px -32px rgba(17,45,78,.5)}
+.card{position:absolute;box-sizing:border-box;padding:16px 18px;border-radius:26px;background:rgba(255,255,255,.36);border:1px solid rgba(255,255,255,.84);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.col{display:flex;flex-direction:column}
+.line{display:flex;align-items:center;gap:10px}
+.h{margin:0;font-size:16px;line-height:22px;font-weight:800}
+.muted{font-size:12.5px;line-height:18px;font-weight:600;color:#1C3256}
+.btn{box-sizing:border-box;height:44px;padding:0 18px;border:0;border-radius:22px;background:#112D4E;color:#FFFFFF;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn2{box-sizing:border-box;height:44px;padding:0 16px;border:1px solid rgba(17,45,78,.16);border-radius:22px;background:rgba(255,255,255,.86);color:#112D4E;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.sm{height:34px;padding:0 12px;border-radius:17px;font-size:12.5px}
+.press{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.press:active{transform:scale(.95)}
+.row{border:0;background:rgba(255,255,255,.36);transition:background .25s}
+.row:hover{background:rgba(255,255,255,.95)}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:12px;font-size:11.5px;font-weight:800;white-space:nowrap;box-sizing:border-box}
+.field{box-sizing:border-box;width:100%;height:44px;padding:0 14px;border-radius:14px;border:1px solid rgba(17,45,78,.2);background:rgba(255,255,255,.9);font-size:14px;font-weight:600}
+.field::placeholder{color:#4A5F80;opacity:1}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(17,45,78,.25) transparent}
+.slot{position:absolute;box-sizing:border-box;border:0;border-top:1px solid rgba(17,45,78,.09);background:transparent}
+.slot:hover{background:rgba(63,114,175,.16)}
+.pop{animation:lift .5s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes rise{from{opacity:0;transform:translateY(34px);filter:blur(10px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes room{from{filter:blur(18px);transform:scale(1.08)}to{filter:blur(0);transform:scale(1)}}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.1) translate(-26px,-12px)}}
+@keyframes fly{from{opacity:0;transform:perspective(1600px) translateZ(-260px) translateY(60px) scale(.9)}to{opacity:1;transform:perspective(1600px) translateZ(0) translateY(0) scale(1)}}
+main .card{animation:rise .8s cubic-bezier(.16,1,.3,1) backwards}
+@keyframes wipeA{0%{clip-path:inset(0 0 100% 0)}42%,58%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
+@keyframes wipeB{0%{clip-path:inset(0 0 100% 0)}42%,58%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(100% 0 0 0)}}
+@keyframes dot{0%,100%{box-shadow:0 0 0 0 rgba(63,114,175,.55)}50%{box-shadow:0 0 0 6px rgba(63,114,175,0)}}
+.btn,.btn2{position:relative;overflow:hidden}
+.btn::after,.btn2::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:currentColor;opacity:0;transform:scale(22);transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .7s;pointer-events:none}
+.btn:active::after,.btn2:active::after{transform:scale(0);opacity:.28;transition:0s}
+.railb:hover{transform:scale(1.07)}
+.scan{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
+@keyframes pop2{from{opacity:0;transform:scale(.35)}to{opacity:1;transform:scale(1)}}
+@keyframes growy{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
+@keyframes growx{from{transform:scaleX(.04)}to{transform:scaleX(1)}}
+@keyframes dipA{0%{transform:none;filter:blur(0)}40%{transform:translateY(8px) scale(.97);filter:blur(3px)}100%{transform:none;filter:blur(0)}}
+@keyframes dipB{0%{transform:none;filter:blur(0)}40%{transform:translateY(8px) scale(.97);filter:blur(3px)}100%{transform:none;filter:blur(0)}}
+main[data-dip="a"] .card{animation:dipA .75s cubic-bezier(.65,0,.35,1) backwards}
+main[data-dip="b"] .card{animation:dipB .75s cubic-bezier(.65,0,.35,1) backwards}
+@keyframes rollA{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes rollB{from{opacity:0;transform:translateY(16px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes revealA{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes revealB{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01s !important}}
+</style>
+</helmet>
+<div onMouseMove="{{ move }}" onMouseLeave="{{ leave }}" style="width: 1440px; height: 810px; position: relative; overflow: hidden; background: #DBE2EF; color: #112D4E; font-family: Manrope, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+
+  <div aria-hidden="true" class="sky" style="position: absolute; left: -43px; top: -24px; width: 1526px; height: 858px; transform: {{ roomT }}; transition: transform .9s cubic-bezier(.16,1,.3,1)">
+    <div style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; animation: {{ drift }}">
+      <sc-if value="{{ videoOn }}" hint-placeholder-val="{{ true }}"><video ref="{{ video }}" src="/_blob/fe0ca5c2835c1439ad41b815b6c2fadf" poster="/_blob/36f53d2dff43196eab332b4577258647" autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" aria-hidden="true" tabIndex="-1" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; animation: room 1.6s cubic-bezier(.16,1,.3,1) backwards"></video></sc-if>
+    </div>
+    <div style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; background: radial-gradient(120% 105% at 50% 45%, transparent 66%, rgba(17,45,78,.12))"></div>
+  </div>
+
+  <div style="position: absolute; left: 0px; top: 0px; width: 1440px; height: 810px; transform: {{ tiltT }}; transition: transform .6s cubic-bezier(.16,1,.3,1)">
+  <div class="glass" style="position: absolute; left: 102px; top: 30px; height: 56px; border-radius: 28px; background: rgba(249,247,247,.66); display: flex; align-items: center; gap: 10px; padding: 0 18px 0 6px; animation: drop .8s .2s cubic-bezier(.16,1,.3,1) backwards">
+    <span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #112D4E; display: flex; align-items: center; justify-content: center"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linejoin="round"><path d="M12 5.500c1.600-1.200 3.200-1.800 4.600-1.500 2.200.5 3.400 2.400 3.200 4.800-.2 2-1.100 3.200-1.5 5.200-.4 2.200-.8 6-2.4 6-1.7 0-1.4-4.6-3.9-4.6S9.8 20 8.1 20c-1.6 0-2-3.8-2.4-6-.4-2-1.3-3.2-1.5-5.2-.2-2.4 1-4.3 3.2-4.8 1.4-.3 3 .3 4.6 1.5z"></path></svg></span>
+    <span class="col"><span style="font-size: 14px; font-weight: 800; white-space: nowrap">Гэгээн Инээмсэглэл</span><span class="muted" style="font-size: 11.5px; line-height: 15px; white-space: nowrap">Төв салбар, Бя 12/5, {{ clockShort }}</span></span>
+  </div>
+
+  <nav aria-label="Хэсгийн дотоод цэс" class="glass" style="position: absolute; left: {{ barL }}; top: 30px; width: {{ barW }}; height: 56px; border-radius: 28px; background: rgba(249,247,247,.66); transition: left .6s cubic-bezier(.16,1,.3,1), width .6s cubic-bezier(.16,1,.3,1); animation: drop .8s .3s cubic-bezier(.16,1,.3,1) backwards">
+    <div aria-hidden="true" style="position: absolute; top: 4px; height: 46px; left: {{ indL }}; width: {{ indW }}; border-radius: 23px; background: #112D4E; transition: left .6s cubic-bezier(.34,1.4,.64,1), width .6s cubic-bezier(.34,1.4,.64,1)"></div>
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="position: absolute; top: 4px; left: {{ t.left }}; width: {{ t.width }}; height: 46px; border: 0; border-radius: 23px; background: transparent; color: {{ t.fg }}; font-size: 13.5px; font-weight: 700; white-space: nowrap; transition: color .3s">{{ t.label }}</button>
+    </sc-for>
+  </nav>
+
+  <button class="glass press" onClick="{{ toggleMenu }}" aria-label="Эрх солих цэс" aria-expanded="{{ menu }}" style="position: absolute; right: 103px; top: 30px; height: 56px; border-radius: 28px; background: rgba(249,247,247,.66); display: flex; align-items: center; gap: 10px; padding: 0 16px 0 6px; text-align: left; animation: drop .8s .4s cubic-bezier(.16,1,.3,1) backwards">
+    <sc-if value="{{ me.hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ me.photo }}" alt="" style="width: 44px; height: 44px; border-radius: 22px; object-fit: cover; background: #DBE2EF"></sc-if>
+    <sc-if value="{{ me.noPhoto }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #3F72AF; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800">{{ me.initial }}</span></sc-if>
+    <span class="col"><span style="font-size: 13.5px; font-weight: 800; white-space: nowrap">{{ me.name }}</span><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ roleName }}</span></span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"></path></svg>
+  </button>
+
+  <nav aria-label="Үндсэн цэс" class="glass" style="position: absolute; left: 102px; top: 197px; width: 90px; border-radius: 32px; background: rgba(249,247,247,.62); padding: 7px; display: flex; flex-direction: column; gap: 5px; animation: slide .8s .45s cubic-bezier(.16,1,.3,1) backwards">
+    <sc-for list="{{ rail }}" as="r" hint-placeholder-count="6">
+      <button class="press railb" onClick="{{ r.pick }}" aria-current="{{ r.current }}" style="position: relative; width: 74px; height: 68px; border-radius: 24px; border: 0; background: {{ r.bg }}; color: {{ r.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; font-size: 11px; font-weight: 800; animation: pop2 .7s {{ r.delay }} cubic-bezier(.34,1.56,.64,1) backwards; transition: background .35s, color .35s, transform .35s cubic-bezier(.34,1.56,.64,1)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"></path></svg>{{ r.label }}
+        <sc-if value="{{ r.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 7px; top: 5px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #C77D0A; color: #FFFFFF; font-size: 10.5px; line-height: 18px; font-weight: 800">{{ r.badge }}</span></sc-if>
+      </button>
+    </sc-for>
+  </nav>
+
+  <div style="position: absolute; left: 212px; top: 112px; width: 1250px; height: 688px; transform: scale(.9); transform-origin: 0 0; pointer-events: none">
+  <main class="glass" data-dip="{{ dip }}" style="position: absolute; left: 0px; top: 0px; pointer-events: auto; width: 1250px; height: 688px; border-radius: 38px; overflow: hidden; background: rgba(249,247,247,.06); backdrop-filter: blur(6px) saturate(1.5); -webkit-backdrop-filter: blur(6px) saturate(1.5); animation: fly 1.4s .15s cubic-bezier(.16,1,.3,1) backwards">
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div class="pop">
+        <div class="sky" style="position: absolute; left: 18px; top: 18px; width: {{ cam.w }}; height: {{ cam.h }}; z-index: {{ cam.z }}; box-sizing: border-box; border-radius: 26px; overflow: hidden; border: 1px solid #FFFFFF; box-shadow: 0 30px 60px -34px rgba(17,45,78,.7); transition: width .8s cubic-bezier(.65,0,.35,1), height .8s cubic-bezier(.65,0,.35,1)">
+          <sc-if value="{{ videoOn }}" hint-placeholder-val="{{ true }}"><video ref="{{ video }}" src="/_blob/fe0ca5c2835c1439ad41b815b6c2fadf" poster="/_blob/36f53d2dff43196eab332b4577258647" autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" aria-hidden="true" tabIndex="-1" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; object-fit: cover; transform: {{ vScale }}; transform-origin: {{ vOrigin }}; transition: transform .9s cubic-bezier(.16,1,.3,1)"></video></sc-if>
+          <span aria-hidden="true" class="scan"></span>
+          <button onClick="{{ cam.toggle }}" aria-label="{{ cam.label }}" aria-pressed="{{ cam.big }}" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; border: 0; background: transparent; cursor: {{ cam.cursor }}"></button>
+          <span aria-hidden="true" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; background: #112D4E; clip-path: inset(0 0 100% 0); animation: {{ wipe }} .75s cubic-bezier(.65,0,.35,1); pointer-events: none"></span>
+          <span aria-hidden="true" class="pill" style="position: absolute; right: 104px; top: 12px; width: 32px; height: 32px; padding: 0; border-radius: 16px; background: rgba(255,255,255,.86); pointer-events: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"></path></svg></span>
+          <span class="pill" style="position: absolute; left: 12px; top: 12px; height: 32px; gap: 9px; border-radius: 16px; background: rgba(255,255,255,.86); font-size: 12.5px"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 5px; background: {{ tile.dot }}; animation: dot 1.8s infinite"></span>{{ tile.chip }}</span>
+          <span class="pill" style="position: absolute; right: 12px; top: 12px; height: 32px; border-radius: 16px; background: rgba(255,255,255,.86); font-size: 12.5px">{{ clock }}</span>
+          <div style="position: absolute; left: 10px; right: 10px; bottom: 10px; height: 94px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; gap: 13px; border-radius: 20px; background: rgba(255,255,255,.64); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid #FFFFFF">
+            <sc-if value="{{ tile.hasDoc }}" hint-placeholder-val="{{ true }}"><img src="{{ tile.img }}" alt="" style="width: 60px; height: 60px; flex-shrink: 0; border-radius: 18px; object-fit: cover; background: #DBE2EF"></sc-if>
+            <sc-if value="{{ tile.noDoc }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 60px; height: 60px; flex-shrink: 0; border-radius: 18px; background: #112D4E; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ tile.icon }}"></path></svg></span></sc-if>
+            <div class="col" style="flex: 1; min-width: 0; gap: 2px"><span style="font-size: 16px; line-height: 22px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: {{ roll }} .6s .26s cubic-bezier(.16,1,.3,1) backwards">{{ tile.title }}</span><span class="muted" style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: {{ roll }} .6s .34s cubic-bezier(.16,1,.3,1) backwards">{{ tile.sub }}</span><span aria-hidden="true" style="display: block; height: 5px; margin-top: 6px; border-radius: 3px; background: rgba(17,45,78,.13); overflow: hidden; opacity: {{ tile.barO }}"><span style="display: block; height: 5px; border-radius: 3px; width: {{ tile.barW }}; background: #3F72AF; transition: width 1s linear; transform-origin: 0 50%; animation: growx 1.2s .6s cubic-bezier(.16,1,.3,1) backwards"></span></span></div>
+          </div>
+        </div>
+
+        <section aria-label="{{ panel.title }}" class="card col" style="left: 476px; top: 18px; animation-delay: 0.28s; width: 408px; height: 300px; gap: 9px">
+          <div class="line" style="justify-content: space-between"><h2 class="h" style="animation: {{ roll }} .6s .3s cubic-bezier(.16,1,.3,1) backwards">{{ panel.title }}</h2><span class="muted">{{ panel.note }}</span></div>
+          <sc-if value="{{ pIn }}" hint-placeholder-val="{{ true }}">
+            <div class="col" style="flex: 1; gap: 9px">
+              <div class="col"><span style="font-size: 23px; line-height: 30px; font-weight: 800">{{ cur.patient }}</span><span class="muted">{{ cur.line }}</span></div>
+              <div style="padding: 8px 12px; border-radius: 14px; background: {{ cur.alertBg }}; color: {{ cur.alertFg }}; font-size: 12.5px; font-weight: 700">{{ cur.alert }}</div>
+              <div class="col" style="gap: 5px">
+                <div class="line" style="justify-content: space-between"><span class="muted">Үнэ</span><span style="font-size: 15px; font-weight: 800">{{ cur.price }}</span></div>
+                <div class="line" style="justify-content: space-between"><span class="muted">Агуулахаас хасагдана</span><span style="font-size: 12.5px; font-weight: 700; text-align: right">{{ cur.materials }}</span></div>
+              </div>
+              <div class="line" style="margin-top: auto"><button class="btn press" onClick="{{ cur.finish }}" style="flex: 1">{{ cur.finishLabel }}</button><button class="btn2 press" onClick="{{ cur.openCard }}">Өвчтөний карт</button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ pIdle }}" hint-placeholder-val="{{ false }}">
+            <div class="col" style="flex: 1; gap: 8px">
+              <span class="muted">{{ idle.sub }}</span>
+              <sc-for list="{{ idle.next }}" as="n" hint-placeholder-count="3">
+                <button class="row line" onClick="{{ n.open }}" style="height: 44px; flex-shrink: 0; padding: 0 12px; border-radius: 14px; text-align: left"><span style="width: 44px; font-size: 13px; font-weight: 800">{{ n.time }}</span><span style="flex: 1; font-size: 13.5px; font-weight: 700">{{ n.name }}</span><span class="muted">{{ n.what }}</span></button>
+              </sc-for>
+              <div class="line" style="margin-top: auto">
+                <sc-if value="{{ idle.canClean }}" hint-placeholder-val="{{ true }}"><button class="btn press" onClick="{{ idle.clean }}" style="flex: 1">{{ idle.cleanLabel }}</button></sc-if>
+                <sc-if value="{{ idle.canEnter }}" hint-placeholder-val="{{ false }}"><button class="btn press" onClick="{{ idle.enter }}" style="flex: 1">{{ idle.enterLabel }}</button></sc-if>
+                <button class="btn2 press" onClick="{{ idle.book }}">Цаг захиалах</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ pList }}" hint-placeholder-val="{{ false }}">
+            <div class="col scroll" style="flex: 1; min-height: 0; gap: 6px">
+              <sc-for list="{{ queue }}" as="q" hint-placeholder-count="3">
+                <div class="line" style="min-height: 52px; flex-shrink: 0; padding: 0 8px 0 12px; border-radius: 16px; background: rgba(255,255,255,.42)"><span style="width: 42px; font-size: 13px; font-weight: 800">{{ q.time }}</span><button onClick="{{ q.open }}" class="col" style="flex: 1; border: 0; background: transparent; text-align: left"><span style="font-size: 13.5px; font-weight: 800">{{ q.name }}</span><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ q.what }}</span></button><button class="btn2 sm press" onClick="{{ q.act }}">{{ q.actLabel }}</button></div>
+              </sc-for>
+              <sc-if value="{{ queueEmpty }}" hint-placeholder-val="{{ false }}"><span class="muted">Одоогоор хүлээж буй хүн алга.</span></sc-if>
+            </div>
+          </sc-if>
+        </section>
+
+        <sc-if value="{{ isReception }}" hint-placeholder-val="{{ true }}">
+          <section aria-label="Залгах сануулга" class="card col" style="left: 896px; top: 18px; animation-delay: 0.41s; width: 336px; height: 300px; gap: 9px; background: linear-gradient(140deg, rgba(255,255,255,.72) 0%, rgba(227,236,248,.52) 42%, rgba(143,176,222,.52) 100%)">
+            <div class="line" style="justify-content: space-between">
+              <h2 class="h line" style="gap: 8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 16v-5a5 5 0 0110 0v5l1.500 2h-13zM10 20.500h4"></path></svg>Залгах сануулга</h2>
+              <button onClick="{{ remToggle }}" role="switch" aria-checked="{{ remOn }}" aria-label="Залгах сануулга" style="position: relative; width: 56px; height: 32px; border-radius: 16px; border: 0; background: {{ remTrack }}; transition: background .3s"><span style="position: absolute; top: 3px; left: {{ remKnob }}; width: 26px; height: 26px; border-radius: 13px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(17,45,78,.3); transition: left .4s cubic-bezier(.34,1.56,.64,1)"></span></button>
+            </div>
+            <sc-if value="{{ hasTarget }}" hint-placeholder-val="{{ true }}">
+              <div class="col" style="flex: 1; gap: 8px">
+                <span style="font-size: 13px; font-weight: 800; color: #8A4B00">{{ target.when }}</span>
+                <div class="col"><span style="font-size: 22px; line-height: 28px; font-weight: 800">{{ target.name }}</span><span class="muted">{{ target.sub }}</span><span style="font-size: 17px; line-height: 24px; font-weight: 800">{{ target.phone }}</span></div>
+                <div class="line" style="gap: 8px"><button class="btn press" onClick="{{ target.called }}" style="flex: 1; padding: 0 10px">Холбогдсон</button><button class="btn2 press" onClick="{{ target.arrived }}" style="padding: 0 12px">Ирсэн</button><button class="btn2 press" onClick="{{ target.snooze }}" style="padding: 0 12px">5 мин дараа</button></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noTarget }}" hint-placeholder-val="{{ false }}">
+              <div class="col" style="flex: 1; justify-content: center; gap: 4px"><span style="font-size: 17px; font-weight: 800">{{ calm.title }}</span><span class="muted">{{ calm.sub }}</span></div>
+            </sc-if>
+            <div class="line" style="gap: 6px"><span class="muted" style="margin-right: 4px">Өмнө нь</span>
+              <sc-for list="{{ leads }}" as="l" hint-placeholder-count="4"><button onClick="{{ l.pick }}" aria-pressed="{{ l.on }}" class="press" style="flex: 1; height: 34px; border-radius: 17px; border: 1px solid rgba(17,45,78,.16); background: {{ l.bg }}; color: {{ l.fg }}; font-size: 12px; font-weight: 800">{{ l.label }}</button></sc-for>
+            </div>
+          </section>
+        </sc-if>
+        <sc-if value="{{ isDoctorRole }}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Миний дараагийн өвчтөн" class="card col" style="left: 896px; top: 18px; animation-delay: 0.41s; width: 336px; height: 300px; gap: 10px; background: linear-gradient(140deg, rgba(255,255,255,.72) 0%, rgba(227,236,248,.52) 42%, rgba(143,176,222,.52) 100%)">
+            <h2 class="h">Миний дараагийн өвчтөн</h2>
+            <span style="font-size: 40px; line-height: 46px; font-weight: 800">{{ mine.time }}</span>
+            <div class="col"><span style="font-size: 21px; line-height: 28px; font-weight: 800">{{ mine.name }}</span><span class="muted">{{ mine.sub }}</span></div>
+            <span class="muted" style="color: #8A1F1F">{{ mine.alert }}</span>
+            <div class="line" style="margin-top: auto"><button class="btn press" onClick="{{ mine.act }}" style="flex: 1">{{ mine.actLabel }}</button><button class="btn2 press" onClick="{{ mine.openCard }}">Карт</button></div>
+          </section>
+        </sc-if>
+
+        <section aria-label="Өнөөдрийн цагууд" class="card col" style="left: 18px; top: 330px; animation-delay: 0.29s; width: 670px; height: 338px; gap: 8px; padding: 14px 12px 8px">
+          <div class="line" style="justify-content: space-between; padding: 0 6px"><h2 class="h" style="flex: 1">{{ listTitle }}</h2><sc-if value="{{ hourOn }}" hint-placeholder-val="{{ false }}"><button class="btn2 sm press" onClick="{{ clearHour }}">Бүгдийг харах</button></sc-if><button class="btn sm press" onClick="{{ newBooking }}">+ Цаг захиалах</button></div>
+          <div class="col scroll" style="flex: 1; min-height: 0; gap: 5px">
+            <sc-for list="{{ rows }}" as="a" hint-placeholder-count="5">
+              <div class="line" style="min-height: 50px; flex-shrink: 0; padding: 0 6px 0 12px; border-radius: 16px; background: rgba(255,255,255,{{ a.alpha }})">
+                <span style="width: 38px; font-size: 13px; font-weight: 800">{{ a.time }}</span>
+                <img src="{{ a.img }}" alt="" style="width: 34px; height: 34px; border-radius: 17px; object-fit: cover; background: #DBE2EF">
+                <button onClick="{{ a.open }}" class="col" style="flex: 1; min-width: 0; border: 0; background: transparent; text-align: left"><span style="font-size: 13.5px; font-weight: 800">{{ a.name }}</span><span class="muted" style="font-size: 11.5px; line-height: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ a.sub }}</span></button>
+                <span class="pill" style="width: 106px; background: {{ a.pillBg }}; color: {{ a.pillFg }}">{{ a.status }}</span>
+                <button class="btn2 sm press" onClick="{{ a.act }}" style="width: 120px; padding: 0 4px">{{ a.actLabel }}</button>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-label="Өнөөдрийн ачаалал" class="card col" style="left: 700px; top: 330px; animation-delay: 0.50s; width: 276px; height: 338px; gap: 4px">
+          <h2 class="h">Өнөөдрийн ачаалал</h2>
+          <span class="muted">{{ loadNote }}</span>
+          <div class="line" style="flex: 1; align-items: flex-end; gap: 4px; margin-top: 8px">
+            <sc-for list="{{ load }}" as="b" hint-placeholder-count="10">
+              <button onMouseEnter="{{ b.over }}" onClick="{{ b.pick }}" aria-label="{{ b.aria }}" class="col" style="flex: 1; height: 100%; justify-content: flex-end; align-items: center; gap: 5px; border: 0; background: transparent"><span style="font-size: 12px; font-weight: 800; opacity: {{ b.labelO }}">{{ b.n }}</span><span aria-hidden="true" style="width: 18px; height: {{ b.h }}; border-radius: 4px 4px 0 0; background: {{ b.color }}; transition: height .6s cubic-bezier(.16,1,.3,1); transform-origin: 50% 100%; animation: growy 1s {{ b.delay }} cubic-bezier(.16,1,.3,1) backwards"></span><span class="muted" style="font-size: 10.5px">{{ b.hour }}</span></button>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-label="Өрөөний төлөв" class="card col" style="left: 988px; top: 330px; animation-delay: 0.59s; width: 244px; height: 338px; gap: 7px; padding: 14px 12px">
+          <h2 class="h" style="padding: 0 6px">Өрөөний төлөв</h2>
+          <sc-for list="{{ roomList }}" as="m" hint-placeholder-count="4">
+            <button class="row col press" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="flex-shrink: 0; height: 52px; justify-content: center; padding: 0 12px; border-radius: 16px; text-align: left; box-shadow: {{ m.ring }}"><span class="line" style="justify-content: space-between"><span style="font-size: 13.5px; font-weight: 800">{{ m.name }}</span><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 5px; background: {{ m.dot }}"></span></span><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ m.status }}</span></button>
+          </sc-for>
+          <button class="btn press" onClick="{{ openQueue }}" style="margin-top: auto">{{ queueButton }}</button>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <button class="card col press" onClick="{{ k.open }}" style="left: {{ k.left }}; top: 18px; width: 294px; height: 108px; justify-content: center; text-align: left; background: {{ k.bg }}; color: {{ k.fg }}"><span style="font-size: 12.5px; font-weight: 700">{{ k.label }}</span><span style="font-size: 28px; line-height: 36px; font-weight: 800">{{ k.value }}</span><span style="font-size: 12px; font-weight: 600">{{ k.note }}</span></button>
+        </sc-for>
+        <section aria-label="Орлогын график" class="card col" style="left: 18px; top: 138px; animation-delay: 0.19s; width: 712px; height: 272px; gap: 4px">
+          <div class="line" style="justify-content: space-between"><h2 class="h">Орлого, сүүлийн 7 хоног (сая ₮)</h2><span class="muted">{{ revNote }}</span></div>
+          <div class="line" style="flex: 1; align-items: flex-end; gap: 14px; margin-top: 8px">
+            <sc-for list="{{ revBars }}" as="b" hint-placeholder-count="7">
+              <button onMouseEnter="{{ b.over }}" onClick="{{ b.over }}" aria-label="{{ b.aria }}" class="col" style="flex: 1; height: 100%; justify-content: flex-end; align-items: center; gap: 6px; border: 0; background: transparent"><span style="font-size: 13px; font-weight: 800; opacity: {{ b.labelO }}">{{ b.v }}</span><span aria-hidden="true" style="width: 42px; height: {{ b.h }}; border-radius: 4px 4px 0 0; background: {{ b.color }}; transition: height .6s cubic-bezier(.16,1,.3,1), background .3s; transform-origin: 50% 100%; animation: growy 1s {{ b.delay }} cubic-bezier(.16,1,.3,1) backwards"></span><span class="muted">{{ b.d }}</span></button>
+            </sc-for>
+          </div>
+        </section>
+        <section aria-label="Үйлчилгээгээр орлого" class="card col" style="left: 742px; top: 138px; animation-delay: 0.42s; width: 490px; height: 272px; gap: 9px">
+          <h2 class="h">Үйлчилгээгээр орлого</h2>
+          <sc-for list="{{ mix }}" as="x" hint-placeholder-count="6">
+            <div class="line"><span style="width: 128px; font-size: 12.5px; font-weight: 700; white-space: nowrap">{{ x.name }}</span><span aria-hidden="true" style="flex: 1; height: 12px"><span style="display: block; width: {{ x.w }}; height: 12px; border-radius: 0 4px 4px 0; background: #3F72AF; transition: width .6s cubic-bezier(.16,1,.3,1); transform-origin: 0 50%; animation: growx 1.1s .45s cubic-bezier(.16,1,.3,1) backwards"></span></span><span style="width: 76px; text-align: right; font-size: 12.5px; font-weight: 800">{{ x.v }}</span></div>
+          </sc-for>
+        </section>
+        <section aria-label="Эмч нар" class="card col" style="left: 18px; top: 422px; animation-delay: 0.34s; width: 712px; height: 246px; gap: 4px; padding: 12px 12px 8px">
+          <h2 class="h" style="padding: 0 6px">Эмч нар</h2>
+          <sc-for list="{{ staff }}" as="d" hint-placeholder-count="4">
+            <div class="line" style="height: 47px; flex-shrink: 0; padding: 0 6px; border-radius: 16px; background: rgba(255,255,255,.38)"><img src="{{ d.img }}" alt="" style="width: 36px; height: 36px; border-radius: 18px; object-fit: cover; background: #DBE2EF"><span class="col" style="flex: 1"><span style="font-size: 13.5px; font-weight: 800">{{ d.name }}</span><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ d.spec }}</span></span><span class="muted">{{ d.today }}</span><button class="btn2 sm press" onClick="{{ d.schedule }}">Хуваарь</button><button class="btn2 sm press" onClick="{{ d.edit }}">Профайл засах</button></div>
+          </sc-for>
+        </section>
+        <section aria-label="Бараа материал" class="card col" style="left: 742px; top: 422px; animation-delay: 0.56s; width: 490px; height: 246px; gap: 6px">
+          <div class="line" style="justify-content: space-between"><h2 class="h">Бараа материал</h2><span class="muted">{{ lowNote }}</span></div>
+          <sc-for list="{{ stock }}" as="m" hint-placeholder-count="5">
+            <div class="line" style="height: 31px; flex-shrink: 0"><span style="width: 132px; font-size: 12.5px; font-weight: 700; white-space: nowrap">{{ m.name }}</span><span aria-hidden="true" style="flex: 1; height: 10px; border-radius: 5px; background: rgba(17,45,78,.1); overflow: hidden"><span style="display: block; width: {{ m.w }}; height: 10px; border-radius: 5px; background: {{ m.color }}; transition: width .6s; transform-origin: 0 50%; animation: growx 1.1s .5s cubic-bezier(.16,1,.3,1) backwards"></span></span><span style="width: 90px; text-align: right; font-size: 12px; font-weight: 800; color: {{ m.fg }}">{{ m.qty }}</span><button class="btn2 sm press" onClick="{{ m.add }}" aria-label="{{ m.addLabel }}" style="width: 52px; height: 30px; padding: 0">+10</button></div>
+          </sc-for>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isCalendar }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <section aria-label="Календарь" class="card" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 880px; height: 650px; padding: 0">
+          <sc-for list="{{ cols }}" as="c" hint-placeholder-count="4">
+            <div class="line" style="position: absolute; left: {{ c.left }}; top: 8px; width: 204px; height: 36px; justify-content: center; gap: 8px"><img src="{{ c.img }}" alt="" style="width: 30px; height: 30px; border-radius: 15px; object-fit: cover; background: #DBE2EF"><span style="font-size: 12.5px; font-weight: 800">{{ c.name }}</span></div>
+          </sc-for>
+          <sc-for list="{{ hours }}" as="h" hint-placeholder-count="11">
+            <span class="muted" style="position: absolute; left: 10px; top: {{ h.top }}; font-size: 11px">{{ h.label }}</span>
+          </sc-for>
+          <sc-if value="{{ showNow }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; left: 48px; right: 8px; top: {{ nowTop }}; height: 2px; background: #C77D0A; pointer-events: none"></span></sc-if>
+          <sc-for list="{{ slots }}" as="s" hint-placeholder-count="80">
+            <button class="slot" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" style="left: {{ s.left }}; top: {{ s.top }}; width: 204px; height: 29px"></button>
+          </sc-for>
+          <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="6">
+            <button onClick="{{ b.pick }}" class="press" aria-label="{{ b.aria }}" style="position: absolute; left: {{ b.left }}; top: {{ b.top }}; width: 198px; height: {{ b.h }}; box-sizing: border-box; padding: 3px 10px; border-radius: 11px; border: 1px solid rgba(255,255,255,.9); background: {{ b.bg }}; color: {{ b.fg }}; box-shadow: {{ b.ring }}; opacity: {{ b.o }}; display: flex; flex-direction: column; justify-content: center; text-align: left; overflow: hidden"><span style="font-size: 12px; line-height: 15px; font-weight: 800; white-space: nowrap">{{ b.title }}</span><sc-if value="{{ b.tall }}" hint-placeholder-val="{{ true }}"><span style="font-size: 11px; line-height: 14px; font-weight: 600; white-space: nowrap">{{ b.sub }}</span></sc-if></button>
+          </sc-for>
+        </section>
+        <section aria-label="Сонгосон захиалга" class="card col" style="left: 910px; top: 18px; animation-delay: 0.41s; width: 322px; height: 650px; gap: 12px">
+          <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+            <div class="col" style="flex: 1; gap: 12px">
+              <div class="line" style="justify-content: space-between"><h2 class="h">Захиалгын мэдээлэл</h2><button class="btn2 sm press" onClick="{{ closeSel }}">Хаах</button></div>
+              <div class="line"><img src="{{ sel.img }}" alt="" style="width: 56px; height: 56px; border-radius: 18px; object-fit: cover; background: #DBE2EF"><span class="col"><span style="font-size: 19px; font-weight: 800">{{ sel.name }}</span><span class="muted">{{ sel.phone }}</span></span></div>
+              <span class="pill" style="align-self: flex-start; background: {{ sel.pillBg }}; color: {{ sel.pillFg }}">{{ sel.status }}</span>
+              <sc-for list="{{ sel.facts }}" as="f" hint-placeholder-count="5"><div class="line" style="justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(17,45,78,.1)"><span class="muted">{{ f.k }}</span><span style="font-size: 13.5px; font-weight: 800; text-align: right">{{ f.v }}</span></div></sc-for>
+              <div class="col" style="margin-top: auto; gap: 8px">
+                <sc-if value="{{ sel.canAct }}" hint-placeholder-val="{{ true }}"><button class="btn press" onClick="{{ sel.act }}">{{ sel.actLabel }}</button></sc-if>
+                <sc-if value="{{ sel.canChange }}" hint-placeholder-val="{{ true }}"><div class="line" style="gap: 8px"><button class="btn2 press" onClick="{{ sel.move }}" style="flex: 1">Цаг солих</button><button class="btn2 press" onClick="{{ sel.cancel }}" style="flex: 1; color: #8A1F1F">Цуцлах</button></div></sc-if>
+                <button class="btn2 press" onClick="{{ sel.openCard }}">Өвчтөний карт</button>
+              </div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noSel }}" hint-placeholder-val="{{ true }}">
+            <div class="col" style="flex: 1; gap: 12px">
+              <h2 class="h">{{ dayTitle }}</h2>
+              <sc-for list="{{ dayStats }}" as="s" hint-placeholder-count="5"><div class="line" style="justify-content: space-between; height: 44px; padding: 0 12px; border-radius: 14px; background: rgba(255,255,255,.42)"><span class="pill" style="background: {{ s.bg }}; color: {{ s.fg }}">{{ s.label }}</span><span style="font-size: 18px; font-weight: 800">{{ s.n }}</span></div></sc-for>
+              <span class="muted">Захиалга дээр дарвал дэлгэрэнгүй нь энд гарна. Хоосон нүд дээр дарвал тэр эмч, цагт шинэ захиалга эхэлнэ.</span>
+              <button class="btn press" onClick="{{ newBooking }}" style="margin-top: auto">+ Шинэ захиалга</button>
+            </div>
+          </sc-if>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isWizard }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <section aria-label="Шинэ захиалга" class="card col" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 800px; height: 650px; gap: 14px; padding: 20px 24px">
+          <div class="line" style="justify-content: space-between"><button class="btn2 sm press" onClick="{{ wiz.back }}">{{ wiz.backLabel }}</button><span class="muted">{{ wiz.counter }}</span></div>
+          <span aria-hidden="true" style="display: block; height: 5px; border-radius: 3px; background: rgba(17,45,78,.12)"><span style="display: block; height: 5px; border-radius: 3px; width: {{ wiz.progress }}; background: #112D4E; transition: width .4s cubic-bezier(.32,.72,0,1)"></span></span>
+          <h1 style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 800">{{ wiz.question }}</h1>
+
+          <sc-if value="{{ wPatient }}" hint-placeholder-val="{{ true }}">
+            <div class="line pop" style="flex: 1; min-height: 0; align-items: stretch; gap: 18px">
+              <div class="col" style="flex: 1; min-width: 0; gap: 8px"><input class="field" value="{{ wq }}" onChange="{{ setWq }}" placeholder="Нэр эсвэл утсаар хайх" aria-label="Өвчтөн хайх">
+                <div class="col scroll" style="flex: 1; min-height: 0; gap: 6px"><sc-for list="{{ wizPatients }}" as="p" hint-placeholder-count="5"><button class="row line press" onClick="{{ p.pick }}" style="height: 52px; flex-shrink: 0; padding: 0 14px; border-radius: 16px; text-align: left; justify-content: space-between"><span style="font-size: 14px; font-weight: 800">{{ p.name }}</span><span class="muted">{{ p.phone }}</span></button></sc-for></div>
+              </div>
+              <div class="col" style="width: 300px; gap: 10px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,.42)"><span style="font-size: 15px; font-weight: 800">Шинэ өвчтөн</span><input class="field" value="{{ newName }}" onChange="{{ setNewName }}" placeholder="Нэр" aria-label="Шинэ өвчтөний нэр"><input class="field" value="{{ newPhone }}" onChange="{{ setNewPhone }}" placeholder="Утас, 8 орон" inputMode="numeric" aria-label="Шинэ өвчтөний утас"><span style="min-height: 18px; font-size: 12.5px; font-weight: 700; color: #8A1F1F">{{ err }}</span><button class="btn press" onClick="{{ addPatient }}">Бүртгээд үргэлжлүүлэх</button></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ wGrid }}" hint-placeholder-val="{{ false }}">
+            <div class="pop scroll" style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; align-content: start">
+              <sc-for list="{{ options }}" as="o" hint-placeholder-count="4"><button class="row line press" onClick="{{ o.pick }}" disabled="{{ o.disabled }}" style="min-height: 76px; padding: 10px 16px; border-radius: 20px; text-align: left; opacity: {{ o.o }}"><sc-if value="{{ o.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ o.img }}" alt="" style="width: 54px; height: 54px; border-radius: 18px; object-fit: cover; background: #DBE2EF"></sc-if><span class="col"><span style="font-size: 15.5px; font-weight: 800">{{ o.name }}</span><span class="muted">{{ o.sub }}</span></span></button></sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ wTime }}" hint-placeholder-val="{{ false }}">
+            <div class="col pop" style="gap: 12px">
+              <span class="muted">Бүдгэрсэн цаг нь завгүй эсвэл өнгөрсөн тул сонгогдохгүй (давхар захиалгаас хамгаална).</span>
+              <div style="display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 9px"><sc-for list="{{ times }}" as="t" hint-placeholder-count="20"><button class="press col" onClick="{{ t.pick }}" disabled="{{ t.disabled }}" style="height: 58px; align-items: center; justify-content: center; border-radius: 18px; border: 1px solid rgba(17,45,78,.14); background: {{ t.bg }}; color: {{ t.fg }}"><span style="font-size: 15px; font-weight: 800">{{ t.label }}</span><span style="font-size: 10.5px; font-weight: 700">{{ t.why }}</span></button></sc-for></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ wConfirm }}" hint-placeholder-val="{{ false }}">
+            <div class="col pop" style="flex: 1; gap: 14px"><span class="muted">Баруун талын мэдээллийг шалгана уу. Мөр дээр дарж буцаж засна.</span><span style="min-height: 18px; font-size: 13px; font-weight: 700; color: #8A1F1F">{{ err }}</span><button class="btn press" onClick="{{ createBooking }}" style="margin-top: auto; height: 56px; border-radius: 28px; font-size: 16px">{{ wiz.createLabel }}</button></div>
+          </sc-if>
+        </section>
+        <section aria-label="Захиалгын хураангуй" class="card col" style="left: 830px; top: 18px; animation-delay: 0.39s; width: 402px; height: 650px; gap: 8px">
+          <h2 class="h">Захиалгын хураангуй</h2>
+          <sc-for list="{{ summary }}" as="s" hint-placeholder-count="5"><button class="row line press" onClick="{{ s.go }}" disabled="{{ s.locked }}" style="height: 54px; flex-shrink: 0; padding: 0 14px; border-radius: 16px; justify-content: space-between; text-align: left"><span class="muted">{{ s.k }}</span><span style="font-size: 14px; font-weight: 800; text-align: right">{{ s.v }}</span></button></sc-for>
+          <button class="btn2 press" onClick="{{ wiz.quit }}" style="margin-top: auto">Болих</button>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPlans }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <section aria-label="Эмчилгээний төлөвлөгөө" class="card col" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 440px; height: 650px; gap: 8px; padding: 16px 12px">
+          <h2 class="h" style="padding: 0 6px">Явагдаж буй эмчилгээ</h2>
+          <sc-for list="{{ plans }}" as="p" hint-placeholder-count="4"><button class="row col press" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="flex-shrink: 0; padding: 12px 14px; gap: 5px; border-radius: 18px; text-align: left; box-shadow: {{ p.ring }}"><span class="line" style="justify-content: space-between"><span style="font-size: 14.5px; font-weight: 800">{{ p.name }}</span><span class="muted">{{ p.count }}</span></span><span class="muted">{{ p.sub }}</span><span aria-hidden="true" style="display: block; height: 6px; border-radius: 3px; background: rgba(17,45,78,.12)"><span style="display: block; height: 6px; border-radius: 3px; width: {{ p.w }}; background: #3F72AF; transition: width .5s"></span></span></button></sc-for>
+        </section>
+        <section aria-label="Эмчилгээний дэлгэрэнгүй" class="card col" style="left: 470px; top: 18px; animation-delay: 0.28s; width: 762px; height: 650px; gap: 12px">
+          <div class="line" style="justify-content: space-between"><div class="col"><span style="font-size: 20px; font-weight: 800">{{ plan.name }}</span><span class="muted">{{ plan.sub }}</span></div><div class="line" style="gap: 8px"><button class="btn2 press" onClick="{{ plan.openCard }}">Өвчтөний карт</button><button class="btn press" onClick="{{ plan.book }}">Дараагийн ирэлт захиалах</button></div></div>
+          <div class="col" style="gap: 6px"><sc-for list="{{ plan.steps }}" as="s" hint-placeholder-count="3"><button class="row line press" onClick="{{ s.toggle }}" aria-pressed="{{ s.done }}" style="height: 46px; flex-shrink: 0; padding: 0 14px; border-radius: 15px; text-align: left"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; box-sizing: border-box; border: 2px solid #112D4E; background: {{ s.fill }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800">{{ s.mark }}</span><span style="flex: 1; font-size: 13.5px; font-weight: 700">{{ s.name }}</span><span class="muted">{{ s.date }}</span></button></sc-for></div>
+          <div class="line" style="justify-content: space-between; margin-top: auto"><h2 class="h">Шүдний зураглал</h2><span class="muted">{{ toothNote }}</span></div>
+          <div class="col" style="gap: 6px">
+            <div class="line" style="gap: 4px; justify-content: center"><sc-for list="{{ upper }}" as="t" hint-placeholder-count="16"><button onClick="{{ t.pick }}" aria-label="{{ t.aria }}" class="press" style="width: 41px; height: 50px; border-radius: 12px 12px 18px 18px; border: 1.5px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 12px; font-weight: 800; text-decoration: {{ t.deco }}">{{ t.n }}</button></sc-for></div>
+            <div class="line" style="gap: 4px; justify-content: center"><sc-for list="{{ lower }}" as="t" hint-placeholder-count="16"><button onClick="{{ t.pick }}" aria-label="{{ t.aria }}" class="press" style="width: 41px; height: 50px; border-radius: 18px 18px 12px 12px; border: 1.5px solid {{ t.line }}; background: {{ t.bg }}; color: {{ t.fg }}; font-size: 12px; font-weight: 800; text-decoration: {{ t.deco }}">{{ t.n }}</button></sc-for></div>
+          </div>
+          <div class="line" style="justify-content: center; gap: 18px"><sc-for list="{{ legend }}" as="l" hint-placeholder-count="4"><span class="line muted" style="gap: 7px"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 5px; border: 1.5px solid {{ l.line }}; background: {{ l.bg }}"></span>{{ l.label }}</span></sc-for></div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDoneList }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Дууссан үзлэг" class="card col pop" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 1214px; height: 650px; gap: 8px">
+        <h2 class="h">Дууссан үзлэг, эмчилгээ</h2>
+        <div class="col scroll" style="flex: 1; min-height: 0; gap: 6px"><sc-for list="{{ doneRows }}" as="d" hint-placeholder-count="6"><div class="line" style="min-height: 56px; flex-shrink: 0; padding: 0 10px 0 16px; border-radius: 18px; background: rgba(255,255,255,.42); gap: 14px"><span style="width: 100px; font-size: 13px; font-weight: 800">{{ d.date }}</span><img src="{{ d.img }}" alt="" style="width: 36px; height: 36px; border-radius: 18px; object-fit: cover; background: #DBE2EF"><button onClick="{{ d.openCard }}" class="col" style="width: 260px; border: 0; background: transparent; text-align: left"><span style="font-size: 14px; font-weight: 800">{{ d.name }}</span><span class="muted">{{ d.doctor }}</span></button><span style="flex: 1; font-size: 13.5px; font-weight: 700">{{ d.what }}</span><span class="pill" style="background: {{ d.pillBg }}; color: {{ d.pillFg }}">{{ d.state }}</span><span style="width: 130px; display: flex"><sc-if value="{{ d.hasInv }}" hint-placeholder-val="{{ true }}"><button class="btn2 sm press" onClick="{{ d.openPay }}" style="width: 130px">Нэхэмжлэл</button></sc-if></span></div></sc-for></div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isServices }}" hint-placeholder-val="{{ false }}">
+      <section aria-label="Үйлчилгээ, үнэ" class="card col pop" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 1214px; height: 650px; gap: 8px">
+        <div class="line" style="justify-content: space-between"><h2 class="h">Үйлчилгээ, үнэ</h2><span class="muted">{{ priceNote }}</span></div>
+        <sc-for list="{{ priceRows }}" as="s" hint-placeholder-count="7"><div class="line" style="height: 68px; flex-shrink: 0; padding: 0 12px 0 18px; border-radius: 18px; background: rgba(255,255,255,.42); gap: 16px"><span class="col" style="width: 300px"><span style="font-size: 15px; font-weight: 800">{{ s.name }}</span><span class="muted">{{ s.mins }}</span></span><span class="muted" style="flex: 1">{{ s.materials }}</span><span style="width: 120px; text-align: right; font-size: 17px; font-weight: 800">{{ s.price }}</span><button class="btn2 press" onClick="{{ s.down }}" aria-label="{{ s.downLabel }}" style="width: 44px; padding: 0">−</button><button class="btn2 press" onClick="{{ s.up }}" aria-label="{{ s.upLabel }}" style="width: 44px; padding: 0">+</button><button class="btn sm press" onClick="{{ s.book }}">Захиалах</button></div></sc-for>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{ isPatients }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <section aria-label="Өвчтөний жагсаалт" class="card col" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 420px; height: 650px; gap: 8px; padding: 16px 12px">
+          <input class="field" value="{{ search }}" onChange="{{ setSearch }}" placeholder="Нэр эсвэл утсаар хайх" aria-label="Өвчтөн хайх">
+          <div class="col scroll" style="flex: 1; min-height: 0; gap: 6px"><sc-for list="{{ patientRows }}" as="p" hint-placeholder-count="7"><button class="row line press" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="height: 58px; flex-shrink: 0; padding: 0 12px; border-radius: 18px; text-align: left; box-shadow: {{ p.ring }}"><span aria-hidden="true" style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 19px; background: #DBE2EF; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">{{ p.initial }}</span><span class="col" style="flex: 1"><span style="font-size: 14px; font-weight: 800">{{ p.name }}</span><span class="muted">{{ p.phone }}</span></span><span style="font-size: 12.5px; font-weight: 800; color: #8A4B00">{{ p.due }}</span></button></sc-for><sc-if value="{{ noPatients }}" hint-placeholder-val="{{ false }}"><span class="muted" style="padding: 8px">Тохирох өвчтөн олдсонгүй.</span></sc-if></div>
+        </section>
+        <section aria-label="Өвчтөний карт" class="card col" style="left: 450px; top: 18px; animation-delay: 0.27s; width: 782px; height: 650px; gap: 12px">
+          <div class="line" style="justify-content: space-between"><div class="line" style="gap: 14px"><span aria-hidden="true" style="width: 62px; height: 62px; border-radius: 22px; background: #112D4E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800">{{ pc.initial }}</span><div class="col"><span style="font-size: 23px; font-weight: 800">{{ pc.name }}</span><span class="muted">{{ pc.phone }}</span></div></div><div class="line" style="gap: 8px"><button class="btn2 press" onClick="{{ pc.pay }}">{{ pc.payLabel }}</button><button class="btn press" onClick="{{ pc.book }}">Цаг захиалах</button></div></div>
+          <div class="line" style="gap: 8px"><label class="line" style="flex: 1; gap: 8px"><span class="muted" style="white-space: nowrap">Харшил, анхаарах зүйл</span><input class="field" value="{{ pc.allergy }}" onChange="{{ pc.setAllergy }}" placeholder="Байхгүй" style="flex: 1"></label><button class="btn2 press" onClick="{{ pc.saveAllergy }}">Хадгалах</button></div>
+          <sc-if value="{{ pc.linkPending }}" hint-placeholder-val="{{ false }}"><div class="line" style="padding: 12px 14px; border-radius: 18px; background: #FCE7C2; color: #5C3A00; justify-content: space-between"><span style="font-size: 13px; font-weight: 700">Google бүртгэл холбох хүсэлт: bolormaa@demo.example. Утсаар нь баталгаажуулна уу.</span><span class="line" style="gap: 8px"><button class="btn sm press" onClick="{{ pc.linkYes }}">Холбох</button><button class="btn2 sm press" onClick="{{ pc.linkNo }}">Татгалзах</button></span></div></sc-if>
+          <div class="muted">{{ pc.linkState }}</div>
+          <div class="line" style="justify-content: space-between; flex-shrink: 0">
+            <div class="line" style="gap: 4px; padding: 4px; border-radius: 22px; background: rgba(255,255,255,.55)"><sc-for list="{{ patViews }}" as="v" hint-placeholder-count="2"><button class="press" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: {{ v.bg }}; color: {{ v.fg }}; font-size: 12.5px; font-weight: 800; transition: background .35s, color .35s">{{ v.label }}</button></sc-for></div>
+            <sc-if value="{{ isFiles }}" hint-placeholder-val="{{ false }}"><label class="btn sm press" style="cursor: pointer">Файл нэмэх<input type="file" accept="image/jpeg,image/png,application/pdf" onChange="{{ addFile }}" aria-label="Рентген эсвэл баримт сонгох" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label></sc-if>
+          </div>
+          <sc-if value="{{ isHist }}" hint-placeholder-val="{{ true }}">
+          <div class="col scroll" style="flex: 1; min-height: 0; gap: 6px"><sc-for list="{{ history }}" as="v" hint-placeholder-count="4"><button class="row line press" onClick="{{ v.open }}" style="min-height: 52px; flex-shrink: 0; padding: 0 14px; border-radius: 16px; text-align: left; gap: 14px"><span style="width: 104px; font-size: 12.5px; font-weight: 800">{{ v.date }}</span><span class="col" style="flex: 1"><span style="font-size: 13.5px; font-weight: 800">{{ v.what }}</span><span class="muted">{{ v.doctor }}</span></span><span class="pill" style="background: {{ v.pillBg }}; color: {{ v.pillFg }}">{{ v.status }}</span></button></sc-for><sc-if value="{{ noHistory }}" hint-placeholder-val="{{ false }}"><span class="muted">Түүх алга. «Цаг захиалах» товчоор эхний үзлэгийг бүртгэнэ.</span></sc-if></div>
+          </sc-if>
+          <sc-if value="{{ isFiles }}" hint-placeholder-val="{{ false }}">
+          <div class="line pop" style="flex: 1; min-height: 0; align-items: stretch; gap: 12px">
+            <div class="col scroll" style="width: 390px; flex-shrink: 0; gap: 6px">
+              <sc-for list="{{ files }}" as="f" hint-placeholder-count="3">
+                <div class="line" style="min-height: 58px; flex-shrink: 0; padding: 0 10px 0 6px; border-radius: 18px; background: rgba(255,255,255,.46); box-shadow: {{ f.ring }}">
+                  <button class="line" onClick="{{ f.pick }}" aria-pressed="{{ f.on }}" style="flex: 1; min-width: 0; height: 54px; border: 0; background: transparent; text-align: left; gap: 10px">
+                    <sc-if value="{{ f.isImage }}" hint-placeholder-val="{{ true }}"><img src="{{ f.src }}" alt="" style="width: 58px; height: 42px; flex-shrink: 0; border-radius: 12px; object-fit: cover; background: #101C2E"></sc-if>
+                    <sc-if value="{{ f.isDoc }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 58px; height: 42px; flex-shrink: 0; border-radius: 12px; background: #112D4E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800">PDF</span></sc-if>
+                    <span class="col" style="min-width: 0"><span style="font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.name }}</span><span class="muted" style="font-size: 11.5px">{{ f.sub }}</span></span>
+                  </button>
+                  <button onClick="{{ f.share }}" role="switch" aria-checked="{{ f.shared }}" aria-label="{{ f.shareAria }}" disabled="{{ f.locked }}" style="position: relative; width: 52px; height: 30px; flex-shrink: 0; border: 0; border-radius: 15px; background: {{ f.track }}; transition: background .35s"><span style="position: absolute; top: 3px; left: {{ f.knob }}; width: 24px; height: 24px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(17,45,78,.3); transition: left .45s cubic-bezier(.34,1.56,.64,1)"></span></button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ noFiles }}" hint-placeholder-val="{{ false }}"><span class="muted" style="padding: 8px">Файл алга. «Файл нэмэх» товчоор рентген эсвэл баримт оруулна.</span></sc-if>
+              <span class="muted" style="margin-top: auto; padding: 4px 8px">{{ shareNote }}</span>
+            </div>
+            <div class="col" style="flex: 1; min-width: 0; gap: 6px; padding: 8px; border-radius: 20px; background: rgba(255,255,255,.46)">
+              <sc-if value="{{ view.isImage }}" hint-placeholder-val="{{ true }}"><div style="flex: 1; min-height: 0; border-radius: 14px; overflow: hidden; background: #060D19"><img src="{{ view.src }}" alt="{{ view.name }}" style="width: 100%; height: 100%; object-fit: contain; animation: {{ view.anim }} .7s cubic-bezier(.65,0,.35,1)"></div></sc-if>
+              <sc-if value="{{ view.isDoc }}" hint-placeholder-val="{{ false }}"><div class="col scroll" style="flex: 1; min-height: 0; gap: 6px; padding: 14px; border-radius: 14px; background: #FFFFFF"><sc-for list="{{ view.lines }}" as="l" hint-placeholder-count="3"><span style="font-size: 13px; line-height: 20px; font-weight: 600">{{ l.t }}</span></sc-for></div></sc-if>
+              <sc-if value="{{ view.none }}" hint-placeholder-val="{{ false }}"><span class="muted" style="margin: auto">Харах файл алга</span></sc-if>
+              <div class="col" style="flex-shrink: 0; padding: 0 6px"><span style="font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ view.name }}</span><span class="muted" style="font-size: 11.5px">{{ view.status }}</span></div>
+            </div>
+          </div>
+          </sc-if>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <div class="card col" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 260px; height: 118px; justify-content: center; background: #112D4E; color: #FFFFFF"><span style="font-size: 12.5px; font-weight: 700">Өнөөдрийн орлого</span><span style="font-size: 27px; line-height: 36px; font-weight: 800">{{ todayRevenue }}</span><span style="font-size: 12px; font-weight: 600">{{ todayDelta }}</span></div>
+        <div class="card col" style="left: 290px; top: 18px; animation-delay: 0.22s; width: 260px; height: 118px; justify-content: center"><span style="font-size: 12.5px; font-weight: 700">Төлөгдөөгүй</span><span style="font-size: 27px; line-height: 36px; font-weight: 800">{{ unpaidTotal }}</span><span class="muted">{{ unpaidCount }}</span></div>
+        <section aria-label="Төлбөрийн хэлбэр" class="card col" style="left: 562px; top: 18px; animation-delay: 0.30s; width: 670px; height: 118px; justify-content: center; gap: 7px; padding: 10px 18px">
+          <sc-for list="{{ methodBars }}" as="m" hint-placeholder-count="3"><div class="line"><span style="width: 56px; font-size: 12.5px; font-weight: 700">{{ m.name }}</span><span aria-hidden="true" style="flex: 1; height: 12px"><span style="display: block; width: {{ m.w }}; height: 12px; border-radius: 0 4px 4px 0; background: #3F72AF; transition: width .6s; transform-origin: 0 50%; animation: growx 1.1s .45s cubic-bezier(.16,1,.3,1) backwards"></span></span><span style="width: 100px; text-align: right; font-size: 12.5px; font-weight: 800">{{ m.v }}</span></div></sc-for>
+        </section>
+        <section aria-label="Нэхэмжлэлүүд" class="card col" style="left: 18px; top: 148px; animation-delay: 0.20s; width: 650px; height: 520px; gap: 8px; padding: 16px 12px">
+          <h2 class="h" style="padding: 0 6px">Нэхэмжлэл</h2>
+          <div class="col scroll" style="flex: 1; min-height: 0; gap: 6px"><sc-for list="{{ invRows }}" as="i" hint-placeholder-count="5"><button class="row line press" onClick="{{ i.pick }}" aria-pressed="{{ i.on }}" style="min-height: 60px; flex-shrink: 0; padding: 0 14px; border-radius: 18px; text-align: left; box-shadow: {{ i.ring }}; gap: 12px"><span class="col" style="flex: 1"><span style="font-size: 14px; font-weight: 800">{{ i.name }}</span><span class="muted">{{ i.sub }}</span></span><span style="font-size: 14.5px; font-weight: 800">{{ i.total }}</span><span class="pill" style="width: 118px; background: {{ i.pillBg }}; color: {{ i.pillFg }}">{{ i.state }}</span></button></sc-for><sc-if value="{{ noInvoices }}" hint-placeholder-val="{{ false }}"><span class="muted" style="padding: 8px">Энэ жагсаалт хоосон байна.</span></sc-if></div>
+        </section>
+        <section aria-label="Нэхэмжлэлийн дэлгэрэнгүй" class="card col" style="left: 680px; top: 148px; animation-delay: 0.41s; width: 552px; height: 520px; gap: 9px">
+          <div class="line" style="justify-content: space-between"><div class="col"><span style="font-size: 18px; font-weight: 800">{{ inv.name }}</span><span class="muted">{{ inv.sub }}</span></div><button class="btn2 sm press" onClick="{{ inv.openCard }}">Өвчтөний карт</button></div>
+          <div class="line" style="gap: 8px"><sc-for list="{{ inv.sums }}" as="s" hint-placeholder-count="3"><span class="col" style="flex: 1; padding: 8px 12px; border-radius: 14px; background: rgba(255,255,255,.5)"><span class="muted">{{ s.k }}</span><span style="font-size: 16px; font-weight: 800">{{ s.v }}</span></span></sc-for></div>
+          <div class="col scroll" style="flex: 1; min-height: 48px; gap: 4px"><sc-for list="{{ inv.moves }}" as="m" hint-placeholder-count="2"><div class="line" style="justify-content: space-between; flex-shrink: 0; padding: 6px 2px; border-bottom: 1px solid rgba(17,45,78,.1)"><span class="muted">{{ m.what }}</span><span style="font-size: 13px; font-weight: 800; color: {{ m.fg }}">{{ m.v }}</span></div></sc-for></div>
+          <sc-if value="{{ inv.canPay }}" hint-placeholder-val="{{ true }}"><div class="col" style="gap: 8px">
+            <div class="line" style="gap: 8px"><input class="field" value="{{ payAmt }}" onChange="{{ setPayAmt }}" inputMode="numeric" aria-label="Төлөх дүн" style="width: 170px"><sc-for list="{{ methods }}" as="m" hint-placeholder-count="3"><button class="press" onClick="{{ m.pick }}" aria-pressed="{{ m.on }}" style="flex: 1; height: 44px; border-radius: 22px; border: 1px solid rgba(17,45,78,.16); background: {{ m.bg }}; color: {{ m.fg }}; font-size: 13px; font-weight: 800">{{ m.label }}</button></sc-for></div>
+            <button class="btn press" onClick="{{ takePayment }}">Төлбөр авах</button>
+          </div></sc-if>
+          <sc-if value="{{ inv.canRefund }}" hint-placeholder-val="{{ false }}"><div class="line" style="gap: 8px"><input class="field" value="{{ refAmt }}" onChange="{{ setRefAmt }}" inputMode="numeric" placeholder="Буцаах дүн" aria-label="Буцаах дүн" style="width: 130px"><input class="field" value="{{ refReason }}" onChange="{{ setRefReason }}" placeholder="Шалтгаан" aria-label="Буцаалтын шалтгаан" style="flex: 1"><button class="btn2 press" onClick="{{ doRefund }}" style="color: #8A1F1F">Буцаалт</button></div></sc-if>
+          <span style="min-height: 18px; font-size: 12.5px; font-weight: 700; color: #8A1F1F">{{ err }}</span>
+          <span class="muted">{{ inv.note }}</span>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMe }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <section aria-label="Профайл зураг" class="card col" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 380px; height: 650px; align-items: center; gap: 14px; padding-top: 28px">
+          <sc-if value="{{ form.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ form.photo }}" alt="Профайл зураг" style="width: 190px; height: 190px; border-radius: 64px; object-fit: cover; background: #DBE2EF; border: 4px solid #FFFFFF"></sc-if>
+          <sc-if value="{{ form.noPhoto }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Зураггүй" style="width: 198px; height: 198px; border-radius: 66px; background: #112D4E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 62px; font-weight: 800">{{ form.initial }}</span></sc-if>
+          <label class="btn press" style="position: relative; overflow: hidden; cursor: pointer">Төхөөрөмжөөс зураг оруулах<input type="file" accept="image/*" onChange="{{ form.file }}" aria-label="Зургийн файл сонгох" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label>
+          <span class="muted">Эсвэл бэлэн зургаас сонгоно</span>
+          <div class="line" style="gap: 8px"><sc-for list="{{ form.presets }}" as="p" hint-placeholder-count="5"><button class="press" onClick="{{ p.pick }}" aria-label="{{ p.label }}" style="width: 56px; height: 56px; border-radius: 20px; border: 0; overflow: hidden; background: #DBE2EF; box-shadow: {{ p.ring }}"><img src="{{ p.img }}" alt="" style="width: 56px; height: 56px; object-fit: cover"></button></sc-for></div>
+          <button class="btn2 press" onClick="{{ form.remove }}">Зураг устгах</button>
+        </section>
+        <section aria-label="Профайлын мэдээлэл" class="card col" style="left: 410px; top: 18px; animation-delay: 0.26s; width: 822px; height: 650px; gap: 12px; padding: 22px 26px">
+          <div class="line" style="justify-content: space-between"><h2 class="h" style="font-size: 20px">{{ form.title }}</h2><span class="muted">{{ form.dirty }}</span></div>
+          <sc-for list="{{ form.fields }}" as="f" hint-placeholder-count="4"><label class="col" style="gap: 5px"><span class="muted">{{ f.label }}</span><input class="field" value="{{ f.value }}" onChange="{{ f.set }}" style="height: 48px"></label></sc-for>
+          <label class="col" style="gap: 5px"><span class="muted">Танилцуулга</span><textarea class="field" rows="3" value="{{ form.bio }}" onChange="{{ form.setBio }}" style="height: 88px; padding: 12px 14px; resize: none"></textarea></label>
+          <span style="min-height: 18px; font-size: 13px; font-weight: 700; color: #8A1F1F">{{ err }}</span>
+          <div class="line" style="margin-top: auto; justify-content: flex-end; gap: 10px"><button class="btn2 press" onClick="{{ form.reset }}">Болих</button><button class="btn press" onClick="{{ form.save }}" style="min-width: 180px">Хадгалах</button></div>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTeam }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <sc-for list="{{ team }}" as="d" hint-placeholder-count="4">
+          <article class="card line" style="left: {{ d.left }}; top: {{ d.top }}; width: 601px; height: 319px; gap: 20px; align-items: flex-start; padding: 22px">
+            <img src="{{ d.img }}" alt="{{ d.name }}" style="width: 150px; height: 190px; border-radius: 28px; object-fit: cover; background: #DBE2EF">
+            <div class="col" style="flex: 1; height: 100%; gap: 6px"><span style="font-size: 22px; font-weight: 800">{{ d.name }}</span><span style="font-size: 14px; font-weight: 700">{{ d.spec }}</span><span class="muted">{{ d.bio }}</span><span class="muted">{{ d.contact }}</span><span class="muted">{{ d.today }}</span><div class="line" style="margin-top: auto; gap: 8px"><sc-if value="{{ d.canEdit }}" hint-placeholder-val="{{ false }}"><button class="btn press" onClick="{{ d.edit }}">Профайл засах</button></sc-if><button class="btn2 press" onClick="{{ d.schedule }}">Хуваарь</button></div></div>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+      <div class="pop">
+        <section aria-label="Нэвтэрсэн эрх" class="card col" style="left: 18px; top: 18px; animation-delay: 0.13s; width: 601px; height: 380px; gap: 10px">
+          <h2 class="h">Нэвтэрсэн эрх (туршилтад)</h2>
+          <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button class="row col press" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="height: 86px; flex-shrink: 0; justify-content: center; padding: 0 18px; border-radius: 20px; text-align: left; box-shadow: {{ r.ring }}"><span style="font-size: 16px; font-weight: 800">{{ r.name }}</span><span class="muted">{{ r.can }}</span></button></sc-for>
+        </section>
+        <section aria-label="Дэлгэцийн тохиргоо" class="card col" style="left: 631px; top: 18px; animation-delay: 0.33s; width: 601px; height: 380px; gap: 10px">
+          <h2 class="h">Тохиргоо</h2>
+          <sc-for list="{{ switches }}" as="s" hint-placeholder-count="2"><div class="line" style="height: 76px; flex-shrink: 0; padding: 0 18px; border-radius: 20px; background: rgba(255,255,255,.42); justify-content: space-between"><span class="col"><span style="font-size: 15px; font-weight: 800">{{ s.name }}</span><span class="muted">{{ s.sub }}</span></span><button onClick="{{ s.toggle }}" role="switch" aria-checked="{{ s.on }}" aria-label="{{ s.name }}" style="position: relative; width: 62px; height: 34px; flex-shrink: 0; border-radius: 17px; border: 0; background: {{ s.track }}; transition: background .3s"><span style="position: absolute; top: 3px; left: {{ s.knob }}; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(17,45,78,.3); transition: left .4s cubic-bezier(.34,1.56,.64,1)"></span></button></div></sc-for>
+          <button class="btn2 press" onClick="{{ resetDemo }}" style="margin-top: auto; align-self: flex-start">Туршилтын өгөгдлийг эхнээс нь болгох</button>
+        </section>
+        <section aria-label="Эмнэлгийн мэдээлэл" class="card col" style="left: 18px; top: 410px; animation-delay: 0.33s; width: 1214px; height: 258px; gap: 6px">
+          <h2 class="h">Эмнэлгийн мэдээлэл</h2>
+          <sc-for list="{{ clinic }}" as="c" hint-placeholder-count="4"><div class="line" style="justify-content: space-between; height: 33px; flex-shrink: 0; padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,.42)"><span class="muted">{{ c.k }}</span><span style="font-size: 14px; font-weight: 800">{{ c.v }}</span></div></sc-for>
+        </section>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
+      <div style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; z-index: 10; background: rgba(17,45,78,.34); display: flex; align-items: center; justify-content: center">
+        <div role="dialog" aria-label="{{ modal.title }}" class="col pop" style="width: 460px; box-sizing: border-box; padding: 24px; gap: 12px; border-radius: 30px; background: rgba(249,247,247,.97); border: 1px solid #FFFFFF; box-shadow: 0 40px 90px -30px rgba(17,45,78,.7)">
+          <h2 class="h" style="font-size: 20px">{{ modal.title }}</h2>
+          <span style="font-size: 14px; line-height: 21px; font-weight: 600">{{ modal.body }}</span>
+          <sc-for list="{{ modal.lines }}" as="l" hint-placeholder-count="2"><div class="line" style="justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid rgba(17,45,78,.1)"><span class="muted">{{ l.k }}</span><span style="font-size: 13.5px; font-weight: 800; text-align: right">{{ l.v }}</span></div></sc-for>
+          <sc-if value="{{ modal.needsReason }}" hint-placeholder-val="{{ false }}"><input class="field" value="{{ reason }}" onChange="{{ setReason }}" placeholder="Цуцлах шалтгаан" aria-label="Цуцлах шалтгаан"></sc-if>
+          <span style="min-height: 18px; font-size: 13px; font-weight: 700; color: #8A1F1F">{{ err }}</span>
+          <div class="line" style="justify-content: flex-end; gap: 10px"><button class="btn2 press" onClick="{{ closeModal }}">Болих</button><button class="btn press" onClick="{{ modal.ok }}">{{ modal.okLabel }}</button></div>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+  </div>
+
+  <sc-if value="{{ menu }}" hint-placeholder-val="{{ false }}">
+    <div class="glass col pop" style="position: absolute; z-index: 15; right: 103px; top: 94px; width: 280px; padding: 8px; gap: 5px; border-radius: 26px; background: rgba(249,247,247,.96)">
+      <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button class="row col press" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="min-height: 58px; justify-content: center; padding: 6px 14px; border-radius: 19px; text-align: left; box-shadow: {{ r.ring }}"><span style="font-size: 14px; font-weight: 800">{{ r.name }}</span><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ r.can }}</span></button></sc-for>
+      <button class="btn press" onClick="{{ openProfile }}">Миний профайл нээх</button>
+    </div>
+  </sc-if>
+
+  </div>
+
+  <div role="status" style="position: absolute; z-index: 20; left: 420px; width: 700px; top: {{ toastTop }}; display: flex; justify-content: center; pointer-events: none; opacity: {{ toastO }}; transform: translateY({{ toastY }}); transition: opacity .4s, transform .6s cubic-bezier(.16,1,.3,1)">
+    <span class="line" style="min-height: 46px; padding: 6px 20px 6px 8px; border-radius: 26px; background: #112D4E; color: #FFFFFF; box-shadow: 0 20px 50px -18px rgba(17,45,78,.7); font-size: 13.5px; font-weight: 700"><span aria-hidden="true" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 16px; background: #3F72AF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v5M12 16.500v.1M12 3a9 9 0 100 18 9 9 0 000-18z"></path></svg></span>{{ toast }}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.PHOTO = { d1: '/_blob/1795615225604e767d68b6e828656adc', d2: '/_blob/178ad236ba94cae4e74926822d7f5ddb', d3: '/_blob/d87d40e3d4a8b6fe97a92bc5728d3b2c', d4: '/_blob/dc34026acc0fde856793ac4756bae6ed', d5: '/_blob/cbe9d4895e112462259a636a04b873a3' };
+    this.POSTER = '/_blob/36f53d2dff43196eab332b4577258647';
+    this.TOOTH = 'M12 5.500c1.600-1.200 3.200-1.800 4.600-1.500 2.200.5 3.400 2.400 3.200 4.800-.2 2-1.100 3.200-1.500 5.200-.4 2.200-.8 6-2.400 6-1.700 0-1.400-4.600-3.900-4.600S9.800 20 8.100 20c-1.600 0-2-3.800-2.400-6-.4-2-1.3-3.2-1.5-5.2-.2-2.4 1-4.3 3.2-4.800 1.400-.3 3 .3 4.600 1.5z';
+    this.DAYS = ['Бямба 12/5', 'Даваа 12/7', 'Мягмар 12/8'];
+    this.DATE = ['12/5', '12/7', '12/8'];
+    this.ROOMS = ['1-р өрөө', '2-р өрөө', '3-р өрөө', 'Рентген', 'Хүлээлгэ'];
+    this.DOCS = ['d1', 'd2', 'd3', 'd4'];
+    this.OPEN = 540;
+    this.CLOSE = 1140;
+    this.BASE = 37207;
+    this.state = Object.assign({ sx: 0, sy: 0, t: 0, toast: '', show: false }, this.fresh());
+    this.attachVideo = (el) => {
+      if (!el) return;
+      el.muted = true; el.defaultMuted = true; el.loop = true; el.playsInline = true;
+      const calm = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm) { el.autoplay = false; if (el.pause) el.pause(); return; }
+      const p = el.play && el.play();
+      // if the browser holds autoplay back, start on the first press
+      if (p && p.catch) p.catch(() => { if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => { const q = el.play(); if (q && q.catch) q.catch(() => {}); }, { once: true }); });
+    };
+  }
+
+  /* Жишээ рентген зураг (зурсан дүрслэл) */
+  xray(kind) {
+    const pano = kind === 'pano', w = pano ? 640 : 400, h = pano ? 320 : 300;
+    const tooth = (x, y, rot, up, cw, ch, rl, two, filled) => {
+      const a = cw / 2, end = ch + rl;
+      let g = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(1 ' + up + ')">';
+      g += two
+        ? '<path d="M' + (-a + 3) + ' ' + (ch - 4) + ' Q' + (-a - 1) + ' ' + (ch + rl * .55) + ' ' + (-a * .55) + ' ' + end + ' Q' + (-a * .1) + ' ' + (ch + rl * .5) + ' -1 ' + (ch + 3) + ' Q' + (a * .1) + ' ' + (ch + rl * .5) + ' ' + (a * .55) + ' ' + end + ' Q' + (a + 1) + ' ' + (ch + rl * .55) + ' ' + (a - 3) + ' ' + (ch - 4) + 'Z" fill="#C3D3E8" opacity=".5"/>'
+        : '<path d="M' + (-a + 4) + ' ' + (ch - 4) + ' Q' + (-a * .5) + ' ' + (ch + rl * .7) + ' 0 ' + end + ' Q' + (a * .5) + ' ' + (ch + rl * .7) + ' ' + (a - 4) + ' ' + (ch - 4) + 'Z" fill="#C3D3E8" opacity=".5"/>';
+      g += '<rect x="' + (-a) + '" y="0" width="' + cw + '" height="' + ch + '" rx="' + (cw * .3) + '" fill="#E3EDFA" opacity=".68"/>';
+      g += '<ellipse cx="0" cy="' + (ch * .72) + '" rx="' + (cw * .17) + '" ry="' + (ch * .24) + '" fill="#142238" opacity=".42"/>';
+      const lines = two ? 'M-2 ' + (ch * .78) + ' Q' + (-a * .55) + ' ' + (ch + rl * .35) + ' ' + (-a * .52) + ' ' + (end - 6) + 'M2 ' + (ch * .78) + ' Q' + (a * .55) + ' ' + (ch + rl * .35) + ' ' + (a * .52) + ' ' + (end - 6) : 'M0 ' + (ch * .78) + ' L0 ' + (end - 6);
+      g += '<path d="' + lines + '" fill="none" stroke="' + (filled ? '#FFFFFF' : '#142238') + '" stroke-width="' + (filled ? cw * .085 : cw * .05) + '" stroke-linecap="round" opacity="' + (filled ? .95 : .35) + '"/>';
+      if (filled) g += '<path d="M' + (-a * .62) + ' 6 Q0 -2 ' + (a * .62) + ' 7 L' + (a * .3) + ' ' + (ch * .55) + ' Q0 ' + (ch * .78) + ' ' + (-a * .34) + ' ' + (ch * .52) + 'Z" fill="#FFFFFF"/>';
+      return g + '</g>';
+    };
+    let body = '';
+    if (pano) {
+      body += '<path d="M34 66 Q320 128 606 66 Q634 232 520 272 Q320 322 120 272 Q6 232 34 66Z" fill="#9FB4CF" opacity=".14"/>';
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 14; i++) {
+        const t = (i + .5) / 14, big = i < 4 || i > 9, edge = Math.pow(t * 2 - 1, 2), y = 170 - edge * 36;
+        body += tooth(70 + t * 500, y + (j ? 5 : -5), (t - .5) * (j ? -16 : 16), j ? 1 : -1, big ? 31 : 24, 33, big ? 36 : 46, big, j === 1 && i === 1);
+      }
+      body += '<text x="30" y="36" font-size="20">R</text><text x="596" y="36" font-size="20">L</text>';
+    } else {
+      body += '<path d="M0 148 Q100 128 200 150 Q300 130 400 146 L400 300 L0 300Z" fill="#9FB4CF" opacity=".17"/>';
+      body += tooth(76, 40, 3, 1, 96, 96, 138, true, false) + tooth(200, 36, 0, 1, 112, 102, 146, true, true) + tooth(328, 42, -4, 1, 96, 94, 134, true, false);
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><defs><radialGradient id="g" cx=".5" cy=".5" r=".72"><stop offset="0" stop-color="#31445F"/><stop offset="1" stop-color="#05090F"/></radialGradient></defs><rect width="' + w + '" height="' + h + '" fill="url(#g)"/><g fill="#9DB2CE" font-family="sans-serif" font-weight="700">' + body + '<text x="' + (w - 14) + '" y="' + (h - 12) + '" font-size="13" text-anchor="end">Жишээ зураг</text></g></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  reduce() { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
+  /* ---------- Туршилтын өгөгдөл ---------- */
+  fresh() {
+    const A = (id, day, start, pid, sid, did, room, status) => ({ id: id, day: day, start: start, pid: pid, sid: sid, did: did, room: room, status: status, began: start * 60, reason: '' });
+    const P = (id, name, phone, extra) => Object.assign({ id: id, name: name, phone: phone, allergy: '', link: 'none', email: '', teeth: {} }, extra || {});
+    const pay = (amt, method, at, today) => ({ amt: amt, method: method, at: at, today: today });
+    const I = (id, pid, aid, what, date, total, payments) => ({ id: id, pid: pid, aid: aid, what: what, date: date, total: total, payments: payments, refunds: [] });
+    return {
+      role: 'rec', sec: 'home', room: 0, range: 0, calDay: 0, treatTab: 0, patTab: 0, payTab: 0, meTab: 0,
+      menu: false, wipe: 0, sel: null, hour: null, focusDoc: null, wiz: null, wq: '', newName: '', newPhone: '', err: '',
+      search: '', patient: 'p6', planId: 'pl1', inv: 'i3', payAmt: null, method: 'Бэлэн', refAmt: '', refReason: '',
+      modal: null, reason: '', editing: null, draft: null, revHover: null, loadHover: null, allergyDraft: null,
+      remOn: true, lead: 10, videoOn: true, tilt: true, big: false, dip: 0, patView: 'hist', fileSel: 'f1', fileTurn: 0, seq: 1,
+      files: { p6: [
+        { id: 'f1', name: 'Панорам рентген', kind: 'pano', date: '11/21', by: 'Д. Батбаяр', shared: true },
+        { id: 'f2', name: '46-р шүд, ойрын зураг', kind: 'near', date: '11/28', by: 'Д. Батбаяр', shared: true },
+        { id: 'f3', name: 'Эмчилгээний дараах зөвлөмж', kind: 'doc', date: '11/28', by: 'Д. Батбаяр', shared: true, lines: ['Жишээ баримт.', '2 цагийн турш юм идэхгүй.', 'Түр ломбон дээр хатуу хоол зажлахгүй.', 'Өвдөлт 2 хоногоос удаан үргэлжилбэл эмнэлэг рүү залгана.', 'Дараагийн алхам: ломбо тавих.'] },
+        { id: 'f4', name: 'Эмчийн ажлын тэмдэглэл', kind: 'doc', date: '11/28', by: 'Д. Батбаяр', shared: false, lines: ['Жишээ баримт.', 'Эмчийн дотоод тэмдэглэл. Анхнаасаа өвчтөнд харагдахгүй.'] }
+      ] }, newCount: 0, called: {}, snooze: {}, cleaning: [false, false, true], xray: null, xrayDone: {},
+      services: [
+        { id: 's1', name: 'Үзлэг', mins: 30, price: 0, use: { m3: 1 } },
+        { id: 's2', name: 'Шүдний цэвэрлэгээ', mins: 45, price: 120000, use: { m3: 1, m5: 1 } },
+        { id: 's3', name: 'Ломбо', mins: 45, price: 150000, use: { m1: 1, m2: 1, m3: 1 } },
+        { id: 's4', name: 'Сувгийн эмчилгээ', mins: 60, price: 250000, use: { m2: 2, m3: 1, m4: 1 } },
+        { id: 's5', name: 'Шүд авах', mins: 30, price: 80000, use: { m2: 2, m3: 1 } },
+        { id: 's6', name: 'Цайруулалт', mins: 60, price: 450000, use: { m3: 1, m5: 1 } },
+        { id: 's7', name: 'Гажиг засал', mins: 30, price: 50000, use: { m3: 1 } }
+      ],
+      stock: [
+        { id: 'm1', name: 'Ломбоны материал', short: 'Ломбо', qty: 24, min: 10, unit: 'ш' },
+        { id: 'm2', name: 'Мэдээ алдуулагч', short: 'Мэдээ алдуулагч', qty: 31, min: 15, unit: 'ш' },
+        { id: 'm3', name: 'Бээлий (хос)', short: 'Бээлий', qty: 180, min: 100, unit: 'хос' },
+        { id: 'm4', name: 'Сувгийн иж бүрдэл', short: 'Сувгийн иж', qty: 8, min: 10, unit: 'ш' },
+        { id: 'm5', name: 'Цэвэрлэгээний паст', short: 'Паст', qty: 15, min: 8, unit: 'ш' }
+      ],
+      people: {
+        d1: { name: 'Д. Батбаяр', spec: 'Ерөнхий эмчилгээ', phone: '0000 2001', email: 'd1@demo.example', bio: 'Ломбо, сувгийн эмчилгээ, урьдчилан сэргийлэх үзлэг. Туршлага 12 жил.', photo: this.PHOTO.d1, branch: 'Төв салбар' },
+        d2: { name: 'Г. Сарантуяа', spec: 'Гажиг засал', phone: '0000 2002', email: 'd2@demo.example', bio: 'Брекет, ил тод хэвний эмчилгээ. Туршлага 9 жил.', photo: this.PHOTO.d2, branch: 'Төв салбар' },
+        d3: { name: 'Б. Тэмүүлэн', spec: 'Мэс засал, имплант', phone: '0000 2003', email: 'd3@demo.example', bio: 'Шүд авах, имплант суулгах. Туршлага 14 жил.', photo: this.PHOTO.d3, branch: 'Төв салбар' },
+        d4: { name: 'Н. Ариунаа', spec: 'Хүүхдийн шүд', phone: '0000 2004', email: 'd4@demo.example', bio: 'Хүүхдийн үзлэг, урьдчилан сэргийлэлт.', photo: this.PHOTO.d4, branch: 'Яармаг салбар' },
+        u_rec: { name: 'Номин', spec: 'Ресепшн', phone: '0000 3001', email: 'nomin@demo.example', bio: 'Бүртгэл, захиалга, төлбөр.', photo: '', branch: 'Төв салбар' },
+        u_adm: { name: 'О. Сарнай', spec: 'Админ', phone: '0000 3002', email: 'admin@demo.example', bio: 'Эмнэлгийн удирдлага.', photo: this.PHOTO.d5, branch: 'Бүх салбар' }
+      },
+      patients: [
+        P('p1', 'С. Мөнхжин', '9900 1234', { allergy: 'Пенициллин', teeth: { 26: 'caries', 27: 'caries', 36: 'filled' } }),
+        P('p2', 'Б. Анударь', '0000 1002', { teeth: { 16: 'filled' } }),
+        P('p3', 'Э. Тэмүүжин', '0000 1003', { teeth: { 36: 'canal', 46: 'filled' } }),
+        P('p4', 'Г. Энхжин', '0000 1004'),
+        P('p5', 'О. Хулан', '0000 1005'),
+        P('p6', 'Б. Болормаа', '0000 1006', { link: 'pending', email: 'bolormaa@demo.example', teeth: { 46: 'canal', 47: 'filled', 18: 'missing' } }),
+        P('p7', 'Т. Ганзориг', '0000 1007'), P('p8', 'Л. Сүхбат', '0000 1008'), P('p9', 'Ц. Алтанцэцэг', '0000 1009'),
+        P('p10', 'П. Билгүүн', '0000 1010'), P('p11', 'Ч. Энхтуяа', '0000 1011'), P('p12', 'М. Саруул', '0000 1012'),
+        P('p13', 'Д. Оюунаа', '0000 1013'), P('p14', 'Ж. Тэргэл', '0000 1014'), P('p15', 'Б. Тэнүүн', '0000 1015'),
+        P('p16', 'Р. Мөнхбат', '0000 1016'), P('p17', 'С. Ууганбаяр', '0000 1017')
+      ],
+      appts: [
+        A('a1', 0, 540, 'p7', 's2', 'd2', 2, 'done'),
+        A('a2', 0, 555, 'p8', 's3', 'd1', 0, 'done'),
+        A('a3', 0, 585, 'p3', 's4', 'd3', 1, 'in'),
+        A('a4', 0, 600, 'p2', 's1', 'd1', 0, 'in'),
+        A('a5', 0, 630, 'p1', 's3', 'd1', 0, 'ok'),
+        A('a10', 0, 645, 'p12', 's1', 'd3', 1, 'here'),
+        A('a6', 0, 660, 'p4', 's7', 'd2', 2, 'here'),
+        A('a7', 0, 690, 'p5', 's2', 'd2', 0, 'wait'),
+        A('a11', 0, 780, 'p15', 's1', 'd2', 2, 'ok'),
+        A('a8', 0, 840, 'p13', 's4', 'd1', 1, 'ok'),
+        A('a9', 0, 930, 'p14', 's5', 'd3', 1, 'wait'),
+        A('a12', 0, 960, 'p16', 's3', 'd1', 0, 'wait'),
+        A('a13', 0, 1020, 'p17', 's2', 'd2', 2, 'ok'),
+        A('b4', 1, 570, 'p5', 's1', 'd2', 0, 'ok'),
+        A('b1', 1, 630, 'p6', 's3', 'd1', 0, 'ok'),
+        A('b2', 1, 690, 'p3', 's4', 'd3', 1, 'ok'),
+        A('b3', 1, 840, 'p4', 's7', 'd2', 2, 'wait'),
+        A('c1', 2, 540, 'p1', 's1', 'd1', 0, 'wait'),
+        A('c2', 2, 900, 'p7', 's6', 'd2', 2, 'ok')
+      ],
+      invoices: [
+        I('i1', 'p7', 'a1', 'Шүдний цэвэрлэгээ', '12/5', 120000, [pay(120000, 'Карт', '12/5 09:48', true)]),
+        I('i2', 'p8', 'a2', 'Ломбо', '12/5', 150000, [pay(50000, 'Бэлэн', '12/5 10:02', true)]),
+        I('i3', 'p6', null, 'Сувгийн эмчилгээ', '11/28', 250000, [pay(100000, 'Данс', '11/28 16:20', false)]),
+        I('i4', 'p3', null, 'Сувгийн эмчилгээ', '11/28', 250000, [pay(250000, 'Карт', '12/5 09:30', true)]),
+        I('i5', 'p9', null, 'Цайруулалт', '11/21', 450000, [pay(450000, 'Данс', '12/5 09:05', true)]),
+        I('i6', 'p10', null, 'Сувгийн эмчилгээ', '11/30', 250000, [pay(250000, 'Карт', '12/5 09:12', true)]),
+        I('i7', 'p11', null, 'Ломбо', '12/3', 150000, [pay(120000, 'Бэлэн', '12/5 09:25', true)])
+      ],
+      visits: [
+        { id: 'v1', pid: 'p6', date: '11/28', what: 'Сувгийн эмчилгээ', did: 'd1', inv: 'i3' },
+        { id: 'v6', pid: 'p6', date: '11/21', what: 'Үзлэг, зураг', did: 'd1', inv: null },
+        { id: 'v2', pid: 'p3', date: '11/28', what: 'Суваг цэвэрлэх', did: 'd3', inv: 'i4' },
+        { id: 'v4', pid: 'p10', date: '11/30', what: 'Сувгийн эмчилгээ', did: 'd3', inv: 'i6' },
+        { id: 'v3', pid: 'p9', date: '11/21', what: 'Цайруулалт', did: 'd2', inv: 'i5' },
+        { id: 'v5', pid: 'p11', date: '12/3', what: 'Ломбо', did: 'd1', inv: 'i7' }
+      ],
+      plans: [
+        { id: 'pl1', pid: 'p3', did: 'd3', sid: 's4', name: 'Сувгийн эмчилгээ, 36-р шүд', steps: [['Суваг цэвэрлэх', '11/28', true], ['Эм тавьж солих', '12/5', false], ['Суваг битүүлэх', '12/7', false], ['Ломбо тавих', '', false]] },
+        { id: 'pl2', pid: 'p6', did: 'd1', sid: 's3', name: 'Сувгийн эмчилгээ, 46-р шүд', steps: [['Суваг цэвэрлэж битүүлэх', '11/28', true], ['Ломбо тавих', '12/7', false]] },
+        { id: 'pl3', pid: 'p4', did: 'd2', sid: 's7', name: 'Гажиг засал (брекет)', steps: [['Зураг, хэв авах', '10/10', true], ['Брекет зүүх', '11/7', true], ['1-р тохируулга', '12/5', false], ['2-р тохируулга', '', false], ['Брекет авах', '', false]] },
+        { id: 'pl4', pid: 'p1', did: 'd1', sid: 's3', name: 'Ломбо, 26 ба 27-р шүд', steps: [['Үзлэг, оношилгоо', '11/30', true], ['26-р шүдний ломбо', '12/5', false], ['27-р шүдний ломбо', '', false]] }
+      ]
+    };
+  }
+
+  componentDidMount() { this.timer = setInterval(() => this.tick(), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); clearTimeout(this.hide); clearTimeout(this.swap); }
+  tick() {
+    this.setState({ t: this.state.t + 1 });
+    if (this.state.t < 2) return;
+    const tg = this.target();
+    if (tg && tg.id !== this.lastRem) { this.lastRem = tg.id; this.say(this.remText(tg), 5600); }
+  }
+
+  /* ---------- Туслах функц ---------- */
+  now() { return this.BASE + this.state.t; }
+  two(n) { return (n < 10 ? '0' : '') + n; }
+  hm(min) { return this.two(Math.floor(min / 60) % 24) + ':' + this.two(Math.floor(min) % 60); }
+  money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '₮'; }
+  mil(n) { return (n / 1000000).toFixed(2).replace(/0$/, '') + ' сая'; }
+  pt(id) { return this.state.patients.find((p) => p.id === id); }
+  sv(id) { return this.state.services.find((x) => x.id === id); }
+  doc(id) { return this.state.people[id]; }
+  face(id) { return this.state.people[id].photo || this.POSTER; }
+  appt(id) { return this.state.appts.find((a) => a.id === id); }
+  patch(key, id, change) { this.setState({ [key]: this.state[key].map((x) => (x.id === id ? Object.assign({}, x, change) : x)) }); }
+  paid(i) { return i.payments.reduce((n, p) => n + p.amt, 0); }
+  back(i) { return i.refunds.reduce((n, p) => n + p.amt, 0); }
+  owe(i) { return Math.max(0, i.total - this.paid(i)); }
+  balance(pid) { return this.state.invoices.filter((i) => i.pid === pid).reduce((n, i) => n + this.owe(i), 0); }
+  invState(i) {
+    if (this.owe(i) > 0) return this.paid(i) > 0 ? ['Хэсэгчлэн', '#FCE7C2', '#5C3A00'] : ['Төлөөгүй', '#F5D5D5', '#8A1F1F'];
+    return this.back(i) > 0 ? ['Буцаалттай', '#F5D5D5', '#8A1F1F'] : ['Төлсөн', '#D5E8D9', '#1E4D2B'];
+  }
+  look(status) {
+    return { wait: ['Баталгаажаагүй', '#FCE7C2', '#5C3A00'], ok: ['Баталгаажсан', '#DBE2EF', '#112D4E'], here: ['Ирсэн', '#3F72AF', '#FFFFFF'], in: ['Эмчилгээнд', '#112D4E', '#FFFFFF'], done: ['Дууссан', '#D5E8D9', '#1E4D2B'], cancel: ['Цуцалсан', '#F5D5D5', '#8A1F1F'] }[status];
+  }
+  say(text, ms) {
+    clearTimeout(this.hide); this.setState({ toast: text, show: true });
+    this.hide = setTimeout(() => this.setState({ show: false }), ms || 3000);
+  }
+  myId() { return { rec: 'u_rec', admin: 'u_adm', doctor: 'd1' }[this.state.role]; }
+  mine(a) { return this.state.role !== 'doctor' || a.did === 'd1'; }
+
+  /* ---------- Шилжилт ---------- */
+  go(sec, extra) { this.setState(Object.assign({ sec: sec, menu: false, err: '', big: false, dip: 0, sel: null, wiz: null, modal: null, focusDoc: null, hour: null, allergyDraft: null, draft: null }, extra || {})); }
+  openCard(pid) { this.go('patients', { patient: pid, patTab: 0, search: '' }); }
+  openInvoice(id) {
+    const i = this.state.invoices.find((x) => x.id === id);
+    if (!i) { this.say('Энэ үзлэгт нэхэмжлэл алга'); return; }
+    this.go('pay', { inv: id, payTab: this.owe(i) > 0 ? 0 : 1, payAmt: null, refAmt: '', refReason: '' });
+  }
+  setRole(role) {
+    const name = { rec: 'Ресепшн', admin: 'Админ', doctor: 'Эмч' }[role];
+    this.lastRem = null;
+    this.go('home', { role: role, editing: null, meTab: 0, room: 0, range: 0 });
+    this.say(name + ' эрхээр харж байна');
+  }
+
+  /* ---------- Захиалгын дүрэм ---------- */
+  freeRoom(day, start, mins, skip) {
+    for (let r = 0; r < 3; r++) {
+      const busy = this.state.appts.some((a) => a.day === day && a.room === r && a.status !== 'cancel' && a.id !== skip && a.start < start + mins && start < a.start + this.sv(a.sid).mins);
+      if (!busy) return r;
+    }
+    return null;
+  }
+  blocked(w, start) {
+    const mins = w.sid ? this.sv(w.sid).mins : 30;
+    if (w.day === 0 && start * 60 < this.now()) return 'Өнгөрсөн';
+    if (start + mins > this.CLOSE) return 'Багтахгүй';
+    const hits = this.state.appts.filter((a) => a.day === w.day && a.status !== 'cancel' && a.id !== w.moveId && a.start < start + mins && start < a.start + this.sv(a.sid).mins);
+    if (hits.some((a) => a.did === w.did)) return 'Эмч завгүй';
+    if (w.pid && hits.some((a) => a.pid === w.pid)) return 'Давхцана';
+    if (this.freeRoom(w.day, start, mins, w.moveId) === null) return 'Өрөөгүй';
+    return '';
+  }
+  slotsOf() { const list = []; for (let m = this.OPEN; m < this.CLOSE; m += 30) list.push(m); return list; }
+  freeCount(w, day) {
+    if (w.did === 'd4' && day === 0) return 0;
+    const probe = Object.assign({}, w, { day: day });
+    return this.slotsOf().filter((m) => !this.blocked(probe, m)).length;
+  }
+  nextStep(w) { return ['pid', 'sid', 'did', 'day', 'time'].find((k) => w[k] === null) || 'confirm'; }
+  book(preset) {
+    const w = Object.assign({ pid: null, sid: null, did: null, day: null, time: null, moveId: null, from: this.state.sec }, preset || {});
+    if (w.did === 'd4' && w.day === 0) w.day = null;
+    w.step = w.moveId ? 'day' : this.nextStep(w);
+    this.go('cal', { wiz: w, wq: '', newName: '', newPhone: '' });
+  }
+  choose(key, value) {
+    const w = Object.assign({}, this.state.wiz, { [key]: value });
+    if (w.did === 'd4' && w.day === 0) { w.day = null; w.time = null; }
+    if (w.time !== null && w.did && w.day !== null && this.blocked(w, w.time)) { w.time = null; this.say('Сонгосон цаг энэ нөхцөлд багтахгүй тул дахин сонгоно уу'); }
+    w.step = this.nextStep(w);
+    this.setState({ wiz: w, err: '' });
+  }
+  create() {
+    const w = this.state.wiz;
+    if (this.nextStep(w) !== 'confirm') { this.setState({ wiz: Object.assign({}, w, { step: this.nextStep(w) }) }); return; }
+    const why = this.blocked(w, w.time);
+    if (why) { this.setState({ wiz: Object.assign({}, w, { time: null, step: 'time' }), err: '' }); this.say('Энэ цаг боломжгүй болсон: ' + why.toLowerCase()); return; }
+    const room = this.freeRoom(w.day, w.time, this.sv(w.sid).mins, w.moveId);
+    let id = w.moveId;
+    if (id) {
+      this.patch('appts', id, { day: w.day, start: w.time, sid: w.sid, did: w.did, room: room, status: 'ok' });
+    } else {
+      id = 'n' + this.state.seq;
+      this.setState({ seq: this.state.seq + 1, appts: this.state.appts.concat([{ id: id, day: w.day, start: w.time, pid: w.pid, sid: w.sid, did: w.did, room: room, status: 'ok', began: w.time * 60, reason: '' }]) });
+    }
+    this.lastRem = null;
+    this.go('cal', { calDay: w.day, sel: id });
+    this.say((w.moveId ? 'Цаг солигдлоо: ' : 'Захиалга үүслээ: ') + this.pt(w.pid).name + ', ' + this.DATE[w.day] + ' ' + this.hm(w.time));
+  }
+  addPatient() {
+    const name = this.state.newName.trim(), digits = this.state.newPhone.replace(/\D/g, '');
+    if (name.length < 2) { this.setState({ err: 'Нэрээ бичнэ үү (2-оос дээш үсэг)' }); return; }
+    if (digits.length !== 8) { this.setState({ err: 'Утас 8 оронтой байна' }); return; }
+    const twin = this.state.patients.find((p) => p.phone.replace(/\D/g, '') === digits);
+    if (twin) { this.setState({ err: 'Энэ утастай өвчтөн бий: ' + twin.name }); return; }
+    const id = 'q' + this.state.seq;
+    this.setState({ seq: this.state.seq + 1, newCount: this.state.newCount + 1, patients: [{ id: id, name: name, phone: digits.slice(0, 4) + ' ' + digits.slice(4), allergy: '', link: 'none', email: '', teeth: {} }].concat(this.state.patients), newName: '', newPhone: '' });
+    this.choose('pid', id);
+    this.say(name + ' бүртгэгдлээ');
+  }
+
+  /* ---------- Үзлэгийн дүрэм ---------- */
+  setStatus(a, status, msg) { this.patch('appts', a.id, { status: status }); this.say(msg); }
+  enter(a) {
+    const s = this.state, name = this.pt(a.pid).name;
+    if (!this.mine(a)) { this.say('Эмч зөвхөн өөрийн өвчтөний үзлэгийг эхлүүлнэ'); return; }
+    const busy = (r) => s.appts.some((x) => x.day === 0 && x.status === 'in' && x.room === r);
+    const open = (r) => !busy(r) && !s.cleaning[r];
+    let room = a.room;
+    if (!open(room)) {
+      const other = [0, 1, 2].find(open);
+      if (other === undefined) { this.say(this.ROOMS[room] + (busy(room) ? ' үзлэгтэй' : ' цэвэрлэж') + ' байна. Сул өрөө гарахыг хүлээнэ үү'); return; }
+      room = other;
+    }
+    this.patch('appts', a.id, { status: 'in', room: room, began: this.now() });
+    if (s.sec === 'home') this.setState({ room: room, wipe: s.wipe + 1, dip: s.dip + 1 });
+    this.say(name + ' ' + this.ROOMS[room] + 'нд орлоо');
+  }
+  finish(a) {
+    if (!this.mine(a)) { this.say('Эмч зөвхөн өөрийн өвчтөний үзлэгийг дуусгана'); return; }
+    const s = this.state, svc = this.sv(a.sid), patient = this.pt(a.pid);
+    const low = [];
+    const stock = s.stock.map((m) => {
+      const used = svc.use[m.id] || 0; if (!used) return m;
+      const qty = Math.max(0, m.qty - used); if (qty < m.min) low.push(m.short);
+      return Object.assign({}, m, { qty: qty });
+    });
+    const cleaning = s.cleaning.slice(); cleaning[a.room] = true;
+    const next = { stock: stock, cleaning: cleaning };
+    if (svc.price > 0) {
+      next.invoices = [{ id: 'k' + s.seq, pid: a.pid, aid: a.id, what: svc.name, date: '12/5', total: svc.price, payments: [], refunds: [] }].concat(s.invoices);
+      next.seq = s.seq + 1;
+    }
+    next.appts = s.appts.map((x) => (x.id === a.id ? Object.assign({}, x, { status: 'done' }) : x));
+    this.setState(next);
+    this.say(patient.name + ': үзлэг дууслаа. ' + (svc.price > 0 ? this.money(svc.price) + '-ийн нэхэмжлэл кассад очлоо' : 'Үнэгүй тул нэхэмжлэлгүй') + (low.length ? '. Дуусаж буй: ' + low.join(', ') : ''), 4600);
+  }
+  primary(a) {
+    const role = this.state.role, name = this.pt(a.pid).name;
+    const card = { label: 'Карт', run: () => this.openCard(a.pid) };
+    if (role === 'doctor') {
+      if (a.did !== 'd1') return card;
+      if (a.status === 'here') return { label: 'Үзлэг эхлүүлэх', run: () => this.enter(a) };
+      if (a.status === 'in') return { label: 'Дуусгах', run: () => this.finish(a) };
+      return card;
+    }
+    if (a.day !== 0 && (a.status === 'ok' || a.status === 'here')) return card;
+    if (a.status === 'wait') return { label: 'Баталгаажуулах', run: () => this.setStatus(a, 'ok', name + ': захиалга баталгаажлаа') };
+    if (a.status === 'ok') return { label: 'Ирсэн', run: () => this.setStatus(a, 'here', name + ' ирснийг тэмдэглэлээ') };
+    if (a.status === 'here') return { label: 'Өрөөнд оруулах', run: () => this.enter(a) };
+    if (a.status === 'in') return { label: 'Дуусгах', run: () => this.finish(a) };
+    if (a.status === 'done') return { label: 'Тооцоо', run: () => { const i = this.state.invoices.find((x) => x.aid === a.id); if (i) this.openInvoice(i.id); else this.say('Үнэгүй үзлэг тул нэхэмжлэлгүй'); } };
+    return { label: 'Дахин захиалах', run: () => this.book({ pid: a.pid, sid: a.sid, did: a.did }) };
+  }
+
+  /* ---------- Залгах сануулга ---------- */
+  target() {
+    const s = this.state; if (!s.remOn || s.role !== 'rec') return null;
+    const now = this.now();
+    return s.appts.filter((a) => a.day === 0 && (a.status === 'ok' || a.status === 'wait') && !s.called[a.id] && (s.snooze[a.id] || 0) <= now && a.start * 60 - now <= s.lead * 60 && a.start * 60 - now > -1800).sort((x, y) => x.start - y.start)[0] || null;
+  }
+  remWhen(a) { const d = a.start * 60 - this.now(); return d > 0 ? Math.ceil(d / 60) + ' минутын дараа ирнэ' : (d > -60 ? 'Цаг нь боллоо' : Math.floor(-d / 60) + ' минут хоцорч байна'); }
+  remText(a) { const d = a.start * 60 - this.now(); return (d > 0 ? Math.ceil(d / 60) + ' минутын дараа: ' : 'Цаг нь болсон: ') + this.pt(a.pid).name + ' руу холбогдоорой'; }
+
+  /* ---------- Профайл ---------- */
+  draftOf() { const id = this.state.editing || this.myId(); return this.state.draft || Object.assign({}, this.state.people[id]); }
+  edit(change) { this.setState({ draft: Object.assign({}, this.draftOf(), change), err: '' }); }
+  canEdit(id) { return this.state.role === 'admin' || id === this.myId(); }
+  editProfile(id) {
+    if (!this.canEdit(id)) { this.say('Бусдын профайлыг зөвхөн админ засна. Эрхийг баруун дээд буланд солино'); return; }
+    this.go('me', { meTab: 0, editing: id });
+  }
+  saveProfile() {
+    const id = this.state.editing || this.myId(), d = this.draftOf();
+    if (d.name.trim().length < 2) { this.setState({ err: 'Нэрээ бичнэ үү' }); return; }
+    if (d.phone.replace(/\D/g, '').length !== 8) { this.setState({ err: 'Утас 8 оронтой байна' }); return; }
+    if (d.email.indexOf('@') < 1) { this.setState({ err: 'Имэйл хаяг буруу байна' }); return; }
+    this.setState({ people: Object.assign({}, this.state.people, { [id]: d }), draft: null, err: '' });
+    this.say('Профайл хадгаллаа');
+  }
+
+  /* ---------- Төлбөр ---------- */
+  amountOf(text) { const t = String(text).replace(/[\s,₮]/g, ''); return /^\d+$/.test(t) ? parseInt(t, 10) : NaN; }
+  takePayment(i) {
+    if (!i) return;
+    const amt = this.amountOf(this.state.payAmt === null ? this.owe(i) : this.state.payAmt);
+    if (!(amt > 0)) { this.setState({ err: 'Дүнг бүхэл төгрөгөөр оруулна уу' }); return; }
+    if (amt > this.owe(i)) { this.setState({ err: 'Үлдэгдэл ' + this.money(this.owe(i)) + '-өөс их дүн авах боломжгүй' }); return; }
+    this.patch('invoices', i.id, { payments: i.payments.concat([{ amt: amt, method: this.state.method, at: '12/5 ' + this.hm(this.now() / 60), today: true }]) });
+    this.setState({ payAmt: null, err: '', inv: i.id });
+    this.say('Төлбөр бүртгэлээ: ' + this.money(amt) + ', ' + this.state.method.toLowerCase());
+  }
+  askRefund(i) {
+    if (!i) return;
+    const amt = this.amountOf(this.state.refAmt), net = this.paid(i) - this.back(i), why = this.state.refReason.trim();
+    if (this.state.role !== 'admin') { this.setState({ err: 'Буцаалтыг зөвхөн админ хийнэ' }); return; }
+    if (!(amt > 0) || amt > net) { this.setState({ err: 'Буцаах дүн 1-ээс ' + this.money(net) + ' хооронд байна' }); return; }
+    if (why.length < 3) { this.setState({ err: 'Буцаалтын шалтгааныг бичнэ үү' }); return; }
+    this.setState({ modal: { type: 'refund', id: i.id, amt: amt, why: why }, err: '' });
+  }
+
+  modalVals() {
+    const s = this.state, m = s.modal;
+    const none = { title: '', body: '', lines: [], needsReason: false, okLabel: '', ok: () => {} };
+    if (!m) return none;
+    const done = () => this.setState({ modal: null, reason: '', err: '' });
+    if (m.type === 'cancel') {
+      const a = this.appt(m.id);
+      return { title: 'Захиалга цуцлах уу?', body: 'Захиалга устахгүй, шалтгаантайгаа түүхэнд үлдэнэ.', lines: [{ k: 'Өвчтөн', v: this.pt(a.pid).name }, { k: 'Цаг', v: this.DATE[a.day] + ' ' + this.hm(a.start) }], needsReason: true, okLabel: 'Захиалга цуцлах', ok: () => {
+        const why = this.state.reason.trim(); if (why.length < 3) { this.setState({ err: 'Шалтгааныг бичнэ үү' }); return; }
+        this.patch('appts', a.id, { status: 'cancel', reason: why }); done(); this.say(this.pt(a.pid).name + ': захиалга цуцлагдлаа');
+      } };
+    }
+    if (m.type === 'refund') {
+      const i = s.invoices.find((x) => x.id === m.id);
+      return { title: 'Буцаалт хийх үү?', body: 'Энэ үйлдэл нэхэмжлэлийн түүхэнд үлдэнэ.', lines: [{ k: 'Өвчтөн', v: this.pt(i.pid).name }, { k: 'Буцаах дүн', v: this.money(m.amt) }, { k: 'Шалтгаан', v: m.why }], needsReason: false, okLabel: 'Буцаалт хийх', ok: () => {
+        this.patch('invoices', i.id, { refunds: i.refunds.concat([{ amt: m.amt, reason: m.why, method: i.payments[i.payments.length - 1].method, at: '12/5 ' + this.hm(this.now() / 60), today: true }]) });
+        done(); this.setState({ refAmt: '', refReason: '' }); this.say('Буцаалт бүртгэлээ: ' + this.money(m.amt));
+      } };
+    }
+    if (m.type === 'link') {
+      const p = this.pt(m.id);
+      return { title: 'Google бүртгэл холбох уу?', body: 'Өвчтөн рүү залгаж, энэ Gmail хаяг мөн эсэхийг баталгаажуулсны дараа холбоно.', lines: [{ k: 'Өвчтөн', v: p.name }, { k: 'Утас', v: p.phone }, { k: 'Gmail', v: p.email }], needsReason: false, okLabel: 'Баталгаажуулж холбох', ok: () => { this.patch('patients', p.id, { link: 'yes' }); done(); this.say(p.name + ': Google бүртгэл холбогдлоо'); } };
+    }
+    return { title: 'Эхнээс нь болгох уу?', body: 'Энэ дэлгэц дээр хийсэн бүх өөрчлөлт арилж, туршилтын өгөгдөл анхны байдалдаа орно.', lines: [], needsReason: false, okLabel: 'Эхнээс нь болгох', ok: () => { this.lastRem = null; this.setState(this.fresh()); this.say('Туршилтын өгөгдөл шинэчлэгдлээ'); } };
+  }
+
+  /* ---------- Дэлгэц ---------- */
+  renderVals() {
+    const s = this.state, role = s.role, now = this.now(), nowMin = now / 60;
+    const isAdmin = role === 'admin', isDoc = role === 'doctor';
+    const today = s.appts.filter((a) => a.day === 0);
+    const live = today.filter((a) => a.status !== 'cancel');
+    const byStart = (x, y) => x.start - y.start;
+    const svcName = (a) => this.sv(a.sid).name;
+    const pname = (a) => this.pt(a.pid).name;
+    const who = (a) => this.doc(a.did).name;
+
+    /* Дээд цэс */
+    let labels, widths, active, pickTab;
+    if (s.sec === 'home' && isAdmin) { labels = ['Өнөөдөр', '7 хоног', 'Сар']; widths = [116, 116, 100]; active = s.range; pickTab = (i) => this.setState({ range: i, revHover: null }); }
+    else if (s.sec === 'home') { labels = this.ROOMS; widths = [104, 104, 104, 104, 112]; active = s.room; pickTab = (i) => { if (i === s.room) return; this.setState({ wipe: s.wipe + 1, dip: s.dip + 1 }); clearTimeout(this.swap); this.swap = setTimeout(() => this.setState({ room: i }), 300); }; }
+    else if (s.sec === 'cal') { labels = this.DAYS.concat(['+ Шинэ захиалга']); widths = [122, 122, 134, 156]; active = s.wiz ? 3 : s.calDay; pickTab = (i) => { if (i === 3) { if (!s.wiz) this.book({}); } else this.go('cal', { calDay: i }); }; }
+    else if (s.sec === 'treat') { labels = ['Явагдаж буй', 'Дууссан', 'Үйлчилгээ, үнэ']; widths = [132, 110, 146]; active = s.treatTab; pickTab = (i) => this.setState({ treatTab: i }); }
+    else if (s.sec === 'patients') { labels = ['Бүгд', 'Өнөөдөр', 'Үлдэгдэлтэй']; widths = [100, 112, 138]; active = s.patTab; pickTab = (i) => this.setState({ patTab: i, search: '', allergyDraft: null, patient: this.patientList(i, '')[0] ? this.patientList(i, '')[0].id : s.patient }); }
+    else if (s.sec === 'pay') { labels = ['Төлөгдөөгүй', 'Төлсөн', 'Бүгд']; widths = [138, 110, 96]; active = s.payTab; pickTab = (i) => { const f = this.invoiceList(i)[0]; this.setState({ payTab: i, inv: f ? f.id : null, payAmt: null, refAmt: '', refReason: '', err: '' }); }; }
+    else { labels = ['Миний профайл', 'Эмч нар', 'Тохиргоо']; widths = [152, 112, 112]; active = s.meTab; pickTab = (i) => this.setState({ meTab: i, editing: null, draft: null, err: '' }); }
+    const lefts = []; let x = 4; widths.forEach((w) => { lefts.push(x); x += w + 2; });
+    const barW = x + 4;
+    const tabs = labels.map((l, i) => ({ label: l, left: lefts[i] + 'px', width: widths[i] + 'px', on: active === i, fg: active === i ? '#FFFFFF' : '#112D4E', pick: () => pickTab(i) }));
+
+    /* Зүүн цэс */
+    const unpaid = s.invoices.filter((i) => this.owe(i) > 0);
+    const unpaidSum = unpaid.reduce((n, i) => n + this.owe(i), 0);
+    const pend = s.patients.filter((p) => p.link === 'pending').length;
+    const waitN = today.filter((a) => a.status === 'wait').length;
+    const RAIL = [
+      ['home', 'Нүүр', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', 0],
+      ['cal', 'Захиалга', 'M5 6h14v14H5zM5 10.500h14M9 3.500V8M15 3.500V8', isDoc ? 0 : waitN],
+      ['treat', 'Эмчилгээ', this.TOOTH, 0],
+      ['patients', 'Өвчтөн', 'M9 5a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM3 20c.6-3.8 3-5.500 6-5.500s5.400 1.700 6 5.500M16 6a3 3 0 010 6M17.500 15c2 .6 3.2 2.2 3.500 5', isDoc ? 0 : pend],
+      ['pay', 'Төлбөр', 'M4 7h14a2 2 0 012 2v10H4zM4 7l12-3v3M16 14h.500', isDoc ? 0 : unpaid.length],
+      ['me', 'Профайл', 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7.500a3 3 0 100 6 3 3 0 000-6zM6.500 18.400c1.200-2.400 3.200-3.600 5.500-3.600s4.300 1.2 5.500 3.600', 0]
+    ];
+    const rail = RAIL.map((r, i) => ({
+      delay: (0.6 + i * 0.08).toFixed(2) + 's', label: r[1], icon: r[2], current: s.sec === r[0] ? 'page' : 'false', bg: s.sec === r[0] ? '#112D4E' : 'transparent', fg: s.sec === r[0] ? '#FFFFFF' : '#112D4E',
+      hasBadge: r[3] > 0, badge: r[3],
+      pick: () => {
+        const extra = {};
+        if (r[0] === 'me') { extra.meTab = 0; extra.editing = null; }
+        if (r[0] === 'cal') extra.calDay = 0;
+        if (r[0] === 'pay') { const f = this.invoiceList(0)[0]; extra.payTab = f ? 0 : 2; extra.inv = (f || this.invoiceList(2)[0] || {}).id || null; extra.payAmt = null; extra.refAmt = ''; extra.refReason = ''; }
+        if (r[0] === 'treat') extra.treatTab = 0;
+        this.go(r[0], extra);
+      }
+    }));
+
+    /* Эрх, хэрэглэгч */
+    const meP = s.people[this.myId()];
+    const roles = [
+      ['rec', 'Ресепшн (Номин)', 'Захиалга, ирсэн бүртгэл, төлбөр, залгах сануулга'],
+      ['admin', 'Админ', 'Тайлан, үнэ, буцаалт, бүх профайл. Залгах сануулгагүй'],
+      ['doctor', 'Эмч (Д. Батбаяр)', 'Өөрийн өвчтөн, үзлэг, шүдний зураглал']
+    ].map((r) => ({ name: r[1], can: r[2], on: role === r[0], ring: role === r[0] ? 'inset 0 0 0 2px #112D4E' : 'none', pick: () => this.setRole(r[0]) }));
+
+    /* ===== Нүүр: өрөө ===== */
+    const r = s.room;
+    const SCALE = [['scale(1.7)', '18% 28%'], ['scale(1.15)', '50% 55%'], ['scale(1.8)', '88% 14%'], ['scale(1.6)', '30% 80%'], ['scale(2)', '72% 62%']];
+    const here = today.filter((a) => a.status === 'here' && this.mine(a)).sort(byStart);
+    const tile = { dot: '#7C8798', chip: '', hasDoc: false, noDoc: true, img: this.POSTER, icon: this.TOOTH, title: '', sub: '', barO: 0, barW: '0%' };
+    const panel = { title: '', note: '' };
+    const cur = { patient: '', line: '', alert: '', alertBg: 'transparent', alertFg: '#112D4E', price: '', materials: '', finishLabel: 'Үзлэг дуусгах', finish: () => {}, openCard: () => {} };
+    const idle = { sub: '', next: [], canClean: false, cleanLabel: 'Цэвэрлэж дууссан', clean: () => {}, canEnter: false, enterLabel: '', enter: () => {}, book: () => this.book({}) };
+    let pIn = false, pIdle = false, pList = false;
+    const apptRow = (a) => ({ time: this.hm(a.start), name: pname(a), what: svcName(a), open: () => this.go('cal', { calDay: a.day, sel: a.id }) });
+    if (r < 3) {
+      const inA = today.find((a) => a.status === 'in' && a.room === r);
+      const nexts = today.filter((a) => a.room === r && (a.status === 'wait' || a.status === 'ok' || a.status === 'here')).sort(byStart);
+      if (inA) {
+        pIn = true;
+        const svc = this.sv(inA.sid), p = this.pt(inA.pid), began = inA.began / 60, end = began + svc.mins, remain = Math.ceil(end - nowMin);
+        Object.assign(tile, { dot: '#3F72AF', chip: this.ROOMS[r] + ': үзлэг явагдаж байна', hasDoc: true, noDoc: false, img: this.face(inA.did), title: p.name + ', ' + svc.name, sub: who(inA) + ', ' + this.hm(began) + '–' + this.hm(end) + (remain >= 0 ? ', ' + remain + ' мин үлдсэн' : ', ' + (-remain) + ' мин хэтэрсэн'), barO: 1, barW: Math.max(0, Math.min(100, (nowMin - began) / svc.mins * 100)).toFixed(1) + '%' });
+        Object.assign(panel, { title: 'Явагдаж буй үзлэг', note: this.hm(began) + '-д эхэлсэн' });
+        Object.assign(cur, { patient: p.name, line: svc.name + ', эмч ' + who(inA), alert: p.allergy ? 'Анхаар: ' + p.allergy.toLowerCase() + ' харшилтай' : 'Харшил бүртгэгдээгүй', alertBg: p.allergy ? '#F5D5D5' : 'rgba(255,255,255,.7)', alertFg: p.allergy ? '#8A1F1F' : '#2A4263', price: svc.price ? this.money(svc.price) : 'Үнэгүй', materials: s.stock.filter((m) => svc.use[m.id]).map((m) => m.short + ' ' + svc.use[m.id]).join(', '), finish: () => this.finish(inA), openCard: () => this.openCard(inA.pid) });
+      } else {
+        pIdle = true;
+        const dirty = s.cleaning[r], n = nexts[0];
+        Object.assign(tile, { dot: dirty ? '#C77D0A' : '#7C8798', chip: this.ROOMS[r] + (dirty ? ': цэвэрлэж байна' : ': сул'), title: n ? 'Дараагийнх: ' + pname(n) : 'Дараагийн захиалгагүй', sub: n ? this.hm(n.start) + ', ' + svcName(n) + ', ' + who(n) : 'Энэ өрөөнд өнөөдөр өөр цаг алга' });
+        panel.title = dirty ? 'Өрөө цэвэрлэж байна' : 'Өрөө сул байна';
+        idle.sub = n ? 'Энэ өрөөний дараагийн цагууд' : 'Энэ өрөөнд өнөөдөр өөр цаг алга';
+        idle.next = nexts.slice(0, 3).map(apptRow);
+        idle.canClean = dirty;
+        idle.clean = () => { const c = s.cleaning.slice(); c[r] = false; this.setState({ cleaning: c }); this.say(this.ROOMS[r] + ' бэлэн боллоо'); };
+        const cand = here.find((a) => a.room === r) || here[0];
+        idle.canEnter = !dirty && !!cand;
+        if (cand) { idle.enterLabel = 'Оруулах: ' + pname(cand); idle.enter = () => this.enter(cand); }
+        idle.book = () => this.book({});
+      }
+    } else if (r === 3) {
+      pIdle = true;
+      const shots = [['x1', 675, 'p4'], ['x2', 870, 'p13'], ['x3', 990, 'p16']].filter((q) => !s.xrayDone[q[0]] && q[2] !== s.xray);
+      const inX = s.xray ? this.pt(s.xray) : null;
+      Object.assign(tile, { dot: inX ? '#3F72AF' : '#7C8798', chip: inX ? 'Рентген: зураг авч байна' : 'Рентген: сул', title: inX ? inX.name : 'Өрөө сул байна', sub: inX ? 'Зураг авч байна' : (shots[0] ? 'Дараагийн зураг ' + this.hm(shots[0][1]) + ', ' + this.pt(shots[0][2]).name : 'Өнөөдөр зураг авах хүн алга'), icon: 'M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M7 12h10' });
+      panel.title = inX ? 'Зураг авч байна' : 'Рентген өрөө сул';
+      idle.sub = 'Өнөөдрийн зургийн дараалал';
+      idle.next = shots.slice(0, 3).map((q) => ({ time: this.hm(q[1]), name: this.pt(q[2]).name, what: 'Рентген зураг', open: () => this.openCard(q[2]) }));
+      idle.canClean = !!inX; idle.cleanLabel = 'Зураг авч дууссан';
+      idle.clean = () => { this.say(inX.name + ': зураг авч дууслаа'); this.setState({ xray: null }); };
+      const cand = here[0];
+      idle.canEnter = !inX && !!cand;
+      if (cand) { idle.enterLabel = 'Зурагт: ' + pname(cand); idle.enter = () => { const done = Object.assign({}, s.xrayDone); const hit = shots.find((q) => q[2] === cand.pid); if (hit) done[hit[0]] = true; this.setState({ xray: cand.pid, xrayDone: done }); this.say(pname(cand) + ' рентген өрөөнд орлоо'); }; }
+    } else {
+      pList = true;
+      const late = today.filter((a) => (a.status === 'ok' || a.status === 'wait') && a.start * 60 - now <= 600 && this.mine(a)).sort(byStart)[0];
+      Object.assign(tile, { dot: here.length ? '#3F72AF' : '#7C8798', chip: 'Хүлээлгэ: ' + here.length + ' хүн', title: here.length ? here.length + ' хүн хүлээж байна' : 'Хүлээж буй хүн алга', sub: late ? pname(late) + ' (' + this.hm(late.start) + ') хараахан ирээгүй' : 'Дараагийн хүмүүс цагтаа байна', icon: 'M5 11V8a2 2 0 012-2h10a2 2 0 012 2v3M3 13a2 2 0 014 0v1.500h10V13a2 2 0 014 0v5H3zM6 18v2M18 18v2' });
+      Object.assign(panel, { title: 'Хүлээж буй хүмүүс', note: here.length + ' хүн' });
+    }
+    const queue = here.map((a) => ({ time: this.hm(a.start), name: pname(a), what: svcName(a) + ', ' + who(a), open: () => this.openCard(a.pid), actLabel: 'Оруулах', act: () => this.enter(a) }));
+
+    /* Залгах сануулга */
+    const tg = this.target();
+    const upcoming = today.filter((a) => (a.status === 'ok' || a.status === 'wait') && !s.called[a.id] && a.start * 60 - now > s.lead * 60).sort(byStart)[0];
+    const target = { when: '', name: '', sub: '', phone: '', called: () => {}, arrived: () => {}, snooze: () => {} };
+    if (tg) {
+      Object.assign(target, {
+        when: this.remWhen(tg), name: pname(tg), sub: this.hm(tg.start) + ', ' + svcName(tg) + ', ' + who(tg) + ', ' + this.ROOMS[tg.room], phone: 'Утас ' + this.pt(tg.pid).phone,
+        called: () => { this.setState({ called: Object.assign({}, s.called, { [tg.id]: true }) }); if (tg.status === 'wait') this.patch('appts', tg.id, { status: 'ok' }); this.say(pname(tg) + ': холбогдсон гэж тэмдэглэлээ'); },
+        arrived: () => this.setStatus(tg, 'here', pname(tg) + ' ирснийг тэмдэглэлээ'),
+        snooze: () => { this.lastRem = null; this.setState({ snooze: Object.assign({}, s.snooze, { [tg.id]: now + 300 }) }); this.say('5 минутын дараа дахин сануулна'); }
+      });
+    }
+    const calm = !s.remOn ? { title: 'Сануулга унтраалттай', sub: 'Асаавал үзлэгийн өмнө энд гарч ирнэ' } : { title: 'Одоогоор залгах хүн алга', sub: upcoming ? 'Дараагийнх: ' + this.hm(upcoming.start) + ' ' + pname(upcoming) + '. ' + this.hm(upcoming.start - s.lead) + '-д энд гарч ирнэ' : 'Өнөөдрийн бүх өвчтөнтэй холбогдсон' };
+    const leads = [5, 10, 15, 30].map((n) => ({ label: n + ' мин', on: s.lead === n, bg: s.lead === n ? '#112D4E' : 'rgba(255,255,255,.8)', fg: s.lead === n ? '#FFFFFF' : '#112D4E', pick: () => { this.lastRem = null; this.setState({ lead: n }); this.say('Сануулга үзлэгээс ' + n + ' минутын өмнө гарна'); } }));
+
+    /* Эмчийн дараагийн өвчтөн */
+    const own = today.filter((a) => a.did === 'd1' && (a.status === 'wait' || a.status === 'ok' || a.status === 'here')).sort(byStart)[0];
+    const mine = own ? {
+      time: this.hm(own.start), name: pname(own), sub: svcName(own) + ', ' + this.ROOMS[own.room] + ', ' + this.sv(own.sid).mins + ' минут',
+      alert: this.pt(own.pid).allergy ? 'Анхаар: ' + this.pt(own.pid).allergy.toLowerCase() + ' харшилтай' : '',
+      actLabel: own.status === 'here' ? 'Үзлэг эхлүүлэх' : 'Ирсэн гэж тэмдэглэх',
+      act: () => (own.status === 'here' ? this.enter(own) : this.setStatus(own, 'here', pname(own) + ' ирснийг тэмдэглэлээ')),
+      openCard: () => this.openCard(own.pid)
+    } : { time: 'Дууслаа', name: 'Өнөөдөр өөр өвчтөн алга', sub: '', alert: '', actLabel: 'Захиалга харах', act: () => this.go('cal', { calDay: 0 }), openCard: () => this.go('patients') };
+
+    /* Өнөөдрийн жагсаалт, ачаалал */
+    const mineToday = today.filter((a) => this.mine(a));
+    const shown = mineToday.filter((a) => s.hour === null || Math.floor(a.start / 60) === s.hour).sort((x, y) => ((x.status === 'cancel') - (y.status === 'cancel')) || byStart(x, y));
+    const rows = shown.map((a) => { const L = this.look(a.status), act = this.primary(a); return { time: this.hm(a.start), img: this.face(a.did), name: pname(a), sub: svcName(a) + ', ' + who(a) + ', ' + this.ROOMS[a.room], status: L[0], pillBg: L[1], pillFg: L[2], alpha: a.status === 'cancel' || a.status === 'done' ? '.34' : '.66', actLabel: act.label, act: act.run, open: () => this.go('cal', { calDay: 0, sel: a.id }) }; });
+    const listTitle = s.hour === null ? (isDoc ? 'Миний өнөөдрийн цаг (' : 'Өнөөдрийн цагууд (') + mineToday.length + ')' : this.two(s.hour) + ':00 цагийн захиалга (' + shown.length + ')';
+    const mineLive = live.filter((a) => this.mine(a));
+    const hoursList = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18];
+    const counts = hoursList.map((h) => mineLive.filter((a) => Math.floor(a.start / 60) === h));
+    const maxN = Math.max(3, Math.max.apply(null, counts.map((c) => c.length)));
+    const nowHour = Math.floor(nowMin / 60);
+    const load = hoursList.map((h, i) => { const n = counts[i].length, hot = s.loadHover === h || s.hour === h; return { delay: (0.55 + i * 0.05).toFixed(2) + 's', hour: h, n: n, h: n ? Math.round(n / maxN * 170) + 'px' : '3px', color: hot ? '#112D4E' : (h === nowHour ? '#3F72AF' : '#8AA9CF'), labelO: hot || h === nowHour ? 1 : 0, aria: h + ':00 цагт ' + n + ' захиалга', over: () => this.setState({ loadHover: h }), pick: () => this.setState({ hour: s.hour === h ? null : h, loadHover: h }) }; });
+    const lh = s.loadHover;
+    const loadNote = lh === null ? 'Нийт ' + mineLive.length + '. Багана дарж жагсаалтыг шүүнэ' : this.two(lh) + ':00 цагт ' + counts[lh - 9].length + (counts[lh - 9].length ? ': ' + counts[lh - 9].map(pname).join(', ') : ' захиалга');
+    const roomList = [0, 1, 2, 3].map((i) => {
+      let text, dot;
+      if (i < 3) { const a = today.find((q) => q.status === 'in' && q.room === i); text = a ? pname(a) : (s.cleaning[i] ? 'Цэвэрлэж байна' : 'Сул'); dot = a ? '#3F72AF' : (s.cleaning[i] ? '#C77D0A' : '#7C8798'); }
+      else { text = s.xray ? this.pt(s.xray).name : 'Сул'; dot = s.xray ? '#3F72AF' : '#7C8798'; }
+      return { name: this.ROOMS[i], status: text, dot: dot, on: s.room === i, ring: s.room === i ? 'inset 0 0 0 2px #112D4E' : 'none', pick: () => { if (s.room === i) return; this.setState({ wipe: s.wipe + 1, dip: s.dip + 1, room: i }); } };
+    });
+
+    /* ===== Админы тайлан ===== */
+    const sumToday = (key) => s.invoices.reduce((n, i) => n + i[key].filter((p) => p.today).reduce((m, p) => m + p.amt, 0), 0);
+    const revToday = sumToday('payments') - sumToday('refunds');
+    const delta = revToday - 1240000, dUnpaid = unpaidSum - 280000, dCount = unpaid.length - 3, dVisit = live.length - 13;
+    const R = [
+      { rev: revToday, visits: live.length, fresh: 3 + s.newCount, owe: unpaidSum, oweN: unpaid.length, visitNote: live.filter((a) => a.status === 'done').length + ' дууссан' },
+      { rev: 9860000 + delta, visits: 86 + dVisit, fresh: 17 + s.newCount, owe: 1150000 + dUnpaid, oweN: 6 + dCount, visitNote: 'Сүүлийн 7 хоног' },
+      { rev: 38400000 + delta, visits: 342 + dVisit, fresh: 61 + s.newCount, owe: 2300000 + dUnpaid, oweN: 11 + dCount, visitNote: 'Энэ сард' }
+    ][s.range];
+    const kpiData = [
+      ['Орлого', this.money(R.rev), 'Төлбөр рүү орох', () => this.go('pay', { payTab: 2, inv: 'i1', payAmt: null })],
+      ['Үзлэг', String(R.visits), R.visitNote, () => this.go('cal', { calDay: 0 })],
+      ['Шинэ өвчтөн', String(R.fresh), 'Өвчтөн рүү орох', () => this.go('patients', { patTab: 0 })],
+      ['Төлөгдөөгүй', this.money(R.owe), R.oweN + ' нэхэмжлэл', () => { const f = this.invoiceList(0)[0]; this.go('pay', { payTab: 0, inv: f ? f.id : null, payAmt: null }); }]
+    ];
+    const kpis = kpiData.map((k, i) => ({ label: k[0], value: k[1], note: k[2], open: k[3], left: (18 + i * 307) + 'px', bg: i === 0 ? '#112D4E' : 'rgba(255,255,255,.42)', fg: i === 0 ? '#FFFFFF' : '#112D4E' }));
+    const week = [['Ня', '11/29', 900000], ['Да', '11/30', 1600000], ['Мя', '12/1', 1800000], ['Лх', '12/2', 1400000], ['Пү', '12/3', 1500000], ['Ба', '12/4', 1400000], ['Бя', '12/5', revToday]];
+    const top = Math.max(2000000, revToday);
+    const revBars = week.map((w, i) => { const hot = s.revHover === i; return { delay: (0.4 + i * 0.08).toFixed(2) + 's', d: w[0], v: (w[2] / 1000000).toFixed(1), h: Math.max(3, Math.round(w[2] / top * 148)) + 'px', color: i === 6 ? '#112D4E' : (hot ? '#3F72AF' : '#8AA9CF'), labelO: hot || i === 6 ? 1 : 0, aria: w[0] + ' ' + w[1] + ': ' + this.money(w[2]), over: () => this.setState({ revHover: i }) }; });
+    const rh = s.revHover === null ? 6 : s.revHover;
+    const revNote = week[rh][0] + ' ' + week[rh][1] + (rh === 6 ? ' (өнөөдөр)' : '') + ': ' + this.money(week[rh][2]);
+    const NAMES = ['Сувгийн эмчилгээ', 'Ломбо', 'Цайруулалт', 'Шүдний цэвэрлэгээ', 'Шүд авах', 'Гажиг засал'];
+    const todayBy = (n) => s.invoices.filter((i) => i.what === n).reduce((m, i) => m + i.payments.filter((p) => p.today).reduce((q, p) => q + p.amt, 0) - i.refunds.filter((p) => p.today).reduce((q, p) => q + p.amt, 0), 0);
+    const startBy = { 'Сувгийн эмчилгээ': 500000, 'Ломбо': 170000, 'Цайруулалт': 450000, 'Шүдний цэвэрлэгээ': 120000, 'Шүд авах': 0, 'Гажиг засал': 0 };
+    const baseBy = [null, [3250000, 2700000, 1800000, 1200000, 560000, 350000], [12500000, 10200000, 7200000, 5000000, 2100000, 1400000]];
+    const mixRaw = NAMES.map((n, i) => ({ name: n, n: s.range === 0 ? todayBy(n) : baseBy[s.range][i] + todayBy(n) - startBy[n] })).sort((a, b) => b.n - a.n);
+    const mixTop = Math.max(1, mixRaw[0].n);
+    const mix = mixRaw.map((m) => ({ name: m.name, w: Math.max(0, Math.round(m.n / mixTop * 100)) + '%', v: s.range === 0 ? this.money(m.n) : this.mil(m.n) }));
+    const staff = this.DOCS.map((id) => { const n = live.filter((a) => a.did === id).length; return { img: this.face(id), name: s.people[id].name, spec: s.people[id].spec + ', ' + s.people[id].branch, today: id === 'd4' ? 'Өнөөдөр амарна' : 'Өнөөдөр ' + n + ' цаг', schedule: () => { this.go('cal', { calDay: 0, focusDoc: id }); this.say(s.people[id].name + ' эмчийн хуваарийг тодруулав'); }, edit: () => this.editProfile(id) }; });
+    const lowList = s.stock.filter((m) => m.qty < m.min);
+    const stock = s.stock.map((m) => { const low = m.qty < m.min; return { name: m.name, w: Math.min(100, Math.round(m.qty / (m.min * 3) * 100)) + '%', color: low ? '#C77D0A' : '#3F72AF', fg: low ? '#8A4B00' : '#112D4E', qty: m.qty + ' ' + m.unit + (low ? ', бага' : ''), addLabel: m.name + ' 10 нэгж нэмэх', add: () => { this.patch('stock', m.id, { qty: m.qty + 10 }); this.say(m.name + ': 10 ' + m.unit + ' орлого авлаа'); } }; });
+
+    /* ===== Календарь ===== */
+    const day = s.calDay;
+    const dayAll = s.appts.filter((a) => a.day === day);
+    const cols = this.DOCS.map((id, i) => ({ left: (54 + i * 204) + 'px', img: this.face(id), name: s.people[id].name + (id === 'd4' && day === 0 ? ' (амарна)' : '') }));
+    const hours = []; for (let i = 0; i <= 10; i++) hours.push({ top: (45 + i * 58) + 'px', label: this.two(9 + i) + ':00' });
+    const slots = [];
+    this.DOCS.forEach((id, c) => this.slotsOf().forEach((m, k) => {
+      slots.push({ left: (54 + c * 204) + 'px', top: (52 + k * 29) + 'px', aria: s.people[id].name + ', ' + this.hm(m) + ' цагт захиалга нэмэх', pick: () => {
+        if (id === 'd4' && day === 0) { this.say(s.people[id].name + ' эмч өнөөдөр амарна'); return; }
+        const why = this.blocked({ day: day, did: id, sid: null, pid: null, moveId: null }, m);
+        if (why) { this.say(why === 'Өнгөрсөн' ? 'Өнгөрсөн цагт захиалга авахгүй' : this.hm(m) + ' боломжгүй: ' + why.toLowerCase()); return; }
+        this.book({ did: id, day: day, time: m });
+      } });
+    }));
+    const blocks = dayAll.filter((a) => a.status !== 'cancel').map((a) => {
+      const L = this.look(a.status), mins = this.sv(a.sid).mins, h = Math.round(mins / 30 * 29) - 2;
+      return { left: (57 + this.DOCS.indexOf(a.did) * 204) + 'px', top: Math.round(53 + (a.start - 540) / 30 * 29) + 'px', h: h + 'px', bg: L[1], fg: L[2], ring: s.sel === a.id ? '0 0 0 3px #C77D0A' : '0 6px 14px -10px rgba(17,45,78,.6)', o: s.focusDoc && s.focusDoc !== a.did ? 0.35 : 1, title: this.hm(a.start) + ' ' + pname(a), sub: svcName(a), tall: h >= 36, aria: this.hm(a.start) + ' ' + pname(a) + ', ' + svcName(a) + ', ' + L[0], pick: () => this.setState({ sel: a.id }) };
+    });
+    const picked = s.sel ? this.appt(s.sel) : null;
+    const hasSel = !!(picked && picked.day === day);
+    const sel = { img: this.POSTER, name: '', phone: '', status: '', pillBg: 'transparent', pillFg: '#112D4E', facts: [], canAct: false, actLabel: '', act: () => {}, canChange: false, move: () => {}, cancel: () => {}, openCard: () => {} };
+    if (hasSel) {
+      const a = picked, L = this.look(a.status), svc = this.sv(a.sid), act = this.primary(a);
+      const facts = [{ k: 'Өдөр, цаг', v: this.DAYS[a.day] + ', ' + this.hm(a.start) + '–' + this.hm(a.start + svc.mins) }, { k: 'Үйлчилгээ', v: svc.name }, { k: 'Эмч', v: who(a) }, { k: 'Өрөө', v: this.ROOMS[a.room] }, { k: 'Үнэ', v: svc.price ? this.money(svc.price) : 'Үнэгүй' }];
+      if (a.status === 'cancel') facts.push({ k: 'Цуцалсан шалтгаан', v: a.reason });
+      Object.assign(sel, { img: this.face(a.did), name: pname(a), phone: this.pt(a.pid).phone, status: L[0], pillBg: L[1], pillFg: L[2], facts: facts, canAct: act.label !== 'Карт', actLabel: act.label === 'Тооцоо' ? 'Тооцоо харах' : act.label, act: act.run,
+        canChange: !isDoc && (a.status === 'wait' || a.status === 'ok' || a.status === 'here'),
+        move: () => this.book({ pid: a.pid, sid: a.sid, did: a.did, moveId: a.id }),
+        cancel: () => this.setState({ modal: { type: 'cancel', id: a.id }, reason: '', err: '' }),
+        openCard: () => this.openCard(a.pid) });
+    }
+    const dayStats = ['wait', 'ok', 'here', 'in', 'done', 'cancel'].map((k) => { const L = this.look(k); return { label: L[0], bg: L[1], fg: L[2], n: dayAll.filter((a) => a.status === k).length }; });
+    const dayTitle = this.DAYS[day] + ': ' + dayAll.filter((a) => a.status !== 'cancel').length + ' захиалга';
+
+    /* ===== Шинэ захиалга ===== */
+    const w = s.wiz || { step: 'pid', pid: null, sid: null, did: null, day: null, time: null, moveId: null, from: 'cal' };
+    const ORDER = ['pid', 'sid', 'did', 'day', 'time', 'confirm'];
+    const at = ORDER.indexOf(w.step);
+    const QUESTION = { pid: 'Хэнд цаг захиалах вэ?', sid: 'Ямар үйлчилгээ вэ?', did: 'Аль эмч вэ?', day: 'Аль өдөр вэ?', time: 'Хэдэн цагт вэ?', confirm: w.moveId ? 'Шинэ цаг зөв үү?' : 'Бүгд зөв үү?' };
+    const quit = () => this.go(w.from && w.from !== 'cal' ? w.from : 'cal');
+    const wiz = { question: QUESTION[w.step], counter: (at + 1) + ' / 6', progress: Math.round((at + 1) / 6 * 100) + '%', backLabel: at === 0 ? 'Болих' : 'Буцах', back: () => { if (at === 0 || (w.moveId && w.step === 'day')) quit(); else this.setState({ wiz: Object.assign({}, w, { step: ORDER[at - 1] }), err: '' }); }, createLabel: w.moveId ? 'Цагийг солих' : 'Захиалга үүсгэх', quit: quit };
+    const q = s.wq.trim().toLowerCase();
+    const wizPatients = s.patients.filter((p) => !q || p.name.toLowerCase().indexOf(q) >= 0 || p.phone.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) >= 0).map((p) => ({ name: p.name, phone: p.phone, pick: () => this.choose('pid', p.id) }));
+    let options = [];
+    if (w.step === 'sid') options = s.services.map((v) => ({ name: v.name, sub: v.mins + ' минут, ' + (v.price ? this.money(v.price) : 'үнэгүй'), hasImg: false, img: this.POSTER, disabled: false, o: 1, pick: () => this.choose('sid', v.id) }));
+    if (w.step === 'did') options = this.DOCS.map((id) => ({ name: s.people[id].name, sub: s.people[id].spec + ', ' + s.people[id].branch, hasImg: true, img: this.face(id), disabled: false, o: 1, pick: () => this.choose('did', id) }));
+    if (w.step === 'day') options = this.DAYS.map((d, i) => { const n = this.freeCount(w, i); return { name: d, sub: n ? n + ' сул цаг' : (w.did === 'd4' && i === 0 ? 'Эмч амарна' : 'Сул цаг алга'), hasImg: false, img: this.POSTER, disabled: !n, o: n ? 1 : 0.45, pick: () => this.choose('day', i) }; });
+    const times = this.slotsOf().map((m) => { const why = w.did && w.day !== null ? this.blocked(w, m) : ''; const on = w.time === m; return { label: this.hm(m), why: why, disabled: !!why, bg: on ? '#112D4E' : (why ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.88)'), fg: on ? '#FFFFFF' : (why ? '#5B6B85' : '#112D4E'), pick: () => this.choose('time', m) }; });
+    const summary = [
+      ['pid', 'Өвчтөн', w.pid ? this.pt(w.pid).name : null], ['sid', 'Үйлчилгээ', w.sid ? this.sv(w.sid).name : null], ['did', 'Эмч', w.did ? s.people[w.did].name : null],
+      ['day', 'Өдөр', w.day !== null ? this.DAYS[w.day] : null], ['time', 'Цаг', w.time !== null ? this.hm(w.time) : null]
+    ].map((a) => ({ k: a[1], v: a[2] || 'Сонгоогүй', locked: !a[2] || (!!w.moveId && a[0] === 'pid'), go: () => this.setState({ wiz: Object.assign({}, w, { step: a[0] }), err: '' }) }));
+
+    /* ===== Эмчилгээ ===== */
+    const planList = s.plans.filter((p) => !isDoc || p.did === 'd1');
+    const planSel = planList.find((p) => p.id === s.planId) || planList[0];
+    const plans = planList.map((p) => { const done = p.steps.filter((t) => t[2]).length; return { name: this.pt(p.pid).name, sub: p.name, count: done === p.steps.length ? 'Дууссан' : done + ' / ' + p.steps.length + ' алхам', w: Math.round(done / p.steps.length * 100) + '%', on: p.id === planSel.id, ring: p.id === planSel.id ? 'inset 0 0 0 2px #112D4E' : 'none', pick: () => this.setState({ planId: p.id }) }; });
+    const mayTreat = role !== 'rec';
+    const pp = this.pt(planSel.pid);
+    const plan = {
+      name: pp.name, sub: planSel.name + ', эмч ' + s.people[planSel.did].name,
+      openCard: () => this.openCard(pp.id), book: () => this.book({ pid: pp.id, sid: planSel.sid, did: planSel.did }),
+      steps: planSel.steps.map((t, i) => ({ name: t[0], date: t[1] || 'Товлоогүй', done: t[2], fill: t[2] ? '#112D4E' : 'transparent', mark: t[2] ? '✓' : '', toggle: () => {
+        if (!mayTreat) { this.say('Эмчилгээний явцыг эмч, админ тэмдэглэнэ. Эрхийг баруун дээд буланд солино'); return; }
+        const steps = planSel.steps.map((u, k) => (k === i ? [u[0], u[1] || '12/5', !u[2]] : u));
+        this.patch('plans', planSel.id, { steps: steps });
+        this.say(t[0] + (t[2] ? ': тэмдэглэгээг буцаалаа' : ': хийгдсэн гэж тэмдэглэлээ'));
+      } }))
+    };
+    const TS = { '': ['Эрүүл', 'rgba(255,255,255,.92)', 'rgba(17,45,78,.24)', '#112D4E'], caries: ['Цоорол', '#FCE7C2', '#C77D0A', '#5C3A00'], filled: ['Ломбо', '#3F72AF', '#3F72AF', '#FFFFFF'], canal: ['Суваг', '#112D4E', '#112D4E', '#FFFFFF'], missing: ['Авсан', 'transparent', 'rgba(17,45,78,.45)', '#4A5F80'] };
+    const CYCLE = ['', 'caries', 'filled', 'canal', 'missing'];
+    const toothBtn = (n) => { const st = pp.teeth[n] || '', T = TS[st]; return { n: n, bg: T[1], line: T[2], fg: T[3], deco: st === 'missing' ? 'line-through' : 'none', aria: n + '-р шүд: ' + T[0], pick: () => {
+      if (!mayTreat) { this.say(n + '-р шүд: ' + T[0] + '. Төлөвийг эмч, админ өөрчилнө'); return; }
+      const next = CYCLE[(CYCLE.indexOf(st) + 1) % CYCLE.length]; const teeth = Object.assign({}, pp.teeth); if (next) teeth[n] = next; else delete teeth[n];
+      this.patch('patients', pp.id, { teeth: teeth }); this.say(n + '-р шүд: ' + TS[next][0]);
+    } }; };
+    const upper = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28].map(toothBtn);
+    const lower = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38].map(toothBtn);
+    const legend = CYCLE.map((k) => ({ label: TS[k][0], bg: TS[k][1], line: TS[k][2] }));
+    const dkey = (d, m) => { const a = d.split('/'); return (+a[0]) * 1000000 + (+a[1]) * 10000 + (m || 0); };
+    const invOfAppt = (id) => s.invoices.find((i) => i.aid === id);
+    const doneAll = s.appts.filter((a) => a.status === 'done' && this.mine(a)).map((a) => ({ key: dkey(this.DATE[a.day], a.start), date: this.DATE[a.day] + ' ' + this.hm(a.start), pid: a.pid, did: a.did, what: svcName(a), inv: invOfAppt(a.id) }))
+      .concat(s.visits.filter((v) => !isDoc || v.did === 'd1').map((v) => ({ key: dkey(v.date, 0), date: v.date, pid: v.pid, did: v.did, what: v.what, inv: s.invoices.find((i) => i.id === v.inv) })))
+      .sort((a, b) => b.key - a.key);
+    const doneRows = doneAll.map((d) => { const st = d.inv ? this.invState(d.inv) : ['Нэхэмжлэлгүй', 'rgba(255,255,255,.8)', '#2A4263']; return { date: d.date, img: this.face(d.did), name: this.pt(d.pid).name, doctor: s.people[d.did].name, what: d.what, state: st[0], pillBg: st[1], pillFg: st[2], hasInv: !!d.inv, openCard: () => this.openCard(d.pid), openPay: () => d.inv && this.openInvoice(d.inv.id) }; });
+    const setPrice = (v, d) => () => { if (!isAdmin) { this.say('Үнийг зөвхөн админ өөрчилнө. Эрхийг баруун дээд буланд солино'); return; } const price = Math.max(0, v.price + d); this.patch('services', v.id, { price: price }); this.say(v.name + ': ' + (price ? this.money(price) : 'үнэгүй')); };
+    const priceRows = s.services.map((v) => ({ name: v.name, mins: v.mins + ' минут', materials: s.stock.filter((m) => v.use[m.id]).map((m) => m.short + ' ' + v.use[m.id]).join(', '), price: v.price ? this.money(v.price) : 'Үнэгүй', down: setPrice(v, -10000), up: setPrice(v, 10000), downLabel: v.name + ' үнэ бууруулах', upLabel: v.name + ' үнэ нэмэх', book: () => this.book({ sid: v.id }) }));
+
+    /* ===== Өвчтөн ===== */
+    const plist = this.patientList(s.patTab, s.search);
+    const p = this.pt(s.patient) || s.patients[0];
+    const patientRows = plist.map((x) => { const b = this.balance(x.id); return { name: x.name, phone: x.phone, initial: x.name.replace(/^.\.\s*/, '').charAt(0), due: b ? this.money(b) : '', on: x.id === p.id, ring: x.id === p.id ? 'inset 0 0 0 2px #112D4E' : 'none', pick: () => this.setState({ patient: x.id, allergyDraft: null }) }; });
+    const due = this.balance(p.id), pinv = s.invoices.filter((i) => i.pid === p.id);
+    const pc = {
+      name: p.name, phone: 'Утас ' + p.phone, initial: p.name.replace(/^.\.\s*/, '').charAt(0),
+      payLabel: due ? 'Төлбөр ' + this.money(due) : 'Төлбөрийн түүх',
+      pay: () => { const f = pinv.find((i) => this.owe(i) > 0) || pinv[0]; if (f) this.openInvoice(f.id); else this.say(p.name + ': нэхэмжлэл алга'); },
+      book: () => this.book({ pid: p.id }),
+      allergy: s.allergyDraft === null ? p.allergy : s.allergyDraft,
+      setAllergy: (e) => this.setState({ allergyDraft: e.target.value }),
+      saveAllergy: () => { const v = (this.state.allergyDraft === null ? p.allergy : this.state.allergyDraft).trim(); this.patch('patients', p.id, { allergy: v }); this.setState({ allergyDraft: null }); this.say(v ? p.name + ': харшил хадгаллаа' : p.name + ': харшилгүй гэж хадгаллаа'); },
+      linkPending: p.link === 'pending' && !isDoc,
+      linkYes: () => this.setState({ modal: { type: 'link', id: p.id }, err: '' }),
+      linkNo: () => { this.patch('patients', p.id, { link: 'none' }); this.say(p.name + ': холбох хүсэлтийг татгалзлаа'); },
+      linkState: p.link === 'yes' ? 'Google бүртгэл холбогдсон: ' + p.email : (p.link === 'pending' ? 'Google бүртгэл баталгаажуулалт хүлээж байна' : 'Google бүртгэл холбогдоогүй')
+    };
+    const hist = s.appts.filter((a) => a.pid === p.id).map((a) => { const L = this.look(a.status); return { key: dkey(this.DATE[a.day], a.start), date: this.DATE[a.day] + ' ' + this.hm(a.start), what: svcName(a), doctor: who(a), status: L[0], pillBg: L[1], pillFg: L[2], open: () => this.go('cal', { calDay: a.day, sel: a.id }) }; })
+      .concat(s.visits.filter((v) => v.pid === p.id).map((v) => ({ key: dkey(v.date, 0), date: v.date, what: v.what, doctor: s.people[v.did].name, status: 'Дууссан', pillBg: '#D5E8D9', pillFg: '#1E4D2B', open: () => (v.inv ? this.openInvoice(v.inv) : this.say('Энэ үзлэгт нэхэмжлэл алга')) })))
+      .sort((a, b) => b.key - a.key);
+
+    /* ===== Зураг, баримт ===== */
+    const flist = s.files[p.id] || [];
+    const fsel = flist.find((f) => f.id === s.fileSel) || flist[0] || null;
+    const canShare = role !== 'rec';
+    const picture = (f) => (f.kind === 'doc' ? '' : (f.kind === 'upload' ? f.src : this.xray(f.kind)));
+    const files = flist.map((f) => ({
+      name: f.name, sub: f.date + ', ' + (f.shared ? 'өвчтөнд харагдана' : 'нуусан'), src: picture(f), isImage: f.kind !== 'doc', isDoc: f.kind === 'doc',
+      on: !!fsel && fsel.id === f.id, ring: fsel && fsel.id === f.id ? 'inset 0 0 0 2px #112D4E' : 'none', pick: () => this.setState({ fileSel: f.id, fileTurn: this.state.fileTurn + 1 }),
+      shared: f.shared, locked: !canShare, track: f.shared ? '#2F5F9E' : 'rgba(17,45,78,.24)', knob: f.shared ? '25px' : '3px', shareAria: f.name + ': өвчтөнд харуулах',
+      share: () => { const next = Object.assign({}, this.state.files); next[p.id] = next[p.id].map((x) => (x.id === f.id ? Object.assign({}, x, { shared: !x.shared }) : x)); this.setState({ files: next }); this.say(f.shared ? f.name + ': өвчтөнөөс нууллаа' : f.name + ': өвчтөнд харагдана'); }
+    }));
+    const view = fsel ? { name: fsel.name, status: fsel.by + ', ' + (fsel.shared ? 'өвчтөнд харагдана' : 'өвчтөнд харагдахгүй'), src: picture(fsel), isImage: fsel.kind !== 'doc', isDoc: fsel.kind === 'doc', none: false, lines: (fsel.lines || []).map((x) => ({ t: x })), anim: s.fileTurn % 2 ? 'revealA' : 'revealB' } : { name: '', status: '', src: '', isImage: false, isDoc: false, none: true, lines: [], anim: 'none' };
+    const addFile = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      if (!/^(image\/(jpeg|png)|application\/pdf)$/.test(f.type)) { this.say('Зөвхөн JPG, PNG, PDF файл оруулна'); return; }
+      if (f.size > 20 * 1024 * 1024) { this.say('Файл 20 MB-аас бага байх ёстой'); return; }
+      const keep = (src) => {
+        const id = 'u' + this.state.seq, next = Object.assign({}, this.state.files);
+        next[p.id] = (next[p.id] || []).concat([{ id: id, name: f.name, kind: src ? 'upload' : 'doc', src: src, date: '12/5', by: s.people[role === 'doctor' ? 'd1' : (role === 'admin' ? 'u_adm' : 'u_rec')].name, shared: false, lines: ['PDF файл: ' + f.name] }]);
+        this.setState({ files: next, fileSel: id, fileTurn: this.state.fileTurn + 1, seq: this.state.seq + 1 });
+        this.say(canShare ? 'Файл нэмэгдлээ. Харуулах бол унтраалгыг асаана' : 'Файл нэмэгдлээ. Өвчтөнд харуулахыг эмч, админ шийднэ');
+      };
+      if (/^image/.test(f.type)) { const r = new FileReader(); r.onload = () => keep(r.result); r.readAsDataURL(f); } else keep('');
+      e.target.value = '';
+    };
+    const patViews = [['hist', 'Түүх'], ['files', 'Зураг, баримт (' + flist.length + ')']].map((v) => ({ label: v[1], on: s.patView === v[0], bg: s.patView === v[0] ? '#112D4E' : 'transparent', fg: s.patView === v[0] ? '#FFFFFF' : '#112D4E', pick: () => this.setState({ patView: v[0] }) }));
+
+    /* ===== Төлбөр ===== */
+    const ilist = this.invoiceList(s.payTab);
+    const iv = s.invoices.find((i) => i.id === s.inv) || ilist[0] || null;
+    const invRows = ilist.map((i) => { const st = this.invState(i), on = iv && i.id === iv.id; return { name: this.pt(i.pid).name, sub: i.what + ', ' + i.date, total: this.money(i.total), state: st[0], pillBg: st[1], pillFg: st[2], on: !!on, ring: on ? 'inset 0 0 0 2px #112D4E' : 'none', pick: () => this.setState({ inv: i.id, payAmt: null, refAmt: '', refReason: '', err: '' }) }; });
+    const inv = { name: 'Нэхэмжлэл сонгоно уу', sub: '', openCard: () => this.go('patients'), sums: [], moves: [], canPay: false, canRefund: false, note: '' };
+    if (iv) {
+      const st = this.invState(iv);
+      Object.assign(inv, { name: this.pt(iv.pid).name, sub: iv.what + ', ' + iv.date + ', ' + st[0].toLowerCase(), openCard: () => this.openCard(iv.pid),
+        sums: [{ k: 'Нийт', v: this.money(iv.total) }, { k: 'Төлсөн', v: this.money(this.paid(iv)) }, { k: 'Үлдэгдэл', v: this.money(this.owe(iv)) }],
+        moves: iv.payments.map((m) => ({ what: m.at + ', ' + m.method.toLowerCase(), v: '+' + this.money(m.amt), fg: '#1E4D2B' })).concat(iv.refunds.map((m) => ({ what: m.at + ', буцаалт: ' + m.reason, v: '−' + this.money(m.amt), fg: '#8A1F1F' }))),
+        canPay: !isDoc && this.owe(iv) > 0, canRefund: isAdmin && this.paid(iv) - this.back(iv) > 0,
+        note: isDoc ? 'Төлбөрийг ресепшн, админ бүртгэнэ' : (isAdmin ? 'Бүртгэл устахгүй, буцаалт түүхэнд үлдэнэ' : 'Буцаалтыг зөвхөн админ хийнэ') });
+    }
+    const methods = ['Бэлэн', 'Карт', 'Данс'].map((m) => ({ label: m, on: s.method === m, bg: s.method === m ? '#112D4E' : 'rgba(255,255,255,.86)', fg: s.method === m ? '#FFFFFF' : '#112D4E', pick: () => this.setState({ method: m }) }));
+    const byMethod = ['Бэлэн', 'Карт', 'Данс'].map((m) => ({ name: m, n: s.invoices.reduce((t, i) => t + i.payments.filter((x) => x.today && x.method === m).reduce((u, x) => u + x.amt, 0) - i.refunds.filter((x) => x.today && x.method === m).reduce((u, x) => u + x.amt, 0), 0) }));
+    const mTop = Math.max(1, Math.max.apply(null, byMethod.map((m) => m.n)));
+    const methodBars = byMethod.map((m) => ({ name: m.name, w: Math.round(Math.max(0, m.n) / mTop * 100) + '%', v: (m.n < 0 ? '−' : '') + this.money(Math.abs(m.n)) }));
+    const refundToday = sumToday('refunds');
+
+    /* ===== Профайл ===== */
+    const eid = s.editing || this.myId(), form0 = this.draftOf(), isDocProfile = eid.charAt(0) === 'd';
+    const fieldDefs = [['name', 'Нэр'], ['spec', isDocProfile ? 'Мэргэжил' : 'Албан тушаал'], ['phone', 'Утас'], ['email', 'Имэйл (Google нэвтрэлт)']];
+    const form = {
+      title: eid === this.myId() ? 'Миний мэдээлэл' : s.people[eid].name + ' эмчийн мэдээлэл',
+      dirty: s.draft ? 'Хадгалаагүй өөрчлөлт байна' : '',
+      hasPhoto: !!form0.photo, noPhoto: !form0.photo, photo: form0.photo || this.POSTER, initial: form0.name.replace(/^.\.\s*/, '').charAt(0),
+      presets: ['d1', 'd2', 'd3', 'd4', 'd5'].map((k, i) => ({ img: this.PHOTO[k], label: 'Бэлэн зураг ' + (i + 1), ring: form0.photo === this.PHOTO[k] ? '0 0 0 3px #112D4E' : 'none', pick: () => this.edit({ photo: this.PHOTO[k] }) })),
+      remove: () => this.edit({ photo: '' }),
+      file: (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        if (!/^image\//.test(f.type)) { this.setState({ err: 'Зөвхөн зургийн файл оруулна уу' }); return; }
+        if (f.size > 5000000) { this.setState({ err: 'Зураг 5MB-аас бага байх ёстой' }); return; }
+        const reader = new FileReader(); reader.onload = () => this.edit({ photo: reader.result }); reader.readAsDataURL(f); e.target.value = '';
+      },
+      fields: fieldDefs.map((f) => ({ label: f[1], value: form0[f[0]], set: (e) => this.edit({ [f[0]]: e.target.value }) })),
+      bio: form0.bio, setBio: (e) => this.edit({ bio: e.target.value }),
+      reset: () => { if (!s.draft) { this.say('Өөрчлөлт алга'); return; } this.setState({ draft: null, err: '' }); this.say('Өөрчлөлтийг болиулсан'); },
+      save: () => this.saveProfile()
+    };
+    const team = this.DOCS.map((id, i) => { const d = s.people[id], n = live.filter((a) => a.did === id).length; return { left: (18 + (i % 2) * 613) + 'px', top: (18 + Math.floor(i / 2) * 331) + 'px', img: this.face(id), name: d.name, spec: d.spec + ', ' + d.branch, bio: d.bio, contact: 'Утас ' + d.phone + ', ' + d.email, today: id === 'd4' ? 'Өнөөдөр амарна' : 'Өнөөдөр ' + n + ' захиалгатай', canEdit: this.canEdit(id), edit: () => this.editProfile(id), schedule: () => { this.go('cal', { calDay: 0, focusDoc: id }); this.say(d.name + ' эмчийн хуваарийг тодруулав'); } }; });
+    const sw = (name, sub, on, toggle) => ({ name: name, sub: sub, on: on, toggle: toggle, track: on ? '#2F5F9E' : 'rgba(17,45,78,.24)', knob: on ? '31px' : '3px' });
+    const remToggle = () => { this.lastRem = null; this.setState({ remOn: !s.remOn }); this.say(s.remOn ? 'Залгах сануулга унтарлаа' : 'Залгах сануулга аслаа'); };
+    const switches = [
+      sw('Залгах сануулга', 'Зөвхөн ресепшнд, үзлэгээс ' + s.lead + ' минутын өмнө', s.remOn, remToggle),
+      sw('3D хөдөлгөөн', 'Хулганыг дагаж дэлгэц бага зэрэг хазайна', s.tilt, () => { this.setState({ tilt: !s.tilt, sx: 0, sy: 0 }); this.say(s.tilt ? '3D хөдөлгөөн унтарлаа' : '3D хөдөлгөөн аслаа'); }),
+      sw('Хөдөлдөг дэвсгэр', 'Унтраавал зогссон зураг харагдана', s.videoOn, () => { this.setState({ videoOn: !s.videoOn }); this.say(s.videoOn ? 'Дэвсгэр зогслоо' : 'Дэвсгэр хөдөлж байна'); })
+    ];
+
+    const sec = s.sec;
+    return {
+      move: (e) => { if (this.reduce()) return; const b = e.currentTarget.getBoundingClientRect(); const x = Math.round(((e.clientX - b.left) / b.width * 2 - 1) * 20) / 20, y = Math.round(((e.clientY - b.top) / b.height * 2 - 1) * 20) / 20; if (x !== this.state.sx || y !== this.state.sy) this.setState({ sx: x, sy: y }); },
+      leave: () => this.setState({ sx: 0, sy: 0 }),
+      roomT: 'scale(1.04) translate(' + (s.sx * 18).toFixed(1) + 'px, ' + (s.sy * 12).toFixed(1) + 'px)',
+      tiltT: s.tilt && !s.modal && (s.sx || s.sy) ? 'perspective(1600px) rotateY(' + (s.sx * 2.6).toFixed(2) + 'deg) rotateX(' + (-s.sy * 2).toFixed(2) + 'deg) translate(' + (-s.sx * 9).toFixed(1) + 'px, ' + (-s.sy * 6).toFixed(1) + 'px)' : 'none',
+      dip: s.dip ? (s.dip % 2 ? 'a' : 'b') : '', roll: s.dip ? (s.dip % 2 ? 'rollA' : 'rollB') : 'none',
+      cam: { w: s.big ? '1214px' : '446px', h: s.big ? '650px' : '300px', z: s.big ? 5 : 1, big: s.big, cursor: s.big ? 'zoom-out' : 'zoom-in', label: s.big ? 'Камерыг жижигрүүлэх' : 'Камерыг томруулах', toggle: () => this.setState({ big: !this.state.big }) },
+      patViews: patViews, isHist: s.patView === 'hist', isFiles: s.patView === 'files', files: files, noFiles: !flist.length, view: view, addFile: addFile,
+      shareNote: canShare ? 'Унтраалга асаалттай файл л өвчтөний апп дээр харагдана' : 'Өвчтөнд харуулах эсэхийг эмч, админ шийднэ',
+      video: this.attachVideo, videoOn: s.videoOn, drift: s.videoOn ? 'drift 18s ease-in-out infinite alternate' : 'none',
+      clock: this.hm(nowMin) + ':' + this.two(now % 60), clockShort: this.hm(nowMin),
+      tabs: tabs, barW: barW + 'px', barL: Math.round(720 - barW / 2) + 'px', indL: lefts[active] + 'px', indW: widths[active] + 'px',
+      rail: rail, menu: s.menu, toggleMenu: () => this.setState({ menu: !s.menu }),
+      me: { name: meP.name, photo: meP.photo || this.POSTER, hasPhoto: !!meP.photo, noPhoto: !meP.photo, initial: meP.name.replace(/^.\.\s*/, '').charAt(0) },
+      roleName: { rec: 'Ресепшн', admin: 'Админ', doctor: 'Эмч' }[role], roles: roles, openProfile: () => this.go('me', { meTab: 0, editing: null }),
+      isHome: sec === 'home' && !isAdmin, isReport: sec === 'home' && isAdmin, isCalendar: sec === 'cal' && !s.wiz, isWizard: sec === 'cal' && !!s.wiz,
+      isPlans: sec === 'treat' && s.treatTab === 0, isDoneList: sec === 'treat' && s.treatTab === 1, isServices: sec === 'treat' && s.treatTab === 2,
+      isPatients: sec === 'patients', isPay: sec === 'pay', isMe: sec === 'me' && s.meTab === 0, isTeam: sec === 'me' && s.meTab === 1, isSettings: sec === 'me' && s.meTab === 2,
+      tile: tile, vScale: SCALE[r][0], vOrigin: SCALE[r][1], wipe: s.wipe === 0 ? 'none' : (s.wipe % 2 ? 'wipeA' : 'wipeB'),
+      panel: panel, pIn: pIn, pIdle: pIdle, pList: pList, cur: cur, idle: idle, queue: queue, queueEmpty: !queue.length,
+      isReception: role === 'rec', isDoctorRole: isDoc,
+      remOn: s.remOn, remTrack: s.remOn ? '#2F5F9E' : 'rgba(17,45,78,.24)', remKnob: s.remOn ? '27px' : '3px', remToggle: remToggle,
+      hasTarget: !!tg, noTarget: !tg, target: target, calm: calm, leads: leads, mine: mine,
+      listTitle: listTitle, hourOn: s.hour !== null, clearHour: () => this.setState({ hour: null, loadHover: null }),
+      newBooking: () => this.book(sec === 'cal' ? { day: s.calDay } : {}), rows: rows, loadNote: loadNote, load: load, roomList: roomList,
+      openQueue: () => this.setState({ room: 4, wipe: s.wipe + 1, dip: s.dip + 1 }), queueButton: 'Хүлээлгэ: ' + here.length + ' хүн',
+      kpis: kpis, revBars: revBars, revNote: revNote, mix: mix, staff: staff, stock: stock, lowNote: lowList.length ? lowList.length + ' материал дуусаж байна' : 'Бүгд хангалттай',
+      cols: cols, hours: hours, slots: slots, blocks: blocks, showNow: day === 0 && nowMin < this.CLOSE, nowTop: Math.round(52 + (nowMin - 540) / 30 * 29) + 'px',
+      hasSel: hasSel, noSel: !hasSel, sel: sel, closeSel: () => this.setState({ sel: null }), dayStats: dayStats, dayTitle: dayTitle,
+      wiz: wiz, wPatient: w.step === 'pid', wGrid: w.step === 'sid' || w.step === 'did' || w.step === 'day', wTime: w.step === 'time', wConfirm: w.step === 'confirm',
+      wq: s.wq, setWq: (e) => this.setState({ wq: e.target.value }), wizPatients: wizPatients, newName: s.newName, newPhone: s.newPhone,
+      setNewName: (e) => this.setState({ newName: e.target.value, err: '' }), setNewPhone: (e) => this.setState({ newPhone: e.target.value, err: '' }),
+      addPatient: () => this.addPatient(), options: options, times: times, createBooking: () => this.create(), summary: summary, err: s.err,
+      plans: plans, plan: plan, upper: upper, lower: lower, legend: legend, toothNote: mayTreat ? 'Шүд дээр дарж төлөвийг солино' : 'Харах горим. Эмч, админ засна',
+      doneRows: doneRows, priceRows: priceRows, priceNote: isAdmin ? '− / + товчоор 10,000₮-өөр өөрчилнө' : 'Үнийг зөвхөн админ өөрчилнө',
+      search: s.search, setSearch: (e) => this.setState({ search: e.target.value }), patientRows: patientRows, noPatients: !plist.length, pc: pc, history: hist, noHistory: !hist.length,
+      todayRevenue: this.money(revToday), todayDelta: refundToday ? 'Буцаалт ' + this.money(refundToday) + ' хасагдсан' : 'Бэлэн, карт, дансаар', unpaidTotal: this.money(unpaidSum), unpaidCount: unpaid.length + ' нэхэмжлэл', methodBars: methodBars,
+      invRows: invRows, noInvoices: !ilist.length, inv: inv, methods: methods,
+      payAmt: s.payAmt === null ? (iv ? String(this.owe(iv)) : '') : s.payAmt, setPayAmt: (e) => this.setState({ payAmt: e.target.value, err: '' }),
+      takePayment: () => this.takePayment(iv), refAmt: s.refAmt, setRefAmt: (e) => this.setState({ refAmt: e.target.value, err: '' }),
+      refReason: s.refReason, setRefReason: (e) => this.setState({ refReason: e.target.value, err: '' }), doRefund: () => this.askRefund(iv),
+      form: form, team: team, switches: switches, resetDemo: () => this.setState({ modal: { type: 'reset' }, err: '' }),
+      clinic: [{ k: 'Эмнэлэг', v: 'Гэгээн Инээмсэглэл (туршилтын нэр)' }, { k: 'Салбар', v: 'Төв салбар, Яармаг салбар' }, { k: 'Ажиллах цаг', v: 'Төв 09:00–19:00, Яармаг 10:00–19:00' }, { k: 'Нэвтрэлт', v: 'Зөвхөн Google, ажилтан урилгаар' }, { k: 'Өвчтөн цуцлах, солих', v: '24 цагийн өмнө чөлөөтэй, 2 цагаас дотогш ресепшнээр' }],
+      hasModal: !!s.modal, modal: this.modalVals(), reason: s.reason, setReason: (e) => this.setState({ reason: e.target.value, err: '' }), closeModal: () => this.setState({ modal: null, reason: '', err: '' }),
+      toast: s.toast, toastTop: '754px', toastO: s.show ? 1 : 0, toastY: s.show ? '0px' : '16px'
+    };
+  }
+  patientList(tab, search) {
+    const s = this.state, q = search.trim().toLowerCase();
+    return s.patients.filter((p) => (tab === 0 || (tab === 1 && s.appts.some((a) => a.pid === p.id && a.day === 0 && a.status !== 'cancel' && this.mine(a))) || (tab === 2 && this.balance(p.id) > 0)))
+      .filter((p) => !q || p.name.toLowerCase().indexOf(q) >= 0 || p.phone.replace(/\s/g, '').indexOf(q.replace(/\s/g, '')) >= 0);
+  }
+  invoiceList(tab) {
+    return this.state.invoices.filter((i) => tab === 2 || (tab === 0 ? this.owe(i) > 0 : this.owe(i) === 0));
+  }
+}
+</script>
+</body>
+</html>

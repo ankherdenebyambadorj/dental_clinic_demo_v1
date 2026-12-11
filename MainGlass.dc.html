@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Цаг захиалга (шилэн)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3F72AF}a:hover{color:#112D4E}
+button,input{font-family:inherit;color:#112D4E}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+input::placeholder{color:#4A5F80;opacity:1}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #3F72AF;outline-offset:2px}
+.sky{background:#DBE2EF url(/_blob/36f53d2dff43196eab332b4577258647) center/cover}
+.col{display:flex;flex-direction:column}
+.h1{margin:0;font-size:28px;line-height:1.18;font-weight:800}
+.sub{font-size:14px;line-height:19px;font-weight:600;color:#1C3256}
+.item{box-sizing:border-box;width:100%;min-height:62px;padding:10px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.52);display:flex;align-items:center;gap:13px;text-align:left;transition:background .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.item:hover{background:rgba(255,255,255,.88)}
+.item:active{transform:scale(.97)}
+.tile{box-sizing:border-box;border:1px solid rgba(255,255,255,.9);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .25s,transform .3s cubic-bezier(.34,1.56,.64,1)}
+.tile:active{transform:scale(.94)}
+.tile:disabled{transform:none}
+.main{box-sizing:border-box;height:54px;flex-shrink:0;border:0;border-radius:27px;background:#112D4E;color:#FFFFFF;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.main:active{transform:scale(.97)}
+a.main{color:#FFFFFF}a.main:hover{color:#FFFFFF}
+.field{box-sizing:border-box;width:100%;height:58px;border:2px solid #3F72AF;border-radius:18px;background:rgba(255,255,255,.86);padding:0 16px;font-size:20px;font-weight:600}
+@keyframes inF{from{transform:translateX(34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes inB{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fly{from{opacity:0;transform:translateY(70px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes room{from{filter:blur(16px);transform:scale(1.08)}to{filter:blur(0px);transform:scale(1)}}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-18px,-10px)}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(26px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+.item,.tile{animation:rise .6s cubic-bezier(.16,1,.3,1) backwards}
+.item:nth-of-type(2),.tile:nth-of-type(2){animation-delay:.05s}
+.item:nth-of-type(3),.tile:nth-of-type(3){animation-delay:.1s}
+.item:nth-of-type(4),.tile:nth-of-type(4){animation-delay:.15s}
+.item:nth-of-type(5),.tile:nth-of-type(5){animation-delay:.2s}
+.item:nth-of-type(6),.tile:nth-of-type(6){animation-delay:.25s}
+.item:nth-of-type(n+7),.tile:nth-of-type(n+7){animation-delay:.3s}
+.main{position:relative;overflow:hidden}
+.main::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#FFFFFF;opacity:0;transform:scale(24);transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .7s;pointer-events:none}
+.main:active::after{transform:scale(0);opacity:.3;transition:0s}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01s !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; background: #DBE2EF; color: #112D4E; font-family: Manrope, system-ui, sans-serif; font-variant-numeric: tabular-nums; overflow: hidden; padding: 10px">
+<div aria-hidden="true" class="sky" style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; overflow: hidden"><div style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; animation: drift 18s ease-in-out infinite alternate"><video ref="{{ video }}" src="/_blob/fe0ca5c2835c1439ad41b815b6c2fadf" poster="/_blob/36f53d2dff43196eab332b4577258647" autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" aria-hidden="true" tabIndex="-1" style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; object-fit: cover; object-position: 38% 50%; animation: room 1.5s cubic-bezier(.16,1,.3,1) backwards"></video></div></div>
+<div class="col" style="position: relative; width: 370px; height: 785px; box-sizing: border-box; border-radius: 36px; overflow: hidden; background: rgba(249,247,247,.2); backdrop-filter: blur(9px) saturate(1.5); -webkit-backdrop-filter: blur(9px) saturate(1.5); border: 1px solid rgba(255,255,255,.85); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 30px 70px -30px rgba(17,45,78,.55); animation: fly 1.2s .15s cubic-bezier(.16,1,.3,1) backwards">
+
+  <div class="col" style="padding: 18px 20px 12px; background: rgba(255,255,255,.46); border-bottom: 1px solid rgba(255,255,255,.85); gap: 12px">
+    <div style="display: grid; grid-template-columns: 88px minmax(0,1fr) 88px; align-items: center">
+      <button onClick="{{ back }}" disabled="{{ noBack }}" style="height: 44px; border: 0; background: transparent; font-size: 16px; font-weight: 700; text-align: left; padding: 0; visibility: {{ backVis }}">‹ Буцах</button>
+      <div style="text-align: center; font-size: 15px; font-weight: 800">Цаг захиалах</div>
+      <div style="text-align: right; font-size: 13px; font-weight: 700; color: #1C3256">{{ counter }}</div>
+    </div>
+    <div aria-hidden="true" style="height: 5px; border-radius: 3px; background: rgba(17,45,78,.14); overflow: hidden"><div style="height: 5px; border-radius: 3px; background: #112D4E; width: {{ progress }}; transition: width .5s cubic-bezier(.32,.72,0,1)"></div></div>
+  </div>
+
+  <div style="display: flex; gap: 8px; padding: 12px 20px 0; flex-wrap: wrap; min-height: 32px">
+    <sc-for list="{{ chips }}" as="c" hint-placeholder-count="2">
+      <button onClick="{{ c.go }}" style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #FFFFFF; background: rgba(255,255,255,.7); font-size: 12.5px; font-weight: 700">{{ c.text }}</button>
+    </sc-for>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow: auto; padding: 14px 20px 24px; scrollbar-width: none">
+
+    <sc-if value="{{ isBranch }}" hint-placeholder-val="{{ true }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 10px">
+        <h1 class="h1" style="margin-bottom: 6px">Аль салбарт ирэх вэ?</h1>
+        <sc-for list="{{ branches }}" as="o" hint-placeholder-count="2">
+          <button class="item" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 78px; box-shadow: {{ o.ring }}"><span class="col" style="flex: 1; gap: 3px"><span style="font-size: 17px; font-weight: 800">{{ o.name }}</span><span class="sub">{{ o.sub }}</span></span><span aria-hidden="true" style="font-size: 22px">›</span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isService }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 9px">
+        <h1 class="h1" style="margin-bottom: 6px">Ямар үйлчилгээ авах вэ?</h1>
+        <sc-for list="{{ services }}" as="o" hint-placeholder-count="6">
+          <button class="item" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 64px; box-shadow: {{ o.ring }}"><span class="col" style="flex: 1; gap: 1px"><span style="font-size: 16.5px; font-weight: 800">{{ o.name }}</span><span class="sub" style="font-size: 13px">{{ o.sub }}</span></span><span aria-hidden="true" style="font-size: 22px">›</span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDoctor }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 10px">
+        <h1 class="h1" style="margin-bottom: 6px">Аль эмчид үзүүлэх вэ?</h1>
+        <sc-for list="{{ doctors }}" as="o" hint-placeholder-count="4">
+          <button class="item" onClick="{{ o.pick }}" aria-pressed="{{ o.on }}" style="min-height: 94px; box-shadow: {{ o.ring }}">
+            <sc-if value="{{ o.hasImg }}" hint-placeholder-val="{{ true }}"><img src="{{ o.img }}" alt="" style="width: 60px; height: 60px; border-radius: 30px; object-fit: cover; flex-shrink: 0; background: #DBE2EF"></sc-if>
+            <sc-if value="{{ o.isAny }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 60px; height: 60px; border-radius: 30px; background: #112D4E; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.500"></circle><path d="M2.500 19c1.200-3.500 3.600-5 6.500-5s5.300 1.500 6.500 5M16 6a3 3 0 0 1 0 6M18 14.500c1.800.700 3 2.200 3.500 4.500"></path></svg></span></sc-if>
+            <span class="col" style="flex: 1; gap: 2px"><span style="font-size: 16.5px; font-weight: 800">{{ o.name }}</span><span class="sub" style="font-size: 13px">{{ o.sub }}</span><span style="font-size: 13px; font-weight: 700">{{ o.next }}</span></span>
+            <span aria-hidden="true" style="font-size: 22px">›</span>
+          </button>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDate }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 14px">
+        <h1 class="h1">Хэдний өдөр ирэх вэ?</h1>
+        <div class="sub">12-р сар. Ням гарагт амарна.</div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+            <button class="tile" onClick="{{ d.pick }}" disabled="{{ d.off }}" aria-pressed="{{ d.on }}" aria-label="{{ d.aria }}" style="height: 92px; background: {{ d.bg }}; color: {{ d.fg }}"><span style="font-size: 12.5px; font-weight: 700">{{ d.wd }}</span><span style="font-size: 24px; font-weight: 800">{{ d.n }}</span><span style="font-size: 12px; font-weight: 600">{{ d.free }}</span></button>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTime }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 12px">
+        <h1 class="h1">Хэдэн цагт ирэх вэ?</h1>
+        <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3">
+          <div class="col" style="gap: 8px">
+            <div class="sub">{{ p.name }}</div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px">
+              <sc-for list="{{ p.times }}" as="t" hint-placeholder-count="6">
+                <button class="tile" onClick="{{ t.pick }}" disabled="{{ t.off }}" aria-pressed="{{ t.on }}" aria-label="{{ t.aria }}" style="height: 52px; background: {{ t.bg }}; color: {{ t.fg }}"><span style="font-size: 16px; font-weight: 800">{{ t.t }}</span><sc-if value="{{ t.off }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; font-weight: 700">{{ t.why }}</span></sc-if></button>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isName }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 14px">
+        <h1 class="h1">Таны нэр хэн бэ?</h1>
+        <label for="nm" class="sub">Эмнэлэгт таныг ингэж дуудна.</label>
+        <input id="nm" class="field" value="{{ name }}" onChange="{{ setName }}" onKeyDown="{{ nameKey }}" placeholder="Жишээ: Болормаа">
+        <div role="alert" style="min-height: 20px; font-size: 13.5px; font-weight: 700; color: #8A1F1F">{{ error }}</div>
+        <button class="main" onClick="{{ nextName }}">Үргэлжлүүлэх</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 14px">
+        <h1 class="h1">Утасны дугаар тань?</h1>
+        <label for="ph" class="sub">Цагаа баталгаажуулахад холбогдоно.</label>
+        <input id="ph" class="field" inputMode="numeric" value="{{ phone }}" onChange="{{ setPhone }}" onKeyDown="{{ phoneKey }}" placeholder="8 оронтой дугаар">
+        <div role="alert" style="min-height: 20px; font-size: 13.5px; font-weight: 700; color: #8A1F1F">{{ error }}</div>
+        <button class="main" onClick="{{ nextPhone }}">Үргэлжлүүлэх</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; gap: 9px">
+        <h1 class="h1" style="margin-bottom: 4px">Шалгаад батална уу</h1>
+        <sc-for list="{{ summary }}" as="r" hint-placeholder-count="7">
+          <button class="item" onClick="{{ r.go }}" style="min-height: 50px; padding: 6px 14px; justify-content: space-between"><span class="sub" style="font-size: 13px">{{ r.k }}</span><span style="flex: 1; text-align: right; font-size: 15px; font-weight: 800">{{ r.v }}</span><span style="font-size: 12.5px; font-weight: 700; text-decoration: underline">Засах</span></button>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; padding: 4px 4px 0; font-size: 15px; font-weight: 800"><span>Үнэ</span><span>{{ price }}</span></div>
+        <div role="alert" style="min-height: 18px; font-size: 13px; font-weight: 700; color: #8A1F1F">{{ error }}</div>
+        <button class="main" onClick="{{ finish }}">Цаг захиалах</button>
+        <div class="sub" style="font-size: 12.5px; text-align: center">Ресепшн утсаар баталгаажуулна. Солих, цуцлах бол 24 цагийн өмнө залгана.</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+      <div class="col" style="animation: {{ anim }} .42s cubic-bezier(.32,.72,0,1) both; align-items: center; gap: 16px; padding-top: 56px; text-align: center">
+        <div aria-hidden="true" style="width: 92px; height: 92px; border-radius: 46px; background: #112D4E; display: flex; align-items: center; justify-content: center; animation: pop .6s .15s cubic-bezier(.34,1.56,.64,1) backwards"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></div>
+        <h1 class="h1">Хүсэлт илгээгдлээ</h1>
+        <div style="font-size: 15.5px; line-height: 1.55; font-weight: 600; padding: 14px 16px; border-radius: 22px; background: rgba(255,255,255,.62); border: 1px solid #FFFFFF">{{ doneText }}</div>
+        <button class="item" onClick="{{ restart }}" style="justify-content: center; min-height: 52px; font-size: 16px; font-weight: 800; text-align: center">Өөр цаг захиалах</button>
+        <a class="main" href="PatientGlass.dc.html" style="align-self: stretch">Миний апп руу орох</a>
+      </div>
+    </sc-if>
+
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["branch","service","doctor","date","time","name","phone","confirm"],"default":"branch","section":"Эхлэх асуулт"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.ORDER = ['branch', 'service', 'doctor', 'date', 'time', 'name', 'phone', 'confirm'];
+    this.BRANCHES = { tov: { name: 'Төв салбар', sub: 'Жишээ хаяг 1, 09:00–19:00' }, yar: { name: 'Яармаг салбар', sub: 'Жишээ хаяг 2, 10:00–19:00' } };
+    this.DOCS = {
+      d1: { name: 'Д. Батбаяр', sub: 'Ерөнхий эмчилгээ, 12 жил', branch: 'tov', img: '/_blob/1795615225604e767d68b6e828656adc' },
+      d2: { name: 'Г. Сарантуяа', sub: 'Гажиг засал, 9 жил', branch: 'tov', img: '/_blob/178ad236ba94cae4e74926822d7f5ddb' },
+      d3: { name: 'Б. Тэмүүлэн', sub: 'Мэс засал, имплант, 14 жил', branch: 'tov', img: '/_blob/d87d40e3d4a8b6fe97a92bc5728d3b2c' },
+      d4: { name: 'Н. Ариунаа', sub: 'Хүүхдийн шүд', branch: 'yar', img: '/_blob/dc34026acc0fde856793ac4756bae6ed' }
+    };
+    this.SERVICES = {
+      s1: { name: 'Үзлэг', mins: 30, price: 0 }, s2: { name: 'Шүдний цэвэрлэгээ', mins: 45, price: 120000 }, s3: { name: 'Ломбо', mins: 45, price: 150000 },
+      s4: { name: 'Сувгийн эмчилгээ', mins: 60, price: 250000 }, s5: { name: 'Шүд авах', mins: 30, price: 80000 }, s6: { name: 'Цайруулалт', mins: 60, price: 450000 }, s7: { name: 'Гажиг засал', mins: 30, price: 50000 }
+    };
+    this.DAYS = [['Бямба', '12/5'], ['Даваа', '12/7'], ['Мягмар', '12/8'], ['Лхагва', '12/9'], ['Пүрэв', '12/10'], ['Баасан', '12/11'], ['Бямба', '12/12']];
+    this.NOW = 620;
+    // Туршилтын завгүй цагууд: [өдөр, эхлэх минут, үргэлжлэх минут, эмч]
+    this.BUSY = [[0,540,45,'d2'],[0,555,45,'d1'],[0,585,60,'d3'],[0,600,30,'d1'],[0,630,45,'d1'],[0,645,30,'d3'],[0,660,30,'d2'],[0,690,45,'d2'],[0,780,30,'d2'],[0,840,60,'d1'],[0,930,30,'d3'],[0,960,45,'d1'],[0,1020,45,'d2'],
+      [1,570,30,'d2'],[1,630,45,'d1'],[1,690,60,'d3'],[1,840,30,'d2'],[2,540,30,'d1'],[2,900,60,'d2'],[3,600,45,'d1'],[3,660,60,'d3'],[4,540,30,'d2'],[4,600,45,'d4'],[5,840,45,'d1']];
+    const at = Math.max(0, this.ORDER.indexOf((props && props.start) || 'branch'));
+    this.state = { step: null, dir: 1, branch: 'tov', picked: at > 0, sid: at > 1 ? 's3' : null, doc: at > 2 ? 'd1' : null, day: at > 3 ? 1 : null, time: at > 4 ? 540 : null, name: '', phone: '', error: '', made: [] };
+    this.attachVideo = (el) => {
+      if (!el) return;
+      el.muted = true; el.defaultMuted = true; el.loop = true; el.playsInline = true;
+      const calm = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm) { el.autoplay = false; if (el.pause) el.pause(); return; }
+      const p = el.play && el.play();
+      // if the browser holds autoplay back, start on the first press
+      if (p && p.catch) p.catch(() => { if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => { const q = el.play(); if (q && q.catch) q.catch(() => {}); }, { once: true }); });
+    };
+  }
+  hm(m) { const h = Math.floor(m / 60), n = m % 60; return (h < 10 ? '0' : '') + h + ':' + (n < 10 ? '0' : '') + n; }
+  money(n) { return n ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '₮' : 'Үнэгүй'; }
+  dayName(d) { return this.DAYS[d][0] + ' ' + this.DAYS[d][1]; }
+  slots() { const list = []; for (let m = 540; m < 1140; m += 30) list.push(m); return list; }
+  candidates(doc) { return doc === 'any' ? ['d1', 'd2', 'd3'] : [doc]; }
+  blocked(sid, did, day, start) {
+    const mins = this.SERVICES[sid].mins, branch = this.DOCS[did].branch;
+    if (did === 'd4' && this.DAYS[day][0] === 'Бямба') return 'Амарна';
+    if (start < (branch === 'yar' ? 600 : 540)) return 'Нээгээгүй';
+    if (day === 0 && start < this.NOW) return 'Өнгөрсөн';
+    if (start + mins > 1140) return 'Багтахгүй';
+    const others = this.BUSY.concat(this.state.made).filter((b) => b[0] === day && b[1] < start + mins && start < b[1] + b[2]);
+    if (others.some((b) => b[3] === did)) return 'Завгүй';
+    if (branch === 'tov' && others.filter((b) => this.DOCS[b[3]].branch === 'tov').length >= 3) return 'Дүүрэн';
+    return '';
+  }
+  freeDoc(sid, doc, day, start) { return this.candidates(doc).find((d) => !this.blocked(sid, d, day, start)) || null; }
+  freeCount(sid, doc, day) { return this.slots().filter((m) => this.freeDoc(sid, doc, day, m)).length; }
+  earliest(sid, doc) {
+    for (let d = 0; d < this.DAYS.length; d++) { const m = this.slots().find((x) => this.freeDoc(sid, doc, d, x)); if (m !== undefined) return 'Эрт сул: ' + this.DAYS[d][1] + ', ' + this.hm(m); }
+    return 'Энэ долоо хоногт сул цаг алга';
+  }
+  phoneOk(v) { return /^\d{8}$/.test(String(v).replace(/\s/g, '')); }
+  renderVals() {
+    const s = this.state, order = this.ORDER;
+    const step = s.step || (order.indexOf(this.props.start) >= 0 ? this.props.start : 'branch');
+    const i = order.indexOf(step), done = step === 'done';
+    const sid = s.sid || 's3', doc = s.doc || (s.branch === 'yar' ? 'd4' : 'd1');
+    const go = (to) => () => this.setState({ step: to, dir: order.indexOf(to) < i ? -1 : 1, error: '' });
+    const set = (patch, to) => () => this.setState(Object.assign({ step: to, dir: 1, error: '' }, patch));
+    const ring = (on) => on ? 'inset 0 0 0 2px #112D4E' : 'none';
+    const docName = s.doc === 'any' ? 'Аль ч эмч' : this.DOCS[doc].name;
+    const branchName = this.BRANCHES[s.branch].name;
+    const labels = [branchName, this.SERVICES[sid].name, docName, s.day === null ? '' : this.dayName(s.day), s.time === null ? '' : this.hm(s.time), s.name, s.phone];
+    const chips = (!done && i > 0 && i < 7) ? order.slice(0, i).map((k, n) => ({ text: labels[n], go: go(k) })).filter((c) => c.text).slice(-3) : [];
+
+    const branches = Object.keys(this.BRANCHES).map((k) => ({ name: this.BRANCHES[k].name, sub: this.BRANCHES[k].sub, on: s.picked && s.branch === k, ring: ring(s.picked && s.branch === k), pick: set(s.branch === k ? { branch: k, picked: true } : { branch: k, picked: true, doc: null, day: null, time: null }, 'service') }));
+    const services = Object.keys(this.SERVICES).map((k) => { const x = this.SERVICES[k]; return { name: x.name, sub: x.mins + ' минут, ' + (x.price ? this.money(x.price) : 'үнэгүй'), on: s.sid === k, ring: ring(s.sid === k), pick: set(s.sid === k ? { sid: k } : { sid: k, time: null }, 'doctor') }; });
+    const ids = Object.keys(this.DOCS).filter((k) => this.DOCS[k].branch === s.branch);
+    const doctors = (s.branch === 'tov' ? ['any'] : []).concat(ids).map((k) => {
+      const any = k === 'any', d = any ? null : this.DOCS[k];
+      return { isAny: any, hasImg: !any, img: any ? '' : d.img, name: any ? 'Аль ч эмч' : d.name, sub: any ? 'Тухайн цагт сул эмч' : d.sub, next: step === 'doctor' ? this.earliest(sid, k) : '', on: s.doc === k, ring: ring(s.doc === k),
+        pick: set(s.doc === k ? { doc: k } : { doc: k, day: null, time: null }, 'date') };
+    });
+    const days = this.DAYS.map((d, n) => {
+      const free = step === 'date' ? this.freeCount(sid, doc, n) : 0, on = s.day === n;
+      const none = doc === 'd4' && d[0] === 'Бямба' ? 'Эмч амарна' : 'Дүүрэн';
+      return { wd: d[0], n: d[1].split('/')[1], free: free ? free + ' сул цаг' : none, off: !free, on: on, aria: this.dayName(n) + ', ' + (free ? free + ' сул цаг' : none), bg: on ? '#112D4E' : (free ? 'rgba(255,255,255,.7)' : 'rgba(255,255,255,.28)'), fg: on ? '#FFFFFF' : (free ? '#112D4E' : '#4A5F80'),
+        pick: set(on ? { day: n } : { day: n, time: null }, 'time') };
+    });
+    const day = s.day === null ? 1 : s.day;
+    let periods = [];
+    if (step === 'time') {
+      const all = this.slots().map((m) => {
+        const free = this.freeDoc(sid, doc, day, m), why = free ? '' : this.blocked(sid, this.candidates(doc)[0], day, m), on = s.time === m && !!free;
+        return { m: m, t: this.hm(m), why: why, off: !free, on: on, aria: this.hm(m) + (why ? ', ' + why : ''), bg: on ? '#112D4E' : (free ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.26)'), fg: on ? '#FFFFFF' : (free ? '#112D4E' : '#4A5F80'), pick: set({ time: m, day: day }, 'name') };
+      });
+      periods = [['Өглөө', 0, 720], ['Өдөр', 720, 1020], ['Орой', 1020, 1440]].map((p) => ({ name: p[0], times: all.filter((t) => t.m >= p[1] && t.m < p[2]) }));
+    }
+    const time = s.time === null ? 540 : s.time;
+    const chosen = this.freeDoc(sid, doc, day, time);
+    const doctorLine = s.doc === 'any' ? (chosen ? this.DOCS[chosen].name : 'Аль ч эмч') : this.DOCS[doc].name;
+    const summary = [['Салбар', branchName, 'branch'], ['Үйлчилгээ', this.SERVICES[sid].name, 'service'], ['Эмч', doctorLine, 'doctor'], ['Өдөр', this.dayName(day), 'date'], ['Цаг', this.hm(time), 'time'], ['Нэр', s.name.trim() || 'Бөглөөгүй', 'name'], ['Утас', s.phone.trim() || 'Бөглөөгүй', 'phone']].map((r) => ({ k: r[0], v: r[1], go: go(r[2]) }));
+
+    const nextName = () => { if (String(this.state.name).trim().length < 2) this.setState({ error: 'Нэрээ 2-оос дээш үсгээр бичнэ үү.' }); else this.setState({ step: 'phone', dir: 1, error: '' }); };
+    const nextPhone = () => { if (!this.phoneOk(this.state.phone)) this.setState({ error: 'Утасны дугаар 8 оронтой байна.' }); else this.setState({ step: 'confirm', dir: 1, error: '' }); };
+    const finish = () => {
+      const now = this.state;
+      if (now.name.trim().length < 2) { this.setState({ step: 'name', dir: -1, error: 'Нэрээ бичнэ үү.' }); return; }
+      if (!this.phoneOk(now.phone)) { this.setState({ step: 'phone', dir: -1, error: 'Утасны дугаар 8 оронтой байна.' }); return; }
+      const free = this.freeDoc(sid, doc, day, time);
+      if (!free) { this.setState({ step: 'time', dir: -1, time: null, error: '' }); return; }
+      this.setState({ step: 'done', dir: 1, error: '', made: now.made.concat([[day, time, this.SERVICES[sid].mins, free]]), last: { day: day, time: time, did: free } });
+    };
+    const last = s.last;
+    return {
+      video: this.attachVideo,
+      counter: done ? '' : (i + 1) + ' / ' + order.length,
+      progress: (done ? 100 : Math.round(((i + 1) / order.length) * 100)) + '%',
+      anim: s.dir < 0 ? 'inB' : 'inF',
+      noBack: i <= 0, backVis: i <= 0 ? 'hidden' : 'visible',
+      back: () => { if (i > 0) this.setState({ step: order[i - 1], dir: -1, error: '' }); },
+      chips: chips,
+      isBranch: step === 'branch', isService: step === 'service', isDoctor: step === 'doctor', isDate: step === 'date', isTime: step === 'time', isName: step === 'name', isPhone: step === 'phone', isConfirm: step === 'confirm', isDone: done,
+      branches: branches, services: services, doctors: doctors, days: days, periods: periods,
+      name: s.name, phone: s.phone, error: s.error,
+      setName: (e) => this.setState({ name: e.target.value, error: '' }),
+      setPhone: (e) => this.setState({ phone: e.target.value, error: '' }),
+      nameKey: (e) => { if (e.key === 'Enter') nextName(); },
+      phoneKey: (e) => { if (e.key === 'Enter') nextPhone(); },
+      nextName: nextName, nextPhone: nextPhone,
+      summary: summary, price: this.money(this.SERVICES[sid].price), finish: finish,
+      doneText: last ? this.dayName(last.day) + ', ' + this.hm(last.time) + '. ' + this.DOCS[last.did].name + ' эмч, ' + branchName + '. Ресепшн ' + s.phone + ' дугаарт залгаж баталгаажуулна.' : '',
+      restart: () => this.setState({ step: 'branch', dir: -1, error: '', sid: null, doc: null, day: null, time: null, branch: 'tov', picked: false, last: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

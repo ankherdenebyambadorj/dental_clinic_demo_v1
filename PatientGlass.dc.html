@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<title>Өвчтөний апп (шилэн)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#112D4E}
+button,input{font-family:inherit;color:#112D4E}
+button{cursor:pointer;padding:0}
+button:disabled{cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,label:focus-within{outline:3px solid #3F72AF;outline-offset:2px}
+.sky{background:#DBE2EF url(/_blob/36f53d2dff43196eab332b4577258647) center/cover}
+.glass{box-sizing:border-box;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 18px 40px -24px rgba(17,45,78,.6)}
+.card{box-sizing:border-box;flex-shrink:0;border-radius:24px;padding:14px 16px;background:rgba(255,255,255,.46);border:1px solid rgba(255,255,255,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.col{display:flex;flex-direction:column}
+.line{display:flex;align-items:center;gap:10px}
+.t{margin:0;font-size:15px;line-height:21px;font-weight:800}
+.q{margin:0;font-size:23px;line-height:29px;font-weight:800}
+.muted{font-size:12.5px;line-height:18px;font-weight:600;color:#1C3256}
+.btn{box-sizing:border-box;flex-shrink:0;height:50px;padding:0 20px;border:0;border-radius:25px;background:#112D4E;color:#FFFFFF;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;white-space:nowrap}
+.btn2{box-sizing:border-box;flex-shrink:0;height:44px;padding:0 16px;border:1px solid rgba(17,45,78,.16);border-radius:22px;background:rgba(255,255,255,.86);color:#112D4E;font-size:13.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.press{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.press:active{transform:scale(.96)}
+.item{box-sizing:border-box;flex-shrink:0;width:100%;min-height:62px;padding:10px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.88);background:rgba(255,255,255,.5);display:flex;align-items:center;gap:12px;text-align:left;transition:background .25s}
+.item:hover{background:rgba(255,255,255,.88)}
+.item:disabled{background:rgba(255,255,255,.26)}
+.item:disabled>*{opacity:.5}
+.item.sum:disabled{background:rgba(255,255,255,.5);cursor:default}
+.item.sum:disabled>*{opacity:1}
+.pill{flex-shrink:0;display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;font-size:11.5px;font-weight:800;white-space:nowrap}
+.scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+.field{box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:15px;border:1px solid rgba(17,45,78,.2);background:rgba(255,255,255,.9);font-size:15px;font-weight:600}
+.r{animation:rise .75s cubic-bezier(.16,1,.3,1) backwards}
+.r2{animation-delay:.07s}.r3{animation-delay:.14s}.r4{animation-delay:.21s}.r5{animation-delay:.28s}.r6{animation-delay:.35s}
+@keyframes rise{from{opacity:0;transform:translateY(30px);filter:blur(8px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes qa{from{opacity:0;transform:translateY(24px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes qb{from{opacity:0;transform:translateY(24px);filter:blur(7px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes pop2{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes navup{from{opacity:0;transform:translateY(90px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fillx{from{width:0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(199,125,10,.6)}70%{box-shadow:0 0 0 9px rgba(199,125,10,0)}100%{box-shadow:0 0 0 0 rgba(199,125,10,0)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes reveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.btn,.btn2{position:relative;overflow:hidden}
+.btn::after,.btn2::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:currentColor;opacity:0;transform:scale(22);transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .7s;pointer-events:none}
+.btn:active::after,.btn2:active::after{transform:scale(0);opacity:.28;transition:0s}
+.link{flex-shrink:0;height:44px;padding:0 6px;border:0;background:transparent;font-size:12.5px;font-weight:800;text-decoration:underline}
+.pdf{width:44px;height:44px;flex-shrink:0;border-radius:14px;background:#112D4E;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+@keyframes room{from{filter:blur(16px);transform:scale(1.08)}to{filter:blur(0px);transform:scale(1)}}
+@keyframes fly{from{opacity:0;transform:translateY(70px) scale(.94)}to{opacity:1;transform:translateY(0px) scale(1)}}
+@keyframes drop{from{opacity:0;transform:translateY(-26px)}to{opacity:1;transform:translateY(0px)}}
+@keyframes inF{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0px)}}
+@keyframes up{from{transform:translateY(100%)}to{transform:translateY(0px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01s !important}}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.14) translate(-18px,-10px)}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #DBE2EF; color: #112D4E; font-family: Manrope, system-ui, sans-serif; font-variant-numeric: tabular-nums">
+
+  <div aria-hidden="true" class="sky" style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; overflow: hidden"><div style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; animation: {{ drift }}"><sc-if value="{{ videoOn }}" hint-placeholder-val="{{ true }}"><video ref="{{ video }}" src="/_blob/fe0ca5c2835c1439ad41b815b6c2fadf" poster="/_blob/36f53d2dff43196eab332b4577258647" autoPlay="{{ true }}" muted="{{ true }}" loop="{{ true }}" playsInline="{{ true }}" preload="auto" aria-hidden="true" tabIndex="-1" style="position: absolute; left: 0px; top: -180px; width: 390px; height: 1024px; object-fit: cover; object-position: 38% 50%; animation: room 1.5s cubic-bezier(.16,1,.3,1) backwards"></video></sc-if></div></div>
+  <div aria-hidden="true" style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; background: linear-gradient(180deg, rgba(17,45,78,0) 60%, rgba(17,45,78,.12) 100%)"></div>
+
+  <sc-if value="{{ isIn }}" hint-placeholder-val="{{ true }}">
+    <header style="position: absolute; left: 14px; right: 14px; top: 20px; display: flex; align-items: center; justify-content: space-between; animation: drop .9s .4s cubic-bezier(.16,1,.3,1) backwards">
+      <button class="glass press" onClick="{{ openMe }}" aria-label="Миний профайл нээх" style="display: flex; align-items: center; gap: 10px; padding: 5px 18px 5px 5px; height: 56px; border-radius: 28px; background: rgba(249,247,247,.62); text-align: left">
+        <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ photo }}" alt="" style="width: 44px; height: 44px; border-radius: 22px; object-fit: cover"></sc-if>
+        <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 44px; height: 44px; border-radius: 22px; background: #112D4E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800">{{ initial }}</span></sc-if>
+        <span class="col"><span class="muted" style="font-size: 12px; line-height: 16px">Сайн байна уу</span><span style="font-size: 16px; line-height: 21px; font-weight: 800; white-space: nowrap">{{ firstName }}</span></span>
+      </button>
+      <button class="glass press" onClick="{{ openNotes }}" aria-label="{{ bellLabel }}" style="position: relative; width: 56px; height: 56px; border-radius: 28px; background: rgba(249,247,247,.62); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v-5a6 6 0 0112 0v5l1.500 2h-15zM10 21h4"></path></svg><sc-if value="{{ unread }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; right: 13px; top: 12px; width: 11px; height: 11px; box-sizing: border-box; border-radius: 6px; background: #C77D0A; border: 2px solid #FFFFFF; animation: pulse 2s ease-out infinite"></span></sc-if></button>
+    </header>
+  </sc-if>
+
+  <main style="position: absolute; left: 10px; top: 112px; width: 370px; height: 642px; box-sizing: border-box; padding: 12px; border-radius: 36px; background: rgba(249,247,247,.14); backdrop-filter: blur(7px) saturate(1.5); -webkit-backdrop-filter: blur(7px) saturate(1.5); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 30px 70px -30px rgba(17,45,78,.55); overflow: hidden; display: flex; flex-direction: column; animation: fly 1.2s .15s cubic-bezier(.16,1,.3,1) backwards">
+
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div class="col page scroll" style="gap: 8px">
+        <sc-if value="{{ hasNext }}" hint-placeholder-val="{{ true }}">
+          <section aria-label="Дараагийн цаг" class="col r" style="flex-shrink: 0; border-radius: 26px; padding: 12px 16px; gap: 8px; background: linear-gradient(135deg, rgba(255,255,255,.94) 0%, rgba(227,236,248,.86) 36%, rgba(183,204,235,.8) 72%, rgba(143,176,222,.78) 100%); border: 1px solid rgba(255,255,255,.9)">
+            <div class="line" style="justify-content: space-between; align-items: flex-start">
+              <div class="col"><span style="font-size: 13px; font-weight: 800">Дараагийн цаг</span><span class="muted" style="font-size: 14px">{{ next.date }}</span></div>
+              <span style="font-size: 34px; line-height: 38px; font-weight: 800">{{ next.time }}</span>
+            </div>
+            <div class="line">
+              <img src="{{ next.img }}" alt="" style="width: 44px; height: 44px; border-radius: 22px; object-fit: cover; border: 2px solid #FFFFFF; background: #DBE2EF">
+              <div class="col" style="flex: 1; min-width: 0"><span style="font-size: 14.5px; font-weight: 800">{{ next.doctor }}</span><span class="muted">{{ next.sub }}</span></div>
+              <span class="pill" style="background: {{ next.pillBg }}; color: {{ next.pillFg }}">{{ next.state }}</span>
+            </div>
+            <div class="line" style="gap: 8px">
+              <sc-if value="{{ next.canMove }}" hint-placeholder-val="{{ true }}"><button class="btn2 press" onClick="{{ next.move }}" style="flex: 1">Цаг солих</button></sc-if>
+              <sc-if value="{{ next.canCancel }}" hint-placeholder-val="{{ true }}"><button class="btn2 press" onClick="{{ next.cancel }}" style="flex: 1; color: #8A1F1F">Цуцлах</button></sc-if>
+              <sc-if value="{{ next.mustCall }}" hint-placeholder-val="{{ false }}"><button class="btn2 press" onClick="{{ next.call }}" style="flex: 1">{{ next.callLabel }}</button></sc-if>
+            </div>
+            <div class="line" style="justify-content: space-between; gap: 8px; margin: -6px 0 -12px"><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ next.rule }}</span><button class="link" onClick="{{ openRules }}">Дүрэм</button></div>
+          </section>
+        </sc-if>
+        <sc-if value="{{ noNext }}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Дараагийн цаг" class="card col r" style="gap: 10px; padding: 18px"><span class="t">Захиалсан цаг алга</span><span class="muted">Шинэ цаг сонгоход энд харагдана.</span><button class="btn press" onClick="{{ newBooking }}">Цаг захиалах</button></section>
+        </sc-if>
+
+        <div class="r r2" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px">
+          <section aria-label="Цагийн сануулга" class="card col" style="height: 100px; justify-content: space-between">
+            <span class="col"><span class="t" style="font-size: 14px">Цагийн сануулга</span><span class="muted">{{ remSub }}</span></span>
+            <button onClick="{{ remToggle }}" role="switch" aria-checked="{{ rem }}" aria-label="Цагийн сануулга" style="position: relative; width: 62px; height: 34px; border-radius: 17px; border: 0; background: {{ track }}; transition: background .35s"><span style="position: absolute; top: 3px; left: {{ knob }}; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(17,45,78,.3); transition: left .45s cubic-bezier(.34,1.56,.64,1)"></span></button>
+          </section>
+          <button class="card col press" onClick="{{ openTreat }}" style="height: 100px; justify-content: space-between; text-align: left">
+            <span class="col"><span class="t" style="font-size: 14px">Эмчилгээ</span><span class="muted">{{ planShort }}</span></span>
+            <span aria-hidden="true" style="display: block; width: 100%; height: 8px; border-radius: 4px; background: rgba(17,45,78,.13)"><span style="display: block; width: {{ planW }}; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #8FB0DE, #2F5F9E); animation: fillx 1.3s .5s cubic-bezier(.16,1,.3,1) backwards"></span></span>
+          </button>
+        </div>
+
+        <button class="card line press r r3" onClick="{{ openPay }}" style="justify-content: space-between; min-height: 62px; text-align: left"><span class="col"><span class="t" style="font-size: 14px">Төлбөрийн үлдэгдэл</span><span class="muted">{{ balanceNote }}</span></span><span style="font-size: 19px; font-weight: 800">{{ balance }}</span></button>
+
+        <section aria-label="Манай эмч нар" class="card col r r4" style="gap: 6px; padding: 10px">
+          <span class="t" style="font-size: 14px; padding: 0 6px">Манай эмч нар</span>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 4px">
+            <sc-for list="{{ homeDocs }}" as="d" hint-placeholder-count="4">
+              <button class="press col" onClick="{{ d.pick }}" aria-label="{{ d.aria }}" style="animation: pop2 .7s {{ d.delay }} cubic-bezier(.34,1.56,.64,1) backwards; border: 0; border-radius: 16px; background: transparent; align-items: center; gap: 4px; padding: 4px 0"><img src="{{ d.img }}" alt="" style="width: 52px; height: 52px; border-radius: 26px; object-fit: cover; border: 2px solid #FFFFFF; background: #DBE2EF"><span style="font-size: 11px; font-weight: 800; white-space: nowrap">{{ d.name }}</span></button>
+            </sc-for>
+          </div>
+        </section>
+
+        <button class="btn press r r5" onClick="{{ newBooking }}" style="margin-top: auto"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Шинэ цаг захиалах</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isList }}" hint-placeholder-val="{{ false }}">
+      <div class="col page" style="flex: 1; min-height: 0; gap: 10px">
+        <h1 class="q r" style="padding: 4px 6px 0">Захиалга</h1>
+        <div class="r r2" style="flex-shrink: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 26px; background: rgba(255,255,255,.55)">
+          <sc-for list="{{ segments }}" as="g" hint-placeholder-count="2"><button onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="height: 44px; border: 0; border-radius: 22px; background: {{ g.bg }}; color: {{ g.fg }}; font-size: 13.5px; font-weight: 700; transition: background .3s, color .3s">{{ g.label }}</button></sc-for>
+        </div>
+        <div class="col scroll" style="gap: 10px">
+          <sc-for list="{{ bookRows }}" as="b" hint-placeholder-count="2">
+            <article class="card col r r3" style="gap: 10px">
+              <div class="line">
+                <img src="{{ b.img }}" alt="" style="width: 46px; height: 46px; border-radius: 23px; object-fit: cover; background: #DBE2EF">
+                <div class="col" style="flex: 1; min-width: 0"><span style="font-size: 15px; font-weight: 800">{{ b.when }}</span><span class="muted">{{ b.what }}</span><span class="muted">{{ b.doctor }}</span></div>
+                <span class="pill" style="background: {{ b.pillBg }}; color: {{ b.pillFg }}">{{ b.state }}</span>
+              </div>
+              <sc-if value="{{ b.canChange }}" hint-placeholder-val="{{ true }}"><div class="col" style="gap: 2px"><div class="line" style="gap: 8px"><sc-if value="{{ b.canMove }}" hint-placeholder-val="{{ true }}"><button class="btn2 press" onClick="{{ b.move }}" style="flex: 1">Цаг солих</button></sc-if><sc-if value="{{ b.canCancel }}" hint-placeholder-val="{{ true }}"><button class="btn2 press" onClick="{{ b.cancel }}" style="flex: 1; color: #8A1F1F">Цуцлах</button></sc-if><sc-if value="{{ b.mustCall }}" hint-placeholder-val="{{ false }}"><button class="btn2 press" onClick="{{ b.call }}" style="flex: 1">{{ b.callLabel }}</button></sc-if></div><div class="line" style="justify-content: space-between; gap: 8px; margin-bottom: -10px"><span class="muted" style="font-size: 11.5px; line-height: 15px">{{ b.rule }}</span><button class="link" onClick="{{ openRules }}">Дүрэм</button></div></div></sc-if>
+              <sc-if value="{{ b.canAgain }}" hint-placeholder-val="{{ false }}"><button class="btn2 press" onClick="{{ b.again }}">Дахин захиалах</button></sc-if>
+            </article>
+          </sc-for>
+          <sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}"><div class="card col" style="gap: 4px; padding: 20px"><span class="t">{{ emptyTitle }}</span><span class="muted">Доорх товчоор шинэ цаг захиална.</span></div></sc-if>
+        </div>
+        <button class="btn press" onClick="{{ newBooking }}">Шинэ цаг захиалах</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isWizard }}" hint-placeholder-val="{{ false }}">
+      <div class="col page" style="flex: 1; min-height: 0; gap: 10px">
+        <div class="line" style="justify-content: space-between; flex-shrink: 0">
+          <button class="btn2 press" onClick="{{ wiz.back }}">Буцах</button>
+          <span style="font-size: 14px; font-weight: 800">{{ wiz.title }}</span>
+          <button class="btn2 press" onClick="{{ wiz.close }}">Болих</button>
+        </div>
+        <div aria-hidden="true" style="flex-shrink: 0; height: 5px; border-radius: 3px; background: rgba(17,45,78,.14); overflow: hidden"><div style="height: 5px; border-radius: 3px; background: #112D4E; width: {{ wiz.progress }}; transition: width .45s cubic-bezier(.32,.72,0,1)"></div></div>
+        <div style="flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ wiz.chips }}" as="c" hint-placeholder-count="2"><button class="btn2" onClick="{{ c.go }}" style="height: 34px; padding: 0 12px; border-radius: 17px; font-size: 12.5px">{{ c.text }}</button></sc-for>
+        </div>
+        <h1 class="q r" style="flex-shrink: 0; padding: 0 4px; animation-name: {{ wiz.anim }}">{{ wiz.question }}</h1>
+        <sc-if value="{{ wiz.hasError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="flex-shrink: 0; padding: 9px 13px; border-radius: 14px; background: #F5D5D5; color: #8A1F1F; font-size: 13px; font-weight: 700">{{ wiz.error }}</div></sc-if>
+
+        <sc-if value="{{ wiz.isList }}" hint-placeholder-val="{{ true }}">
+          <div class="col scroll" style="gap: 8px">
+            <sc-for list="{{ wiz.options }}" as="o" hint-placeholder-count="5">
+              <button class="item press r" onClick="{{ o.pick }}" disabled="{{ o.disabled }}" style="animation-name: {{ wiz.anim }}; animation-delay: {{ o.delay }}">
+                <sc-if value="{{ o.hasImg }}" hint-placeholder-val="{{ false }}"><img src="{{ o.img }}" alt="" style="width: 52px; height: 52px; border-radius: 26px; object-fit: cover; flex-shrink: 0; background: #DBE2EF"></sc-if>
+                <span class="col" style="flex: 1; min-width: 0"><span style="font-size: 15.5px; font-weight: 800">{{ o.name }}</span><span class="muted">{{ o.sub }}</span></span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ wiz.isTime }}" hint-placeholder-val="{{ false }}">
+          <div class="col scroll r r2" style="gap: 12px; animation-name: {{ wiz.anim }}">
+            <sc-for list="{{ wiz.periods }}" as="p" hint-placeholder-count="3">
+              <div class="col" style="gap: 7px; flex-shrink: 0">
+                <span class="muted" style="padding: 0 4px">{{ p.name }}</span>
+                <div style="display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px">
+                  <sc-for list="{{ p.times }}" as="t" hint-placeholder-count="6">
+                    <button class="press col" onClick="{{ t.pick }}" disabled="{{ t.disabled }}" aria-label="{{ t.aria }}" style="height: 50px; align-items: center; justify-content: center; border-radius: 16px; border: 1px solid rgba(255,255,255,.9); background: {{ t.bg }}"><span style="font-size: 15px; font-weight: 800; color: {{ t.fg }}; text-decoration: {{ t.strike }}">{{ t.label }}</span><sc-if value="{{ t.disabled }}" hint-placeholder-val="{{ false }}"><span style="font-size: 10.5px; font-weight: 700; color: {{ t.fg }}">{{ t.why }}</span></sc-if></button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ wiz.isConfirm }}" hint-placeholder-val="{{ false }}">
+          <div class="col" style="flex: 1; min-height: 0; gap: 10px">
+            <div class="col scroll r r2" style="gap: 6px; animation-name: {{ wiz.anim }}">
+              <sc-for list="{{ wiz.summary }}" as="r" hint-placeholder-count="6">
+                <button class="item sum" onClick="{{ r.go }}" disabled="{{ r.fixed }}" style="min-height: 50px; justify-content: space-between"><span class="muted">{{ r.k }}</span><span style="flex: 1; text-align: right; font-size: 14.5px; font-weight: 800">{{ r.v }}</span><span class="muted" style="width: 38px; text-align: right; text-decoration: underline">{{ r.edit }}</span></button>
+              </sc-for>
+            </div>
+            <span class="muted" style="text-align: center">{{ wiz.note }}</span>
+            <button class="btn press" onClick="{{ wiz.finish }}">{{ wiz.finishLabel }}</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ wiz.isDone }}" hint-placeholder-val="{{ false }}">
+          <div class="col" style="flex: 1; align-items: center; justify-content: center; gap: 14px; text-align: center">
+            <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 42px; background: #112D4E; display: flex; align-items: center; justify-content: center; animation: pop2 .8s cubic-bezier(.34,1.56,.64,1) backwards"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7"></path></svg></span>
+            <span class="q">{{ wiz.doneTitle }}</span>
+            <div class="card" style="font-size: 14.5px; line-height: 22px; font-weight: 700">{{ wiz.doneText }}</div>
+            <div class="line" style="gap: 8px"><button class="btn2 press" onClick="{{ wiz.toHome }}">Нүүр хуудас</button><button class="btn press" onClick="{{ wiz.toList }}">Миний захиалга</button></div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isTreat }}" hint-placeholder-val="{{ false }}">
+      <div class="col page scroll" style="gap: 10px">
+        <h1 class="q r" style="padding: 4px 6px 0">Эмчилгээ</h1>
+        <div class="r r2" style="flex-shrink: 0; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: rgba(255,255,255,.55)">
+          <sc-for list="{{ treatSegs }}" as="g" hint-placeholder-count="3"><button onClick="{{ g.pick }}" aria-pressed="{{ g.on }}" style="height: 44px; border: 0; border-radius: 22px; background: {{ g.bg }}; color: {{ g.fg }}; font-size: 13px; font-weight: 700; transition: background .3s, color .3s">{{ g.label }}</button></sc-for>
+        </div>
+        <sc-if value="{{ tPlan }}" hint-placeholder-val="{{ true }}">
+        <section aria-label="Эмчилгээний төлөвлөгөө" class="card col r r3" style="gap: 10px">
+          <div class="line" style="justify-content: space-between"><span class="t">Сувгийн эмчилгээ, 46-р шүд</span><span class="pill" style="background: #DBE2EF">{{ planCount }}</span></div>
+          <span class="muted">Д. Батбаяр эмч</span>
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="2">
+            <div class="line" style="align-items: flex-start">
+              <span aria-hidden="true" style="width: 28px; height: 28px; flex-shrink: 0; box-sizing: border-box; border-radius: 14px; border: 2px solid #2F5F9E; background: {{ s.bg }}; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="{{ s.mark }}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.500l4.500 4.500L19 7"></path></svg></span>
+              <div class="col" style="flex: 1"><span style="font-size: 14px; font-weight: 800">{{ s.name }}</span><span class="muted">{{ s.when }}</span></div>
+              <sc-if value="{{ s.canBook }}" hint-placeholder-val="{{ false }}"><button class="btn2 press" onClick="{{ s.book }}">Цаг авах</button></sc-if>
+            </div>
+          </sc-for>
+        </section>
+        <section aria-label="Миний шүд" class="card col r r4" style="gap: 8px">
+          <span class="t">Миний шүд</span>
+          <div class="col" style="gap: 5px; align-items: center">
+            <sc-for list="{{ jaws }}" as="j" hint-placeholder-count="2">
+              <div class="col" style="align-items: center; gap: 2px">
+                <div style="display: flex; gap: 3px">
+                  <sc-for list="{{ j.teeth }}" as="th" hint-placeholder-count="16"><span aria-hidden="true" style="width: 16px; height: 28px; margin-right: {{ th.gap }}; box-sizing: border-box; border-radius: {{ th.radius }}; background: {{ th.bg }}; border: {{ th.border }}; box-shadow: {{ th.ring }}; transition: box-shadow .3s"></span></sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div class="line" style="gap: 6px">
+            <sc-for list="{{ toothChips }}" as="c" hint-placeholder-count="3"><button class="btn2 press" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="flex: 1; padding: 0 6px; gap: 6px; background: {{ c.bg }}; color: {{ c.fg }}; font-size: 12.5px"><span aria-hidden="true" style="width: 11px; height: 11px; box-sizing: border-box; border-radius: 3px; background: {{ c.dot }}; border: {{ c.dotBorder }}"></span>{{ c.label }}</button></sc-for>
+          </div>
+          <span class="muted" style="min-height: 36px">{{ toothText }}</span>
+        </section>
+        </sc-if>
+        <sc-if value="{{ tFiles }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Зураг, баримт" class="col" style="gap: 10px; flex-shrink: 0">
+          <span class="muted r" style="padding: 0 6px">Эмч «харуулах» гэж зөвшөөрсөн файл энд гарна.</span>
+          <div style="flex-shrink: 0; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px">
+            <sc-for list="{{ xrays }}" as="x" hint-placeholder-count="2"><button class="card col press r r2" onClick="{{ x.open }}" aria-label="{{ x.aria }}" style="padding: 7px 7px 10px; gap: 4px; text-align: left"><img src="{{ x.src }}" alt="" style="width: 100%; height: 100px; border-radius: 18px; object-fit: cover; background: #0B1424"><span style="font-size: 12.5px; line-height: 16px; font-weight: 800; padding: 0 4px">{{ x.name }}</span><span class="muted" style="font-size: 11.5px; padding: 0 4px">{{ x.sub }}</span></button></sc-for>
+          </div>
+          <sc-for list="{{ papers }}" as="d" hint-placeholder-count="2"><button class="item press r r3" onClick="{{ d.open }}"><span aria-hidden="true" class="pdf">PDF</span><span class="col" style="flex: 1; min-width: 0"><span style="font-size: 14px; line-height: 19px; font-weight: 800">{{ d.name }}</span><span class="muted">{{ d.sub }}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-for>
+          <button class="btn press r r4" onClick="{{ openExport }}">Бүх мэдээллээ татах</button>
+        </section>
+        </sc-if>
+        <sc-if value="{{ tHist }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Үзлэгийн түүх" class="col r r3" style="gap: 8px; flex-shrink: 0">
+          <span class="t" style="padding: 0 6px">Үзлэгийн түүх</span>
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="2">
+            <button class="item press" onClick="{{ h.open }}"><span style="width: 44px; font-size: 13.5px; font-weight: 800">{{ h.date }}</span><span class="col" style="flex: 1"><span style="font-size: 14px; font-weight: 800">{{ h.what }}</span><span class="muted">{{ h.doctor }}</span></span><span class="muted" style="text-decoration: underline">{{ h.link }}</span></button>
+          </sc-for>
+        </section>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">
+      <div class="col page scroll" style="gap: 10px">
+        <h1 class="q r" style="padding: 4px 6px 0">Төлбөр</h1>
+        <section aria-label="Үлдэгдэл" class="col r r2" style="flex-shrink: 0; border-radius: 26px; padding: 18px; gap: 4px; background: rgba(17,45,78,.92); color: #FFFFFF">
+          <span style="font-size: 13px; font-weight: 700; color: #DBE2EF">Төлөх үлдэгдэл</span>
+          <span style="font-size: 36px; line-height: 42px; font-weight: 800">{{ balance }}</span>
+          <span style="font-size: 12.5px; font-weight: 600; color: #DBE2EF">{{ balanceNote }}</span>
+        </section>
+        <button class="item press r r3" onClick="{{ openHow }}"><span class="col" style="flex: 1"><span style="font-size: 14.5px; font-weight: 800">Хэрхэн төлөх вэ?</span><span class="muted">Кассад бэлэн, карт, дансаар</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+        <span class="t" style="padding: 4px 6px 0">Нэхэмжлэл</span>
+        <sc-for list="{{ invoices }}" as="v" hint-placeholder-count="1">
+          <article class="card col r r4" style="gap: 8px">
+            <button onClick="{{ v.toggle }}" aria-expanded="{{ v.open }}" class="line" style="border: 0; background: transparent; text-align: left; justify-content: space-between; min-height: 44px"><span class="col" style="flex: 1"><span style="font-size: 14.5px; font-weight: 800">{{ v.what }}</span><span class="muted">{{ v.date }}, {{ v.totalText }}</span></span><span class="pill" style="background: {{ v.pillBg }}; color: {{ v.pillFg }}">{{ v.state }}</span></button>
+            <sc-if value="{{ v.open }}" hint-placeholder-val="{{ true }}">
+              <div class="col" style="gap: 6px">
+                <sc-for list="{{ v.moves }}" as="m" hint-placeholder-count="1"><div class="line" style="justify-content: space-between; padding: 8px 0; border-top: 1px solid rgba(17,45,78,.12)"><span class="muted">{{ m.what }}</span><span style="font-size: 13.5px; font-weight: 800">{{ m.v }}</span></div></sc-for>
+                <div class="line" style="justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(17,45,78,.12)"><span style="font-size: 13.5px; font-weight: 800">Үлдэгдэл</span><span style="font-size: 16px; font-weight: 800">{{ v.oweText }}</span></div>
+              </div>
+            </sc-if>
+          </article>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isMe }}" hint-placeholder-val="{{ false }}">
+      <div class="col page scroll" style="gap: 10px">
+        <h1 class="q r" style="padding: 4px 6px 0">Профайл</h1>
+        <section aria-label="Профайл зураг" class="card line r r2" style="gap: 14px">
+          <sc-if value="{{ hasDraftPhoto }}" hint-placeholder-val="{{ false }}"><img src="{{ draftPhoto }}" alt="Профайл зураг" style="width: 72px; height: 72px; border-radius: 36px; object-fit: cover"></sc-if>
+          <sc-if value="{{ noDraftPhoto }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 72px; height: 72px; flex-shrink: 0; border-radius: 36px; background: #112D4E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800">{{ initial }}</span></sc-if>
+          <div class="col" style="flex: 1; gap: 6px">
+            <label class="btn2 press" style="cursor: pointer; position: relative">Зураг оруулах<input type="file" accept="image/*" onChange="{{ upload }}" aria-label="Профайл зураг сонгох" style="position: absolute; left: 0px; top: 0px; width: 100%; height: 100%; opacity: 0; cursor: pointer"></label>
+            <sc-if value="{{ hasDraftPhoto }}" hint-placeholder-val="{{ false }}"><button class="btn2 press" onClick="{{ removePhoto }}">Зураг устгах</button></sc-if>
+          </div>
+        </section>
+        <section aria-label="Миний мэдээлэл" class="card col r r3" style="gap: 8px">
+          <label class="col" style="gap: 4px"><span class="muted">Нэр</span><input class="field" value="{{ draftName }}" onChange="{{ setName }}" aria-label="Нэр"></label>
+          <label class="col" style="gap: 4px"><span class="muted">Утас</span><input class="field" inputMode="numeric" value="{{ draftPhone }}" onChange="{{ setPhone }}" aria-label="Утас"></label>
+          <sc-if value="{{ hasMeError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12.5px; font-weight: 700; color: #8A1F1F">{{ meError }}</span></sc-if>
+          <sc-if value="{{ dirty }}" hint-placeholder-val="{{ false }}"><div class="line" style="gap: 8px"><button class="btn2 press" onClick="{{ revert }}" style="height: 50px; border-radius: 25px">Болих</button><button class="btn press" onClick="{{ save }}" style="flex: 1">Хадгалах</button></div></sc-if>
+        </section>
+        <section aria-label="Тохиргоо" class="card col r r4" style="gap: 10px">
+          <div class="line" style="justify-content: space-between"><span class="col"><span style="font-size: 14px; font-weight: 800">Цагийн сануулга</span><span class="muted">{{ remSub }}</span></span><button onClick="{{ remToggle }}" role="switch" aria-checked="{{ rem }}" aria-label="Цагийн сануулга" style="position: relative; width: 62px; height: 34px; border-radius: 17px; border: 0; background: {{ track }}; transition: background .35s"><span style="position: absolute; top: 3px; left: {{ knob }}; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(17,45,78,.3); transition: left .45s cubic-bezier(.34,1.56,.64,1)"></span></button></div>
+          <div class="line" style="justify-content: space-between; padding-top: 10px; border-top: 1px solid rgba(17,45,78,.12)"><span class="col"><span style="font-size: 14px; font-weight: 800">Хөдөлдөг дэвсгэр</span><span class="muted">{{ videoSub }}</span></span><button onClick="{{ videoToggle }}" role="switch" aria-checked="{{ videoOn }}" aria-label="Хөдөлдөг дэвсгэр" style="position: relative; width: 62px; height: 34px; border-radius: 17px; border: 0; background: {{ vTrack }}; transition: background .35s"><span style="position: absolute; top: 3px; left: {{ vKnob }}; width: 28px; height: 28px; border-radius: 14px; background: #FFFFFF; box-shadow: 0 3px 8px rgba(17,45,78,.3); transition: left .45s cubic-bezier(.34,1.56,.64,1)"></span></button></div>
+          <div class="col" style="padding-top: 10px; border-top: 1px solid rgba(17,45,78,.12)"><span style="font-size: 14px; font-weight: 800">Google бүртгэл</span><span class="muted">bolormaa@demo.example, эмнэлгийн карттай холбогдсон</span></div>
+        </section>
+        <button class="btn2 press" onClick="{{ logout }}" style="color: #8A1F1F">Гарах</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isOut }}" hint-placeholder-val="{{ false }}">
+      <div class="col page r" style="flex: 1; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 12px">
+        <span aria-hidden="true" style="width: 84px; height: 84px; border-radius: 42px; background: #112D4E; display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"><path d="M12 5.500c1.600-1.200 3.200-1.800 4.600-1.500 2.200.5 3.400 2.400 3.200 4.800-.2 2-1.100 3.200-1.500 5.200-.4 2.200-.8 6-2.400 6-1.700 0-1.4-4.6-3.9-4.6S9.8 20 8.1 20c-1.6 0-2-3.8-2.4-6-.4-2-1.3-3.2-1.5-5.2-.2-2.4 1-4.3 3.2-4.8 1.4-.3 3 .3 4.6 1.5z"></path></svg></span>
+        <span class="q">Гэгээн Инээмсэглэл</span>
+        <div class="card" style="font-size: 14px; line-height: 21px; font-weight: 600">Цаг, эмчилгээ, төлбөрөө харахын тулд нэвтэрнэ үү.</div>
+        <button class="btn press" onClick="{{ login }}" style="align-self: stretch">Google-ээр нэвтрэх</button>
+        <a class="btn2 press" href="MainGlass.dc.html" style="align-self: stretch; height: 50px; border-radius: 25px">Нэвтрэхгүйгээр цаг захиалах</a>
+      </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{ isIn }}" hint-placeholder-val="{{ true }}">
+    <nav aria-label="Доод цэс" class="glass" style="position: absolute; left: 10px; top: 764px; width: 370px; height: 66px; padding: 6px; border-radius: 33px; background: rgba(249,247,247,.66); display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); animation: navup 1s .55s cubic-bezier(.34,1.4,.64,1) backwards">
+      <span aria-hidden="true" style="position: absolute; left: {{ pillX }}; top: 6px; width: 71.2px; height: 52px; border-radius: 26px; background: #112D4E; box-shadow: 0 10px 22px -10px rgba(17,45,78,.8); transition: left .6s cubic-bezier(.34,1.45,.64,1)"></span>
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+        <button class="press" onClick="{{ t.pick }}" aria-current="{{ t.current }}" style="position: relative; animation: pop2 .7s {{ t.delay }} cubic-bezier(.34,1.56,.64,1) backwards; height: 52px; border: 0; border-radius: 26px; background: transparent; color: {{ t.fg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10.5px; font-weight: 800; transition: color .35s, transform .35s cubic-bezier(.34,1.56,.64,1)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>{{ t.label }}</button>
+      </sc-for>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{ hasSheet }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; background: rgba(17,45,78,.38); display: flex; flex-direction: column; justify-content: flex-end">
+      <div role="dialog" aria-label="{{ sheet.title }}" class="col" style="box-sizing: border-box; padding: 20px 18px 26px; gap: 12px; border-radius: 34px 34px 0 0; background: rgba(249,247,247,.96); box-shadow: 0 -20px 50px -20px rgba(17,45,78,.6); animation: up .45s cubic-bezier(.16,1,.3,1)">
+        <div class="line" style="justify-content: space-between"><span style="font-size: 19px; font-weight: 800">{{ sheet.title }}</span><button class="btn2 press" onClick="{{ sheet.close }}">Хаах</button></div>
+        <span class="muted" style="font-size: 13.5px; line-height: 20px">{{ sheet.text }}</span>
+        <sc-for list="{{ sheet.notes }}" as="n" hint-placeholder-count="0"><button class="item press" onClick="{{ n.open }}" style="background: #FFFFFF"><span class="col" style="flex: 1"><span style="font-size: 14px; font-weight: 800">{{ n.title }}</span><span class="muted">{{ n.sub }}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#112D4E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></sc-for>
+        <sc-for list="{{ sheet.rows }}" as="q" hint-placeholder-count="0"><div class="col" style="flex-shrink: 0; padding: 10px 14px; border-radius: 18px; background: #FFFFFF"><span style="font-size: 13.5px; font-weight: 800">{{ q.k }}</span><span class="muted">{{ q.v }}</span></div></sc-for>
+        <sc-if value="{{ sheet.hasAction }}" hint-placeholder-val="{{ false }}"><button class="btn press" onClick="{{ sheet.action }}">{{ sheet.actionLabel }}</button></sc-if>
+        <sc-if value="{{ sheet.isCancel }}" hint-placeholder-val="{{ false }}">
+          <div class="col" style="gap: 10px">
+            <sc-if value="{{ sheet.hasWarn }}" hint-placeholder-val="{{ false }}"><span role="alert" style="padding: 10px 14px; border-radius: 16px; background: #FCE7C2; color: #5C3A00; font-size: 13px; line-height: 18px; font-weight: 700">{{ sheet.warn }}</span></sc-if>
+            <span style="font-size: 13.5px; font-weight: 800">Шалтгаанаа сонгоно уу</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{ sheet.reasons }}" as="r" hint-placeholder-count="4"><button class="btn2 press" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="background: {{ r.bg }}; color: {{ r.fg }}">{{ r.label }}</button></sc-for></div>
+            <sc-if value="{{ sheet.hasError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12.5px; font-weight: 700; color: #8A1F1F">{{ sheet.error }}</span></sc-if>
+            <button class="btn press" onClick="{{ sheet.confirm }}" style="background: #8A1F1F">Цаг цуцлах</button>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ hasViewer }}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-label="{{ viewer.name }}" class="col" style="position: absolute; left: 0px; top: 0px; width: 390px; height: 844px; box-sizing: border-box; padding: 20px 14px 24px; gap: 12px; background: rgba(6,13,25,.96); color: #FFFFFF; animation: fade .35s">
+      <div class="line" style="justify-content: space-between"><span class="col" style="min-width: 0"><span style="font-size: 16px; line-height: 21px; font-weight: 800">{{ viewer.name }}</span><span style="font-size: 12.5px; font-weight: 600; color: #BBE1FA">{{ viewer.sub }}</span></span><button class="btn2 press" onClick="{{ viewer.close }}">Хаах</button></div>
+      <sc-if value="{{ viewer.isImage }}" hint-placeholder-val="{{ true }}"><div class="scroll" style="display: flex; border-radius: 22px; background: #000000"><img src="{{ viewer.src }}" alt="{{ viewer.name }}" style="flex-shrink: 0; margin: auto; width: {{ viewer.w }}; transition: width .45s cubic-bezier(.16,1,.3,1); animation: reveal .9s cubic-bezier(.65,0,.35,1)"></div></sc-if>
+      <sc-if value="{{ viewer.isDoc }}" hint-placeholder-val="{{ false }}"><div class="col scroll r" style="gap: 12px; padding: 20px; border-radius: 22px; background: #FFFFFF; color: #112D4E"><sc-for list="{{ viewer.lines }}" as="l" hint-placeholder-count="4"><span style="font-size: 14.5px; line-height: 22px; font-weight: 600">{{ l.t }}</span></sc-for></div></sc-if>
+      <span style="font-size: 13px; line-height: 19px; font-weight: 600; color: #DBE2EF">{{ viewer.note }}</span>
+      <div class="line" style="gap: 8px">
+        <sc-if value="{{ viewer.isImage }}" hint-placeholder-val="{{ true }}"><button class="btn2 press" onClick="{{ viewer.smaller }}" aria-label="Жижигрүүлэх" style="width: 56px; font-size: 20px">−</button><button class="btn2 press" onClick="{{ viewer.bigger }}" aria-label="Томруулах" style="width: 56px; font-size: 20px">+</button></sc-if>
+        <button class="btn2 press" onClick="{{ viewer.save }}" style="flex: 1">Татах</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <div role="status" style="position: absolute; left: 14px; right: 14px; top: 84px; display: flex; justify-content: center; pointer-events: none; opacity: {{ toastO }}; transform: translateY({{ toastY }}); transition: opacity .45s, transform .6s cubic-bezier(.16,1,.3,1)"><span style="padding: 10px 18px; border-radius: 22px; background: rgba(17,45,78,.95); color: #FFFFFF; box-shadow: 0 18px 40px -18px rgba(17,45,78,.7); font-size: 13px; font-weight: 700; text-align: center">✓ {{ toast }}</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"apptWindow":{"editor":"enum","options":["2 өдрийн өмнө","24 цагаас дотогш","2 цагаас дотогш"],"default":"2 өдрийн өмнө","section":"Дараагийн цаг хэр ойр"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.DOCS = {
+      d1: { name: 'Д. Батбаяр', short: 'Батбаяр', spec: 'Ерөнхий эмчилгээ', branch: 'Төв салбар', img: '/_blob/1795615225604e767d68b6e828656adc' },
+      d2: { name: 'Г. Сарантуяа', short: 'Сарантуяа', spec: 'Гажиг засал', branch: 'Төв салбар', img: '/_blob/178ad236ba94cae4e74926822d7f5ddb' },
+      d3: { name: 'Б. Тэмүүлэн', short: 'Тэмүүлэн', spec: 'Мэс засал, имплант', branch: 'Төв салбар', img: '/_blob/d87d40e3d4a8b6fe97a92bc5728d3b2c' },
+      d4: { name: 'Н. Ариунаа', short: 'Ариунаа', spec: 'Хүүхдийн шүд', branch: 'Яармаг салбар', img: '/_blob/dc34026acc0fde856793ac4756bae6ed' }
+    };
+    this.SERVICES = {
+      s1: { name: 'Үзлэг', mins: 30, price: 0 }, s2: { name: 'Шүдний цэвэрлэгээ', mins: 45, price: 120000 }, s3: { name: 'Ломбо', mins: 45, price: 150000 },
+      s4: { name: 'Сувгийн эмчилгээ', mins: 60, price: 250000 }, s5: { name: 'Шүд авах', mins: 30, price: 80000 }, s6: { name: 'Цайруулалт', mins: 60, price: 450000 }, s7: { name: 'Гажиг засал', mins: 30, price: 50000 }
+    };
+    this.DAYS = [['Бямба', '12/5'], ['Даваа', '12/7'], ['Мягмар', '12/8'], ['Лхагва', '12/9'], ['Пүрэв', '12/10'], ['Баасан', '12/11'], ['Бямба', '12/12']];
+    this.NOW = 620;
+    // Бусад хүмүүсийн захиалга: [өдөр, эхлэх минут, үргэлжлэх минут, эмч]
+    this.BUSY = [[0,540,45,'d2'],[0,555,45,'d1'],[0,585,60,'d3'],[0,600,30,'d1'],[0,630,45,'d1'],[0,645,30,'d3'],[0,660,30,'d2'],[0,690,45,'d2'],[0,780,30,'d2'],[0,840,60,'d1'],[0,930,30,'d3'],[0,960,45,'d1'],[0,1020,45,'d2'],
+      [1,570,30,'d2'],[1,690,60,'d3'],[1,840,30,'d2'],[2,540,30,'d1'],[2,900,60,'d2'],[3,600,45,'d1'],[3,660,60,'d3'],[4,540,30,'d2'],[4,600,45,'d4'],[5,840,45,'d1']];
+    this.state = {
+      tab: 0, seg: 0, tseg: 0, viewer: null, wiz: null, sheet: null, reason: '', serr: '', rem: true, videoOn: true, unread: true, out: false, openInv: 'i3', tooth: 46,
+      mine: [{ id: 'b1', day: 1, start: 630, sid: 's3', did: 'd1', status: 'ok', moves: 0, seed: true }], cancelled: [], seq: 1,
+      me: { name: 'Б. Болормаа', phone: '0000 1006', photo: '' }, draft: null, meError: '', toast: '', show: false
+    };
+    this.invoiceData = [{ id: 'i3', what: 'Сувгийн эмчилгээ', date: '11/28', total: 250000, payments: [{ at: '11/28 16:20', method: 'Данс', amt: 100000 }] }];
+    this.attachVideo = (el) => {
+      if (!el) return;
+      el.muted = true; el.defaultMuted = true; el.loop = true; el.playsInline = true;
+      const calm = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (calm) { el.autoplay = false; if (el.pause) el.pause(); return; }
+      const p = el.play && el.play();
+      // if the browser holds autoplay back, start on the first press
+      if (p && p.catch) p.catch(() => { if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => { const q = el.play(); if (q && q.catch) q.catch(() => {}); }, { once: true }); });
+    };
+  }
+  componentWillUnmount() { clearTimeout(this.hide); }
+  say(text) { clearTimeout(this.hide); this.setState({ toast: text, show: true }); this.hide = setTimeout(() => this.setState({ show: false }), 2600); }
+  hm(m) { const h = Math.floor(m / 60), n = m % 60; return (h < 10 ? '0' : '') + h + ':' + (n < 10 ? '0' : '') + n; }
+  money(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '₮'; }
+  dayName(d) { return this.DAYS[d][0] + ' ' + this.DAYS[d][1]; }
+  mineList() {
+    const win = this.props && this.props.apptWindow;
+    const near = win === '2 цагаас дотогш' ? { day: 0, start: 690 } : (win === '24 цагаас дотогш' ? { day: 0, start: 900 } : null);
+    return this.state.mine.map((a) => (a.seed && near ? Object.assign({}, a, near) : a));
+  }
+  upcoming() { return this.mineList().sort((a, b) => a.day - b.day || a.start - b.start); }
+
+  /* ---------- Цуцлах, солих дүрэм ---------- */
+  until(a) { return (a.day === 0 ? 0 : a.day + 1) * 1440 + a.start - this.NOW; } // Ням гаригт цаг байхгүй тул нэг өдөр нэмнэ
+  rule(a) {
+    const left = this.until(a), twice = (a.moves || 0) >= 2, used = 'Энэ цагийг 2 удаа сольсон. Дахин солих бол залгана.';
+    if (a.status === 'wait') return { move: !twice, cancel: true, late: false, text: twice ? used : 'Баталгаажаагүй хүсэлтийг чөлөөтэй солих, цуцалж болно' };
+    if (left < 120) return { move: false, cancel: false, late: true, text: '2 цагаас бага үлдсэн тул ресепшн рүү залгана.' };
+    if (left < 1440) return { move: false, cancel: true, late: true, text: '24 цагаас дотогш: цуцалбал «оройтсон» болно. Солих бол залгана.' };
+    if (twice) return { move: false, cancel: true, late: false, text: used };
+    const CAL = ['Бямба 12/5', 'Ням 12/6', 'Даваа 12/7', 'Мягмар 12/8', 'Лхагва 12/9', 'Пүрэв 12/10', 'Баасан 12/11', 'Бямба 12/12'];
+    return { move: true, cancel: true, late: false, text: CAL[a.day] + ', ' + this.hm(a.start) + ' хүртэл чөлөөтэй солих, цуцалж болно' };
+  }
+  actions(a) {
+    const r = this.rule(a);
+    return { canMove: r.move, canCancel: r.cancel, mustCall: !r.move, callLabel: r.cancel ? 'Солих: залгах' : 'Ресепшн рүү залгах', rule: r.text, move: () => this.move(a.id), cancel: () => this.askCancel(a.id), call: () => this.askCall() };
+  }
+  askCall() { this.setState({ sheet: { type: 'call' } }); }
+
+  /* ---------- Зураг, баримт ---------- */
+  /* Жишээ рентген зураг (зурсан дүрслэл) */
+  xray(kind) {
+    const pano = kind === 'pano', w = pano ? 640 : 400, h = pano ? 320 : 300;
+    const tooth = (x, y, rot, up, cw, ch, rl, two, filled) => {
+      const a = cw / 2, end = ch + rl;
+      let g = '<g transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ') scale(1 ' + up + ')">';
+      g += two
+        ? '<path d="M' + (-a + 3) + ' ' + (ch - 4) + ' Q' + (-a - 1) + ' ' + (ch + rl * .55) + ' ' + (-a * .55) + ' ' + end + ' Q' + (-a * .1) + ' ' + (ch + rl * .5) + ' -1 ' + (ch + 3) + ' Q' + (a * .1) + ' ' + (ch + rl * .5) + ' ' + (a * .55) + ' ' + end + ' Q' + (a + 1) + ' ' + (ch + rl * .55) + ' ' + (a - 3) + ' ' + (ch - 4) + 'Z" fill="#C3D3E8" opacity=".5"/>'
+        : '<path d="M' + (-a + 4) + ' ' + (ch - 4) + ' Q' + (-a * .5) + ' ' + (ch + rl * .7) + ' 0 ' + end + ' Q' + (a * .5) + ' ' + (ch + rl * .7) + ' ' + (a - 4) + ' ' + (ch - 4) + 'Z" fill="#C3D3E8" opacity=".5"/>';
+      g += '<rect x="' + (-a) + '" y="0" width="' + cw + '" height="' + ch + '" rx="' + (cw * .3) + '" fill="#E3EDFA" opacity=".68"/>';
+      g += '<ellipse cx="0" cy="' + (ch * .72) + '" rx="' + (cw * .17) + '" ry="' + (ch * .24) + '" fill="#142238" opacity=".42"/>';
+      const lines = two ? 'M-2 ' + (ch * .78) + ' Q' + (-a * .55) + ' ' + (ch + rl * .35) + ' ' + (-a * .52) + ' ' + (end - 6) + 'M2 ' + (ch * .78) + ' Q' + (a * .55) + ' ' + (ch + rl * .35) + ' ' + (a * .52) + ' ' + (end - 6) : 'M0 ' + (ch * .78) + ' L0 ' + (end - 6);
+      g += '<path d="' + lines + '" fill="none" stroke="' + (filled ? '#FFFFFF' : '#142238') + '" stroke-width="' + (filled ? cw * .085 : cw * .05) + '" stroke-linecap="round" opacity="' + (filled ? .95 : .35) + '"/>';
+      if (filled) g += '<path d="M' + (-a * .62) + ' 6 Q0 -2 ' + (a * .62) + ' 7 L' + (a * .3) + ' ' + (ch * .55) + ' Q0 ' + (ch * .78) + ' ' + (-a * .34) + ' ' + (ch * .52) + 'Z" fill="#FFFFFF"/>';
+      return g + '</g>';
+    };
+    let body = '';
+    if (pano) {
+      body += '<path d="M34 66 Q320 128 606 66 Q634 232 520 272 Q320 322 120 272 Q6 232 34 66Z" fill="#9FB4CF" opacity=".14"/>';
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 14; i++) {
+        const t = (i + .5) / 14, big = i < 4 || i > 9, edge = Math.pow(t * 2 - 1, 2), y = 170 - edge * 36;
+        body += tooth(70 + t * 500, y + (j ? 5 : -5), (t - .5) * (j ? -16 : 16), j ? 1 : -1, big ? 31 : 24, 33, big ? 36 : 46, big, j === 1 && i === 1);
+      }
+      body += '<text x="30" y="36" font-size="20">R</text><text x="596" y="36" font-size="20">L</text>';
+    } else {
+      body += '<path d="M0 148 Q100 128 200 150 Q300 130 400 146 L400 300 L0 300Z" fill="#9FB4CF" opacity=".17"/>';
+      body += tooth(76, 40, 3, 1, 96, 96, 138, true, false) + tooth(200, 36, 0, 1, 112, 102, 146, true, true) + tooth(328, 42, -4, 1, 96, 94, 134, true, false);
+    }
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '"><defs><radialGradient id="g" cx=".5" cy=".5" r=".72"><stop offset="0" stop-color="#31445F"/><stop offset="1" stop-color="#05090F"/></radialGradient></defs><rect width="' + w + '" height="' + h + '" fill="url(#g)"/><g fill="#9DB2CE" font-family="sans-serif" font-weight="700">' + body + '<text x="' + (w - 14) + '" y="' + (h - 12) + '" font-size="13" text-anchor="end">Жишээ зураг</text></g></svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  files() {
+    return [
+      { id: 'f1', name: 'Панорам рентген', kind: 'pano', sub: '11/21, JPG, 1.8 MB', note: '46-р шүдний гүн цоорлыг эндээс илрүүлсэн.' },
+      { id: 'f2', name: '46-р шүд, ойрын зураг', kind: 'near', sub: '11/28, JPG, 640 KB', note: 'Сувгийг битүүлсний дараах зураг.' },
+      { id: 'f3', name: 'Эмчилгээний дараах зөвлөмж', kind: 'doc', sub: '11/28, PDF', note: 'Д. Батбаяр эмч', lines: ['2 цагийн турш юм идэхгүй.', 'Түр ломбон дээр хатуу хоол зажлахгүй.', 'Өвдөлт 2 хоногоос удаан үргэлжилбэл эмнэлэг рүү залгана.', 'Дараагийн алхам: ломбо тавих.'] },
+      { id: 'f4', name: 'Эмчилгээний хуулга', kind: 'doc', sub: '12/5, PDF', note: 'Төлөвлөгөө, үзлэгийн түүхээс автоматаар үүснэ.', lines: ['Өвчтөн: ' + this.state.me.name, '11/21: үзлэг, панорам зураг.', '11/28: 46-р шүдний сувгийн эмчилгээ.', 'Үлдсэн алхам: ломбо тавих.', 'Жишээ баримт.'] }
+    ];
+  }
+  openFile(id) { this.setState({ viewer: { id: id, zoom: 1 } }); }
+  viewerVals() {
+    const v = this.state.viewer;
+    const f = v && this.files().find((x) => x.id === v.id);
+    if (!f) return { name: '', sub: '', note: '', src: '', w: '100%', isImage: false, isDoc: false, lines: [], close: () => {}, bigger: () => {}, smaller: () => {}, save: () => {} };
+    const zoom = (d) => () => this.setState({ viewer: { id: v.id, zoom: Math.min(2.5, Math.max(1, this.state.viewer.zoom + d)) } });
+    return { name: f.name, sub: f.sub, note: f.note, src: f.kind === 'doc' ? '' : this.xray(f.kind), w: Math.round(v.zoom * 100) + '%', isImage: f.kind !== 'doc', isDoc: f.kind === 'doc', lines: (f.lines || []).map((t) => ({ t: t })), close: () => this.setState({ viewer: null }), bigger: zoom(0.5), smaller: zoom(-0.5), save: () => this.say('Бодит апп дээр энэ файл татагдана') };
+  }
+  paid(i) { return i.payments.reduce((n, p) => n + p.amt, 0); }
+  owe() { return this.invoiceData.reduce((n, i) => n + i.total - this.paid(i), 0); }
+  look(st) { return st === 'ok' ? ['Баталгаажсан', '#FFFFFF', '#112D4E'] : ['Хүлээгдэж буй', '#FCE7C2', '#5C3A00']; }
+
+  /* ---------- Захиалгын дүрэм ---------- */
+  blocked(w, did, start) {
+    const mins = this.SERVICES[w.sid].mins, doc = this.DOCS[did], open = doc.branch === 'Яармаг салбар' ? 600 : 540;
+    if (did === 'd4' && this.DAYS[w.day][0] === 'Бямба') return 'Амарна';
+    if (start < open) return 'Нээгээгүй';
+    if (w.day === 0 && start < this.NOW) return 'Өнгөрсөн';
+    if (start + mins > 1140) return 'Багтахгүй';
+    const over = (s, len) => s < start + mins && start < s + len;
+    const mine = this.mineList().filter((a) => a.id !== w.moveId && a.day === w.day && over(a.start, this.SERVICES[a.sid].mins));
+    if (mine.length) return 'Давхцана';
+    const others = this.BUSY.filter((b) => b[0] === w.day && over(b[1], b[2]));
+    if (others.some((b) => b[3] === did)) return 'Завгүй';
+    if (doc.branch === 'Төв салбар' && others.filter((b) => this.DOCS[b[3]].branch === 'Төв салбар').length >= 3) return 'Дүүрэн';
+    return '';
+  }
+  candidates(w) { return w.any ? ['d1', 'd2', 'd3'] : [w.did]; }
+  freeDoc(w, start) { return this.candidates(w).find((d) => !this.blocked(w, d, start)) || null; }
+  slots() { const list = []; for (let m = 540; m < 1140; m += 30) list.push(m); return list; }
+  freeCount(w, day) { const probe = Object.assign({}, w, { day: day }); return this.slots().filter((m) => this.freeDoc(probe, m)).length; }
+  earliest(w) {
+    for (let d = 0; d < this.DAYS.length; d++) { const probe = Object.assign({}, w, { day: d }); const m = this.slots().find((x) => this.freeDoc(probe, x)); if (m !== undefined) return this.dayName(d) + ', ' + this.hm(m); }
+    return 'Энэ долоо хоногт сул цаг алга';
+  }
+  startBooking(preset) {
+    const w = Object.assign({ step: 'sid', sid: null, did: null, any: false, day: null, time: null, moveId: null, error: '', back: this.state.tab }, preset || {});
+    if (w.sid && (w.did || w.any) && w.step === 'sid') w.step = 'day';
+    this.setState({ wiz: w, tab: 1, sheet: null, show: false });
+  }
+  move(id) {
+    const a = this.mineList().find((x) => x.id === id);
+    if (!this.rule(a).move) { this.askCall(); return; }
+    this.startBooking({ sid: a.sid, did: a.did, moveId: a.id, step: 'day' });
+  }
+  askCancel(id) {
+    if (!this.rule(this.mineList().find((x) => x.id === id)).cancel) { this.askCall(); return; }
+    this.setState({ sheet: { type: 'cancel', id: id }, reason: '', serr: '' });
+  }
+  pick(key, value) {
+    const w = Object.assign({}, this.state.wiz, { error: '' });
+    if (key === 'sid') { w.sid = value; w.day = null; w.time = null; w.step = w.did || w.any ? 'day' : 'did'; }
+    if (key === 'did') { w.any = value === 'any'; w.did = value === 'any' ? null : value; w.day = null; w.time = null; w.step = 'day'; }
+    if (key === 'day') { w.day = value; w.time = null; w.step = 'time'; }
+    if (key === 'time') { w.time = value; w.step = 'confirm'; }
+    this.setState({ wiz: w });
+  }
+  finish() {
+    const w = this.state.wiz;
+    const old = w.moveId ? this.mineList().find((a) => a.id === w.moveId) : null;
+    if (old && !this.rule(old).move) { this.setState({ wiz: null, tab: w.back, sheet: { type: 'call' } }); return; }
+    const did = this.freeDoc(w, w.time);
+    if (!did) { this.setState({ wiz: Object.assign({}, w, { step: 'time', time: null, error: 'Энэ цаг дүүрсэн байна. Өөр цаг сонгоно уу.' }) }); return; }
+    const row = { id: w.moveId || 'n' + this.state.seq, day: w.day, start: w.time, sid: w.sid, did: did, status: 'wait', moves: old ? (old.moves || 0) + 1 : 0 };
+    const mine = w.moveId ? this.state.mine.map((a) => (a.id === w.moveId ? row : a)) : this.state.mine.concat([row]);
+    this.setState({ mine: mine, seq: this.state.seq + 1, unread: true, wiz: Object.assign({}, w, { step: 'done', did: did, any: false }) });
+  }
+  confirmCancel() {
+    const s = this.state;
+    if (!s.reason) { this.setState({ serr: 'Шалтгаанаа сонгосны дараа цуцална.' }); return; }
+    const a = this.mineList().find((x) => x.id === s.sheet.id), r = this.rule(a);
+    if (!r.cancel) { this.askCall(); return; }
+    this.setState({ mine: s.mine.filter((x) => x.id !== a.id), cancelled: [Object.assign({}, a, { reason: s.reason, late: r.late })].concat(s.cancelled), sheet: null });
+    this.say(r.late ? 'Цуцлагдлаа, «оройтсон» гэж тэмдэглэв' : 'Цаг цуцлагдлаа');
+  }
+  goTab(i) { this.setState({ tab: i, wiz: null, sheet: null, viewer: null, draft: null, meError: '' }); }
+
+  wizardVals() {
+    const s = this.state, w = s.wiz;
+    const empty = { anim: 'qa', note: '', title: '', progress: '0%', chips: [], question: '', hasError: false, error: '', isList: false, isTime: false, isConfirm: false, isDone: false, options: [], periods: [], summary: [], finishLabel: '', finish: () => {}, back: () => {}, close: () => {}, doneTitle: '', doneText: '', toHome: () => {}, toList: () => {} };
+    if (!w) return empty;
+    const order = ['sid', 'did', 'day', 'time', 'confirm'];
+    const to = (step) => () => this.setState({ wiz: Object.assign({}, this.state.wiz, { step: step, error: '' }) });
+    const docName = w.any ? 'Аль ч эмч' : (w.did ? this.DOCS[w.did].name : '');
+    const chips = [];
+    const i = order.indexOf(w.step);
+    if (w.step !== 'done' && w.step !== 'confirm') {
+      if (w.sid && i > 0) chips.push({ text: this.SERVICES[w.sid].name, go: to('sid') });
+      if ((w.did || w.any) && i > 1) chips.push({ text: docName, go: to('did') });
+      if (w.day !== null && i > 2) chips.push({ text: this.dayName(w.day), go: to('day') });
+    }
+    const v = Object.assign({}, empty, {
+      anim: i % 2 ? 'qb' : 'qa', note: w.moveId ? 'Илгээмэгц хуучин цаг чөлөөлөгдөнө. Ресепшн баталгаажуулна.' : 'Ресепшн баталгаажуулна. 24 цагийн өмнө хүртэл чөлөөтэй цуцална. Төлбөрийг кассад.',
+      title: w.moveId ? 'Цаг солих' : 'Шинэ цаг', progress: (w.step === 'done' ? 100 : (i + 1) * 20) + '%', chips: chips, hasError: !!w.error, error: w.error,
+      question: { sid: 'Ямар үйлчилгээ авах вэ?', did: 'Аль эмчид үзүүлэх вэ?', day: 'Хэдний өдөр ирэх вэ?', time: 'Хэдэн цагт ирэх вэ?', confirm: 'Шалгаад илгээнэ үү', done: '' }[w.step],
+      isList: w.step === 'sid' || w.step === 'did' || w.step === 'day', isTime: w.step === 'time', isConfirm: w.step === 'confirm', isDone: w.step === 'done',
+      close: () => this.setState({ wiz: null, tab: w.back }),
+      back: () => {
+        const first = w.moveId ? 'day' : 'sid';
+        if (w.step === 'done' || w.step === first || i <= 0) { this.setState({ wiz: null, tab: w.back }); return; }
+        to(order[i - 1])();
+      }
+    });
+    if (w.step === 'sid') v.options = Object.keys(this.SERVICES).map((k) => { const x = this.SERVICES[k]; return { name: x.name, sub: x.mins + ' минут, ' + (x.price ? this.money(x.price) : 'үнэгүй'), hasImg: false, img: '', disabled: false, pick: () => this.pick('sid', k) }; });
+    if (w.step === 'did') v.options = [{ name: 'Аль ч эмч', sub: 'Төв салбар. ' + this.earliest(Object.assign({}, w, { any: true, did: null })), hasImg: false, img: '', disabled: false, pick: () => this.pick('did', 'any') }]
+      .concat(Object.keys(this.DOCS).map((k) => { const d = this.DOCS[k]; return { name: d.name, sub: d.spec + ', ' + d.branch + '. ' + this.earliest(Object.assign({}, w, { any: false, did: k })), hasImg: true, img: d.img, disabled: false, pick: () => this.pick('did', k) }; }));
+    if (w.step === 'day') v.options = this.DAYS.map((d, n) => { const free = this.freeCount(w, n); return { name: this.dayName(n) + (n === 0 ? ', өнөөдөр' : ''), sub: free ? free + ' сул цаг' : (w.did === 'd4' && d[0] === 'Бямба' ? 'Эмч амарна' : 'Сул цаг алга'), hasImg: false, img: '', disabled: !free, pick: () => this.pick('day', n) }; });
+    v.options = v.options.map((o, n) => Object.assign({ delay: (0.06 + n * 0.05).toFixed(2) + 's' }, o));
+    if (w.step === 'time') {
+      const all = this.slots().map((m) => {
+        const free = this.freeDoc(w, m), why = free ? '' : this.blocked(w, this.candidates(w)[0], m), on = w.time === m;
+        return { m: m, label: this.hm(m), why: why, disabled: !free, aria: this.hm(m) + (why ? ', ' + why : ''), bg: on ? '#112D4E' : (free ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.28)'), fg: on ? '#FFFFFF' : (free ? '#112D4E' : '#4A5F80'), strike: free ? 'none' : 'line-through', pick: () => this.pick('time', m) };
+      });
+      v.periods = [['Өглөө', 0, 720], ['Өдөр', 720, 1020], ['Орой', 1020, 1440]].map((p) => ({ name: p[0], times: all.filter((t) => t.m >= p[1] && t.m < p[2]) }));
+    }
+    if (w.step === 'confirm' || w.step === 'done') {
+      const x = this.SERVICES[w.sid], did = w.step === 'done' ? w.did : this.freeDoc(w, w.time), d = did ? this.DOCS[did] : null;
+      const row = (k, val, step) => ({ k: k, v: val, go: step ? to(step) : () => {}, fixed: !step, edit: step ? 'Засах' : '' });
+      v.summary = [row('Үйлчилгээ', x.name, 'sid'), row('Эмч', w.any ? 'Аль ч эмч' + (d ? ' (' + d.name + ')' : '') : docName, 'did'), row('Салбар', d ? d.branch : '', null), row('Өдөр', this.dayName(w.day), 'day'), row('Цаг', this.hm(w.time), 'time'), row('Үнэ', x.price ? this.money(x.price) : 'Үнэгүй', null)];
+      v.finishLabel = w.moveId ? 'Цаг солих хүсэлт илгээх' : 'Захиалгын хүсэлт илгээх';
+      v.finish = () => this.finish();
+      v.doneTitle = w.moveId ? 'Солих хүсэлт илгээгдлээ' : 'Хүсэлт илгээгдлээ';
+      v.doneText = this.dayName(w.day) + ', ' + this.hm(w.time) + '. ' + x.name + ', ' + (d ? d.name : '') + ' эмч. Ресепшн баталгаажуулна.';
+      v.toHome = () => this.goTab(0);
+      v.toList = () => { this.goTab(1); this.setState({ seg: 0 }); };
+    }
+    return v;
+  }
+
+  sheetVals() {
+    const s = this.state, sh = s.sheet;
+    const base = { title: '', text: '', notes: [], rows: [], hasAction: false, actionLabel: '', action: () => {}, hasWarn: false, warn: '', isCancel: false, reasons: [], hasError: false, error: '', confirm: () => {}, close: () => this.setState({ sheet: null }) };
+    if (!sh) return base;
+    if (sh.type === 'how') return Object.assign(base, { title: 'Хэрхэн төлөх вэ?', text: 'Эмнэлгийн касс дээр бэлнээр, картаар эсвэл дансаар төлнө. Ресепшн бүртгэмэгц энд үлдэгдэл шинэчлэгдэнэ.' });
+    if (sh.type === 'notes') {
+      const list = this.upcoming().map((a) => ({ title: this.dayName(a.day) + ', ' + this.hm(a.start), sub: this.SERVICES[a.sid].name + ', ' + (a.status === 'ok' ? 'баталгаажсан' : 'ресепшний баталгаажуулалт хүлээж байна'), open: () => { this.goTab(1); this.setState({ seg: 0 }); } }));
+      if (this.owe() > 0) list.push({ title: 'Төлбөрийн үлдэгдэл ' + this.money(this.owe()), sub: 'Кассад төлнө', open: () => this.goTab(3) });
+      return Object.assign(base, { title: 'Мэдэгдэл', text: list.length ? 'Дарж дэлгэрэнгүйг нээнэ.' : 'Шинэ мэдэгдэл алга.', notes: list });
+    }
+    if (sh.type === 'rules') return Object.assign(base, { title: 'Цуцлах, солих дүрэм', text: 'Баталгаажаагүй хүсэлтийг хэзээ ч чөлөөтэй цуцална.', rows: [
+      { k: '24 цаг ба түүнээс өмнө', v: 'Апп дээрээс чөлөөтэй цуцална. Нэг цагийг 2 удаа хүртэл солино.' },
+      { k: '2–24 цагийн өмнө', v: 'Шалтгаанаа сонгож цуцална, «оройтсон» гэж тэмдэглэнэ. Солих бол залгана.' },
+      { k: '2 цагаас дотогш', v: 'Апп дээр өөрчлөхгүй, ресепшн рүү залгана.' },
+      { k: 'Төлбөр', v: 'Мөнгөн торгууль байхгүй.' }
+    ] });
+    if (sh.type === 'call') return Object.assign(base, { title: 'Ресепшн рүү залгах', text: 'Төв салбар: 0000 3001 (туршилтын дугаар)', hasAction: true, actionLabel: 'Залгах', action: () => { this.setState({ sheet: null }); this.say('Загварт дуудлага хийгдэхгүй'); } });
+    if (sh.type === 'export') return Object.assign(base, { title: 'Бүх мэдээллээ татах', text: 'Нэг ZIP файл болж татагдана.', rows: [
+      { k: 'Эмчилгээ', v: 'Төлөвлөгөө, шүдний зураглал, үзлэгийн түүх (PDF)' }, { k: 'Зураг, баримт', v: 'Танд харуулахаар зөвшөөрсөн файлууд' }, { k: 'Төлбөр', v: 'Нэхэмжлэл, төлсөн түүх (PDF)' }
+    ], hasAction: true, actionLabel: 'Татах', action: () => { this.setState({ sheet: null }); this.say('Бодит апп дээр ZIP файл татагдана'); } });
+    const a = this.mineList().find((x) => x.id === sh.id);
+    if (!a) return base;
+    return Object.assign(base, {
+      hasWarn: this.rule(a).late, warn: '24 цагаас дотогш цаг тул «оройтсон цуцлалт» гэж тэмдэглэнэ. Мөнгөн торгууль байхгүй.',
+      title: 'Цагаа цуцлах уу?', text: this.dayName(a.day) + ', ' + this.hm(a.start) + '. ' + this.SERVICES[a.sid].name + ', ' + this.DOCS[a.did].name + ' эмч.', isCancel: true,
+      reasons: ['Ажил гарсан', 'Бие тавгүй', 'Өөр цаг авна', 'Бусад'].map((r) => ({ label: r, on: s.reason === r, bg: s.reason === r ? '#112D4E' : '#FFFFFF', fg: s.reason === r ? '#FFFFFF' : '#112D4E', pick: () => this.setState({ reason: r, serr: '' }) })),
+      hasError: !!s.serr, error: s.serr, confirm: () => this.confirmCancel()
+    });
+  }
+
+  renderVals() {
+    const s = this.state;
+    const icons = [
+      ['Нүүр', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
+      ['Захиалга', 'M5 6h14v14H5zM5 10.500h14M9 3.500V8M15 3.500V8'],
+      ['Эмчилгээ', 'M12 5.500c1.600-1.200 3.200-1.800 4.600-1.500 2.200.5 3.400 2.400 3.200 4.800-.2 2-1.100 3.200-1.500 5.200-.4 2.200-.8 6-2.400 6-1.700 0-1.4-4.6-3.9-4.6S9.8 20 8.1 20c-1.6 0-2-3.8-2.4-6-.4-2-1.3-3.2-1.5-5.2-.2-2.4 1-4.3 3.2-4.8 1.4-.3 3 .3 4.6 1.5z'],
+      ['Төлбөр', 'M4 7h14a2 2 0 012 2v10H4zM4 7l12-3v3M16 14h.500'],
+      ['Профайл', 'M12 4.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7zM5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500']
+    ];
+    const up = this.upcoming(), n = up[0];
+    const next = { date: '', time: '', img: '', doctor: '', sub: '', state: '', pillBg: 'transparent', pillFg: '#112D4E', canMove: false, canCancel: false, mustCall: false, callLabel: '', rule: '', move: () => {}, cancel: () => {}, call: () => {} };
+    if (n) { const d = this.DOCS[n.did], L = this.look(n.status); Object.assign(next, { date: this.dayName(n.day), time: this.hm(n.start), img: d.img, doctor: d.name + ' эмч', sub: this.SERVICES[n.sid].name + ', ' + d.branch, state: L[0], pillBg: L[1], pillFg: L[2] }, this.actions(n)); }
+
+    const filling = up.find((a) => a.sid === 's3');
+    const steps = [
+      { name: 'Суваг цэвэрлэж битүүлэх', when: '11/28, хийгдсэн', done: true, canBook: false },
+      { name: 'Ломбо тавих', when: filling ? this.dayName(filling.day) + ', ' + this.hm(filling.start) : 'Цаг захиалаагүй байна', done: false, canBook: !filling }
+    ].map((x) => ({ name: x.name, when: x.when, bg: x.done ? '#2F5F9E' : 'rgba(255,255,255,.8)', mark: x.done ? '#FFFFFF' : 'transparent', canBook: x.canBook, book: () => this.startBooking({ sid: 's3', did: 'd1', step: 'day' }) }));
+
+    const marks = { 46: ['#2F5F9E', 'Суваг', '46-р шүд: сувгийн эмчилгээ хийсэн (11/28), ломбо тавих үлдсэн.'], 47: ['#8FB0DE', 'Ломбо', '47-р шүд: ломботой.'], 18: ['transparent', 'Авсан', '18-р шүд: авсан.'] };
+    const jaws = [[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38]].map((row, j) => ({ teeth: row.map((num, k) => { const m = marks[num]; return { num: num, gap: k === 7 ? '5px' : '0px', radius: j === 0 ? '5px 5px 8px 8px' : '8px 8px 5px 5px', bg: m ? m[0] : 'rgba(255,255,255,.92)', border: num === 18 ? '1.5px dashed #2A4263' : '1px solid rgba(17,45,78,.22)', ring: s.tooth === num ? '0 0 0 2.5px #C77D0A' : 'none' }; }) }));
+    const toothChips = [46, 47, 18].map((num) => ({ label: num + ' ' + marks[num][1], on: s.tooth === num, bg: s.tooth === num ? '#112D4E' : 'rgba(255,255,255,.86)', fg: s.tooth === num ? '#FFFFFF' : '#112D4E', dot: num === 18 ? '#FFFFFF' : marks[num][0], dotBorder: num === 18 ? '1.5px dashed #2A4263' : '1px solid #FFFFFF', pick: () => this.setState({ tooth: num }) }));
+    const history = [
+      { date: '11/28', what: 'Сувгийн эмчилгээ', doctor: 'Д. Батбаяр эмч', link: 'Нэхэмжлэл', open: () => { this.goTab(3); this.setState({ openInv: 'i3' }); } },
+      { date: '11/21', what: 'Үзлэг, зураг', doctor: 'Д. Батбаяр эмч', link: 'Дахин', open: () => this.startBooking({ sid: 's1', did: 'd1', step: 'day' }) }
+    ];
+
+    const owe = this.owe();
+    const invoices = this.invoiceData.map((i) => { const left = i.total - this.paid(i); return { what: i.what, date: i.date, totalText: this.money(i.total), state: left > 0 ? 'Хэсэгчлэн' : 'Төлсөн', pillBg: left > 0 ? '#FCE7C2' : '#D5E8D9', pillFg: left > 0 ? '#5C3A00' : '#1E4D2B', open: s.openInv === i.id, toggle: () => this.setState({ openInv: s.openInv === i.id ? null : i.id }), moves: i.payments.map((p) => ({ what: p.at + ', ' + p.method.toLowerCase(), v: this.money(p.amt) })), oweText: this.money(left) }; });
+
+    const past = s.cancelled.map((a) => ({ when: this.dayName(a.day) + ', ' + this.hm(a.start), what: this.SERVICES[a.sid].name, doctor: 'Шалтгаан: ' + a.reason, img: this.DOCS[a.did].img, state: a.late ? 'Оройтсон цуцлалт' : 'Цуцалсан', pillBg: '#F5D5D5', pillFg: '#8A1F1F', canChange: false, canAgain: true, canMove: false, canCancel: false, mustCall: false, callLabel: '', rule: '', call: () => {}, move: () => {}, cancel: () => {}, again: () => this.startBooking({ sid: a.sid, did: a.did, step: 'day' }) }))
+      .concat([['11/28', 's4'], ['11/21', 's1']].map((p) => ({ when: p[0], what: p[1] === 's1' ? 'Үзлэг, зураг' : 'Сувгийн эмчилгээ', doctor: 'Д. Батбаяр эмч', img: this.DOCS.d1.img, state: 'Дууссан', pillBg: '#D5E8D9', pillFg: '#1E4D2B', canChange: false, canAgain: true, canMove: false, canCancel: false, mustCall: false, callLabel: '', rule: '', call: () => {}, move: () => {}, cancel: () => {}, again: () => this.startBooking({ sid: p[1], did: 'd1', step: 'day' }) })));
+    const coming = up.map((a) => { const L = this.look(a.status), d = this.DOCS[a.did]; return Object.assign({ when: this.dayName(a.day) + ', ' + this.hm(a.start), what: this.SERVICES[a.sid].name + ', ' + d.branch, doctor: d.name + ' эмч', img: d.img, state: L[0], pillBg: L[1], pillFg: L[2], canChange: true, canAgain: false, again: () => {} }, this.actions(a)); });
+    const rows = s.seg === 0 ? coming : past;
+
+    const me = s.me, draft = s.draft || me;
+    const edit = (change) => this.setState({ draft: Object.assign({}, this.state.draft || this.state.me, change), meError: '' });
+    const first = me.name.replace(/^\S{1,2}\.\s*/, '') || me.name;
+    const sw = (on) => ({ track: on ? '#2F5F9E' : 'rgba(17,45,78,.24)', knob: on ? '31px' : '3px' });
+    const isIn = !s.out;
+    return {
+      video: this.attachVideo, drift: s.videoOn ? 'drift 18s ease-in-out infinite alternate' : 'none', videoOn: s.videoOn,
+      isIn: isIn, isOut: s.out,
+      isHome: isIn && s.tab === 0, isList: isIn && s.tab === 1 && !s.wiz, isWizard: isIn && s.tab === 1 && !!s.wiz, isTreat: isIn && s.tab === 2, isPay: isIn && s.tab === 3, isMe: isIn && s.tab === 4,
+      tabs: icons.map((a, i) => ({ label: a[0], icon: a[1], current: s.tab === i ? 'page' : 'false', fg: s.tab === i ? '#FFFFFF' : '#112D4E', delay: (0.7 + i * 0.07).toFixed(2) + 's', pick: () => this.goTab(i) })),
+      pillX: (6 + s.tab * 71.2).toFixed(1) + 'px',
+      treatSegs: ['Явц', 'Зураг, баримт', 'Түүх'].map((label, i) => ({ label: label, on: s.tseg === i, bg: s.tseg === i ? '#112D4E' : 'transparent', fg: s.tseg === i ? '#FFFFFF' : '#112D4E', pick: () => this.setState({ tseg: i }) })),
+      tPlan: s.tseg === 0, tFiles: s.tseg === 1, tHist: s.tseg === 2,
+      xrays: this.files().filter((f) => f.kind !== 'doc').map((f) => ({ name: f.name, sub: f.sub, src: this.xray(f.kind), aria: f.name + ' нээх', open: () => this.openFile(f.id) })),
+      papers: this.files().filter((f) => f.kind === 'doc').map((f) => ({ name: f.name, sub: f.sub, open: () => this.openFile(f.id) })),
+      openExport: () => this.setState({ sheet: { type: 'export' } }), openRules: () => this.setState({ sheet: { type: 'rules' } }),
+      hasViewer: !!s.viewer, viewer: this.viewerVals(),
+      firstName: first, initial: first.charAt(0), hasPhoto: !!me.photo, noPhoto: !me.photo, photo: me.photo,
+      unread: s.unread, bellLabel: s.unread ? 'Мэдэгдэл, шинэ' : 'Мэдэгдэл', openNotes: () => this.setState({ sheet: { type: 'notes' }, unread: false }), openMe: () => this.goTab(4),
+      hasNext: !!n, noNext: !n, next: next, newBooking: () => this.startBooking(),
+      rem: s.rem, remSub: s.rem ? 'Асаалттай' : 'Унтраалттай', track: sw(s.rem).track, knob: sw(s.rem).knob,
+      remToggle: () => { this.setState({ rem: !s.rem }); this.say(s.rem ? 'Сануулга унтарлаа' : 'Сануулга аслаа'); },
+      videoSub: s.videoOn ? 'Асаалттай' : 'Зогссон зураг', vTrack: sw(s.videoOn).track, vKnob: sw(s.videoOn).knob, videoToggle: () => this.setState({ videoOn: !s.videoOn }),
+      planShort: 'Суваг: 1/2 алхам', planW: '50%', planCount: '1/2', openTreat: () => { this.goTab(2); this.setState({ tseg: 0 }); }, openPay: () => this.goTab(3),
+      balance: this.money(owe), balanceNote: owe ? '11/28-ны нэхэмжлэл, кассад төлнө' : 'Үлдэгдэлгүй',
+      homeDocs: Object.keys(this.DOCS).map((k, i) => ({ delay: (0.35 + i * 0.07).toFixed(2) + 's', name: this.DOCS[k].short, img: this.DOCS[k].img, aria: this.DOCS[k].name + ' эмчид цаг захиалах', pick: () => this.startBooking({ did: k }) })),
+      segments: ['Удахгүй (' + coming.length + ')', 'Өнгөрсөн (' + past.length + ')'].map((label, i) => ({ label: label, on: s.seg === i, bg: s.seg === i ? '#112D4E' : 'transparent', fg: s.seg === i ? '#FFFFFF' : '#112D4E', pick: () => this.setState({ seg: i }) })),
+      bookRows: rows, noRows: !rows.length, emptyTitle: s.seg === 0 ? 'Удахгүй болох цаг алга' : 'Түүх алга',
+      wiz: this.wizardVals(),
+      steps: steps, jaws: jaws, toothChips: toothChips, toothText: marks[s.tooth][2], history: history,
+      invoices: invoices, openHow: () => this.setState({ sheet: { type: 'how' } }),
+      hasDraftPhoto: !!draft.photo, noDraftPhoto: !draft.photo, draftPhoto: draft.photo, draftName: draft.name, draftPhone: draft.phone, dirty: !!s.draft, meError: s.meError, hasMeError: !!s.meError,
+      setName: (e) => edit({ name: e.target.value }), setPhone: (e) => edit({ phone: e.target.value }),
+      upload: (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        if (!/^image\//.test(f.type)) { this.setState({ meError: 'Зөвхөн зураг оруулна уу.' }); return; }
+        const r = new FileReader(); r.onload = () => edit({ photo: r.result }); r.readAsDataURL(f);
+      },
+      removePhoto: () => edit({ photo: '' }),
+      revert: () => this.setState({ draft: null, meError: '' }),
+      save: () => {
+        const d = this.state.draft; if (!d) return;
+        if (d.name.trim().length < 2) { this.setState({ meError: 'Нэрээ 2-оос дээш үсгээр бичнэ үү.' }); return; }
+        if (!/^\d{8}$/.test(d.phone.replace(/\s/g, ''))) { this.setState({ meError: 'Утасны дугаар 8 оронтой байна.' }); return; }
+        this.setState({ me: Object.assign({}, d, { name: d.name.trim() }), draft: null, meError: '' }); this.say('Мэдээлэл хадгалагдлаа');
+      },
+      logout: () => this.setState({ out: true, wiz: null, sheet: null, viewer: null, draft: null, show: false }),
+      login: () => { this.setState({ out: false, tab: 0 }); this.say('Туршилтын бүртгэлээр нэвтэрлээ'); },
+      hasSheet: !!s.sheet, sheet: this.sheetVals(),
+      toast: s.toast, toastO: s.show ? 1 : 0, toastY: s.show ? '0px' : '-14px'
+    };
+  }
+}
+</script>
+</body>
+</html>
