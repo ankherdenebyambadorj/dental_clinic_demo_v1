@@ -22,12 +22,24 @@ export interface AuthVerifier {
   verify(accessToken: string): Promise<VerifiedIdentity | null>;
 }
 
+/** Default limit for one call to Supabase Auth. The middleware has its own, slightly longer limit. */
+export const SUPABASE_FETCH_TIMEOUT_MS = 8_000;
+
+/** fetch that gives up after `ms`, so a silent network never leaves a request open. */
+export function fetchWithTimeout(ms: number): typeof fetch {
+  return (input, init) => {
+    const signals = [AbortSignal.timeout(ms), ...(init?.signal ? [init.signal] : [])];
+    return fetch(input, { ...init, signal: AbortSignal.any(signals) });
+  };
+}
+
 export class SupabaseAuthVerifier implements AuthVerifier {
   private readonly client;
 
-  constructor(config: SupabaseConfig) {
+  constructor(config: SupabaseConfig, options: { timeoutMs?: number } = {}) {
     this.client = createClient(config.url, config.publishableKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: fetchWithTimeout(options.timeoutMs ?? SUPABASE_FETCH_TIMEOUT_MS) },
     });
   }
 

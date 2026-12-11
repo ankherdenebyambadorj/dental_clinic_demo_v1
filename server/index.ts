@@ -5,16 +5,9 @@ import { DevAuthVerifier, SupabaseAuthVerifier } from './auth/verifier';
 import { ConfigError, loadConfig } from './config';
 import { createDb, createPool } from './db/client';
 import { DEFAULT_BOOKING_LIMITS } from './features/booking/rate-limit';
+import { installProcessGuards } from './lib/process-guards';
 import { systemClock } from './lib/time';
 import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
-
-/** A stray rejection or exception is logged (name and code only) instead of stopping the server. */
-function installProcessGuards(): void {
-  const describe = (err: unknown) =>
-    err instanceof Error ? `${err.name} ${String((err as { code?: unknown }).code ?? '')}`.trim() : 'unknown';
-  process.on('unhandledRejection', (err) => console.error('[process] unhandled rejection', describe(err)));
-  process.on('uncaughtException', (err) => console.error('[process] uncaught exception', describe(err)));
-}
 
 /** Development only: serves the in-memory files so logos, photos and previews show. */
 function serveFakeStorage(storage: FakeFileStorage): express.RequestHandler {

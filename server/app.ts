@@ -42,6 +42,8 @@ export interface AppDeps {
   bookingLimits: BookingLimits;
   /** How long to wait for Supabase Auth before answering 503. Default 10 s. */
   authTimeoutMs?: number;
+  /** Database limit for the sign-in lookups and first-admin claim. Default 8 s. */
+  authDbTimeoutMs?: number;
   /** Any API request without an answer after this gets 503 JSON. Default 30 s. */
   responseDeadlineMs?: number;
 }
@@ -62,6 +64,7 @@ export function createApp(deps: AppDeps): Express {
       verifier: deps.verifier,
       adminEmail: deps.adminEmail,
       authTimeoutMs: deps.authTimeoutMs,
+      authDbTimeoutMs: deps.authDbTimeoutMs,
     }),
   );
 

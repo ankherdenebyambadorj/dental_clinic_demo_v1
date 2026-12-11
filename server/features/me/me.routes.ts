@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { handle, paramId } from '../../lib/http';
+import { logEvent } from '../../lib/log';
 import { dateTimeField, idField, nameField, phoneField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentLinkedPatient, requireLinkedPatient, requireSignedIn } from '../auth/auth.middleware';
@@ -31,7 +32,10 @@ export function meRoutes(deps: AppDeps): Router {
     '/',
     requireSignedIn,
     handle(async (req, res) => {
-      res.json(await service.describeMe(deps.db, req.principal!));
+      const started = Date.now();
+      const me = await service.describeMe(deps.db, req.principal!);
+      logEvent('me', 'described', { kind: me.kind, ms: Date.now() - started });
+      res.json(me);
     }),
   );
 

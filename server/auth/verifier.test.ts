@@ -12,6 +12,7 @@ beforeAll(async () => {
   server = createServer((req, res) => {
     seenApiKeys.push(String(req.headers.apikey ?? ''));
     const token = (req.headers.authorization ?? '').replace('Bearer ', '');
+    if (token === 'slow') return; // never answers: the verifier must give up on its own
     if (token === 'good') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(
@@ -34,7 +35,13 @@ beforeAll(async () => {
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
-afterAll(() => new Promise<void>((r) => server.close(() => r())));
+afterAll(
+  () =>
+    new Promise<void>((r) => {
+      server.closeAllConnections();
+      server.close(() => r());
+    }),
+);
 
 const verifier = () => new SupabaseAuthVerifier({ url, publishableKey: 'sb_publishable_test', secretKey: 'x' });
 
@@ -64,5 +71,25 @@ describe('Supabase токен шалгагч (шинэ sb_publishable_ түлх�
       secretKey: 'x',
     });
     await expect(v.verify('good')).rejects.toBeInstanceOf(AuthUnavailableError);
+  });
+});
+
+describe('Supabase токен шалгагч: гадагш хүсэлт хязгаартай хугацаатай', () => {
+  it('Supabase хариу өгөхгүй бол хугацаа дуусахад AuthUnavailableError шидэж, хүсэлтийг таслана', async () => {
+    const v = new SupabaseAuthVerifier(
+      { url, publishableKey: 'sb_publishable_test', secretKey: 'x' },
+      { timeoutMs: 200 },
+    );
+    const started = Date.now();
+    await expect(v.verify('slow')).rejects.toBeInstanceOf(AuthUnavailableError);
+    expect(Date.now() - started).toBeLessThan(2000);
+  });
+
+  it('хугацаа хэтрээгүй бол хэвийн хариулна (зөвшөөрөгдсөн тохиолдол)', async () => {
+    const v = new SupabaseAuthVerifier(
+      { url, publishableKey: 'sb_publishable_test', secretKey: 'x' },
+      { timeoutMs: 2000 },
+    );
+    await expect(v.verify('good')).resolves.toMatchObject({ emailVerified: true });
   });
 });
