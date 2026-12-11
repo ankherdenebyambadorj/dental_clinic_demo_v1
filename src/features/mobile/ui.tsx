@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 /** Glass building blocks for the phone apps (design/glass/PatientGlass.dc.html). */
 export function Card({
@@ -90,7 +91,8 @@ export function Segments<T extends string>(props: {
 
 /** Bottom sheet over a dimmed screen. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return (
+  // Portal: a fixed layer inside a glass card (backdrop-filter) would be trapped in that card.
+  return createPortal(
     <div className="glass-scrim fixed inset-0 z-40 flex items-end justify-center" onClick={onClose}>
       <div
         role="dialog"
@@ -107,7 +109,8 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

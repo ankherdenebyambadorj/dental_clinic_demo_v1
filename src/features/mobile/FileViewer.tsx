@@ -1,5 +1,6 @@
 import { Download, ExternalLink, Minus, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ApiError } from '../../lib/api';
 import { ErrorText } from './ui';
 
@@ -55,7 +56,8 @@ export function FileViewer(props: {
   const zoomBy = (d: number) => setZoom((z) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z + d)));
   const iconButton = 'rounded-full bg-white/15 p-2 hover:bg-white/25 disabled:opacity-50';
 
-  return (
+  // Portal: a fixed layer inside a glass card (backdrop-filter) would be trapped in that card.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -114,6 +116,7 @@ export function FileViewer(props: {
         )}
         {url && !isImage && <iframe src={url} title={file.originalName} className="h-full w-full bg-white" />}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

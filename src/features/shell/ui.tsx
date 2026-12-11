@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 
 /** Glass building blocks shared by every staff screen (design/glass/GlassReception.dc.html). */
 export function Card(props: {
@@ -111,7 +112,8 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [props]);
-  return (
+  // Portal: a fixed layer inside a glass card (backdrop-filter) would be trapped in that card.
+  return createPortal(
     <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
       <div
         role="dialog"
@@ -127,7 +129,8 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
         </header>
         {props.children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
