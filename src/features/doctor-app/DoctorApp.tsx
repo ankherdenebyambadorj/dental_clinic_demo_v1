@@ -1,0 +1,119 @@
+import { CalendarDays, Stethoscope, Sun, UserRound } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { api, ApiError } from '../../lib/api';
+import type { AuthClient } from '../auth/authClient';
+import type { Clinic } from '../clinic/useClinic';
+import { MobileFrame, type FrameTab } from '../mobile/MobileFrame';
+import { Button, Card } from '../mobile/ui';
+import { useTabRoute } from '../mobile/useTabRoute';
+import { OfflineBanner } from '../pwa/OfflineBanner';
+import { OFFLINE_MESSAGE } from '../pwa/useOnline';
+import { DoctorContext, type DoctorCtx } from './context';
+import { PatientsTab } from './PatientsTab';
+import { ProfileTab } from './ProfileTab';
+import { ScheduleTab } from './ScheduleTab';
+import { TodayTab } from './TodayTab';
+import { doctorSnapshot, useDoctorData } from './useDoctorData';
+
+type Tab = 'today' | 'schedule' | 'patients' | 'profile';
+
+const TABS: FrameTab<Tab>[] = [
+  { tab: 'today', label: 'Өнөөдөр', icon: <Sun className="h-5 w-5" /> },
+  { tab: 'schedule', label: 'Хуваарь', icon: <CalendarDays className="h-5 w-5" /> },
+  { tab: 'patients', label: 'Өвчтөн', icon: <Stethoscope className="h-5 w-5" /> },
+  { tab: 'profile', label: 'Профайл', icon: <UserRound className="h-5 w-5" /> },
+];
+const TAB_NAMES = TABS.map((t) => t.tab);
+
+const offline = () => new ApiError(0, 'offline', OFFLINE_MESSAGE);
+
+/**
+ * The signed-in doctor's app. `token` is null when the server could not be reached at
+ * start-up and the saved copy is shown; the page reloads once the network is back.
+ */
+export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorId: string; auth: AuthClient | null }) {
+  const { clinic, token, doctorId, auth } = props;
+  const { state, online, reload } = useDoctorData(token, doctorId, clinic);
+  const [tab, setTab] = useTabRoute('/doctor', TAB_NAMES);
+  const [patientId, setPatientId] = useState<string | null>(null);
+  const [offlineCopyEnabled, setCopyEnabled] = useState(doctorSnapshot.isEnabled());
+
+  useEffect(() => {
+    // Saved copy without a session: start again once the network comes back.
+    if (token) return;
+    const restart = () => window.location.reload();
+    window.addEventListener('online', restart);
+    return () => window.removeEventListener('online', restart);
+  }, [token]);
+
+  const go = useCallback(
+    (next: Tab) => {
+      if (next !== 'patients') setPatientId(null);
+      setTab(next);
+    },
+    [setTab],
+  );
+
+  const savedAt = state.kind === 'ready' ? state.savedAt : null;
+  const canChange = Boolean(token) && online && !savedAt;
+
+  const ctx = useMemo<DoctorCtx | null>(() => {
+    if (state.kind !== 'ready') return null;
+    const live = () => {
+      if (!token || !navigator.onLine) throw offline();
+      return token;
+    };
+    return {
+      clinic,
+      data: state.data,
+      canChange,
+      savedAt,
+      reload,
+      read: async (path) => api(path, { token: live() }),
+      change: async (path, body, method = 'POST') => api(path, { token: live(), body, method }),
+      upload: async (path, file) => {
+        const form = new FormData();
+        form.append('file', file);
+        return api(path, { token: live(), formData: form });
+      },
+      openPatient: (id) => {
+        setPatientId(id);
+        setTab('patients');
+      },
+      offlineCopyEnabled,
+      setOfflineCopyEnabled: (on) => {
+        doctorSnapshot.setEnabled(on);
+        if (on) doctorSnapshot.save(doctorId, { clinic, data: state.data });
+        setCopyEnabled(on);
+      },
+      signOut: () => {
+        doctorSnapshot.clear();
+        if (auth) void auth.signOut();
+        else window.location.reload();
+      },
+    };
+  }, [state, token, clinic, canChange, savedAt, reload, offlineCopyEnabled, doctorId, auth, setTab]);
+
+  return (
+    <MobileFrame clinic={clinic} badge="Эмч" tabs={TABS} current={tab} onTab={go}>
+      {(!online || savedAt) && state.kind === 'ready' && <OfflineBanner savedAt={savedAt} />}
+      {state.kind === 'loading' && <p className="text-center text-white/80">Ачаалж байна…</p>}
+      {state.kind === 'error' && (
+        <Card>
+          <p role="alert">{state.message}</p>
+          <Button className="mt-4 w-full" onClick={() => void reload()}>
+            Дахин оролдох
+          </Button>
+        </Card>
+      )}
+      {ctx && (
+        <DoctorContext.Provider value={ctx}>
+          {tab === 'today' && <TodayTab />}
+          {tab === 'schedule' && <ScheduleTab />}
+          {tab === 'patients' && <PatientsTab patientId={patientId} onOpen={setPatientId} />}
+          {tab === 'profile' && <ProfileTab />}
+        </DoctorContext.Provider>
+      )}
+    </MobileFrame>
+  );
+}

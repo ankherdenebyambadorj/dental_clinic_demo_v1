@@ -2,10 +2,10 @@ import { Archive, FileDown, FileText, ImageIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { usePatient } from './context';
-import { FileViewer } from './FileViewer';
+import { FileViewer } from '../mobile/FileViewer';
 import { formatDate } from './format';
 import type { PatientFile } from './types';
-import { Button, Card, Empty, ErrorText, Segments } from './ui';
+import { Button, Card, Empty, ErrorText, Segments } from '../mobile/ui';
 
 type Segment = 'progress' | 'files' | 'history';
 const STEP_LABELS = { planned: 'Төлөвлөсөн', done: 'Хийгдсэн', cancelled: 'Цуцалсан' } as const;
@@ -170,7 +170,14 @@ function Files() {
           </ul>
         </Card>
       )}
-      {open && <FileViewer file={open} onClose={() => setOpen(null)} />}
+      {open && (
+        <FileViewer
+          file={open}
+          getLink={(mode) => read<{ url: string }>(`/me/files/${open.id}/link?mode=${mode}`)}
+          canDownload={canChange}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </>
   );
 }
@@ -186,6 +193,12 @@ function History() {
             {formatDate(h.date)} · {h.serviceName}
           </p>
           <p className="text-sm text-white/80">{h.doctorName}</p>
+          {h.advice && (
+            <p className="mt-2 rounded-2xl bg-white/15 px-3 py-2 text-sm whitespace-pre-line">
+              <span className="font-medium">Эмчийн зөвлөгөө: </span>
+              {h.advice}
+            </p>
+          )}
           {h.teeth.length > 0 && (
             <ul className="mt-2 text-sm">
               {h.teeth.map((t) => (

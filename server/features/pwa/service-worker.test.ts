@@ -1,6 +1,6 @@
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { PATIENT_AREA } from './pwa-areas';
+import { DOCTOR_AREA, PATIENT_AREA, type PwaArea } from './pwa-areas';
 import { serviceWorkerSource } from './service-worker';
 
 type Listener = (event: FakeEvent) => void;
@@ -11,7 +11,7 @@ interface FakeEvent {
 }
 
 /** Runs the worker source with fake browser APIs and returns its fetch handler. */
-function loadWorker(online: boolean) {
+function loadWorker(online: boolean, area: PwaArea = PATIENT_AREA) {
   const listeners: Record<string, Listener> = {};
   const store = new Map<string, unknown>();
   const cache = {
@@ -33,7 +33,7 @@ function loadWorker(online: boolean) {
       keys: async () => [],
       delete: async () => true,
       match: async (req: string | { url: string }) =>
-        store.get(typeof req === 'string' ? req : new URL(req.url).pathname === '/app' ? '/app' : req.url),
+        store.get(typeof req === 'string' ? req : new URL(req.url).pathname === area.path ? area.path : req.url),
     },
     fetch: async (req: string | { url: string }) => {
       fetched.push(typeof req === 'string' ? req : req.url);
@@ -41,7 +41,7 @@ function loadWorker(online: boolean) {
       return { ok: true, clone: () => ({ ok: true }) };
     },
   };
-  vm.runInNewContext(serviceWorkerSource(PATIENT_AREA, 'test'), sandbox);
+  vm.runInNewContext(serviceWorkerSource(area, 'test'), sandbox);
   const onFetch = (url: string, init: { method?: string; mode?: string } = {}) => {
     let responded: Promise<unknown> | null = null;
     listeners.fetch({
@@ -84,5 +84,15 @@ describe('Service worker (сүлжээгүй горим)', () => {
     await installed;
     const res = await onFetch('https://clinic.example/app/treatment', { mode: 'navigate' });
     expect(res).toBe('shell');
+  });
+
+  it('эмчийн апп: интернэтгүй үед /doctor хуудсыг кэшээс нээж, API-г кэшлэхгүй', async () => {
+    const { onFetch, listeners } = loadWorker(false, DOCTOR_AREA);
+    let installed: Promise<unknown> = Promise.resolve();
+    listeners.install({ respondWith: () => undefined, waitUntil: (p) => (installed = p) });
+    await installed;
+    expect(await onFetch('https://clinic.example/doctor/patients', { mode: 'navigate' })).toBe('shell');
+    expect(onFetch('https://clinic.example/api/doctor/schedule?from=2026-12-14')).toBeNull();
+    expect(onFetch('https://clinic.example/api/files/1/link?mode=view')).toBeNull();
   });
 });

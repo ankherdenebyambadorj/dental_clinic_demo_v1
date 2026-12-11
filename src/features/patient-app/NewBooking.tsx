@@ -5,7 +5,7 @@ import { usePatient } from './context';
 import { formatDateTime, formatMoney, openDates } from './format';
 import { DAYS_AHEAD, TimeChooser } from './TimeChooser';
 import type { BookingOptions } from './types';
-import { Button, Card, ErrorText } from './ui';
+import { Button, Card, ErrorText } from '../mobile/ui';
 
 type Step = 'branch' | 'service' | 'doctor' | 'time' | 'confirm' | 'sent';
 const ANY_DOCTOR = '';

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { usePatient } from './context';
 import { formatDate, formatTime, weekdayLabel } from './format';
-import { Empty, ErrorText } from './ui';
+import { Empty, ErrorText } from '../mobile/ui';
 
 export const DAYS_AHEAD = 14;
 

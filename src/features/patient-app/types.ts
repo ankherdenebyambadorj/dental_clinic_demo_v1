@@ -47,6 +47,8 @@ export interface Treatment {
     date: string;
     doctorName: string;
     serviceName: string;
+    /** The doctor's advice for the patient (never the internal note). */
+    advice: string;
     teeth: { tooth: number; surface: string; condition: string }[];
   }[];
 }

@@ -12,8 +12,8 @@ export function shortName(name: string): string {
 export function buildManifest(clinicName: string, area: PwaArea, iconVersion: string) {
   return {
     id: area.path,
-    name: clinicName,
-    short_name: shortName(clinicName),
+    name: `${clinicName}${area.nameSuffix ?? ''}`,
+    short_name: area.shortName ?? shortName(clinicName),
     description: area.description,
     lang: 'mn',
     start_url: area.path,

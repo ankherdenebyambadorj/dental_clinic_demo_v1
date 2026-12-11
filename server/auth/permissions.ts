@@ -28,6 +28,7 @@ export const PERMISSIONS = {
   'reports.view': ['admin'],
   'plans.view': ['admin', 'reception', 'doctor'],
   'plans.write': ['admin', 'doctor'],
+  'doctorApp.use': ['doctor'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

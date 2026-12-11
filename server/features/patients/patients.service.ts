@@ -74,6 +74,8 @@ export async function history(db: Db, actor: StaffRow, id: string) {
       doctorName: staff.fullName,
       roomName: rooms.name,
       visitNote: visits.internalNote,
+      visitId: visits.id,
+      visitStatus: visits.status,
     })
     .from(appointments)
     .innerJoin(services, eq(services.id, appointments.serviceId))

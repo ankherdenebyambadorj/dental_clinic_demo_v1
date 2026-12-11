@@ -40,6 +40,8 @@ export const visits = pgTable('visits', {
   doctorId: uuid('doctor_id').notNull(),
   status: text('status').$type<'in_progress' | 'done'>().notNull().default('in_progress'),
   internalNote: text('internal_note').notNull().default(''),
+  /** Shown to the patient; the internal note never is. */
+  patientAdvice: text('patient_advice').notNull().default(''),
   startedAt: tz('started_at').notNull().defaultNow(),
   finishedAt: tz('finished_at'),
 });

@@ -5,7 +5,7 @@ import { CallReceptionButton } from './CallReception';
 import { CancelSheet } from './CancelSheet';
 import { MoveSheet } from './MoveSheet';
 import { LATE_CANCEL_LABEL, STATUS_LABELS, type Appointment } from './types';
-import { Button, Card } from './ui';
+import { Button, Card } from '../mobile/ui';
 
 /** One appointment. Buttons follow `actions` from the server; the server checks again on save. */
 export function AppointmentCard({ appointment: a, showActions }: { appointment: Appointment; showActions: boolean }) {

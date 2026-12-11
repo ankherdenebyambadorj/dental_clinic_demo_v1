@@ -7,6 +7,7 @@ import { publicRoutes } from './features/booking/public.routes';
 import type { BookingLimits } from './features/booking/rate-limit';
 import { catalogRoutes } from './features/catalog/catalog.routes';
 import { createClinicInfo } from './features/clinic/clinic.service';
+import { doctorAppRoutes } from './features/doctor-app/doctor-app.routes';
 import { clinicAdminRoutes } from './features/clinic-admin/clinic-admin.routes';
 import { locationRoutes } from './features/locations/locations.routes';
 import { fileRoutes } from './features/files/files.routes';
@@ -83,9 +84,10 @@ export function createApp(deps: AppDeps): Express {
   api.use(reportRoutes(deps));
   api.use(treatmentRoutes(deps));
   api.use(profileRoutes(deps));
+  api.use(doctorAppRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
-  // Installable apps (/app now, /doctor later): manifest, icons and service worker.
+  // Installable apps (/app and /doctor): manifest, icons and service worker.
   app.use(pwaRoutes(deps, clinic));
   app.use('/api', api);
   app.use('/api', errorHandler);

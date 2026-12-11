@@ -1,0 +1,104 @@
+import { Play } from 'lucide-react';
+import { useState } from 'react';
+import { errorMessage } from '../../lib/api';
+import { isoDay, time } from '../../lib/format';
+import { Button, Card, Empty, ErrorText } from '../mobile/ui';
+import { AllergyNote } from './AllergyNote';
+import { AppointmentRow } from './AppointmentRow';
+import { useDoctor } from './context';
+import { nextPatient, STATUS_LABELS } from './schedule';
+import type { DoctorAppointment } from './types';
+import { VisitSheet } from './VisitSheet';
+
+/** Өнөөдөр: the next patient with the allergy warning, start and finish, then today's list. */
+export function TodayTab() {
+  const { data, openPatient } = useDoctor();
+  const [visitId, setVisitId] = useState<string | null>(null);
+  const today = data.days.find((d) => d.date === isoDay());
+  const appointments = today?.appointments ?? [];
+  const next = nextPatient(appointments, new Date());
+
+  const open = (a: DoctorAppointment) => (a.visitId ? setVisitId(a.visitId) : openPatient(a.patientId));
+  return (
+    <>
+      {next ? (
+        <NextPatient appointment={next} onVisit={setVisitId} />
+      ) : (
+        <Card>
+          <Empty text="Өнөөдөр хүлээж буй өвчтөн алга." />
+        </Card>
+      )}
+      <Card>
+        <h2 className="mb-3 font-semibold">
+          Өнөөдрийн жагсаалт {today?.hours ? `· ${today.hours[0]}–${today.hours[1]}` : ''}
+        </h2>
+        {appointments.length === 0 ? (
+          <Empty text="Өнөөдөр цаг алга." />
+        ) : (
+          <ul className="flex flex-col gap-2" data-testid="today-list">
+            {appointments.map((a) => (
+              <AppointmentRow key={a.id} appointment={a} onOpen={() => open(a)} />
+            ))}
+          </ul>
+        )}
+      </Card>
+      {visitId && <VisitSheet visitId={visitId} onClose={() => setVisitId(null)} />}
+    </>
+  );
+}
+
+function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointment; onVisit: (id: string) => void }) {
+  const { change, canChange, reload, openPatient } = useDoctor();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const start = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const { visit } = await change<{ visit: { id: string } }>('/visits', { appointmentId: a.id });
+      await reload();
+      onVisit(visit.id);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const inVisit = a.visitId && a.visitStatus === 'in_progress';
+  return (
+    <Card testId="next-patient">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-sm text-white/80">Дараагийн өвчтөн</h2>
+        <span className="rounded-full bg-white/25 px-3 py-0.5 text-xs">{STATUS_LABELS[a.status]}</span>
+      </div>
+      <p className="text-2xl font-semibold">{a.patientName}</p>
+      <p className="mb-3 text-white/85">
+        {time(a.startsAt)}–{time(a.endsAt)} · {a.serviceName} · {a.roomName}
+      </p>
+      <div className="flex flex-col gap-2">
+        <AllergyNote allergy={a.allergy} />
+        <ErrorText text={error} />
+        {inVisit && a.visitId ? (
+          <Button disabled={!canChange} onClick={() => onVisit(a.visitId as string)}>
+            Дуусгах
+          </Button>
+        ) : (
+          <>
+            <Button disabled={!canChange || busy || a.status !== 'arrived'} onClick={() => void start()}>
+              <Play aria-hidden className="h-4 w-4" />
+              Үзлэг эхлүүлэх
+            </Button>
+            {a.status !== 'arrived' && (
+              <p className="text-center text-xs text-white/80">Ресепшн "Ирсэн" гэж тэмдэглэсний дараа эхэлнэ.</p>
+            )}
+          </>
+        )}
+        <Button variant="ghost" onClick={() => openPatient(a.patientId)}>
+          Өвчтөний карт
+        </Button>
+      </div>
+    </Card>
+  );
+}

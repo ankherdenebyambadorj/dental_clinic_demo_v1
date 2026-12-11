@@ -2,7 +2,7 @@ import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { iconVersion, renderDefaultIcon, renderLogoIcon } from './icons';
 import { buildManifest, shortName } from './manifest';
-import { PATIENT_AREA } from './pwa-areas';
+import { DOCTOR_AREA, PATIENT_AREA } from './pwa-areas';
 
 describe('PWA manifest', () => {
   it('нэр нь эмнэлгийн нэр, богино нэр эхний 12 тэмдэгт, эхлэх хаяг /app', () => {
@@ -17,6 +17,18 @@ describe('PWA manifest', () => {
     });
     expect(m.icons.map((i) => i.sizes)).toEqual(['192x192', '512x512']);
     expect(m.icons[0].src).toBe('/app/icons/192.png?v=v1');
+  });
+
+  it('эмчийн апп: нэр нь эмнэлгийн нэр + " Эмч", богино нэр "Эмч", эхлэх хаяг /doctor', () => {
+    const m = buildManifest('Инээмсэглэл Шүдний Эмнэлэг', DOCTOR_AREA, 'v1');
+    expect(m).toMatchObject({
+      name: 'Инээмсэглэл Шүдний Эмнэлэг Эмч',
+      short_name: 'Эмч',
+      start_url: '/doctor',
+      scope: '/doctor',
+      id: '/doctor',
+    });
+    expect(m.icons[1].src).toBe('/doctor/icons/512.png?v=v1');
   });
 
   it('кирилл үсгийг байтаар биш тэмдэгтээр тоолно', () => {

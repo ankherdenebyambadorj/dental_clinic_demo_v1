@@ -4,7 +4,7 @@ import { AppointmentCard } from './AppointmentCard';
 import { usePatient } from './context';
 import { isUpcoming } from './HomeTab';
 import { NewBooking } from './NewBooking';
-import { Button, Empty, Segments } from './ui';
+import { Button, Empty, Segments } from '../mobile/ui';
 
 export function BookingsTab({ startNew, onNewDone }: { startNew: boolean; onNewDone: () => void }) {
   const { data, canChange } = usePatient();

@@ -6,7 +6,7 @@ import { CallReceptionButton } from './CallReception';
 import { usePatient } from './context';
 import { formatMoney } from './format';
 import type { Appointment } from './types';
-import { Button, Card, ErrorText, Sheet, Switch } from './ui';
+import { Button, Card, ErrorText, Sheet, Switch } from '../mobile/ui';
 
 export type Tab = 'home' | 'bookings' | 'treatment' | 'payments' | 'profile';
 

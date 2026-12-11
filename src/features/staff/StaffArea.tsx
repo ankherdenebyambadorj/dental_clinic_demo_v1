@@ -8,7 +8,7 @@ import { StaffApp } from './StaffApp';
 
 export const NOT_STAFF_TEXT = 'Таны эрх нээгдээгүй байна. Админдаа хандана уу.';
 
-/** Staff web (/ and /doctor). Only invited staff get past this screen. */
+/** Staff web (/). Only invited staff get past this screen. */
 export function StaffArea({
   clinic,
   session,
