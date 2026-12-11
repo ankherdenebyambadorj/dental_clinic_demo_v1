@@ -7,7 +7,7 @@ export interface FileStorage {
   upload(bucket: string, path: string, data: Uint8Array, contentType: string): Promise<void>;
   /** A link that expires after `seconds`. `downloadName` asks the browser to save the file. */
   signedUrl(bucket: string, path: string, seconds: number, downloadName?: string): Promise<string>;
-  /** Public bucket URL, for the clinic logo only. */
+  /** Public bucket URL, for branding files only (clinic logo, doctor photos). */
   publicUrl(bucket: string, path: string): string;
   /** Server-side read: the patient's ZIP export and the app icon made from the logo. */
   download(bucket: string, path: string): Promise<Uint8Array>;
