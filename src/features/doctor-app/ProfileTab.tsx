@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';
+import { MovingBackgroundSwitch } from '../background/MovingBackgroundSwitch';
 import { Button, Card, ErrorText, Switch } from '../mobile/ui';
 import { useDoctor } from './context';
 
@@ -14,7 +15,7 @@ const DAYS: [string, string][] = [
   ['sun', 'Ням'],
 ];
 const input =
-  'w-full rounded-2xl border border-white/40 bg-white/20 px-3 py-2 text-white placeholder-white/60 outline-none focus:border-white disabled:opacity-60';
+  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white disabled:opacity-60';
 
 /** Профайл: photo, name, phone, working hours (set by the admin), settings, log out. */
 export function ProfileTab() {
@@ -54,7 +55,7 @@ export function ProfileTab() {
         ) : (
           <div
             aria-hidden
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-white/25 text-3xl font-semibold"
+            className="flex h-20 w-20 items-center justify-center rounded-full bg-white/60 text-3xl font-extrabold"
           >
             {initial}
           </div>
@@ -70,7 +71,7 @@ export function ProfileTab() {
         <Button variant="ghost" disabled={!canChange} onClick={() => photo.current?.click()}>
           Зураг солих
         </Button>
-        <p className="text-sm text-white/80">
+        <p className="text-sm text-ink-2">
           {profile.email}
           {profile.branchName ? ` · ${profile.branchName}` : ''}
         </p>
@@ -117,7 +118,7 @@ export function ProfileTab() {
         </div>
       </Card>
       <Card>
-        <h3 className="mb-2 font-semibold">Ажлын цаг</h3>
+        <h3 className="mb-2 font-extrabold">Ажлын цаг</h3>
         <ul className="flex flex-col gap-1 text-sm" data-testid="work-hours">
           {DAYS.map(([key, label]) => {
             const hours = profile.workHours[key];
@@ -129,16 +130,17 @@ export function ProfileTab() {
             );
           })}
         </ul>
-        <p className="mt-2 text-xs text-white/75">Ажлын цагийг админ өөрчилнө.</p>
+        <p className="mt-2 text-xs text-ink-2">Ажлын цагийг админ өөрчилнө.</p>
       </Card>
       <Card>
-        <h3 className="mb-1 font-semibold">Тохиргоо</h3>
+        <h3 className="mb-1 font-extrabold">Тохиргоо</h3>
         <Switch
           label="Интернэтгүй үед харахаар хадгалах"
           checked={offlineCopyEnabled}
           onChange={setOfflineCopyEnabled}
         />
-        <p className="text-xs text-white/70">
+        <MovingBackgroundSwitch />
+        <p className="text-xs text-ink-2">
           Зураг, рентген, файл, үзлэгийн тэмдэглэл хэзээ ч төхөөрөмжид хадгалагдахгүй.
         </p>
       </Card>

@@ -3,7 +3,8 @@ import type { PwaArea } from './pwa-areas';
 /**
  * Offline support for one area. Only the app shell is cached (the page, built JS/CSS,
  * manifest and icons). Never cached: /api (patient data), file links, X-rays and any
- * other origin (signed Storage links). The app keeps its own read-only copy of the
+ * other origin (signed Storage links), and the background video and poster under /media/
+ * (normal HTTP caching only). The app keeps its own read-only copy of the
  * last data and blocks every change while offline.
  */
 export function serviceWorkerSource(area: PwaArea, version: string): string {
@@ -47,6 +48,8 @@ self.addEventListener('fetch', (event) => {
   // Changes, other origins (signed file links), the API and files always go to the network.
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/fake-storage/')) return;
+  // The background video is large and streamed in ranges: leave it to normal HTTP caching.
+  if (url.pathname.startsWith('/media/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

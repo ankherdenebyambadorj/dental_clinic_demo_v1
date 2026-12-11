@@ -72,10 +72,10 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       key={key}
       type="button"
       onClick={onClick}
-      className="flex w-full flex-col items-start rounded-2xl bg-white/15 px-4 py-3 text-left hover:bg-white/25"
+      className="flex w-full flex-col items-start rounded-2xl bg-white/45 px-4 py-3 text-left hover:bg-white/60"
     >
-      <span className="font-medium">{label}</span>
-      {sub && <span className="text-sm text-white/80">{sub}</span>}
+      <span className="font-bold">{label}</span>
+      {sub && <span className="text-sm text-ink-2">{sub}</span>}
     </button>
   );
 
@@ -83,14 +83,14 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
     <Card testId="new-booking">
       <div className="mb-4 flex items-center gap-2">
         {step !== 'sent' && (
-          <button type="button" aria-label="Буцах" onClick={back} className="rounded-full p-1 hover:bg-white/10">
+          <button type="button" aria-label="Буцах" onClick={back} className="rounded-full p-1 hover:bg-white/40">
             <ChevronLeft className="h-5 w-5" />
           </button>
         )}
-        <h2 className="text-lg font-semibold">Шинэ цаг захиалах</h2>
+        <h2 className="text-lg font-extrabold">Шинэ цаг захиалах</h2>
       </div>
       <ErrorText text={error} />
-      {!options && !error && <p className="text-white/80">Ачаалж байна…</p>}
+      {!options && !error && <p className="text-ink-2">Ачаалж байна…</p>}
       {options && step === 'branch' && (
         <Question text="Аль салбарт ирэх вэ?">
           {options.branches.map((b) =>
@@ -138,13 +138,13 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       {step === 'confirm' && (
         <Question text="Захиалгаа шалгана уу">
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-            <dt className="text-white/80">Салбар</dt>
+            <dt className="text-ink-2">Салбар</dt>
             <dd>{branch?.name}</dd>
-            <dt className="text-white/80">Үйлчилгээ</dt>
+            <dt className="text-ink-2">Үйлчилгээ</dt>
             <dd>{service?.name}</dd>
-            <dt className="text-white/80">Эмч</dt>
+            <dt className="text-ink-2">Эмч</dt>
             <dd>{doctor?.fullName ?? 'Аль ч эмч'}</dd>
-            <dt className="text-white/80">Цаг</dt>
+            <dt className="text-ink-2">Цаг</dt>
             <dd>{formatDateTime(startsAt)}</dd>
           </dl>
           <Button disabled={!canChange} onClick={submit}>
@@ -165,7 +165,7 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
 function Question({ text, children }: { text: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="font-medium">{text}</h3>
+      <h3 className="font-bold">{text}</h3>
       {children}
     </div>
   );

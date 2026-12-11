@@ -1,16 +1,42 @@
 import type { ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
 
-/** Full-screen gradient background with one centred frosted-glass card. */
+/** One centred frosted-glass card over the video background (sign-in, pending link, errors, loading). */
 export function GlassPage({ children }: { children: ReactNode }) {
   return (
-    <main className="min-h-dvh flex items-center justify-center p-6 bg-gradient-to-br from-sky-500 via-cyan-500 to-teal-400">
-      <div className="pointer-events-none fixed -top-24 -left-24 h-80 w-80 rounded-full bg-white/25 blur-3xl" />
-      <div className="pointer-events-none fixed -bottom-24 -right-16 h-96 w-96 rounded-full bg-indigo-400/30 blur-3xl" />
-      <section className="relative w-full max-w-sm rounded-3xl border border-white/30 bg-white/15 p-8 text-white shadow-2xl backdrop-blur-xl">
-        {children}
-      </section>
+    <main className="flex min-h-dvh items-center justify-center p-5 text-ink">
+      <section className="glass-solo rise relative w-full max-w-sm p-7 sm:p-8">{children}</section>
     </main>
+  );
+}
+
+/** The design's tooth mark, shown when the clinic has no logo. */
+export function ToothMark({ size = 23 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M12 5.5c1.6-1.2 3.2-1.8 4.6-1.5 2.2.5 3.4 2.4 3.2 4.8-.2 2-1.1 3.2-1.5 5.2-.4 2.2-.8 6-2.4 6-1.7 0-1.4-4.6-3.9-4.6S9.8 20 8.1 20c-1.6 0-2-3.8-2.4-6-.4-2-1.3-3.2-1.5-5.2-.2-2.4 1-4.3 3.2-4.8 1.4-.3 3 .3 4.6 1.5z" />
+    </svg>
+  );
+}
+
+/** Clinic logo from settings, or the navy tooth disc. */
+export function ClinicLogo({ clinic, size = 44 }: { clinic: Clinic; size?: number }) {
+  const style = { width: size, height: size, borderRadius: size / 2 };
+  if (clinic.logoUrl)
+    return <img src={clinic.logoUrl} alt="" style={style} className="shrink-0 bg-white object-contain p-0.5" />;
+  return (
+    <span aria-hidden style={style} className="flex shrink-0 items-center justify-center bg-ink text-white">
+      <ToothMark size={Math.round(size * 0.52)} />
+    </span>
   );
 }
 
@@ -18,16 +44,10 @@ export function GlassPage({ children }: { children: ReactNode }) {
 export function ClinicHeader({ clinic, linkToSite = false }: { clinic: Clinic; linkToSite?: boolean }) {
   return (
     <header className="flex flex-col items-center gap-3 text-center">
-      {clinic.logoUrl ? (
-        <img src={clinic.logoUrl} alt="" className="h-16 w-16 rounded-2xl bg-white/80 object-contain p-1" />
-      ) : (
-        <div aria-hidden className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/25 text-3xl">
-          🦷
-        </div>
-      )}
-      <h1 className="text-2xl font-semibold tracking-tight" data-testid="clinic-name">
+      <ClinicLogo clinic={clinic} size={64} />
+      <h1 className="text-2xl leading-tight font-extrabold tracking-tight" data-testid="clinic-name">
         {linkToSite && clinic.siteUrl ? (
-          <a href={clinic.siteUrl} className="hover:underline">
+          <a href={clinic.siteUrl} className="text-ink underline-offset-4 hover:underline">
             {clinic.name}
           </a>
         ) : (
@@ -42,9 +62,9 @@ export function ClinicHeader({ clinic, linkToSite = false }: { clinic: Clinic; l
 export function ClinicPhone({ clinic }: { clinic: Clinic }) {
   if (!clinic.phone) return null;
   return (
-    <p className="text-center text-sm text-white/90">
+    <p className="muted text-center text-sm">
       Ресепшн:{' '}
-      <a className="font-medium underline" href={`tel:${clinic.phone}`}>
+      <a className="font-extrabold text-ink underline" href={`tel:${clinic.phone}`}>
         {clinic.phone}
       </a>
     </p>
@@ -57,18 +77,26 @@ export function GlassButton(props: {
   variant?: 'primary' | 'ghost';
   type?: 'button' | 'submit';
 }) {
-  const style =
-    props.variant === 'ghost'
-      ? 'bg-transparent border border-white/50 text-white hover:bg-white/10'
-      : 'bg-white text-slate-800 hover:bg-white/90';
   return (
     <button
       type={props.type ?? 'button'}
       onClick={props.onClick}
-      className={`flex w-full items-center justify-center gap-3 rounded-2xl px-5 py-3 font-medium shadow-lg transition ${style}`}
+      className={`${props.variant === 'ghost' ? 'btn2' : 'btn'} btn-lg w-full`}
     >
       {props.children}
     </button>
+  );
+}
+
+/** Never an empty card while the session loads. */
+export function LoadingCard({ text = 'Ачаалж байна…' }: { text?: string }) {
+  return (
+    <GlassPage>
+      <div className="flex flex-col items-center gap-4 py-4" role="status" aria-live="polite">
+        <span className="spinner" aria-hidden />
+        <p className="text-base font-bold">{text}</p>
+      </div>
+    </GlassPage>
   );
 }
 
@@ -88,11 +116,11 @@ export function SessionErrorCard({
     <GlassPage>
       <div className="flex flex-col gap-6">
         <ClinicHeader clinic={clinic} />
-        <p className="text-center" role="alert">
+        <p className="note-bad text-center text-sm" role="alert">
           {message}
         </p>
         <GlassButton onClick={onRetry}>Дахин оролдох</GlassButton>
-        <p className="text-center text-xs text-white/70">Алдааны код: {code}</p>
+        <p className="muted text-center text-xs">Алдааны код: {code}</p>
       </div>
     </GlassPage>
   );

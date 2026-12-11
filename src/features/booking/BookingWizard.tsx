@@ -106,7 +106,7 @@ export function BookingWizard({
                   setSlot(null);
                   next();
                 }}
-                className={`rounded-xl px-2 py-2 text-sm ${d === day ? 'bg-white text-slate-800' : 'bg-white/20 hover:bg-white/35'}`}
+                className={`rounded-xl px-2 py-2 text-sm ${d === day ? 'bg-ink text-white' : 'bg-white/50 hover:bg-white/75'}`}
               >
                 <span className="block text-xs">{weekdayShort(d)}</span>
                 {d.slice(5).replace('-', '.')}
@@ -158,7 +158,7 @@ function Choice(props: { onClick: () => void; active: boolean; children: React.R
     <button
       type="button"
       onClick={props.onClick}
-      className={`rounded-2xl px-4 py-3 text-left ${props.active ? 'bg-white text-slate-800' : 'bg-white/20 hover:bg-white/35'}`}
+      className={`rounded-2xl px-4 py-3 text-left ${props.active ? 'bg-ink text-white' : 'bg-white/50 hover:bg-white/75'}`}
     >
       {props.children}
     </button>

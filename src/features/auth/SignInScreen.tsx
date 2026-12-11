@@ -44,12 +44,12 @@ export function SignInScreen({ clinic, auth }: { clinic: Clinic; auth: AuthClien
     <GlassPage>
       <div className="flex flex-col gap-8">
         <ClinicHeader clinic={clinic} />
-        <GlassButton onClick={signIn}>
+        <GlassButton variant="ghost" onClick={signIn}>
           <GoogleIcon />
           Google-ээр нэвтрэх
         </GlassButton>
         {error && (
-          <p role="alert" className="text-center text-sm text-white">
+          <p role="alert" className="note-bad text-center text-sm">
             {error}
           </p>
         )}

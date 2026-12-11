@@ -95,7 +95,7 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
         </Button>
       </div>
       <Card title={s.patientName} testId="invoice-detail">
-        <p className="text-sm text-white/85">
+        <p className="text-sm text-ink-2">
           {s.serviceName || 'Үйлчилгээ'} · {dateTime(s.invoice.createdAt)}
           {!open && ' · Хүчингүй'}
         </p>
@@ -106,9 +106,9 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
             ['Буцаасан', s.refunded],
             ['Үлдэгдэл', s.balance],
           ].map(([label, v]) => (
-            <div key={label} className="rounded-2xl bg-white/10 p-3">
-              <dt className="text-xs text-white/75">{label}</dt>
-              <dd className="text-lg font-semibold">{money(Number(v))}</dd>
+            <div key={label} className="rounded-2xl bg-white/40 p-3">
+              <dt className="text-xs text-ink-2">{label}</dt>
+              <dd className="text-lg font-extrabold">{money(Number(v))}</dd>
             </div>
           ))}
         </dl>
@@ -151,7 +151,7 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
         {history.length === 0 && <p className="text-sm">Төлбөр хийгдээгүй.</p>}
         <ul className="flex flex-col gap-2">
           {history.map((h) => (
-            <li key={h.id} className={`rounded-2xl p-3 text-sm ${h.minus ? 'bg-rose-500/30' : 'bg-white/10'}`}>
+            <li key={h.id} className={`rounded-2xl p-3 text-sm ${h.minus ? 'bg-bad-bg text-bad-fg' : 'glass-item'}`}>
               {dateTime(h.at)} · {h.text}
             </li>
           ))}

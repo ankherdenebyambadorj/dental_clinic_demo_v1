@@ -13,12 +13,12 @@ const END_MIN = 20 * 60;
 const PX = 1.2;
 
 const STATUS_COLORS: Record<DayAppointment['status'], string> = {
-  requested: 'bg-amber-300/80 text-slate-900',
-  confirmed: 'bg-white/85 text-slate-900',
-  arrived: 'bg-emerald-300/90 text-slate-900',
-  in_treatment: 'bg-indigo-400/90',
-  done: 'bg-white/30',
-  cancelled: 'bg-rose-400/40 line-through',
+  requested: 'bg-warn-bg text-warn-fg',
+  confirmed: 'bg-white/85 text-ink',
+  arrived: 'bg-ok-bg text-ok-fg',
+  in_treatment: 'bg-ink text-white',
+  done: 'bg-white/60',
+  cancelled: 'bg-bad-bg text-bad-fg line-through',
 };
 
 function minutesOf(iso: string): number {
@@ -60,7 +60,7 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
             <Button size="sm" variant="ghost" onClick={() => setDay(addDays(day, -1))} title="Өмнөх өдөр">
               ‹
             </Button>
-            <span className="font-medium" data-testid="grid-day">
+            <span className="font-bold" data-testid="grid-day">
               {weekdayShort(day)} {dayLabel(day)}
             </span>
             <Button size="sm" variant="ghost" onClick={() => setDay(addDays(day, 1))} title="Дараагийн өдөр">
@@ -85,15 +85,15 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
           <div className="flex gap-2 overflow-x-auto">
             <div className="relative w-10 shrink-0" style={{ height: (END_MIN - START_MIN) * PX + 32 }}>
               {Array.from({ length: 13 }, (_, i) => (
-                <span key={i} className="absolute text-xs text-white/70" style={{ top: 32 + i * 60 * PX - 6 }}>
+                <span key={i} className="absolute text-xs text-ink-2" style={{ top: 32 + i * 60 * PX - 6 }}>
                   {String(8 + i).padStart(2, '0')}:00
                 </span>
               ))}
             </div>
             {doctors.map((d) => (
               <div key={d.id} className="min-w-40 flex-1">
-                <div className="h-8 truncate text-center text-sm font-medium">{d.fullName || 'Нэргүй эмч'}</div>
-                <div className="relative rounded-2xl bg-white/10" style={{ height: (END_MIN - START_MIN) * PX }}>
+                <div className="h-8 truncate text-center text-sm font-bold">{d.fullName || 'Нэргүй эмч'}</div>
+                <div className="relative rounded-2xl bg-white/40" style={{ height: (END_MIN - START_MIN) * PX }}>
                   {appts
                     .filter((a) => a.doctorId === d.id)
                     .map((a) => {
@@ -125,7 +125,7 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
           {requests.data?.appointments.length === 0 && <Empty>Хүлээгдэж буй хүсэлт алга.</Empty>}
           <ul className="flex flex-col gap-2">
             {requests.data?.appointments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3">
+              <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
                 <span className="flex-1">
                   <b>
                     {date(a.startsAt)} {time(a.startsAt)}

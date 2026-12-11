@@ -117,7 +117,7 @@ export function PatientApp(props: {
   return (
     <MobileFrame clinic={clinic} tabs={TABS} current={tab} onTab={(t) => go(t)}>
       {(!online || savedAt) && state.kind === 'ready' && <OfflineBanner savedAt={savedAt} />}
-      {state.kind === 'loading' && <p className="text-center text-white/80">Ачаалж байна…</p>}
+      {state.kind === 'loading' && <p className="text-center text-ink-2">Ачаалж байна…</p>}
       {state.kind === 'error' && (
         <Card>
           <p role="alert">{state.message}</p>

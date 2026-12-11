@@ -10,7 +10,7 @@ import { useLive } from './useLive';
 /** Common findings, one tap each; anything else can be typed. */
 const CONDITIONS = ['Цоорол', 'Ломбо', 'Сувгийн эмчилгээ', 'Титэм', 'Авсан', 'Хугарсан'];
 const input =
-  'w-full rounded-2xl border border-white/40 bg-white/20 px-3 py-2 text-white placeholder-white/60 outline-none focus:border-white';
+  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white';
 
 /** Tooth chart editor (FDI): tap a tooth to see its records and add one. */
 export function ToothPanel({ patientId }: { patientId: string }) {
@@ -72,10 +72,10 @@ function ToothSheet(props: {
         {props.records.length > 0 && (
           <ul className="flex flex-col gap-1 text-sm" data-testid="tooth-records">
             {props.records.map((r) => (
-              <li key={r.id} className="rounded-xl bg-white/10 px-3 py-1.5">
-                <span className="font-medium">{r.condition}</span>
+              <li key={r.id} className="rounded-xl bg-white/40 px-3 py-1.5">
+                <span className="font-bold">{r.condition}</span>
                 {r.surface && ` · ${r.surface}`} · {date(r.createdAt)}
-                {r.note && <span className="block text-white/80">{r.note}</span>}
+                {r.note && <span className="block text-ink-2">{r.note}</span>}
               </li>
             ))}
           </ul>
@@ -87,7 +87,7 @@ function ToothSheet(props: {
               type="button"
               aria-pressed={condition === c}
               onClick={() => setCondition(c)}
-              className={`rounded-full px-3 py-1 text-sm ${condition === c ? 'bg-white text-slate-800' : 'bg-white/20'}`}
+              className={`rounded-full px-3 py-1 text-sm ${condition === c ? 'bg-ink text-white' : 'bg-white/50'}`}
             >
               {c}
             </button>

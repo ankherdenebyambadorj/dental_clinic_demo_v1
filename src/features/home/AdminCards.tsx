@@ -42,7 +42,7 @@ export function AdminCards({ period }: { period: string }) {
   return (
     <div className="flex flex-col gap-4" data-testid="admin-cards">
       <ErrorText>{data.error}</ErrorText>
-      <p className="text-sm text-white/85">{PERIOD_LABEL[period]}</p>
+      <p className="text-sm text-ink-2">{PERIOD_LABEL[period]}</p>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Орлого" value={d ? money(d.revenue) : '…'} hint="Төлсөн минус буцаалт" />
         <Stat label="Нэхэмжилсэн" value={d ? money(d.invoiced) : '…'} />
@@ -60,7 +60,7 @@ export function AdminCards({ period }: { period: string }) {
             {d?.topServices.map((s) => (
               <li key={s.name} className="flex justify-between gap-2">
                 <span>{s.name}</span>
-                <span className="text-white/85">
+                <span className="text-ink-2">
                   {s.count} · {money(s.revenue)}
                 </span>
               </li>
@@ -101,9 +101,9 @@ export function AdminCards({ period }: { period: string }) {
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <Card>
-      <div className="text-sm text-white/80">{label}</div>
-      <div className="text-2xl font-semibold tabular-nums">{value}</div>
-      {hint && <div className="text-xs text-white/70">{hint}</div>}
+      <div className="text-sm text-ink-2">{label}</div>
+      <div className="text-2xl font-extrabold tabular-nums">{value}</div>
+      {hint && <div className="text-xs text-ink-2">{hint}</div>}
     </Card>
   );
 }

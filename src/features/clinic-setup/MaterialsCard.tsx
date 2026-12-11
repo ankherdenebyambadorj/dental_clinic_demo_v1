@@ -64,12 +64,10 @@ export function MaterialsCard() {
       <ErrorText>{list.error}</ErrorText>
       <ul className="flex flex-col gap-2">
         {list.data?.materials.map((m) => (
-          <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3">
+          <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
             <span className="flex-1">
               {m.name} · {m.qty} {m.unit} (доод {m.minQty})
-              {m.lowStock && m.active && (
-                <span className="ml-2 rounded-full bg-amber-500/80 px-2 text-xs">Дуусч байна</span>
-              )}
+              {m.lowStock && m.active && <span className="pill pill-warn ml-2">Дуусч байна</span>}
             </span>
             <Switch label="Идэвхтэй" checked={m.active} onChange={() => void toggle(m)} />
             <Button

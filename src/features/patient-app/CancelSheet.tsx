@@ -35,16 +35,14 @@ export function CancelSheet({ appointment: a, onClose }: { appointment: Appointm
         </p>
         {late && (
           <>
-            <p className="rounded-2xl bg-amber-400/30 px-4 py-2 text-sm">
-              Цаг ойртсон тул энэ цуцлалт "{LATE_CANCEL_LABEL}" гэж тэмдэглэгдэнэ.
-            </p>
+            <p className="note-warn text-sm">Цаг ойртсон тул энэ цуцлалт "{LATE_CANCEL_LABEL}" гэж тэмдэглэгдэнэ.</p>
             <label className="flex flex-col gap-2 text-sm">
               Шалтгаан
               <textarea
                 value={reason}
                 maxLength={500}
                 onChange={(e) => setReason(e.target.value)}
-                className="min-h-24 rounded-2xl border border-white/40 bg-white/20 p-3 text-white placeholder-white/70 outline-none focus:border-white"
+                className="min-h-24 rounded-2xl border border-white/80 bg-white/50 p-3 text-ink placeholder-ink-3 outline-none focus:border-white"
                 placeholder="Жишээ нь: ажил гарсан"
               />
             </label>

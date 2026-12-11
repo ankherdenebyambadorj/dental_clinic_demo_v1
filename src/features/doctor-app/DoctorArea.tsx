@@ -2,7 +2,7 @@ import type { Session } from '../auth/useSession';
 import { SignInScreen } from '../auth/SignInScreen';
 import type { Clinic } from '../clinic/useClinic';
 import { useInstallableArea } from '../pwa/installable';
-import { ClinicHeader, GlassButton, GlassPage, SessionErrorCard } from '../shell/Glass';
+import { ClinicHeader, GlassButton, GlassPage, LoadingCard, SessionErrorCard } from '../shell/Glass';
 import { DoctorApp } from './DoctorApp';
 import { doctorSnapshot } from './useDoctorData';
 
@@ -11,7 +11,7 @@ export const NOT_DOCTOR_TEXT = 'Эмчийн апп зөвхөн эмчид зо
 /** Doctor app (/doctor): Google sign-in, doctors only, then the tabs. Installable. */
 export function DoctorArea({ clinic, session }: { clinic: Clinic; session: Session }) {
   useInstallableArea('/doctor');
-  if (session.state === 'loading') return <GlassPage>{null}</GlassPage>;
+  if (session.state === 'loading') return <LoadingCard />;
   if (session.state === 'error') {
     // No server at start-up (usually offline): show the saved copy read-only if there is one.
     const copy = doctorSnapshot.load();
@@ -36,10 +36,7 @@ export function DoctorArea({ clinic, session }: { clinic: Clinic; session: Sessi
           {NOT_DOCTOR_TEXT}
         </p>
         {me.kind === 'staff' && (
-          <a
-            href="/"
-            className="flex w-full items-center justify-center rounded-2xl bg-white px-5 py-3 font-medium text-slate-800 shadow-lg hover:bg-white/90"
-          >
+          <a href="/" className="btn btn-lg w-full">
             Ажилтны веб
           </a>
         )}

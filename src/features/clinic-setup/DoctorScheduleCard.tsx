@@ -74,7 +74,7 @@ export function DoctorScheduleCard() {
           Хуваарь хадгалах
         </Button>
       </div>
-      <h3 className="mt-5 mb-2 font-semibold">Амралтын өдөр</h3>
+      <h3 className="mt-5 mb-2 font-extrabold">Амралтын өдөр</h3>
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Өдөр">
           <TextInput type="date" value={offDay} onChange={setOffDay} ariaLabel="Амралтын өдөр" />
@@ -89,7 +89,7 @@ export function DoctorScheduleCard() {
       <ErrorText>{error ?? data.error}</ErrorText>
       <ul className="mt-3 flex flex-col gap-2">
         {offDays.map((d) => (
-          <li key={d.id} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 text-sm">
+          <li key={d.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3 text-sm">
             <span className="flex-1">
               {date(d.workDate)} {d.note && `· ${d.note}`}
             </span>

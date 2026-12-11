@@ -31,7 +31,7 @@ export function TeamTab() {
         <Card title="Манай баг" testId="team-directory">
           <ul className="grid gap-2 sm:grid-cols-2">
             {staff.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+              <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
                 <Avatar url={s.photoUrl} name={s.fullName} />
                 <span>
                   {s.fullName} · {ROLE_LABELS[s.role]}
@@ -81,7 +81,7 @@ function AdminTeam() {
           {team.data?.staff.map((m) => (
             <li
               key={m.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3"
+              className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
               data-testid="team-row"
             >
               <Avatar url={photoOf(m.id)} name={m.fullName || m.email} />
@@ -101,7 +101,7 @@ function AdminTeam() {
         {team.data?.invites.length === 0 && <Empty>Урилга алга.</Empty>}
         <ul className="flex flex-col gap-2">
           {team.data?.invites.map((i) => (
-            <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3">
+            <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
               <span className="flex-1">
                 {i.email} · {ROLE_LABELS[i.role]}
               </span>

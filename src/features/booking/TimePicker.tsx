@@ -45,13 +45,13 @@ export function TimePicker(props: {
           onClick={() => props.onPick(s)}
           className={`rounded-xl px-2 py-1.5 text-sm transition ${
             props.value === s.startsAt
-              ? 'bg-white text-slate-800'
+              ? 'bg-ink text-white'
               : s.ok
-                ? 'bg-white/20 hover:bg-white/35'
-                : 'cursor-not-allowed bg-white/5 text-white/50'
+                ? 'bg-white/50 hover:bg-white/75'
+                : 'cursor-not-allowed bg-white/30 text-ink-2'
           }`}
         >
-          <span className="block font-medium tabular-nums">{s.time}</span>
+          <span className="block font-bold tabular-nums">{s.time}</span>
           {s.reason && <span className="block text-[10px]">{REASON_LABELS[s.reason]}</span>}
         </button>
       ))}

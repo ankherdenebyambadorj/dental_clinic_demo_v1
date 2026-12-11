@@ -68,7 +68,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-xl font-semibold">Сайн байна уу, {data.patient.fullName}</h2>
+      <h2 className="text-xl font-extrabold">Сайн байна уу, {data.patient.fullName}</h2>
       {next ? (
         <AppointmentCard appointment={next} showActions />
       ) : (
@@ -84,31 +84,34 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
         <ReminderSwitch />
       </Card>
       <Card>
-        <h3 className="mb-2 font-semibold">Эмчилгээний явц</h3>
+        <h3 className="mb-2 font-extrabold">Эмчилгээний явц</h3>
         {total > 0 ? (
           <>
-            <div className="h-3 overflow-hidden rounded-full bg-white/20" aria-hidden>
-              <div className="h-full bg-emerald-300" style={{ width: `${Math.round((done / total) * 100)}%` }} />
+            <div className="h-3 overflow-hidden rounded-full bg-white/50" aria-hidden>
+              <div
+                className="h-full rounded-full bg-accent"
+                style={{ width: `${Math.round((done / total) * 100)}%` }}
+              />
             </div>
             <p className="mt-2 text-sm" data-testid="progress">
               {done}/{total} алхам хийгдсэн
             </p>
           </>
         ) : (
-          <p className="text-sm text-white/80">Идэвхтэй эмчилгээ алга.</p>
+          <p className="text-sm text-ink-2">Идэвхтэй эмчилгээ алга.</p>
         )}
       </Card>
       <button type="button" onClick={() => go('payments')} className="text-left">
         <Card>
-          <h3 className="font-semibold">Үлдэгдэл</h3>
-          <p className="text-2xl font-semibold" data-testid="balance">
+          <h3 className="font-extrabold">Үлдэгдэл</h3>
+          <p className="text-2xl font-extrabold" data-testid="balance">
             {formatMoney(balance)}
           </p>
         </Card>
       </button>
       {doctors.length > 0 && (
         <Card>
-          <h3 className="mb-2 font-semibold">Миний эмч нар</h3>
+          <h3 className="mb-2 font-extrabold">Миний эмч нар</h3>
           <ul className="flex flex-col gap-1">
             {doctors.map((d) => (
               <li key={d}>{d}</li>

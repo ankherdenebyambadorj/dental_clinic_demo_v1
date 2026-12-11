@@ -73,17 +73,17 @@ function Progress() {
   return (
     <>
       <Card>
-        <p className="text-lg font-semibold">
+        <p className="text-lg font-extrabold">
           {progress.done}/{progress.total} алхам хийгдсэн
         </p>
       </Card>
       {plans.map((p) => (
         <Card key={p.id}>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <h3 className="font-semibold">{p.title}</h3>
-            <span className="rounded-full bg-white/25 px-3 py-1 text-xs">{PLAN_LABELS[p.status]}</span>
+            <h3 className="font-extrabold">{p.title}</h3>
+            <span className="rounded-full bg-white/60 px-3 py-1 text-xs">{PLAN_LABELS[p.status]}</span>
           </div>
-          <p className="mb-2 text-sm text-white/80">{p.doctorName}</p>
+          <p className="mb-2 text-sm text-ink-2">{p.doctorName}</p>
           <ol className="flex flex-col gap-1">
             {p.steps.map((s) => (
               <li
@@ -124,7 +124,7 @@ function Files() {
 
   if (!canChange) return <Empty text="Интернэт алга. Зураг, баримтыг зөвхөн интернэттэй үед харна." />;
   if (error) return <ErrorText text={error} />;
-  if (!files) return <p className="text-white/80">Ачаалж байна…</p>;
+  if (!files) return <p className="text-ink-2">Ачаалж байна…</p>;
   const images = files.filter((f) => f.mimeType.startsWith('image/'));
   const pdfs = files.filter((f) => f.mimeType === 'application/pdf');
   if (files.length === 0) return <Empty text="Эмч танд хуваалцсан зураг, баримт алга." />;
@@ -133,18 +133,18 @@ function Files() {
     <>
       {images.length > 0 && (
         <Card>
-          <h3 className="mb-3 font-semibold">Рентген зураг</h3>
+          <h3 className="mb-3 font-extrabold">Рентген зураг</h3>
           <div className="grid grid-cols-3 gap-2" data-testid="xray-grid">
             {images.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setOpen(f)}
-                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl bg-white/15 p-2 text-xs hover:bg-white/25"
+                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl bg-white/45 p-2 text-xs hover:bg-white/60"
               >
                 <ImageIcon aria-hidden className="h-8 w-8" />
                 <span className="w-full truncate text-center">{f.originalName}</span>
-                <span className="text-white/70">{formatDate(f.createdAt)}</span>
+                <span className="text-ink-2">{formatDate(f.createdAt)}</span>
               </button>
             ))}
           </div>
@@ -152,18 +152,18 @@ function Files() {
       )}
       {pdfs.length > 0 && (
         <Card>
-          <h3 className="mb-3 font-semibold">Баримт (PDF)</h3>
+          <h3 className="mb-3 font-extrabold">Баримт (PDF)</h3>
           <ul className="flex flex-col gap-2" data-testid="pdf-list">
             {pdfs.map((f) => (
               <li key={f.id}>
                 <button
                   type="button"
                   onClick={() => setOpen(f)}
-                  className="flex w-full items-center gap-3 rounded-2xl bg-white/15 px-4 py-3 text-left hover:bg-white/25"
+                  className="flex w-full items-center gap-3 rounded-2xl bg-white/45 px-4 py-3 text-left hover:bg-white/60"
                 >
                   <FileText aria-hidden className="h-5 w-5 shrink-0" />
                   <span className="flex-1 truncate">{f.originalName}</span>
-                  <span className="text-sm text-white/70">{formatDate(f.createdAt)}</span>
+                  <span className="text-sm text-ink-2">{formatDate(f.createdAt)}</span>
                 </button>
               </li>
             ))}
@@ -189,13 +189,13 @@ function History() {
     <>
       {data.treatment.history.map((h) => (
         <Card key={h.visitId}>
-          <p className="font-semibold">
+          <p className="font-extrabold">
             {formatDate(h.date)} · {h.serviceName}
           </p>
-          <p className="text-sm text-white/80">{h.doctorName}</p>
+          <p className="text-sm text-ink-2">{h.doctorName}</p>
           {h.advice && (
-            <p className="mt-2 rounded-2xl bg-white/15 px-3 py-2 text-sm whitespace-pre-line">
-              <span className="font-medium">Эмчийн зөвлөгөө: </span>
+            <p className="mt-2 rounded-2xl bg-white/45 px-3 py-2 text-sm whitespace-pre-line">
+              <span className="font-bold">Эмчийн зөвлөгөө: </span>
               {h.advice}
             </p>
           )}

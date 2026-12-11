@@ -12,6 +12,7 @@ import { ToothPanel } from './ToothPanel';
 import type { HistoryItem, PatientItem } from './types';
 import { useLive } from './useLive';
 import { VisitSheet } from './VisitSheet';
+import { StatusPill } from '../shell/StatusPill';
 
 type Part = 'teeth' | 'visits' | 'plans' | 'photos';
 const PARTS: { value: Part; label: string }[] = [
@@ -39,8 +40,8 @@ export function PatientRecord({ patientId, onBack }: { patientId: string; onBack
       {p && (
         <>
           <Card testId="patient-record">
-            <p className="text-xl font-semibold">{p.fullName}</p>
-            <p className="mb-3 text-sm text-white/80">
+            <p className="text-xl font-extrabold">{p.fullName}</p>
+            <p className="mb-3 text-sm text-ink-2">
               {p.phone}
               {p.birthDate ? ` · ${date(p.birthDate)}` : ''}
             </p>
@@ -79,7 +80,7 @@ function AllergyEditor({ patient, onSaved }: { patient: PatientItem; onSaved: ()
       {patient.allergy.trim() ? (
         <AllergyNote allergy={patient.allergy} />
       ) : (
-        <p className="text-sm text-white/80">Харшил бүртгэгдээгүй.</p>
+        <p className="text-sm text-ink-2">Харшил бүртгэгдээгүй.</p>
       )}
       <Button variant="ghost" disabled={!canChange} onClick={() => setEditing(true)}>
         Харшил засах
@@ -90,7 +91,7 @@ function AllergyEditor({ patient, onSaved }: { patient: PatientItem; onSaved: ()
             <textarea
               rows={3}
               aria-label="Харшил"
-              className="w-full rounded-2xl border border-white/40 bg-white/20 px-3 py-2 text-white outline-none"
+              className="w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink outline-none"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Жишээ нь: Пенициллин, лидокаин"
@@ -112,7 +113,7 @@ function VisitsPanel({ patientId }: { patientId: string }) {
   return (
     <Card>
       <ErrorText text={history.error} />
-      {history.data && items.length === 0 && <p className="text-white/80">Үзлэг алга.</p>}
+      {history.data && items.length === 0 && <p className="text-ink-2">Үзлэг алга.</p>}
       <ul className="flex flex-col gap-2">
         {items.map((a) => (
           <li key={a.id}>
@@ -120,13 +121,13 @@ function VisitsPanel({ patientId }: { patientId: string }) {
               type="button"
               disabled={!a.visitId}
               onClick={() => a.visitId && setVisitId(a.visitId)}
-              className="flex w-full justify-between gap-2 rounded-2xl bg-white/10 px-3 py-2 text-left enabled:hover:bg-white/20"
+              className="flex w-full justify-between gap-2 rounded-2xl bg-white/40 px-3 py-2 text-left enabled:hover:bg-white/50"
             >
               <span>
-                <span className="block font-medium">{date(a.startsAt)}</span>
-                <span className="text-xs text-white/80">{a.serviceName}</span>
+                <span className="block font-bold">{date(a.startsAt)}</span>
+                <span className="text-xs text-ink-2">{a.serviceName}</span>
               </span>
-              <span className="text-xs">{STATUS_LABELS[a.status]}</span>
+              <StatusPill status={a.status} labels={STATUS_LABELS} />
             </button>
           </li>
         ))}

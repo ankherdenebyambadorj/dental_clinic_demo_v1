@@ -49,15 +49,13 @@ export function PatientsSection({ tab, detail }: { tab: string; detail: string }
                 type="button"
                 data-testid="patient-row"
                 onClick={() => go('patients', tab, p.id)}
-                className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white/10 p-3 text-left hover:bg-white/20"
+                className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3 text-left hover:bg-white/50"
               >
-                <span className="flex-1 font-medium">
+                <span className="flex-1 font-bold">
                   {p.fullName} {p.allergy && <span title={`Харшил: ${p.allergy}`}>⚠️</span>}
                 </span>
                 <span className="text-sm">{p.phone}</span>
-                {p.balance > 0 && (
-                  <span className="rounded-full bg-rose-500/70 px-2 text-xs">Үлдэгдэл {money(p.balance)}</span>
-                )}
+                {p.balance > 0 && <span className="pill pill-bad">Үлдэгдэл {money(p.balance)}</span>}
               </button>
             </li>
           ))}

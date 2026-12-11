@@ -2,27 +2,32 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 
 /** Small building blocks of the booking screens, in the glass style. */
 export function Question({ children }: { children: ReactNode }) {
-  return <h2 className="text-lg font-semibold">{children}</h2>;
+  return <h2 className="text-[26px] leading-[1.18] font-extrabold sm:text-[28px]">{children}</h2>;
 }
 
-export function Choice(props: { onClick: () => void; selected?: boolean; children: ReactNode }) {
+export function Choice(props: { onClick: () => void; selected?: boolean; chevron?: boolean; children: ReactNode }) {
   return (
     <button
       type="button"
       onClick={props.onClick}
       aria-pressed={props.selected ?? false}
-      className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition ${
-        props.selected ? 'border-white bg-white/35' : 'border-white/30 bg-white/15 hover:bg-white/25'
+      className={`rise flex min-h-[62px] w-full items-center gap-[13px] rounded-[20px] border border-white/90 px-3.5 py-2.5 text-left transition active:scale-[0.97] ${
+        props.selected ? 'bg-white/90 shadow-[0_0_0_2px_var(--color-ink)]' : 'bg-white/52 hover:bg-white/88'
       }`}
     >
       {props.children}
+      {props.chevron !== false && (
+        <span aria-hidden className="ml-auto text-[22px]">
+          ›
+        </span>
+      )}
     </button>
   );
 }
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-2xl bg-rose-500/80 px-4 py-3 text-sm">
+    <p role="alert" className="note-bad text-sm">
       {children}
     </p>
   );
@@ -39,7 +44,7 @@ export function PrimaryButton(props: {
       type={props.type ?? 'button'}
       onClick={props.onClick}
       disabled={props.disabled}
-      className="w-full rounded-2xl bg-white px-5 py-3 font-medium text-slate-800 shadow-lg transition hover:bg-white/90 disabled:opacity-60"
+      className="btn w-full min-h-[54px] rounded-[27px] text-[17px]"
     >
       {props.children}
     </button>
@@ -67,7 +72,7 @@ export function FieldStep(props: {
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
       <Question>{props.question}</Question>
-      <label className="flex flex-col gap-2 text-sm">
+      <label className="muted flex flex-col gap-2 text-sm">
         {props.label}
         <input
           autoFocus
@@ -78,11 +83,11 @@ export function FieldStep(props: {
           aria-invalid={error !== null}
           aria-describedby={error ? 'field-error' : undefined}
           onChange={(e) => setValue(props.inputMode === 'numeric' ? e.target.value.replace(/\D/g, '') : e.target.value)}
-          className="rounded-2xl border border-white/40 bg-white/90 px-4 py-3 text-base text-slate-800 outline-none focus:ring-2 focus:ring-white"
+          className="h-[58px] rounded-[18px] border-2 border-accent bg-white/86 px-4 text-xl font-extrabold text-ink outline-none"
         />
       </label>
       {error && (
-        <p id="field-error" className="text-sm font-medium text-rose-100">
+        <p id="field-error" className="text-sm font-bold text-bad-fg">
           {error}
         </p>
       )}
