@@ -3,12 +3,14 @@ import { api, ApiError } from '../../lib/api';
 import { SignInScreen } from '../auth/SignInScreen';
 import type { Session } from '../auth/useSession';
 import type { Clinic } from '../clinic/useClinic';
-import { ClinicHeader, ClinicPhone, GlassButton, GlassPage } from '../shell/Glass';
+import { ClinicHeader, ClinicPhone, GlassButton, GlassPage, SessionErrorCard } from '../shell/Glass';
 
 /** Patient app (/app): sign in, enter a phone number, wait for reception to confirm. */
 export function PatientArea({ clinic, session }: { clinic: Clinic; session: Session }) {
   if (session.state === 'loading') return <GlassPage>{null}</GlassPage>;
-  if (session.state === 'error') return <Card clinic={clinic} text={session.message} />;
+  if (session.state === 'error') {
+    return <SessionErrorCard clinic={clinic} message={session.message} code={session.code} onRetry={session.retry} />;
+  }
   if (session.state === 'signed_out') return <SignInScreen clinic={clinic} auth={session.auth} />;
 
   const signOut = () => void session.auth.signOut();

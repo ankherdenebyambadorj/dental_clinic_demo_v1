@@ -64,3 +64,29 @@ export function GlassButton(props: {
     </button>
   );
 }
+
+/** Shown when the session could not load: the server's Mongolian message, a retry button and a short code. */
+export function SessionErrorCard({
+  clinic,
+  message,
+  code,
+  onRetry,
+}: {
+  clinic: Clinic;
+  message: string;
+  code: string;
+  onRetry: () => void;
+}) {
+  return (
+    <GlassPage>
+      <div className="flex flex-col gap-6">
+        <ClinicHeader clinic={clinic} />
+        <p className="text-center" role="alert">
+          {message}
+        </p>
+        <GlassButton onClick={onRetry}>Дахин оролдох</GlassButton>
+        <p className="text-center text-xs text-white/70">Алдааны код: {code}</p>
+      </div>
+    </GlassPage>
+  );
+}

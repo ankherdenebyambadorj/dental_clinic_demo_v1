@@ -31,6 +31,13 @@ export async function resolvePrincipal(
 
 async function claimStaff(db: Db, identity: VerifiedIdentity, adminEmail: string | null): Promise<StaffRow | null> {
   return db.transaction(async (tx) => {
+    const firstAdminCandidate = Boolean(adminEmail && identity.email === adminEmail);
+    // Right after Google sign-in the browser sends several /api/me at once. Take the lock first,
+    // so a request that waited sees the admin the first one created instead of answering "none".
+    if (firstAdminCandidate) await repo.lockFirstAdmin(tx);
+    const claimedMeanwhile = await repo.findStaffByAuthUser(tx, identity.userId);
+    if (claimedMeanwhile) return claimedMeanwhile.active ? claimedMeanwhile : null;
+
     const existing = await repo.findStaffByEmail(tx, identity.email);
     if (existing && !existing.authUserId && existing.active) {
       const linked = await repo.linkStaffAuthUser(tx, existing.id, identity.userId);
@@ -55,8 +62,7 @@ async function claimStaff(db: Db, identity: VerifiedIdentity, adminEmail: string
       return created;
     }
 
-    if (adminEmail && identity.email === adminEmail) {
-      await repo.lockFirstAdmin(tx);
+    if (firstAdminCandidate) {
       if ((await repo.countActiveAdmins(tx)) > 0) return null;
       const admin = existing
         ? (

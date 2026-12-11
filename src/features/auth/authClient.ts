@@ -74,8 +74,13 @@ class DevAuthClient implements AuthClient {
 let instance: Promise<AuthClient> | null = null;
 
 export function getAuthClient(): Promise<AuthClient> {
-  instance ??= api<AuthConfig>('/public/auth-config').then((c) =>
-    c.mode === 'supabase' ? new SupabaseAuthClient(c.supabaseUrl, c.publishableKey) : new DevAuthClient(),
+  instance ??= api<AuthConfig>('/public/auth-config').then(
+    (c) => (c.mode === 'supabase' ? new SupabaseAuthClient(c.supabaseUrl, c.publishableKey) : new DevAuthClient()),
+    (err: unknown) => {
+      // Do not keep a failed start forever: the next attempt asks again.
+      instance = null;
+      throw err;
+    },
   );
   return instance;
 }
