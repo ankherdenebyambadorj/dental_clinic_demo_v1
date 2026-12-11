@@ -3,39 +3,38 @@ import { api, ApiError } from '../../lib/api';
 import { SignInScreen } from '../auth/SignInScreen';
 import type { Session } from '../auth/useSession';
 import type { Clinic } from '../clinic/useClinic';
+import { useInstallableArea } from '../pwa/installable';
 import { ClinicHeader, ClinicPhone, GlassButton, GlassPage, SessionErrorCard } from '../shell/Glass';
+import { PatientApp } from './PatientApp';
+import { patientSnapshot } from './usePatientData';
 
-/** Patient app (/app): sign in, enter a phone number, wait for reception to confirm. */
+export const LINK_PENDING_TEXT = 'Бүртгэл холбогдохыг хүлээж байна';
+
+/** Patient app (/app): Google sign-in, link to the patient record, then the tabs. Installable. */
 export function PatientArea({ clinic, session }: { clinic: Clinic; session: Session }) {
+  useInstallableArea('/app');
   if (session.state === 'loading') return <GlassPage>{null}</GlassPage>;
   if (session.state === 'error') {
+    // No server at start-up (usually offline): show the saved copy read-only if there is one.
+    const copy = patientSnapshot.load();
+    if (copy) {
+      return <PatientApp clinic={copy.value.clinic} token={null} patient={copy.value.data.patient} auth={null} />;
+    }
     return <SessionErrorCard clinic={clinic} message={session.message} code={session.code} onRetry={session.retry} />;
   }
   if (session.state === 'signed_out') return <SignInScreen clinic={clinic} auth={session.auth} />;
 
-  const signOut = () => void session.auth.signOut();
+  const signOut = () => {
+    patientSnapshot.clear();
+    void session.auth.signOut();
+  };
   const { me } = session;
   if (me.kind === 'staff') {
     return <Card clinic={clinic} text="Ажилтны бүртгэлээр үйлчлүүлэгчийн апп ашиглах боломжгүй." onSignOut={signOut} />;
   }
-  if (me.kind === 'patient' && me.status === 'pending') {
-    return (
-      <Card
-        clinic={clinic}
-        text="Таны хүсэлтийг ресепшн баталгаажуулахыг хүлээж байна."
-        onSignOut={signOut}
-        showPhone
-      />
-    );
-  }
-  if (me.kind === 'patient' && me.status === 'linked') {
-    return (
-      <Card
-        clinic={clinic}
-        text={`Сайн байна уу, ${me.patient?.fullName ?? ''}. Таны бүртгэл баталгаажсан.`}
-        onSignOut={signOut}
-      />
-    );
+  if (me.kind === 'patient' && me.status === 'pending') return <PendingCard clinic={clinic} onSignOut={signOut} />;
+  if (me.kind === 'patient' && me.status === 'linked' && me.patient) {
+    return <PatientApp clinic={clinic} token={session.token} patient={me.patient} auth={session.auth} />;
   }
   return (
     <LinkForm
@@ -45,6 +44,30 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
       onDone={session.refresh}
       onSignOut={signOut}
     />
+  );
+}
+
+/** Until reception links the account: no patient data, only the booking page. */
+function PendingCard({ clinic, onSignOut }: { clinic: Clinic; onSignOut: () => void }) {
+  return (
+    <GlassPage>
+      <div className="flex flex-col gap-6">
+        <ClinicHeader clinic={clinic} />
+        <p className="text-center" role="status">
+          {LINK_PENDING_TEXT}
+        </p>
+        <a
+          href="/book"
+          className="flex w-full items-center justify-center rounded-2xl bg-white px-5 py-3 font-medium text-slate-800 shadow-lg hover:bg-white/90"
+        >
+          Цаг захиалах
+        </a>
+        <ClinicPhone clinic={clinic} />
+        <GlassButton variant="ghost" onClick={onSignOut}>
+          Гарах
+        </GlassButton>
+      </div>
+    </GlassPage>
   );
 }
 
@@ -111,7 +134,7 @@ function LinkForm(props: {
   );
 }
 
-function Card(props: { clinic: Clinic; text: string; onSignOut?: () => void; showPhone?: boolean }) {
+function Card(props: { clinic: Clinic; text: string; onSignOut?: () => void }) {
   return (
     <GlassPage>
       <div className="flex flex-col gap-6">
@@ -119,7 +142,6 @@ function Card(props: { clinic: Clinic; text: string; onSignOut?: () => void; sho
         <p className="text-center" role="status">
           {props.text}
         </p>
-        {props.showPhone && <ClinicPhone clinic={props.clinic} />}
         {props.onSignOut && (
           <GlassButton variant="ghost" onClick={props.onSignOut}>
             Гарах

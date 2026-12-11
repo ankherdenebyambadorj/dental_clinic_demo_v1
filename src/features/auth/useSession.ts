@@ -9,7 +9,7 @@ export type Me =
       kind: 'patient';
       status: 'pending' | 'linked' | 'rejected';
       account: { phone: string; fullName: string };
-      patient: { id: string; fullName: string } | null;
+      patient: { id: string; fullName: string; phone: string } | null;
     }
   | { kind: 'none'; email: string };
 

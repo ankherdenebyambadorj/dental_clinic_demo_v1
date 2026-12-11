@@ -56,8 +56,9 @@ describe('Унтраасан үйлчилгээ, өрөөг захиалахгү
       fullName: 'Онлайн Туршилт',
       phone: '88001100',
     });
+    // The public page reports every "no longer free" refusal as slot_taken (booking.service on main).
     expect(online.status).toBe(409);
-    expect(online.body.code).toBe('no_free_room');
+    expect(online.body.code).toBe('slot_taken');
   });
 });
 

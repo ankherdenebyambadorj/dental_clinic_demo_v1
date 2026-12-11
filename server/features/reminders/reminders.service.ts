@@ -7,6 +7,7 @@ import { addMinutes, clinicDayRange } from '../../lib/time';
 import type { StaffRow } from '../auth/auth.types';
 import * as repo from '../appointments/appointments.repository';
 import { mustFind } from '../appointments/appointments.service';
+import { patientsWithoutReminders } from '../patient-app/preferences.repository';
 import { getSettings } from '../settings/settings.repository';
 import { isCallDue, parseLeadMinutes, SNOOZE_MINUTES } from './call-reminders';
 
@@ -16,7 +17,9 @@ export async function listReminders(db: Db, now: Date, leadQuery: unknown) {
   const leadMinutes = parseLeadMinutes(leadQuery, settings.reminderLeadMinutes);
   const { start, end } = clinicDayRange(now);
   const candidates = await repo.listTodayReminderCandidates(db, start, end);
-  const calls = candidates.filter((a) => isCallDue(a, now, leadMinutes));
+  // The patient switched reminder calls off in the app. Calls about staff changes still happen.
+  const optedOut = await patientsWithoutReminders(db, [...new Set(candidates.map((a) => a.patientId))]);
+  const calls = candidates.filter((a) => !optedOut.has(a.patientId) && isCallDue(a, now, leadMinutes));
   const inform = await repo.listInformNeeded(db);
   const ids = [...new Set([...calls, ...inform].map((a) => a.patientId))];
   const people = ids.length

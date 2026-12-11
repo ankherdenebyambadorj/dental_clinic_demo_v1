@@ -1,0 +1,169 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/** The API is faked here: these tests check the screens. booking-real.spec.ts uses the real server. */
+const HOURS = {
+  mon: ['09:00', '18:00'],
+  tue: ['09:00', '18:00'],
+  wed: ['09:00', '18:00'],
+  thu: ['09:00', '18:00'],
+  fri: ['09:00', '18:00'],
+  sat: ['10:00', '15:00'],
+};
+const CLINIC = {
+  name: 'Туршилтын Шүдний Эмнэлэг',
+  phone: '70110022',
+  address: '',
+  logoUrl: null,
+  siteUrl: 'https://clinic.example.com/',
+  branches: [],
+};
+const OPTIONS = {
+  branches: [
+    { id: 'b1', name: 'Төв салбар', address: 'Туршилтын гудамж 1', phone: '70110033', hours: HOURS },
+    { id: 'b2', name: 'Зүүн салбар', address: '', phone: null, hours: HOURS },
+  ],
+  services: [
+    { id: 's1', name: 'Ломбо', minutes: 30, price: 150000 },
+    { id: 's2', name: 'Зөвлөгөө', minutes: 15, price: 0 },
+  ],
+  doctors: [
+    { id: 'd1', fullName: 'Туршилт Эмч Болд', branchId: 'b1', photoUrl: null },
+    { id: 'd2', fullName: 'Туршилт Эмч Сарнай', branchId: 'b2', photoUrl: null },
+  ],
+};
+const SLOTS = [
+  { startsAt: '2030-01-07T02:00:00.000Z', time: '10:00' },
+  { startsAt: '2030-01-07T02:30:00.000Z', time: '10:30' },
+];
+
+interface FakeOpts {
+  clinic?: object;
+  booking?: (body: Record<string, unknown>) => { status: number; json: object };
+}
+
+async function fakeApi(page: Page, opts: FakeOpts = {}) {
+  const bodies: Record<string, unknown>[] = [];
+  await page.route('**/api/public/clinic', (r) => r.fulfill({ json: opts.clinic ?? CLINIC }));
+  await page.route('**/api/public/booking-options', (r) => r.fulfill({ json: OPTIONS }));
+  await page.route('**/api/public/free-slots?*', (r) => r.fulfill({ json: { slots: SLOTS } }));
+  await page.route('**/api/public/bookings', (r) => {
+    const body = r.request().postDataJSON() as Record<string, unknown>;
+    bodies.push(body);
+    const reply = opts.booking?.(body) ?? { status: 201, json: { appointment: { id: 'x', status: 'requested' } } };
+    return r.fulfill({ status: reply.status, json: reply.json });
+  });
+  return bodies;
+}
+
+async function fillUntilConfirm(page: Page, branch = 'Төв салбар') {
+  await page.getByRole('button', { name: new RegExp(branch) }).click();
+  await page.getByRole('button', { name: /Ломбо/ }).click();
+  await page.getByRole('button', { name: 'Аль ч эмч' }).click();
+  await page
+    .getByRole('button', { name: /^\d{4}\.\d{2}\.\d{2}/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: '10:00' }).click();
+  await page.getByLabel('Нэр').fill('Туршилт Бат');
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
+  await page.getByLabel('Утас (8 орон)').fill('88001122');
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
+}
+
+test('эмнэлгийн нэр гарчиг болж, вэб сайт руу холбоостой', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/book');
+  await expect(page).toHaveTitle(CLINIC.name);
+  await expect(page.getByRole('link', { name: CLINIC.name })).toHaveAttribute('href', CLINIC.siteUrl);
+  await expect(page.getByTestId('step-counter')).toHaveText('Алхам 1/8');
+});
+
+test('бүх алхмыг дуусгаж, сонгосон салбарын утсыг харуулна', async ({ page }) => {
+  const bodies = await fakeApi(page);
+  await page.goto('/book');
+  await fillUntilConfirm(page);
+  await expect(
+    page.getByText('Ресепшн утсаар баталгаажуулна. Солих, цуцлах бол 24 цагийн өмнө залгана.'),
+  ).toBeVisible();
+  await expect(page.getByTestId('step-counter')).toHaveText('Алхам 8/8');
+  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await expect(page.getByTestId('done-phone')).toHaveText('Ресепшн 70110033 дугаарт залгаж баталгаажуулна.');
+  expect(bodies[0]).toMatchObject({
+    branchId: 'b1',
+    serviceId: 's1',
+    doctorId: null,
+    startsAt: SLOTS[0].startsAt,
+    phone: '88001122',
+  });
+});
+
+test('салбарт утас байхгүй бол эмнэлгийн утсыг, аль нь ч байхгүй бол ерөнхий текстийг харуулна', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/book');
+  await fillUntilConfirm(page, 'Зүүн салбар');
+  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await expect(page.getByTestId('done-phone')).toHaveText('Ресепшн 70110022 дугаарт залгаж баталгаажуулна.');
+
+  const other = await page.context().newPage();
+  await fakeApi(other, { clinic: { ...CLINIC, phone: null } });
+  await other.goto('/book');
+  await fillUntilConfirm(other, 'Зүүн салбар');
+  await other.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await expect(other.getByTestId('done-phone')).toHaveText('Ресепшн тантай холбогдож баталгаажуулна.');
+});
+
+test('нэр, утас буруу бол талбарын доор алдаа гаргана', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/book');
+  await page.getByRole('button', { name: /Төв салбар/ }).click();
+  await page.getByRole('button', { name: /Ломбо/ }).click();
+  await page.getByRole('button', { name: 'Аль ч эмч' }).click();
+  await page
+    .getByRole('button', { name: /^\d{4}\.\d{2}\.\d{2}/ })
+    .first()
+    .click();
+  await page.getByRole('button', { name: '10:00' }).click();
+  await page.getByLabel('Нэр').fill('Б');
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
+  await expect(page.locator('#field-error')).toContainText('2 тэмдэгт');
+  await page.getByLabel('Нэр').fill('Бо');
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
+  await page.getByLabel('Утас (8 орон)').fill('8800112');
+  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
+  await expect(page.locator('#field-error')).toContainText('8 оронтой');
+});
+
+test('салбар солиход тохирохгүй эмч арилж, эмчийн алхам руу буцна', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/book');
+  await page.getByRole('button', { name: /Төв салбар/ }).click();
+  await page.getByRole('button', { name: /Ломбо/ }).click();
+  await page.getByRole('button', { name: 'Туршилт Эмч Болд' }).click();
+  await expect(page.getByText('Аль өдөр ирэх вэ?')).toBeVisible();
+  await page.getByRole('button', { name: 'Төв салбар' }).click(); // the chip
+  await page.getByRole('button', { name: /Зүүн салбар/ }).click();
+  await expect(page.getByText('Аль эмчид үзүүлэх вэ?')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Туршилт Эмч Болд' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Туршилт Эмч Сарнай' })).toBeVisible();
+});
+
+test('цаг саяхан авагдсан бол цагийн алхам руу монгол мессежтэй буцна', async ({ page }) => {
+  const message = 'Энэ цагийг саяхан өөр хүн захиалчихлаа. Өөр цаг сонгоно уу.';
+  await fakeApi(page, { booking: () => ({ status: 409, json: { code: 'slot_taken', message } }) });
+  await page.goto('/book');
+  await fillUntilConfirm(page);
+  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await expect(page.getByText('Хэдэн цагт ирэх вэ?')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveText(message);
+  await page.getByRole('button', { name: '10:30' }).click();
+  await expect(page.getByText('Захиалгаа шалгана уу')).toBeVisible();
+});
+
+test('‹ Буцах өмнөх алхам руу шилжинэ', async ({ page }) => {
+  await fakeApi(page);
+  await page.goto('/book');
+  await page.getByRole('button', { name: /Төв салбар/ }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('Алхам 2/8');
+  await page.getByRole('button', { name: '‹ Буцах' }).click();
+  await expect(page.getByText('Аль салбарт очих вэ?')).toBeVisible();
+});

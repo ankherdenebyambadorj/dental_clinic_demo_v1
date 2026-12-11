@@ -52,20 +52,3 @@ export function createClinicInfo(db: Db, storage: FileStorage, clock: Clock) {
     },
   };
 }
-
-const START_PAGES = ['/', '/app', '/doctor', '/book'];
-
-/** The installable app's name and icon come from the clinic settings. */
-export function webManifest(clinic: PublicClinic, start: string) {
-  const startUrl = START_PAGES.includes(start) ? start : '/';
-  return {
-    name: clinic.name,
-    short_name: clinic.name.slice(0, 12),
-    start_url: startUrl,
-    scope: '/',
-    display: 'standalone',
-    background_color: '#0e7490',
-    theme_color: '#0891b2',
-    icons: clinic.logoUrl ? [{ src: clinic.logoUrl, sizes: '512x512', purpose: 'any' }] : [],
-  };
-}

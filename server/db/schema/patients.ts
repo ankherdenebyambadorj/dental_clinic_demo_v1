@@ -23,6 +23,7 @@ export const patientAccounts = pgTable('patient_accounts', {
   patientId: uuid('patient_id'),
   reviewedBy: uuid('reviewed_by'),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  remindersEnabled: boolean('reminders_enabled').notNull().default(true),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

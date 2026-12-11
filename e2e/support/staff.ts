@@ -1,5 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
+/** The real server started by playwright.config.ts. */
+const REAL_SERVER = 'http://localhost:5175/';
+
 export const EMAILS = {
   admin: 'e2e.admin@example.com',
   reception: 'demo.reception@example.com',
@@ -13,7 +16,7 @@ export async function openAs(page: Page, role: keyof typeof EMAILS): Promise<str
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${new URL(r.url()).pathname}`));
   await page.addInitScript((email) => localStorage.setItem('dev-auth-email', email), EMAILS[role]);
-  await page.goto('/');
+  await page.goto(REAL_SERVER);
   await expect(page.getByRole('navigation', { name: 'Үндсэн цэс' })).toBeVisible();
   return errors;
 }

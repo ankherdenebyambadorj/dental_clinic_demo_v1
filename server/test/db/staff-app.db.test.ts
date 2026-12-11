@@ -138,7 +138,8 @@ describe('Эмчилгээний төлөвлөгөө', () => {
 
 describe('Суулгах апп', () => {
   it('нэр нь эмнэлгийн нэр', async () => {
-    const res = await ctx.api.get('/manifest.webmanifest?start=/doctor');
-    expect(res.body).toMatchObject({ name: 'Туршилтын эмнэлэг', start_url: '/doctor' });
+    // The manifest moved to the per-area PWA routes from main (/app/manifest.webmanifest).
+    const res = await ctx.api.get('/app/manifest.webmanifest');
+    expect(JSON.parse(res.text)).toMatchObject({ name: 'Туршилтын эмнэлэг', start_url: '/app' });
   });
 });

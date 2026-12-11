@@ -7,6 +7,8 @@ export interface AuthClient {
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
   onChange(listener: () => void): () => void;
+  /** The Google account shown on profile screens. */
+  getUser(): Promise<{ email: string; pictureUrl: string | null } | null>;
 }
 
 type AuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
@@ -41,6 +43,14 @@ class SupabaseAuthClient implements AuthClient {
     const { data } = this.client.auth.onAuthStateChange(() => listener());
     return () => data.subscription.unsubscribe();
   }
+
+  async getUser() {
+    const { data } = await this.client.auth.getSession();
+    const user = data.session?.user;
+    if (!user?.email) return null;
+    const picture: unknown = user.user_metadata?.avatar_url ?? user.user_metadata?.picture;
+    return { email: user.email, pictureUrl: typeof picture === 'string' ? picture : null };
+  }
 }
 
 /** Development without Supabase secrets: the server accepts "dev:<email>". */
@@ -68,6 +78,11 @@ class DevAuthClient implements AuthClient {
   onChange(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  async getUser() {
+    const email = localStorage.getItem(this.key);
+    return email ? { email, pictureUrl: null } : null;
   }
 }
 

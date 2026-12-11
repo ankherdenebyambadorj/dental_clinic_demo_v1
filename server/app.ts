@@ -6,15 +6,17 @@ import { authenticate } from './features/auth/auth.middleware';
 import { publicRoutes } from './features/booking/public.routes';
 import type { BookingLimits } from './features/booking/rate-limit';
 import { catalogRoutes } from './features/catalog/catalog.routes';
-import { createClinicInfo, webManifest } from './features/clinic/clinic.service';
+import { createClinicInfo } from './features/clinic/clinic.service';
 import { clinicAdminRoutes } from './features/clinic-admin/clinic-admin.routes';
 import { locationRoutes } from './features/locations/locations.routes';
 import { fileRoutes } from './features/files/files.routes';
 import { meRoutes } from './features/me/me.routes';
 import { patientLinkRoutes } from './features/patients/patient-links.routes';
+import { patientAppRoutes } from './features/patient-app/patient-app.routes';
 import { patientRoutes } from './features/patients/patients.routes';
 import { paymentRoutes } from './features/payments/payments.routes';
 import { profileRoutes } from './features/profile/profile.routes';
+import { pwaRoutes } from './features/pwa/pwa.routes';
 import { reminderRoutes } from './features/reminders/reminders.routes';
 import { reportRoutes } from './features/reports/reports.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
@@ -64,6 +66,7 @@ export function createApp(deps: AppDeps): Express {
 
   const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
   api.use('/public', publicRoutes(deps, clinic));
+  api.use('/me', patientAppRoutes(deps));
   api.use('/me', meRoutes(deps));
   api.use(appointmentRoutes(deps));
   api.use(reminderRoutes(deps));
@@ -82,14 +85,8 @@ export function createApp(deps: AppDeps): Express {
   api.use(profileRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
-  app.get('/manifest.webmanifest', async (req, res, next) => {
-    try {
-      const info = await clinic.get();
-      res.type('application/manifest+json').json(webManifest(info, String(req.query.start ?? '/')));
-    } catch (err) {
-      next(err);
-    }
-  });
+  // Installable apps (/app now, /doctor later): manifest, icons and service worker.
+  app.use(pwaRoutes(deps, clinic));
   app.use('/api', api);
   app.use('/api', errorHandler);
   return app;

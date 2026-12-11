@@ -14,7 +14,8 @@ export function GlassPage({ children }: { children: ReactNode }) {
   );
 }
 
-export function ClinicHeader({ clinic }: { clinic: Clinic }) {
+/** With `linkToSite`, the clinic name links to the clinic website when one is set. */
+export function ClinicHeader({ clinic, linkToSite = false }: { clinic: Clinic; linkToSite?: boolean }) {
   return (
     <header className="flex flex-col items-center gap-3 text-center">
       {clinic.logoUrl ? (
@@ -25,7 +26,13 @@ export function ClinicHeader({ clinic }: { clinic: Clinic }) {
         </div>
       )}
       <h1 className="text-2xl font-semibold tracking-tight" data-testid="clinic-name">
-        {clinic.name}
+        {linkToSite && clinic.siteUrl ? (
+          <a href={clinic.siteUrl} className="hover:underline">
+            {clinic.name}
+          </a>
+        ) : (
+          clinic.name
+        )}
       </h1>
     </header>
   );
