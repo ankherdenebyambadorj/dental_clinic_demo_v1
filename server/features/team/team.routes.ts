@@ -2,7 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { handle, paramId } from '../../lib/http';
-import { dateField, idField } from '../../lib/schemas';
+import { dateField, idField, optionalPhoneField, weekHoursField } from '../../lib/schemas';
+import { zonedParts } from '../../lib/time';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import * as service from './team.service';
@@ -26,6 +27,7 @@ const staffPatchSchema = z.object({
   role: roleField.optional(),
   branchId: idField('Салбар').nullish(),
   fullName: z.string().trim().max(120).optional(),
+  phone: optionalPhoneField.optional(),
 });
 
 const daySchema = z.object({
@@ -78,6 +80,23 @@ export function teamRoutes(deps: AppDeps): Router {
       const date = parseInput(dateField, req.params.date);
       const input = parseInput(daySchema, req.body);
       res.json({ schedule: await service.setDoctorDay(deps.db, currentStaff(req), paramId(req), date, input) });
+    }),
+  );
+  r.put(
+    '/team/doctors/:id/hours',
+    guard,
+    handle(async (req, res) => {
+      const { workHours } = parseInput(z.object({ workHours: weekHoursField }), req.body);
+      res.json({ workHours: await service.setDoctorHours(deps.db, currentStaff(req), paramId(req), workHours) });
+    }),
+  );
+
+  r.get(
+    '/team/doctors/:id/schedule',
+    requireStaff('appointments.view'),
+    handle(async (req, res) => {
+      const today = zonedParts(deps.clock.now()).date;
+      res.json(await service.doctorSchedule(deps.db, paramId(req), today));
     }),
   );
   return r;

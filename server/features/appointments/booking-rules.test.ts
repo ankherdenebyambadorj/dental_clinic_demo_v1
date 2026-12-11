@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkSlotTime, type DoctorDay } from './booking-rules';
+import { checkSlotTime, effectiveDoctorDay, type DoctorDay } from './booking-rules';
 import { zonedToUtc } from '../../lib/time';
 
 const hours = {
@@ -71,5 +71,22 @@ describe('Цаг захиалгын дүрэм (1)', () => {
 
   it('эхлэх цаг дуусах цагаас өмнө байх ёстой', () => {
     expect(check('2026-12-14', '10:00', '10:00')).toBe('invalid_range');
+  });
+});
+
+describe('Эмчийн тухайн өдрийн хуваарь', () => {
+  const week = { mon: ['09:00', '13:00'] as [string, string] };
+  it('огноотой мөр долоо хоногийн хуваариас давуу', () => {
+    const off = { isDayOff: true, startTime: null, endTime: null };
+    expect(effectiveDoctorDay(off, week, 'mon')).toBe(off);
+  });
+  it('долоо хоногийн хуваарьт байгаа өдөр тэр цагийг өгнө', () => {
+    expect(effectiveDoctorDay(null, week, 'mon')).toEqual({ isDayOff: false, startTime: '09:00', endTime: '13:00' });
+  });
+  it('хуваарьт байхгүй гараг амралтын өдөр', () => {
+    expect(effectiveDoctorDay(null, week, 'tue')?.isDayOff).toBe(true);
+  });
+  it('хуваарь хоосон бол салбарын цаг үйлчилнэ', () => {
+    expect(effectiveDoctorDay(null, {}, 'tue')).toBeNull();
   });
 });

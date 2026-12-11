@@ -8,6 +8,7 @@ export const patients = pgTable('patients', {
   phone: text('phone').notNull(),
   birthDate: date('birth_date'),
   internalNote: text('internal_note').notNull().default(''),
+  allergy: text('allergy').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -54,3 +55,11 @@ export const serviceMaterials = pgTable(
   },
   (t) => [primaryKey({ columns: [t.serviceId, t.materialId] })],
 );
+
+export const stockReceipts = pgTable('stock_receipts', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  materialId: uuid('material_id').notNull(),
+  qty: numeric('qty', { precision: 12, scale: 2, mode: 'number' }).notNull(),
+  receivedBy: uuid('received_by').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});

@@ -4,7 +4,7 @@ import { SignInScreen } from '../auth/SignInScreen';
 import type { Session } from '../auth/useSession';
 import type { Clinic } from '../clinic/useClinic';
 import { useInstallableArea } from '../pwa/installable';
-import { ClinicHeader, ClinicPhone, GlassButton, GlassPage } from '../shell/Glass';
+import { ClinicHeader, ClinicPhone, GlassButton, GlassPage, SessionErrorCard } from '../shell/Glass';
 import { PatientApp } from './PatientApp';
 import { patientSnapshot } from './usePatientData';
 
@@ -20,7 +20,7 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
     if (copy) {
       return <PatientApp clinic={copy.value.clinic} token={null} patient={copy.value.data.patient} auth={null} />;
     }
-    return <Card clinic={clinic} text={session.message} />;
+    return <SessionErrorCard clinic={clinic} message={session.message} code={session.code} onRetry={session.retry} />;
   }
   if (session.state === 'signed_out') return <SignInScreen clinic={clinic} auth={session.auth} />;
 

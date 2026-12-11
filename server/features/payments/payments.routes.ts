@@ -6,7 +6,6 @@ import { reasonField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import { parsePaymentMethod } from './money-rules';
-import * as repo from './payments.repository';
 import * as service from './payments.service';
 
 const amountField = z.number({ message: 'Дүнгээ тоогоор оруулна уу.' });
@@ -33,7 +32,8 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('invoices.view'),
     handle(async (req, res) => {
       const patientId = typeof req.query.patientId === 'string' ? parseInput(z.uuid(), req.query.patientId) : undefined;
-      res.json({ invoices: await repo.listInvoices(deps.db, patientId) });
+      const filter = parseInput(z.enum(['unpaid', 'paid', 'all']).default('all'), req.query.status);
+      res.json({ invoices: await service.listInvoicesDetailed(deps.db, filter, patientId) });
     }),
   );
 
@@ -50,7 +50,9 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('payments.create'),
     handle(async (req, res) => {
       const input = parseInput(paymentSchema, req.body);
-      res.status(201).json(await service.recordPayment(deps.db, currentStaff(req), paramId(req), input));
+      res
+        .status(201)
+        .json(await service.recordPayment(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
     }),
   );
 
@@ -59,7 +61,9 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('refunds.create'),
     handle(async (req, res) => {
       const input = parseInput(refundSchema, req.body);
-      res.status(201).json(await service.recordRefund(deps.db, currentStaff(req), paramId(req), input));
+      res
+        .status(201)
+        .json(await service.recordRefund(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
     }),
   );
   return r;

@@ -1,6 +1,12 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
+import { logEvent } from '../lib/log';
 import * as schema from './schema';
+
+function errName(err: Error): string {
+  const code = (err as { code?: unknown }).code;
+  return typeof code === 'string' ? `${err.name} ${code}` : err.name;
+}
 
 export type Db = NodePgDatabase<typeof schema>;
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
@@ -9,12 +15,17 @@ export type Executor = Db | Tx;
 
 export function createPool(databaseUrl: string): pg.Pool {
   const local = /@(localhost|127\.0\.0\.1)[:/]/.test(databaseUrl);
-  return new pg.Pool({
+  const pool = new pg.Pool({
     connectionString: databaseUrl,
     max: 5,
+    // Never wait forever for a connection: the request fails with a JSON error instead.
+    connectionTimeoutMillis: 10_000,
     // Supabase pooler requires TLS. Its certificate chain is not in Node's default store.
     ssl: local ? false : { rejectUnauthorized: false },
   });
+  // An idle connection closed by the pooler emits "error". Unhandled, it would stop the process.
+  pool.on('error', (err) => logEvent('db', 'idle_client_error', { reason: errName(err) }));
+  return pool;
 }
 
 export function createDb(pool: pg.Pool): Db {

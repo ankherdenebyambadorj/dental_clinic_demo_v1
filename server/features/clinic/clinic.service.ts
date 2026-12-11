@@ -29,7 +29,8 @@ async function loadClinic(db: Db, storage: FileStorage): Promise<PublicClinic> {
     branches: rows.map((b) => ({
       name: b.name,
       address: b.address,
-      phone: b.phone,
+      // The clinic phone is used when the branch has none.
+      phone: b.phone || s.clinicPhone || null,
       hours: b.openingHours as Record<string, [string, string]>,
     })),
   };

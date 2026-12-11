@@ -80,11 +80,16 @@ Supabase түлхүүргүй хөгжүүлэлтийн горимд "Google-э
 | `npm run test:db`                   | PostgreSQL 16 дээр API + өгөгдлийн сан (`TEST_DATABASE_URL`, анхдагч `dental_test`)        |
 | `npm run test:e2e`                  | Нэвтрэх дэлгэц, онлайн захиалга (Playwright; `dental_e2e` санд жинхэнэ сервертэй нэг тест) |
 | `npm run lint`, `npm run typecheck` | ESLint, TypeScript strict                                                                  |
-| Команд                              | Юуг шалгах                                                                          |
-| ----------------------------------- | ----------------------------------------------------------------------------------- |
-| `npm test`                          | Цэвэр дүрмүүд (цаг, цуцлалт, төлбөр, файл, эрх, тохиргоо)                           |
-| `npm run test:db`                   | PostgreSQL 16 дээр API + өгөгдлийн сан (`TEST_DATABASE_URL`, анхдагч `dental_test`) |
-| `npm run test:e2e`                  | Нэвтрэх ба `/app` дэлгэцүүд (Playwright; `CHROME_PATH` байвал суусан Chrome)        |
-| `npm run lint`, `npm run typecheck` | ESLint, TypeScript strict                                                           |
+| Команд                              | Юуг шалгах                                                                                 |
+| ----------------------------------- | -----------------------------------------------------------------------------------        |
+| `npm test`                          | Цэвэр дүрмүүд (цаг, цуцлалт, төлбөр, файл, эрх, тохиргоо)                                  |
+| `npm run test:db`                   | PostgreSQL 16 дээр API + өгөгдлийн сан (`TEST_DATABASE_URL`, анхдагч `dental_test`)        |
+| `npm run test:e2e`                  | Playwright: нэвтрэх, `/app`, `/book` + админ, ресепшн, эмч бүх хэсгийг товшино             |
+| `npm run lint`, `npm run typecheck` | ESLint, TypeScript strict                                                                  |
+
+`npm run test:e2e` нь жинхэнэ серверийг хуурамч нэвтрэлттэй, `dental_e2e` санд (`E2E_DATABASE_URL`) ажиллуулна:
+сан бүр ажиллах бүрт шинээр үүсч, seed болон одоогийн цагийн эргэн тойронд хэдэн хуурамч захиалга нэмэгдэнэ.
+`CHROME_PATH` байвал суусан Chrome-ыг ашиглана. Улаанбаатарын цагаар шөнө дундын ойролцоо ажиллуулбал
+өнөөдрийн захиалга маргааш руу шилжиж тест унаж болно.
 
 GitHub Actions (`.github/workflows/ci.yml`) бүгдийг тусдаа тестийн PostgreSQL дээр ажиллуулна.

@@ -11,6 +11,11 @@ export default defineConfig({
     baseURL: 'http://localhost:5174',
     launchOptions: { executablePath },
   },
+  projects: [
+    { name: 'screens', testIgnore: 'staff-*.spec.ts' },
+    // Staff tests change clinic settings on the shared database, so they run after the others.
+    { name: 'staff', testMatch: 'staff-*.spec.ts', dependencies: ['screens'] },
+  ],
   webServer: [
     // Screens only: the API is faked per test.
     {
@@ -18,12 +23,20 @@ export default defineConfig({
       url: 'http://localhost:5174',
       reuseExistingServer: false,
     },
-    // The real server on a local PostgreSQL with fake data (booking-real.spec.ts).
+    // The real server on a local PostgreSQL with fake data (booking-real, staff-roles).
     {
       command: 'npx tsx server/index.ts',
       url: 'http://localhost:5175/book',
       reuseExistingServer: false,
-      env: { PORT: '5175', DATABASE_URL: E2E_DATABASE_URL, NODE_ENV: 'development' },
+      env: {
+        PORT: '5175',
+        DATABASE_URL: E2E_DATABASE_URL,
+        NODE_ENV: 'development',
+        ADMIN_EMAIL: 'e2e.admin@example.com',
+        SUPABASE_URL: '',
+        SUPABASE_ANON_KEY: '',
+        SUPABASE_SERVICE_ROLE_KEY: '',
+      },
     },
   ],
 });

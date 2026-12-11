@@ -7,19 +7,24 @@ import { publicRoutes } from './features/booking/public.routes';
 import type { BookingLimits } from './features/booking/rate-limit';
 import { catalogRoutes } from './features/catalog/catalog.routes';
 import { createClinicInfo } from './features/clinic/clinic.service';
+import { clinicAdminRoutes } from './features/clinic-admin/clinic-admin.routes';
+import { locationRoutes } from './features/locations/locations.routes';
 import { fileRoutes } from './features/files/files.routes';
 import { meRoutes } from './features/me/me.routes';
 import { patientLinkRoutes } from './features/patients/patient-links.routes';
 import { patientAppRoutes } from './features/patient-app/patient-app.routes';
 import { patientRoutes } from './features/patients/patients.routes';
 import { paymentRoutes } from './features/payments/payments.routes';
+import { profileRoutes } from './features/profile/profile.routes';
 import { pwaRoutes } from './features/pwa/pwa.routes';
 import { reminderRoutes } from './features/reminders/reminders.routes';
 import { reportRoutes } from './features/reports/reports.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
 import { teamRoutes } from './features/team/team.routes';
+import { treatmentRoutes } from './features/treatment/treatment.routes';
 import { visitRoutes } from './features/visits/visits.routes';
-import { errorHandler, notFound } from './lib/errors';
+import { errorHandler, notFound, responseDeadline } from './lib/errors';
+import { requestLog } from './lib/log';
 import type { Clock } from './lib/time';
 import type { FileStorage } from './storage/storage';
 
@@ -34,6 +39,10 @@ export interface AppDeps {
   adminEmail: string | null;
   publicAuth: PublicAuthConfig;
   bookingLimits: BookingLimits;
+  /** How long to wait for Supabase Auth before answering 503. Default 10 s. */
+  authTimeoutMs?: number;
+  /** Any API request without an answer after this gets 503 JSON. Default 30 s. */
+  responseDeadlineMs?: number;
 }
 
 /** The API. Static files for the web app are added by server/index.ts. */
@@ -44,7 +53,16 @@ export function createApp(deps: AppDeps): Express {
 
   const api = express.Router();
   api.use(express.json({ limit: '100kb' }));
-  api.use(authenticate({ db: deps.db, verifier: deps.verifier, adminEmail: deps.adminEmail }));
+  api.use(requestLog);
+  api.use(responseDeadline(deps.responseDeadlineMs ?? 30_000));
+  api.use(
+    authenticate({
+      db: deps.db,
+      verifier: deps.verifier,
+      adminEmail: deps.adminEmail,
+      authTimeoutMs: deps.authTimeoutMs,
+    }),
+  );
 
   const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
   api.use('/public', publicRoutes(deps, clinic));
@@ -60,7 +78,11 @@ export function createApp(deps: AppDeps): Express {
   api.use(catalogRoutes(deps));
   api.use(teamRoutes(deps));
   api.use(settingsRoutes(deps, () => clinic.invalidate()));
+  api.use(clinicAdminRoutes(deps, () => clinic.invalidate()));
+  api.use(locationRoutes(deps, () => clinic.invalidate()));
   api.use(reportRoutes(deps));
+  api.use(treatmentRoutes(deps));
+  api.use(profileRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
   // Installable apps (/app now, /doctor later): manifest, icons and service worker.

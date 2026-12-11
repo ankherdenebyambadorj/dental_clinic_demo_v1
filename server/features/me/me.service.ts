@@ -12,8 +12,8 @@ import { getSettings } from '../settings/settings.repository';
 /** What the signed-in user is. Patients never get internal notes. */
 export async function describeMe(db: Db, p: Principal) {
   if (p.kind === 'staff') {
-    const { id, email, fullName, role, branchId, photoPath } = p.staff;
-    return { kind: 'staff' as const, staff: { id, email, fullName, role, branchId, photoPath } };
+    const { id, email, fullName, role, branchId, photoPath, phone } = p.staff;
+    return { kind: 'staff' as const, staff: { id, email, fullName, role, branchId, photoPath, phone } };
   }
   if (p.kind === 'patient') {
     const { status, phone, fullName, patientId } = p.account;

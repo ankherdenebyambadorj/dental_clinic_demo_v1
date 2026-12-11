@@ -1,8 +1,15 @@
 import type { Executor } from '../../db/client';
+import type { OpeningHours } from '../../db/schema';
 import { pgErrorInfo } from '../../db/client';
 import { AppError, badRequest, conflict } from '../../lib/errors';
 import { addMinutes, zonedParts } from '../../lib/time';
-import { BOOKING_MESSAGES, checkSlotTime, overlapFromConstraint, type DoctorDay } from './booking-rules';
+import {
+  BOOKING_MESSAGES,
+  checkSlotTime,
+  effectiveDoctorDay,
+  overlapFromConstraint,
+  type DoctorDay,
+} from './booking-rules';
 import * as repo from './appointments.repository';
 
 export interface SlotRequest {
@@ -47,16 +54,18 @@ export async function resolveSlot(db: Executor, now: Date, req: SlotRequest): Pr
   const branchRefusal = timeCheck(null);
   if (branchRefusal) throw refuse(branchRefusal);
 
-  const workDate = zonedParts(startsAt).date;
+  const { date: workDate, weekday } = zonedParts(startsAt);
+  const doctorDay = async (doctor: { id: string; workHours: OpeningHours }) =>
+    effectiveDoctorDay(await repo.findDoctorDay(db, doctor.id, workDate), doctor.workHours, weekday);
   let doctorId: string;
   if (req.doctorId) {
     const doctor = await repo.findDoctor(db, req.doctorId);
     if (!doctor) throw badRequest('invalid_doctor', 'Эмч олдсонгүй. Эмчээ дахин сонгоно уу.');
-    const refusal = timeCheck(await repo.findDoctorDay(db, doctor.id, workDate));
+    const refusal = timeCheck(await doctorDay(doctor));
     if (refusal) throw refuse(refusal);
     doctorId = doctor.id;
   } else {
-    doctorId = await pickFreeDoctor(db, branch.id, workDate, startsAt, endsAt, timeCheck);
+    doctorId = await pickFreeDoctor(db, branch.id, startsAt, endsAt, doctorDay, timeCheck);
   }
 
   let roomId: string;
@@ -80,13 +89,13 @@ export async function resolveSlot(db: Executor, now: Date, req: SlotRequest): Pr
 async function pickFreeDoctor(
   db: Executor,
   branchId: string,
-  workDate: string,
   startsAt: Date,
   endsAt: Date,
+  doctorDay: (doctor: { id: string; workHours: OpeningHours }) => Promise<DoctorDay | null>,
   timeCheck: (d: DoctorDay | null) => string | null,
 ): Promise<string> {
   for (const doctor of await repo.listBranchDoctors(db, branchId)) {
-    if (timeCheck(await repo.findDoctorDay(db, doctor.id, workDate))) continue;
+    if (timeCheck(await doctorDay(doctor))) continue;
     if (await repo.isDoctorFree(db, doctor.id, startsAt, endsAt)) return doctor.id;
   }
   throw conflict('no_free_doctor', BOOKING_MESSAGES.no_free_doctor);

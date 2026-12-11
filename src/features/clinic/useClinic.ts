@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 
 export interface Clinic {
@@ -13,19 +13,25 @@ export interface Clinic {
 const FALLBACK: Clinic = { name: 'Эмнэлэг', phone: null, address: '', logoUrl: null, siteUrl: null, branches: [] };
 
 /** Clinic name, phone and logo always come from the server settings, never from code. */
-export function useClinic(): Clinic {
+export function useClinic(): { clinic: Clinic; reload: (fresh?: Partial<Clinic>) => void } {
   const [clinic, setClinic] = useState<Clinic>(FALLBACK);
+  const [version, setVersion] = useState(0);
   useEffect(() => {
     let alive = true;
-    api<Clinic>('/public/clinic')
+    api<Clinic>(`/public/clinic${version ? `?v=${version}` : ''}`)
       .then((c) => alive && setClinic(c))
       .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, []);
+  }, [version]);
   useEffect(() => {
     document.title = clinic.name;
   }, [clinic.name]);
-  return clinic;
+  /** Shows saved values at once, then asks the server again. */
+  const reload = useCallback((fresh?: Partial<Clinic>) => {
+    if (fresh) setClinic((c) => ({ ...c, ...fresh }));
+    setVersion((v) => v + 1);
+  }, []);
+  return { clinic, reload };
 }

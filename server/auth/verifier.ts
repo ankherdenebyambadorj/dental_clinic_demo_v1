@@ -9,8 +9,16 @@ export interface VerifiedIdentity {
   emailVerified: boolean;
 }
 
+/** The auth provider could not be asked (network, timeout, 5xx). Not the user's fault: retry later. */
+export class AuthUnavailableError extends Error {
+  constructor(readonly reason: string) {
+    super(`auth provider unavailable: ${reason}`);
+    this.name = 'AuthUnavailableError';
+  }
+}
+
 export interface AuthVerifier {
-  /** Returns null when the access token is invalid or expired. */
+  /** Returns null when the access token is invalid or expired; throws AuthUnavailableError when it cannot tell. */
   verify(accessToken: string): Promise<VerifiedIdentity | null>;
 }
 
@@ -24,9 +32,21 @@ export class SupabaseAuthVerifier implements AuthVerifier {
   }
 
   async verify(accessToken: string): Promise<VerifiedIdentity | null> {
-    const { data, error } = await this.client.auth.getUser(accessToken);
+    let result: Awaited<ReturnType<typeof this.client.auth.getUser>>;
+    try {
+      result = await this.client.auth.getUser(accessToken);
+    } catch (err) {
+      throw new AuthUnavailableError(err instanceof Error ? err.name : 'unknown');
+    }
+    const { data, error } = result;
+    if (error) {
+      // 4xx: the token is bad or expired. Anything else (network, 5xx): we do not know.
+      const status = 'status' in error && typeof error.status === 'number' ? error.status : 0;
+      if (status >= 400 && status < 500) return null;
+      throw new AuthUnavailableError(`${error.name} status ${status || 'none'}`);
+    }
     const user = data.user;
-    if (error || !user?.email) return null;
+    if (!user?.email) return null;
     const viaGoogle = user.app_metadata?.provider === 'google' || user.identities?.some((i) => i.provider === 'google');
     return {
       userId: user.id,

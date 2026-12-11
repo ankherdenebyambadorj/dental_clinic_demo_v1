@@ -1,0 +1,122 @@
+import { useEffect, useRef } from 'react';
+import { api, errorMessage } from '../../lib/api';
+import { dateTime, time } from '../../lib/format';
+import { useApi } from '../../lib/useApi';
+import { usePrefs } from '../shell/prefs';
+import { useToast } from '../shell/toast';
+import { Button, Card, Chip, Empty, ErrorText, Switch } from '../shell/ui';
+import { useStaff } from '../staff/context';
+
+type Reminder = {
+  id: string;
+  startsAt: string;
+  status: string;
+  patientName: string;
+  patientPhone: string;
+  cancelReason: string | null;
+};
+type Reminders = { leadMinutes: number; calls: Reminder[]; inform: Reminder[] };
+
+const LEADS = [5, 10, 15, 30] as const;
+
+/** Reception only: who to call before their appointment, and who to tell about a clinic change. */
+export function CallReminders({ onChanged }: { onChanged: () => void }) {
+  const { token, refreshBadges } = useStaff();
+  const { prefs, set } = usePrefs();
+  const toast = useToast();
+  const path = prefs.callReminders ? `/reminders${prefs.leadMinutes ? `?lead=${prefs.leadMinutes}` : ''}` : null;
+  const data = useApi<Reminders>(path, token);
+  const announced = useRef(new Set<string>());
+  const { reload } = data;
+
+  useEffect(() => {
+    if (!path) return;
+    const timer = setInterval(reload, 30_000);
+    return () => clearInterval(timer);
+  }, [path, reload]);
+
+  useEffect(() => {
+    for (const c of data.data?.calls ?? []) {
+      if (announced.current.has(c.id)) continue;
+      announced.current.add(c.id);
+      const minutes = Math.max(0, Math.round((new Date(c.startsAt).getTime() - Date.now()) / 60_000));
+      toast(`${minutes} минутын дараа: ${c.patientName} руу холбогдоорой`);
+    }
+  }, [data.data, toast]);
+
+  const mark = async (id: string, what: 'called' | 'snooze' | 'informed' | 'arrive', done: string) => {
+    try {
+      await api(`/appointments/${id}/${what}`, { token, body: {} });
+      toast(done);
+      reload();
+      onChanged();
+      refreshBadges();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+
+  const lead = prefs.leadMinutes ?? data.data?.leadMinutes ?? 10;
+  return (
+    <Card title="Залгах сануулга" testId="call-reminders">
+      <Switch label="Сануулга асаах" checked={prefs.callReminders} onChange={(v) => set({ callReminders: v })} />
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span>Хэдэн минутын өмнө:</span>
+        {LEADS.map((m) => (
+          <Chip key={m} active={lead === m} disabled={!prefs.callReminders} onClick={() => set({ leadMinutes: m })}>
+            {m} мин
+          </Chip>
+        ))}
+      </div>
+      {prefs.callReminders && (
+        <div className="mt-4 flex flex-col gap-3">
+          <ErrorText>{data.error}</ErrorText>
+          {data.data && data.data.calls.length === 0 && <Empty>Одоогоор залгах хүн алга.</Empty>}
+          {data.data?.calls.map((c) => (
+            <div key={c.id} className="rounded-2xl bg-white/10 p-3" data-testid="call-item">
+              <div className="font-medium">
+                {time(c.startsAt)} · {c.patientName}
+              </div>
+              <a className="text-sm underline" href={`tel:${c.patientPhone}`}>
+                {c.patientPhone}
+              </a>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button size="sm" onClick={() => void mark(c.id, 'called', 'Холбогдсон гэж тэмдэглэлээ')}>
+                  Холбогдсон
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => void mark(c.id, 'arrive', `${c.patientName} ирлээ`)}>
+                  Ирсэн
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => void mark(c.id, 'snooze', '5 минутын дараа дахин сануулна')}
+                >
+                  5 мин дараа
+                </Button>
+              </div>
+            </div>
+          ))}
+          {(data.data?.inform.length ?? 0) > 0 && <h3 className="mt-2 font-semibold">Мэдэгдэх дуудлага</h3>}
+          {data.data?.inform.map((c) => (
+            <div key={c.id} className="rounded-2xl bg-amber-400/25 p-3" data-testid="inform-item">
+              <div className="font-medium">{c.patientName}</div>
+              <div className="text-sm">
+                {dateTime(c.startsAt)} ·{' '}
+                {c.status === 'cancelled' ? `Цуцлагдсан: ${c.cancelReason ?? ''}` : 'Цаг өөрчлөгдсөн'}
+              </div>
+              <a className="text-sm underline" href={`tel:${c.patientPhone}`}>
+                {c.patientPhone}
+              </a>
+              <div className="mt-2">
+                <Button size="sm" onClick={() => void mark(c.id, 'informed', 'Мэдэгдсэн гэж тэмдэглэлээ')}>
+                  Мэдэгдсэн
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}

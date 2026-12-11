@@ -19,6 +19,7 @@ export async function invoiceSummary(db: Executor, id: string) {
   const totals = await repo.invoiceTotals(db, id);
   return {
     invoice,
+    ...(await repo.invoiceLabels(db, invoice)),
     ...totals,
     balance: invoiceBalance({ total: invoice.total, ...totals }),
     payments: await repo.listPayments(db, id),
@@ -32,6 +33,7 @@ export async function recordPayment(
   actor: StaffRow,
   invoiceId: string,
   input: { amount: number; method: PaymentMethod },
+  now: Date = new Date(),
 ) {
   return db.transaction(async (tx) => {
     const invoice = await lockOpenInvoice(tx, invoiceId);
@@ -39,7 +41,7 @@ export async function recordPayment(
     const balance = invoiceBalance({ total: invoice.total, ...totals });
     const refusal = checkPaymentAmount(input.amount, balance);
     if (refusal) throw badRequest('invalid_amount', refusal);
-    const payment = await repo.insertPayment(tx, { invoiceId, ...input, receivedBy: actor.id });
+    const payment = await repo.insertPayment(tx, { invoiceId, ...input, receivedBy: actor.id, createdAt: now });
     await writeAudit(tx, { kind: 'staff', id: actor.id }, 'payment.create', 'payment', payment.id, {
       invoiceId,
       amount: input.amount,
@@ -55,13 +57,14 @@ export async function recordRefund(
   actor: StaffRow,
   invoiceId: string,
   input: { amount: number; reason: string },
+  now: Date = new Date(),
 ) {
   return db.transaction(async (tx) => {
     const invoice = await lockOpenInvoice(tx, invoiceId);
     const totals = await repo.invoiceTotals(tx, invoiceId);
     const refusal = checkRefundAmount(input.amount, totals.paid, totals.refunded);
     if (refusal) throw badRequest('invalid_amount', refusal);
-    const refund = await repo.insertRefund(tx, { invoiceId, ...input, refundedBy: actor.id });
+    const refund = await repo.insertRefund(tx, { invoiceId, ...input, refundedBy: actor.id, createdAt: now });
     await writeAudit(tx, { kind: 'staff', id: actor.id }, 'refund.create', 'refund', refund.id, {
       invoiceId,
       amount: input.amount,
@@ -73,4 +76,20 @@ export async function recordRefund(
     });
     return { refund, balance };
   });
+}
+
+export type InvoiceFilter = 'unpaid' | 'paid' | 'all';
+
+/** Invoices with patient name, paid, refunded and balance. Voided ones only under "all". */
+export async function listInvoicesDetailed(db: Executor, filter: InvoiceFilter, patientId?: string) {
+  const rows = await repo.listInvoicesWithPatient(db, patientId);
+  const detailed = await Promise.all(
+    rows.map(async ({ invoice, patientName }) => {
+      const totals = await repo.invoiceTotals(db, invoice.id);
+      return { ...invoice, patientName, ...totals, balance: invoiceBalance({ total: invoice.total, ...totals }) };
+    }),
+  );
+  if (filter === 'unpaid') return detailed.filter((i) => !i.voidedAt && i.balance > 0);
+  if (filter === 'paid') return detailed.filter((i) => !i.voidedAt && i.balance === 0);
+  return detailed;
 }

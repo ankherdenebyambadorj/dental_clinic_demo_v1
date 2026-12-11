@@ -7,7 +7,8 @@ import { handle } from '../../lib/http';
 import { dateField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { zonedToUtc } from '../../lib/time';
-import { requireStaff } from '../auth/auth.middleware';
+import { currentStaff, requireStaff } from '../auth/auth.middleware';
+import { adminDashboard, badges } from './dashboard.service';
 
 const rangeSchema = z.object({ from: dateField, to: dateField });
 
@@ -41,6 +42,22 @@ export function reportRoutes(deps: AppDeps): Router {
         .where(and(gte(appointments.startsAt, start), lt(appointments.startsAt, end)))
         .groupBy(appointments.status);
       res.json({ invoiced: inv.n, paid: paid.n, refunded: ref.n, appointmentsByStatus: byStatus });
+    }),
+  );
+  r.get(
+    '/reports/dashboard',
+    requireStaff('reports.view'),
+    handle(async (req, res) => {
+      const period = parseInput(z.enum(['today', 'week', 'month']).default('today'), req.query.period);
+      res.json(await adminDashboard(deps.db, deps.clock.now(), period));
+    }),
+  );
+
+  r.get(
+    '/badges',
+    requireStaff(),
+    handle(async (req, res) => {
+      res.json(await badges(deps.db, deps.clock.now(), currentStaff(req)));
     }),
   );
   return r;

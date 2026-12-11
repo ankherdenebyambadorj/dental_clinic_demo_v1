@@ -1,4 +1,5 @@
-import type { ErrorRequestHandler } from 'express';
+import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { safePath } from './log';
 
 /** The one error shape the API returns: { code, message }. Message is Mongolian. */
 export class AppError extends Error {
@@ -23,6 +24,12 @@ export const unauthorized = () =>
 /** Logs only the code and route: never request bodies, names, phones or medical data. */
 export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
   void next;
+  if (res.headersSent) {
+    // Too late for a JSON answer: close this response, keep the process running.
+    console.error(`[error] ${req.method} ${safePath(req.originalUrl)} after headers`, errorName(err));
+    res.end();
+    return;
+  }
   if (err instanceof AppError) {
     res.status(err.status).json({ code: err.code, message: err.message });
     return;
@@ -31,7 +38,7 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, next) 
     res.status(400).json({ code: 'bad_json', message: 'Илгээсэн мэдээлэл буруу байна. Дахин оролдоно уу.' });
     return;
   }
-  console.error(`[error] ${req.method} ${req.route?.path ?? 'unknown'}`, errorName(err));
+  console.error(`[error] ${req.method} ${safePath(req.originalUrl)}`, errorName(err));
   res.status(500).json({ code: 'internal', message: 'Системд алдаа гарлаа. Түр хүлээгээд дахин оролдоно уу.' });
 };
 
@@ -42,4 +49,19 @@ function isBodyParseError(err: unknown): boolean {
 function errorName(err: unknown): string {
   if (err instanceof Error) return `${err.name}: ${(err as { code?: string }).code ?? ''}`;
   return 'unknown';
+}
+
+export const TIMEOUT_MESSAGE = 'Сервер удаан хариулж байна. Түр хүлээгээд дахин оролдоно уу.';
+
+/** Answers 503 JSON when a request has no response after `ms`, so the browser never waits forever. */
+export function responseDeadline(ms: number): RequestHandler {
+  return (req, res, next) => {
+    const timer = setTimeout(() => {
+      if (res.headersSent) return;
+      console.error(`[error] ${req.method} ${safePath(req.originalUrl)} deadline ${ms}ms`);
+      res.status(503).json({ code: 'timeout', message: TIMEOUT_MESSAGE });
+    }, ms);
+    res.on('close', () => clearTimeout(timer));
+    next();
+  };
 }

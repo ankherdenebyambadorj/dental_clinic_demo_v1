@@ -61,3 +61,30 @@ test('утас байвал утасны мөрийг харуулна', async (
   await page.goto('/app');
   await expect(page.getByRole('link', { name: CLINIC.phone })).toHaveAttribute('href', `tel:${CLINIC.phone}`);
 });
+
+test('нэвтэрсний дараа /api/me сүлжээний алдаа гарвал "Failed to fetch" биш монгол мессеж', async ({ page }) => {
+  await fakeApi(page);
+  await page.route('**/api/me', (r) => r.abort('connectionreset'));
+  await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'owner@example.com'));
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('Сервертэй холбогдож чадсангүй');
+  await expect(page.getByText('Failed to fetch')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Дахин оролдох' })).toBeVisible();
+});
+
+test('сервер 503 буцаавал серверийн мессежийг харуулж, дахин оролдоход нэвтэрнэ', async ({ page }) => {
+  await fakeApi(page);
+  let failing = true;
+  await page.route('**/api/me', (r) => {
+    if (failing) {
+      return r.fulfill({ status: 503, json: { code: 'auth_unavailable', message: 'Нэвтрэлтийг шалгаж чадсангүй.' } });
+    }
+    return r.fulfill({ json: { kind: 'none', email: 'owner@example.com' } });
+  });
+  await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'owner@example.com'));
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toHaveText('Нэвтрэлтийг шалгаж чадсангүй.');
+  failing = false;
+  await page.getByRole('button', { name: 'Дахин оролдох' }).click();
+  await expect(page.getByRole('status')).toHaveText('Таны эрх нээгдээгүй байна. Админдаа хандана уу.');
+});

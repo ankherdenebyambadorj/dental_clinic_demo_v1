@@ -31,6 +31,7 @@ export interface TestContext {
     post(url: string): request.Test;
     patch(url: string): request.Test;
     put(url: string): request.Test;
+    delete(url: string): request.Test;
   };
   signIn(token: string, identity: VerifiedIdentity): void;
   close(): Promise<void>;
@@ -61,7 +62,7 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
   };
   const app = createApp(deps);
   const api = request(app);
-  const withToken = (method: 'get' | 'post' | 'patch' | 'put', token: string, url: string) =>
+  const withToken = (method: 'get' | 'post' | 'patch' | 'put' | 'delete', token: string, url: string) =>
     api[method](url).set('Authorization', `Bearer ${token}`);
   return {
     pool,
@@ -76,6 +77,7 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
       post: (url) => withToken('post', token, url),
       patch: (url) => withToken('patch', token, url),
       put: (url) => withToken('put', token, url),
+      delete: (url) => withToken('delete', token, url),
     }),
     signIn: (token, identity) => verifier.add(token, identity),
     close: () => pool.end(),
@@ -94,6 +96,7 @@ const TABLES = [
   'tooth_records',
   'visits',
   'appointments',
+  'stock_receipts',
   'service_materials',
   'materials',
   'services',

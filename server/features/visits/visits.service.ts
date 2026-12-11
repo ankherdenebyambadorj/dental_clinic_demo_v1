@@ -66,6 +66,7 @@ export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: s
             visitId: visit.id,
             total: price,
             createdBy: actor.id,
+            createdAt: now,
           })
         : null;
 

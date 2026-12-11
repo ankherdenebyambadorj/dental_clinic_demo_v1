@@ -1,32 +1,78 @@
-import { and, asc, desc, eq, ilike, inArray, isNull, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, ilike, inArray, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
-import { appointments, patients, toothRecords } from '../../db/schema';
+import { appointments, invoices, patients, payments, refunds, toothRecords } from '../../db/schema';
 
 export type PatientRow = typeof patients.$inferSelect;
+export type PatientFilter = 'all' | 'today' | 'balance';
 
 export async function findPatient(db: Executor, id: string) {
   const [row] = await db.select().from(patients).where(eq(patients.id, id));
   return row ?? null;
 }
 
-export async function searchPatients(db: Executor, q: string, doctorId?: string) {
+/** Sum of unpaid amounts of the patient's open invoices, in whole tugriks. */
+const balanceSql = sql<number>`coalesce((
+  select sum(greatest(i.total
+    - coalesce((select sum(p.amount) from ${payments} p where p.invoice_id = i.id and p.voided_at is null), 0)
+    + coalesce((select sum(r.amount) from ${refunds} r where r.invoice_id = i.id), 0), 0))
+  from ${invoices} i where i.patient_id = "patients"."id" and i.voided_at is null
+), 0)::int`;
+
+export async function searchPatients(
+  db: Executor,
+  q: string,
+  opts: { doctorId?: string; filter?: PatientFilter; day?: { start: Date; end: Date } } = {},
+) {
   const text = q ? or(ilike(patients.fullName, `%${q}%`), ilike(patients.phone, `%${q}%`)) : undefined;
-  const own = doctorId
+  const own = opts.doctorId
     ? inArray(
         patients.id,
-        db.select({ id: appointments.patientId }).from(appointments).where(eq(appointments.doctorId, doctorId)),
+        db.select({ id: appointments.patientId }).from(appointments).where(eq(appointments.doctorId, opts.doctorId)),
       )
     : undefined;
+  const today =
+    opts.filter === 'today' && opts.day
+      ? inArray(
+          patients.id,
+          db
+            .select({ id: appointments.patientId })
+            .from(appointments)
+            .where(
+              and(
+                gte(appointments.startsAt, opts.day.start),
+                lt(appointments.startsAt, opts.day.end),
+                ne(appointments.status, 'cancelled'),
+              ),
+            ),
+        )
+      : undefined;
+  const owing = opts.filter === 'balance' ? sql`${balanceSql} > 0` : undefined;
   return db
-    .select({ id: patients.id, fullName: patients.fullName, phone: patients.phone, birthDate: patients.birthDate })
+    .select({
+      id: patients.id,
+      fullName: patients.fullName,
+      phone: patients.phone,
+      birthDate: patients.birthDate,
+      allergy: patients.allergy,
+      balance: balanceSql,
+    })
     .from(patients)
-    .where(and(text, own))
+    .where(and(text, own, today, owing))
     .orderBy(asc(patients.fullName))
-    .limit(50);
+    .limit(100);
 }
 
 export async function insertPatient(db: Executor, values: typeof patients.$inferInsert) {
   const [row] = await db.insert(patients).values(values).returning();
+  return row;
+}
+
+export async function updatePatient(db: Executor, id: string, values: Partial<typeof patients.$inferInsert>) {
+  const [row] = await db
+    .update(patients)
+    .set({ ...values, updatedAt: new Date() })
+    .where(eq(patients.id, id))
+    .returning();
   return row;
 }
 

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { api, ApiError, errorMessage } from '../../lib/api';
+import type { StaffMe } from '../../lib/types';
 import { getAuthClient, type AuthClient } from './authClient';
 
 export type Me =
-  | { kind: 'staff'; staff: { id: string; email: string; fullName: string; role: 'admin' | 'reception' | 'doctor' } }
+  | { kind: 'staff'; staff: StaffMe }
   | {
       kind: 'patient';
       status: 'pending' | 'linked' | 'rejected';
@@ -16,7 +17,7 @@ export type Session =
   | { state: 'loading' }
   | { state: 'signed_out'; auth: AuthClient }
   | { state: 'signed_in'; auth: AuthClient; token: string; me: Me; refresh: () => void }
-  | { state: 'error'; message: string };
+  | { state: 'error'; message: string; code: string; retry: () => void };
 
 export function useSession(): Session {
   const [session, setSession] = useState<Session>({ state: 'loading' });
@@ -39,10 +40,11 @@ export function useSession(): Session {
         if (!alive) return;
         if (err instanceof ApiError && err.status === 401) {
           const auth = await getAuthClient();
-          await auth.signOut();
-          return setSession({ state: 'signed_out', auth });
+          await auth.signOut().catch(() => undefined);
+          return alive && setSession({ state: 'signed_out', auth });
         }
-        setSession({ state: 'error', message: err instanceof Error ? err.message : 'Алдаа гарлаа.' });
+        const code = err instanceof ApiError ? `${err.code}/${err.status}` : 'client';
+        setSession({ state: 'error', message: errorMessage(err), code, retry: refresh });
       }
     })();
     return () => {

@@ -1,6 +1,16 @@
-import { and, asc, eq, gte, inArray, lt, ne, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
-import { appointments, branches, doctorSchedules, patients, rooms, services, staff } from '../../db/schema';
+import {
+  appointments,
+  branches,
+  doctorSchedules,
+  invoices,
+  patients,
+  rooms,
+  services,
+  staff,
+  visits,
+} from '../../db/schema';
 
 export type AppointmentRow = typeof appointments.$inferSelect;
 export type NewAppointment = typeof appointments.$inferInsert;
@@ -210,4 +220,37 @@ export async function doctorHasPatient(db: Executor, doctorId: string, patientId
     .where(and(eq(appointments.doctorId, doctorId), eq(appointments.patientId, patientId)))
     .limit(1);
   return Boolean(row);
+}
+
+/** One day for the staff screens: each appointment with the names and price the tiles show. */
+export async function listDayDetails(db: Executor, from: Date, to: Date, doctorId?: string) {
+  const rows = await db
+    .select({
+      appointment: appointments,
+      patientName: patients.fullName,
+      patientPhone: patients.phone,
+      allergy: patients.allergy,
+      serviceName: services.name,
+      price: services.price,
+      doctorName: staff.fullName,
+      roomName: rooms.name,
+      visitId: visits.id,
+      invoiceId: invoices.id,
+    })
+    .from(appointments)
+    .innerJoin(patients, eq(patients.id, appointments.patientId))
+    .innerJoin(services, eq(services.id, appointments.serviceId))
+    .innerJoin(staff, eq(staff.id, appointments.doctorId))
+    .innerJoin(rooms, eq(rooms.id, appointments.roomId))
+    .leftJoin(visits, eq(visits.appointmentId, appointments.id))
+    .leftJoin(invoices, and(eq(invoices.visitId, visits.id), isNull(invoices.voidedAt)))
+    .where(
+      and(
+        gte(appointments.startsAt, from),
+        lt(appointments.startsAt, to),
+        doctorId ? eq(appointments.doctorId, doctorId) : undefined,
+      ),
+    )
+    .orderBy(asc(appointments.startsAt));
+  return rows.map(({ appointment, ...extra }) => ({ ...appointment, ...extra }));
 }

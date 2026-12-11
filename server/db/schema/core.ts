@@ -38,6 +38,11 @@ export const staff = pgTable('staff', {
   role: text('role').$type<StaffRole>().notNull(),
   branchId: uuid('branch_id'),
   photoPath: text('photo_path'),
+  phone: text('phone'),
+  workHours: jsonb('work_hours')
+    .$type<OpeningHours>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
   active: boolean('active').notNull().default(true),
   createdAt: createdAt(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
