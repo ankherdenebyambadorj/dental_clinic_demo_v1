@@ -1,17 +1,31 @@
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { can, type Permission } from '../../auth/permissions';
 import { AuthUnavailableError, type AuthVerifier, type VerifiedIdentity } from '../../auth/verifier';
-import type { Db } from '../../db/client';
+import { pgErrorInfo, type Db } from '../../db/client';
 import { AppError, forbidden, unauthorized } from '../../lib/errors';
 import { logEvent } from '../../lib/log';
-import { resolvePrincipal } from './auth.service';
+import { resolvePrincipal, type ResolveStep } from './auth.service';
 import type { PatientAccountRow, StaffRow } from './auth.types';
 
 export const NOT_STAFF_MESSAGE = 'Таны эрх нээгдээгүй байна. Админдаа хандана уу.';
 export const NO_PERMISSION_MESSAGE = 'Танд энэ үйлдлийг хийх эрх байхгүй. Админдаа хандана уу.';
 export const AUTH_UNAVAILABLE_MESSAGE =
   'Нэвтрэлтийг шалгаж чадсангүй. Хэдэн секунд хүлээгээд дахин оролдоно уу. Давтагдвал админдаа хандана уу.';
+export const AUTH_BUSY_MESSAGE =
+  'Нэвтрэлтийг шалгахад сервер завгүй байна. Хэдэн секунд хүлээгээд дахин оролдоно уу. Давтагдвал админдаа хандана уу.';
 export const DEFAULT_AUTH_TIMEOUT_MS = 10_000;
+/** Limit for the database part of sign-in (lookups, first admin, invites). */
+export const DEFAULT_AUTH_DB_TIMEOUT_MS = 8_000;
+
+/** Postgres: statement_timeout (57014) or lock_timeout (55P03). */
+const DB_TIMEOUT_CODES = new Set(['57014', '55P03']);
+
+class AuthDbTimeoutError extends Error {
+  constructor(ms: number) {
+    super(`auth db timeout ${ms}ms`);
+    this.name = 'AuthDbTimeoutError';
+  }
+}
 export const LINK_PENDING_MESSAGE = 'Таны бүртгэлийг ресепшн хараахан баталгаажуулаагүй байна. Ресепшн рүү хандана уу.';
 
 /** Reads "Authorization: Bearer <token>" and attaches the principal. No token is allowed here. */
@@ -20,40 +34,59 @@ export function authenticate(deps: {
   verifier: AuthVerifier;
   adminEmail: string | null;
   authTimeoutMs?: number;
+  authDbTimeoutMs?: number;
 }): RequestHandler {
   const timeoutMs = deps.authTimeoutMs ?? DEFAULT_AUTH_TIMEOUT_MS;
+  const dbTimeoutMs = deps.authDbTimeoutMs ?? DEFAULT_AUTH_DB_TIMEOUT_MS;
   return async (req, _res, next) => {
     const header = req.get('authorization') ?? '';
     const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
     if (!token) return next();
     const started = Date.now();
+    const elapsed = () => Date.now() - started;
+    // Steps, error classes and timings only: never the token, keys, email or patient data.
     let identity: VerifiedIdentity | null;
     try {
-      identity = await withTimeout(deps.verifier.verify(token), timeoutMs);
+      identity = await withTimeout(
+        deps.verifier.verify(token),
+        timeoutMs,
+        () => new AuthUnavailableError(`timeout ${timeoutMs}ms`),
+      );
     } catch (err) {
-      // Ids and timings only: never the token or the email.
-      logEvent('auth', 'verify_failed', { reason: errorReason(err), ms: Date.now() - started });
+      logEvent('auth', 'verify_failed', { reason: errorReason(err), ms: elapsed() });
       return next(new AppError(503, 'auth_unavailable', AUTH_UNAVAILABLE_MESSAGE));
     }
     if (!identity) {
-      logEvent('auth', 'token_rejected', { ms: Date.now() - started });
+      logEvent('auth', 'token_rejected', { ms: elapsed() });
       return next(unauthorized());
     }
+    logEvent('auth', 'verified', {
+      ms: elapsed(),
+      emailVerified: identity.emailVerified,
+      adminEmail: Boolean(deps.adminEmail && identity.email === deps.adminEmail),
+    });
+    let step: ResolveStep | 'start' = 'start';
     try {
-      req.principal = await resolvePrincipal(deps.db, identity, deps.adminEmail);
-      logEvent('auth', 'resolved', { kind: req.principal.kind, ms: Date.now() - started });
+      const resolving = resolvePrincipal(deps.db, identity, deps.adminEmail, {
+        dbTimeoutMs,
+        onStep: (s) => (step = s),
+      });
+      // Lone lookups have no server-side limit: the request still gets its answer in time.
+      req.principal = await withTimeout(resolving, dbTimeoutMs + 2_000, () => new AuthDbTimeoutError(dbTimeoutMs));
+      logEvent('auth', 'resolved', { kind: req.principal.kind, step, ms: elapsed() });
       next();
     } catch (err) {
-      logEvent('auth', 'resolve_failed', { reason: errorReason(err), ms: Date.now() - started });
-      next(err);
+      logEvent('auth', 'resolve_failed', { step, reason: errorReason(err), ms: elapsed() });
+      const busy = err instanceof AuthDbTimeoutError || DB_TIMEOUT_CODES.has(pgErrorInfo(err).code ?? '');
+      next(busy ? new AppError(503, 'auth_busy', AUTH_BUSY_MESSAGE) : err);
     }
   };
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+function withTimeout<T>(promise: Promise<T>, ms: number, error: () => Error): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new AuthUnavailableError(`timeout ${ms}ms`)), ms);
+    timer = setTimeout(() => reject(error()), ms);
   });
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
@@ -61,7 +94,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 function errorReason(err: unknown): string {
   if (err instanceof AuthUnavailableError) return err.reason;
   if (err instanceof Error) {
-    const code = (err as { code?: unknown }).code;
+    const code = pgErrorInfo(err).code ?? (err as { code?: unknown }).code;
     return typeof code === 'string' ? `${err.name} ${code}` : err.name;
   }
   return 'unknown';

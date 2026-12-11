@@ -12,7 +12,14 @@ export class ApiError extends Error {
 export const NETWORK_MESSAGE =
   'Сервертэй холбогдож чадсангүй. Интернэт холболтоо шалгаад хэдэн секундын дараа дахин оролдоно уу.';
 
-type Options = { token?: string | null; method?: string; body?: unknown; formData?: FormData };
+type Options = {
+  token?: string | null;
+  method?: string;
+  body?: unknown;
+  formData?: FormData;
+  /** Aborting rejects with the signal's reason and is never retried. */
+  signal?: AbortSignal;
+};
 
 /** Calls the API on the current origin (relative URL, never a fixed host). */
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
@@ -24,18 +31,25 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
     method,
     headers,
     body: options.formData ?? (options.body === undefined ? undefined : JSON.stringify(options.body)),
+    signal: options.signal,
+  };
+  const aborted = () => {
+    if (options.signal?.aborted) throw options.signal.reason;
   };
 
   let res: Response;
   try {
     res = await fetch(`/api${path}`, init);
   } catch {
+    aborted();
     // A network failure ("Failed to fetch"). Reads are safe to try once more.
     if (method !== 'GET') throw new ApiError(0, 'network', NETWORK_MESSAGE);
     await new Promise((r) => setTimeout(r, 300));
+    aborted();
     try {
       res = await fetch(`/api${path}`, init);
     } catch {
+      aborted();
       throw new ApiError(0, 'network', NETWORK_MESSAGE);
     }
   }

@@ -38,3 +38,17 @@ describe('API клиент алдааг монголоор харуулна', ()
     await expect(api('/me')).rejects.toMatchObject({ status: 502, message: NETWORK_MESSAGE });
   });
 });
+
+describe('API клиент: цуцалсан хүсэлт', () => {
+  it('signal цуцлагдвал дахин оролдохгүй, цуцалсан шалтгааныг буцаана', async () => {
+    const controller = new AbortController();
+    const reason = new ApiError(0, 'timeout', 'удаан');
+    const fetchMock = vi.fn().mockImplementation(() => {
+      controller.abort(reason);
+      return Promise.reject(new DOMException('aborted', 'AbortError'));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(api('/me', { signal: controller.signal })).rejects.toBe(reason);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
