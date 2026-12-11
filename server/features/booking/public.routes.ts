@@ -2,18 +2,31 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { clientIp, handle } from '../../lib/http';
-import { dateTimeField, idField, nameField, phoneField } from '../../lib/schemas';
+import { dateField, dateTimeField, idField, phoneField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { CLINIC_CACHE_SECONDS, type createClinicInfo } from '../clinic/clinic.service';
 import * as booking from './booking.service';
 import { hitRateLimit } from './rate-limit';
+
+const publicNameField = z
+  .string({ message: 'Нэрээ оруулна уу.' })
+  .trim()
+  .min(2, { message: 'Нэр хамгийн багадаа 2 тэмдэгт байна. Нэрээ бүтэн бичнэ үү.' })
+  .max(120, { message: 'Нэр 120 тэмдэгтээс хэтрэхгүй.' });
+
+const slotQuerySchema = z.object({
+  branchId: idField('Салбар'),
+  serviceId: idField('Үйлчилгээ'),
+  doctorId: idField('Эмч').optional(),
+  date: dateField,
+});
 
 const bookingSchema = z.object({
   branchId: idField('Салбар'),
   serviceId: idField('Үйлчилгээ'),
   doctorId: idField('Эмч').nullish(),
   startsAt: dateTimeField,
-  fullName: nameField,
+  fullName: publicNameField,
   phone: phoneField,
 });
 
@@ -36,7 +49,16 @@ export function publicRoutes(deps: AppDeps, clinic: ReturnType<typeof createClin
   r.get(
     '/booking-options',
     handle(async (_req, res) => {
-      res.json(await booking.bookingOptions(deps.db));
+      res.json(await booking.bookingOptions(deps.db, deps.storage));
+    }),
+  );
+
+  r.get(
+    '/free-slots',
+    handle(async (req, res) => {
+      const query = parseInput(slotQuerySchema, req.query);
+      res.set('Cache-Control', 'no-store');
+      res.json({ slots: await booking.freeSlots(deps.db, deps.clock.now(), query) });
     }),
   );
 
