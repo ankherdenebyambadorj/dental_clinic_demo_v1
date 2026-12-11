@@ -1,0 +1,125 @@
+import { BookOpen, CalendarPlus } from 'lucide-react';
+import { useState } from 'react';
+import { ApiError } from '../../lib/api';
+import { AppointmentCard } from './AppointmentCard';
+import { CallReceptionButton } from './CallReception';
+import { usePatient } from './context';
+import { formatMoney } from './format';
+import type { Appointment } from './types';
+import { Button, Card, ErrorText, Sheet, Switch } from './ui';
+
+export type Tab = 'home' | 'bookings' | 'treatment' | 'payments' | 'profile';
+
+export const isUpcoming = (a: Appointment, now = new Date()) =>
+  a.status !== 'cancelled' && a.status !== 'done' && new Date(a.endsAt) > now;
+
+export function totalBalance(invoices: { balance: number }[]): number {
+  return invoices.reduce((sum, i) => sum + Math.max(i.balance, 0), 0);
+}
+
+export function RulesButton() {
+  const { data } = usePatient();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button variant="ghost" onClick={() => setOpen(true)} className="w-full">
+        <BookOpen aria-hidden className="h-4 w-4" />
+        Дүрэм
+      </Button>
+      {open && (
+        <Sheet title="Дүрэм" onClose={() => setOpen(false)}>
+          <ul className="flex list-disc flex-col gap-2 pl-5">
+            {data.rules.texts.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </Sheet>
+      )}
+    </>
+  );
+}
+
+export function ReminderSwitch() {
+  const { data, change, update, canChange } = usePatient();
+  const [error, setError] = useState<string | null>(null);
+  const toggle = async (on: boolean) => {
+    setError(null);
+    try {
+      const r = await change<{ remindersEnabled: boolean }>('/me/preferences', { remindersEnabled: on }, 'PATCH');
+      update({ remindersEnabled: r.remindersEnabled });
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'Алдаа гарлаа. Дахин оролдоно уу.');
+    }
+  };
+  return (
+    <>
+      <Switch label="Цаг сануулах дуудлага" checked={data.remindersEnabled} disabled={!canChange} onChange={toggle} />
+      <ErrorText text={error} />
+    </>
+  );
+}
+
+export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }) {
+  const { data, clinic } = usePatient();
+  const next = data.appointments.filter((a) => isUpcoming(a)).sort((x, y) => x.startsAt.localeCompare(y.startsAt))[0];
+  const { done, total } = data.treatment.progress;
+  const doctors = [...new Set(data.appointments.filter((a) => a.status !== 'cancelled').map((a) => a.doctorName))];
+  const balance = totalBalance(data.invoices);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <h2 className="text-xl font-semibold">Сайн байна уу, {data.patient.fullName}</h2>
+      {next ? (
+        <AppointmentCard appointment={next} showActions />
+      ) : (
+        <Card>
+          <p>Удахгүй болох цаг алга.</p>
+        </Card>
+      )}
+      <div className="grid grid-cols-2 gap-2">
+        <RulesButton />
+        <CallReceptionButton clinic={clinic} />
+      </div>
+      <Card>
+        <ReminderSwitch />
+      </Card>
+      <Card>
+        <h3 className="mb-2 font-semibold">Эмчилгээний явц</h3>
+        {total > 0 ? (
+          <>
+            <div className="h-3 overflow-hidden rounded-full bg-white/20" aria-hidden>
+              <div className="h-full bg-emerald-300" style={{ width: `${Math.round((done / total) * 100)}%` }} />
+            </div>
+            <p className="mt-2 text-sm" data-testid="progress">
+              {done}/{total} алхам хийгдсэн
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-white/80">Идэвхтэй эмчилгээ алга.</p>
+        )}
+      </Card>
+      <button type="button" onClick={() => go('payments')} className="text-left">
+        <Card>
+          <h3 className="font-semibold">Үлдэгдэл</h3>
+          <p className="text-2xl font-semibold" data-testid="balance">
+            {formatMoney(balance)}
+          </p>
+        </Card>
+      </button>
+      {doctors.length > 0 && (
+        <Card>
+          <h3 className="mb-2 font-semibold">Миний эмч нар</h3>
+          <ul className="flex flex-col gap-1">
+            {doctors.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      <Button onClick={() => go('bookings', true)}>
+        <CalendarPlus aria-hidden className="h-4 w-4" />
+        Шинэ цаг захиалах
+      </Button>
+    </div>
+  );
+}

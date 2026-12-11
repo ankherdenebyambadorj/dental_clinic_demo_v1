@@ -67,3 +67,11 @@ export interface Clock {
 }
 
 export const systemClock: Clock = { now: () => new Date() };
+
+/** "2026.12.05 14:30" in the clinic time zone. */
+export function formatClinicDateTime(instant: Date): string {
+  const { date, minutes } = zonedParts(instant);
+  const hh = String(Math.floor(minutes / 60)).padStart(2, '0');
+  const mm = String(minutes % 60).padStart(2, '0');
+  return `${date.replaceAll('-', '.')} ${hh}:${mm}`;
+}

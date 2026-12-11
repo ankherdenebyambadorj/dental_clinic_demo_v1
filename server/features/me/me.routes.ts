@@ -48,7 +48,7 @@ export function meRoutes(deps: AppDeps): Router {
     '/appointments',
     requireLinkedPatient,
     handle(async (req, res) => {
-      res.json({ appointments: await service.myAppointments(deps.db, currentLinkedPatient(req).patientId) });
+      res.json({ appointments: await service.myAppointments(deps.db, currentLinkedPatient(req).patientId, now()) });
     }),
   );
 

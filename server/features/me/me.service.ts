@@ -6,6 +6,8 @@ import type { Principal } from '../auth/auth.types';
 import { findPatient } from '../patients/patients.repository';
 import { invoiceTotals } from '../payments/payments.repository';
 import { invoiceBalance } from '../payments/money-rules';
+import { appointmentActions } from '../patient-app/appointment-actions';
+import { getSettings } from '../settings/settings.repository';
 
 /** What the signed-in user is. Patients never get internal notes. */
 export async function describeMe(db: Db, p: Principal) {
@@ -28,8 +30,10 @@ export async function describeMe(db: Db, p: Principal) {
   return { kind: 'none' as const, email: p.identity.email };
 }
 
-export async function myAppointments(db: Db, patientId: string) {
+/** `actions` tells the app which buttons to show; the server re-checks every change. */
+export async function myAppointments(db: Db, patientId: string, now: Date) {
   const rows = await listPatientAppointments(db, patientId);
+  const rules = await getSettings(db);
   return rows.map(({ appointment: a, branchName, doctorName, serviceName }) => ({
     id: a.id,
     startsAt: a.startsAt,
@@ -42,6 +46,7 @@ export async function myAppointments(db: Db, patientId: string) {
     lateCancel: a.lateCancel,
     changedByClinic: a.staffChangedAt !== null,
     cancelReason: a.cancelledBy === 'staff' ? a.cancelReason : null,
+    actions: appointmentActions({ status: a.status, startsAt: a.startsAt, now, moveCount: a.moveCount, rules }),
   }));
 }
 

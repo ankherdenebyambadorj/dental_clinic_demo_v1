@@ -10,8 +10,10 @@ import { createClinicInfo } from './features/clinic/clinic.service';
 import { fileRoutes } from './features/files/files.routes';
 import { meRoutes } from './features/me/me.routes';
 import { patientLinkRoutes } from './features/patients/patient-links.routes';
+import { patientAppRoutes } from './features/patient-app/patient-app.routes';
 import { patientRoutes } from './features/patients/patients.routes';
 import { paymentRoutes } from './features/payments/payments.routes';
+import { pwaRoutes } from './features/pwa/pwa.routes';
 import { reminderRoutes } from './features/reminders/reminders.routes';
 import { reportRoutes } from './features/reports/reports.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
@@ -46,6 +48,7 @@ export function createApp(deps: AppDeps): Express {
 
   const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
   api.use('/public', publicRoutes(deps, clinic));
+  api.use('/me', patientAppRoutes(deps));
   api.use('/me', meRoutes(deps));
   api.use(appointmentRoutes(deps));
   api.use(reminderRoutes(deps));
@@ -60,6 +63,8 @@ export function createApp(deps: AppDeps): Express {
   api.use(reportRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
+  // Installable apps (/app now, /doctor later): manifest, icons and service worker.
+  app.use(pwaRoutes(deps, clinic));
   app.use('/api', api);
   app.use('/api', errorHandler);
   return app;
