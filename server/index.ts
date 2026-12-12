@@ -45,7 +45,7 @@ async function main(): Promise<void> {
   if (config.production) {
     const clientDir = path.resolve(import.meta.dirname, '../client');
     app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
-    // Single-page app: /, /book, /app, /doctor all load index.html.
+    // Single-page app: the website pages, /book, /app, /doctor and /staff all load index.html.
     app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(clientDir, 'index.html')));
   } else {
     const { createServer } = await import('vite');

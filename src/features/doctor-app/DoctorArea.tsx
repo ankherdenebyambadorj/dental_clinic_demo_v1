@@ -36,7 +36,7 @@ export function DoctorArea({ clinic, session }: { clinic: Clinic; session: Sessi
           {NOT_DOCTOR_TEXT}
         </p>
         {me.kind === 'staff' && (
-          <a href="/" className="btn btn-lg w-full">
+          <a href="/staff" className="btn btn-lg w-full">
             Ажилтны веб
           </a>
         )}

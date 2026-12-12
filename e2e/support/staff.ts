@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 /** The real server started by playwright.config.ts. */
-const REAL_SERVER = 'http://localhost:5175/';
+const REAL_SERVER = 'http://localhost:5175/staff';
 
 export const EMAILS = {
   admin: 'e2e.admin@example.com',
