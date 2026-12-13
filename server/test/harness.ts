@@ -85,6 +85,12 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
 }
 
 const TABLES = [
+  'booking_rule_changes',
+  'clinic_holidays',
+  'refund_requests',
+  'service_bundle_items',
+  'service_bundles',
+  'service_price_history',
   'audit_log',
   'file_access_log',
   'files',

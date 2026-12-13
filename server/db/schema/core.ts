@@ -44,6 +44,8 @@ export const staff = pgTable('staff', {
     .notNull()
     .default(sql`'{}'::jsonb`),
   active: boolean('active').notNull().default(true),
+  deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
+  deactivatedBy: uuid('deactivated_by'),
   createdAt: createdAt(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -85,6 +87,35 @@ export const settings = pgTable('settings', {
   noShowLimit: integer('no_show_limit').notNull().default(3),
   noShowWindowDays: integer('no_show_window_days').notNull().default(90),
   reminderLeadMinutes: integer('reminder_lead_minutes').notNull().default(10),
+  refundApprovalEnabled: boolean('refund_approval_enabled').notNull().default(false),
+  refundApprovalThreshold: integer('refund_approval_threshold').notNull().default(0),
+  facebookUrl: text('facebook_url').notNull().default(''),
+  instagramUrl: text('instagram_url').notNull().default(''),
+  openingHours: jsonb('opening_hours')
+    .$type<OpeningHours>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by'),
+});
+
+export const clinicHolidays = pgTable('clinic_holidays', {
+  day: date('day').primaryKey(),
+  name: text('name').notNull(),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: createdAt(),
+});
+
+export const bookingRuleChanges = pgTable('booking_rule_changes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  effectiveFrom: date('effective_from').notNull(),
+  freeHours: integer('free_hours').notNull(),
+  lockHours: integer('lock_hours').notNull(),
+  maxMoves: integer('max_moves').notNull(),
+  noShowLimit: integer('no_show_limit').notNull(),
+  noShowWindowDays: integer('no_show_window_days').notNull(),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: createdAt(),
+  appliedAt: timestamp('applied_at', { withTimezone: true }),
+  cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
 });

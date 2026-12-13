@@ -8,9 +8,13 @@ import { dateField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { zonedToUtc } from '../../lib/time';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
+import { cancellationSummary } from './cancellations.service';
 import { adminDashboard, badges } from './dashboard.service';
 
 const rangeSchema = z.object({ from: dateField, to: dateField });
+const monthSchema = z
+  .string({ message: 'Сараа сонгоно уу.' })
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'Сараа ОООО-СС хэлбэрээр сонгоно уу.' });
 
 /** Admin only. Sums in whole tugriks for clinic-local dates [from, to]. */
 export function reportRoutes(deps: AppDeps): Router {
@@ -50,6 +54,15 @@ export function reportRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const period = parseInput(z.enum(['today', 'week', 'month']).default('today'), req.query.period);
       res.json(await adminDashboard(deps.db, deps.clock.now(), period));
+    }),
+  );
+
+  r.get(
+    '/reports/cancellations',
+    requireStaff('reports.view'),
+    handle(async (req, res) => {
+      const month = parseInput(monthSchema, req.query.month);
+      res.json(await cancellationSummary(deps.db, month));
     }),
   );
 

@@ -61,9 +61,34 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('refunds.create'),
     handle(async (req, res) => {
       const input = parseInput(refundSchema, req.body);
-      res
-        .status(201)
-        .json(await service.recordRefund(deps.db, currentStaff(req), paramId(req), input, deps.clock.now()));
+      const result = await service.recordRefund(deps.db, currentStaff(req), paramId(req), input, deps.clock.now());
+      // 202: accepted as a request; the refund happens when a second admin approves.
+      if (result.kind === 'request') return void res.status(202).json({ request: result.request });
+      res.status(201).json({ refund: result.refund, balance: result.balance });
+    }),
+  );
+
+  r.get(
+    '/refund-requests',
+    requireStaff('refunds.create'),
+    handle(async (_req, res) => void res.json({ requests: await service.listRefundRequests(deps.db) })),
+  );
+
+  r.post(
+    '/refund-requests/:id/approve',
+    requireStaff('refunds.create'),
+    handle(async (req, res) => {
+      res.json(await service.approveRefundRequest(deps.db, currentStaff(req), paramId(req), deps.clock.now()));
+    }),
+  );
+
+  r.post(
+    '/refund-requests/:id/reject',
+    requireStaff('refunds.create'),
+    handle(async (req, res) => {
+      const { note } = parseInput(z.object({ note: reasonField }), req.body);
+      const row = await service.rejectRefundRequest(deps.db, currentStaff(req), paramId(req), note, deps.clock.now());
+      res.json({ request: row });
     }),
   );
   return r;

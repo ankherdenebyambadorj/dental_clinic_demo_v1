@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../../db/client';
+import { files, visits } from '../../db/schema';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, notFound } from '../../lib/errors';
 import type { FileStorage } from '../../storage/storage';
@@ -15,6 +17,7 @@ export function toFileDto(f: repo.FileRow) {
   return {
     id: f.id,
     patientId: f.patientId,
+    visitId: f.visitId,
     mimeType: f.mimeType,
     sizeBytes: f.sizeBytes,
     originalName: f.originalName,
@@ -29,8 +32,15 @@ export async function upload(
   actor: StaffRow,
   patientId: string,
   file: { buffer: Buffer; originalname: string; size: number },
+  visitId: string | null = null,
 ) {
   await assertCanSeePatient(db, actor, patientId);
+  if (visitId) {
+    const [visit] = await db.select({ patientId: visits.patientId }).from(visits).where(eq(visits.id, visitId));
+    if (!visit || visit.patientId !== patientId) {
+      throw badRequest('invalid_visit', 'Үзлэг олдсонгүй эсвэл өөр өвчтөнийх байна. Үзлэгээ дахин сонгоно уу.');
+    }
+  }
   if (file.size > MAX_FILE_BYTES) throw badRequest('file_too_large', 'Файл 20MB-аас ихгүй байна.');
   const mimeType = detectFileType(file.buffer);
   if (!mimeType) throw badRequest('file_type', 'Зөвхөн JPG, PNG эсвэл PDF файл оруулна уу.');
@@ -40,6 +50,7 @@ export async function upload(
   return db.transaction(async (tx) => {
     const row = await repo.insertFile(tx, {
       patientId,
+      visitId,
       storagePath,
       mimeType,
       sizeBytes: file.size,
@@ -114,4 +125,23 @@ export async function linkForPatient(
   const file = await repo.findFile(db, id);
   if (!file || file.patientId !== account.patientId || !file.sharedWithPatient) throw notFound('Файл олдсонгүй.');
   return signedLink(db, storage, file, mode, { patientAccountId: account.id }, { kind: 'patient', id: account.id });
+}
+
+/** "Бүгдийг нээх": a view link for every file of one visit; each opening is logged as usual. */
+export async function openVisitFiles(db: Db, storage: FileStorage, actor: StaffRow, visitId: string) {
+  const [visit] = await db.select().from(visits).where(eq(visits.id, visitId));
+  if (!visit) throw notFound('Үзлэг олдсонгүй.');
+  await assertCanSeePatient(db, actor, visit.patientId);
+  const rows = await db
+    .select()
+    .from(files)
+    .where(and(eq(files.visitId, visitId), isNull(files.voidedAt)))
+    .orderBy(asc(files.createdAt));
+  const who = { staffId: actor.id };
+  const actorRef: Actor = { kind: 'staff', id: actor.id };
+  const opened = [];
+  for (const row of rows) {
+    opened.push({ ...toFileDto(row), ...(await signedLink(db, storage, row, 'view', who, actorRef)) });
+  }
+  return opened;
 }

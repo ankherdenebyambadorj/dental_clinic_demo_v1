@@ -1,7 +1,7 @@
 import type { Db } from '../../db/client';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, conflict, notFound } from '../../lib/errors';
-import { getSettings } from '../settings/settings.repository';
+import { getSettingsAt } from '../settings/rule-changes.service';
 import * as repo from './appointments.repository';
 import { decidePatientCancel, decidePatientMove, LATE_CANCEL_REASON_REQUIRED } from './patient-policy';
 import { resolveSlot, withOverlapCheck } from './slot.service';
@@ -27,7 +27,7 @@ export async function createRequest(
   source: Exclude<AppointmentSource, 'staff'>,
   input: RequestInput,
 ) {
-  const settings = await getSettings(tx);
+  const settings = await getSettingsAt(tx, now);
   const slot = await resolveSlot(tx, now, input);
   const since = new Date(now.getTime() - settings.noShowWindowDays * 86_400_000);
   const needsReview = (await repo.countStrikes(tx, patientId, since)) >= settings.noShowLimit;
@@ -58,7 +58,7 @@ export async function cancelByPatient(
 ) {
   return db.transaction(async (tx) => {
     const appt = await findOwn(tx, patientId, id);
-    const settings = await getSettings(tx);
+    const settings = await getSettingsAt(tx, now);
     const decision = decidePatientCancel({ status: appt.status, startsAt: appt.startsAt, now, rules: settings });
     if (decision.kind === 'refused') throw conflict(decision.code, decision.message);
     if (decision.kind === 'with_reason' && !reason) throw badRequest('reason_required', LATE_CANCEL_REASON_REQUIRED);
@@ -79,7 +79,7 @@ export async function cancelByPatient(
 export async function moveByPatient(db: Db, now: Date, actor: Actor, patientId: string, id: string, startsAt: Date) {
   return db.transaction(async (tx) => {
     const appt = await findOwn(tx, patientId, id);
-    const settings = await getSettings(tx);
+    const settings = await getSettingsAt(tx, now);
     const decision = decidePatientMove({
       status: appt.status,
       startsAt: appt.startsAt,

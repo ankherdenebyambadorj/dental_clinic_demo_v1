@@ -73,6 +73,14 @@ export function teamRoutes(deps: AppDeps): Router {
     }),
   );
 
+  r.post(
+    '/team/staff/:id/deactivate',
+    guard,
+    handle(async (req, res) => {
+      res.json(await service.deactivateStaff(deps.db, deps.clock.now(), currentStaff(req), paramId(req)));
+    }),
+  );
+
   r.put(
     '/team/doctors/:id/schedule/:date',
     guard,

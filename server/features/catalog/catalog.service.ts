@@ -1,6 +1,6 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, desc, eq } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { rooms, services } from '../../db/schema';
+import { rooms, servicePriceHistory, services, staff } from '../../db/schema';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { notFound } from '../../lib/errors';
 import type { StaffRow } from '../auth/auth.types';
@@ -8,6 +8,21 @@ import type { StaffRow } from '../auth/auth.types';
 const actorOf = (s: StaffRow): Actor => ({ kind: 'staff', id: s.id });
 
 export const listServices = (db: Db) => db.select().from(services).orderBy(asc(services.name));
+
+/** Every price change of one service, newest first, with who made it. */
+export async function priceHistory(db: Db, serviceId: string) {
+  return db
+    .select({
+      oldPrice: servicePriceHistory.oldPrice,
+      newPrice: servicePriceHistory.newPrice,
+      changedAt: servicePriceHistory.changedAt,
+      changedByName: staff.fullName,
+    })
+    .from(servicePriceHistory)
+    .innerJoin(staff, eq(staff.id, servicePriceHistory.changedBy))
+    .where(eq(servicePriceHistory.serviceId, serviceId))
+    .orderBy(desc(servicePriceHistory.changedAt));
+}
 
 export const listRooms = (db: Db) => db.select().from(rooms).orderBy(asc(rooms.name));
 
@@ -34,6 +49,11 @@ export async function updateService(
     const [row] = Object.keys(input).length
       ? await tx.update(services).set(input).where(eq(services.id, id)).returning()
       : [before];
+    if (row.price !== before.price) {
+      await tx
+        .insert(servicePriceHistory)
+        .values({ serviceId: id, oldPrice: before.price, newPrice: row.price, changedBy: actor.id });
+    }
     await writeAudit(tx, actorOf(actor), 'service.update', 'service', id, {
       price: { from: before.price, to: row.price },
       minutes: { from: before.minutes, to: row.minutes },

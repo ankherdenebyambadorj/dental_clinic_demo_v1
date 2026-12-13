@@ -9,6 +9,7 @@ import { currentLinkedPatient, requireLinkedPatient } from '../auth/auth.middlew
 import { DEFAULT_CLINIC_NAME } from '../clinic/clinic.service';
 import { myInvoices } from '../me/me.service';
 import { findPatient } from '../patients/patients.repository';
+import { getSettingsAt, ruleNotice } from '../settings/rule-changes.service';
 import { getSettings } from '../settings/settings.repository';
 import { howToPayTexts, ruleTexts } from './appointment-actions';
 import { freeTimes } from './availability.service';
@@ -48,13 +49,16 @@ export function patientAppRoutes(deps: AppDeps): Router {
     '/rules',
     requireLinkedPatient,
     handle(async (_req, res) => {
-      const s = await getSettings(deps.db);
+      const s = await getSettingsAt(deps.db, now());
+      const notice = await ruleNotice(deps.db, now());
       res.json({
         freeHours: s.freeHours,
         lockHours: s.lockHours,
         maxMoves: s.maxMoves,
         texts: ruleTexts(s),
         howToPay: howToPayTexts(),
+        // A new rule set that starts soon or started recently: the app shows it as a notice.
+        notice: notice && { ...notice, texts: ruleTexts(notice.rules) },
       });
     }),
   );

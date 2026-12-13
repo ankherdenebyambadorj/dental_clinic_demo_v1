@@ -6,6 +6,7 @@ import { AppError, badRequest, conflict } from '../../lib/errors';
 import { zonedParts, zonedToUtc } from '../../lib/time';
 import { BRANDING_BUCKET, type FileStorage } from '../../storage/storage';
 import * as appointmentsRepo from '../appointments/appointments.repository';
+import { isHoliday } from '../holidays/holidays.repository';
 import { createRequest } from '../appointments/patient-appointments.service';
 import * as repo from './booking.repository';
 import { computeFreeSlots, type FreeSlot } from './free-slots';
@@ -78,6 +79,7 @@ export async function freeSlots(db: Db, now: Date, q: SlotQuery): Promise<FreeSl
   }
   if (q.date < today) return [];
   const { branch, service } = await checkChoices(db, q);
+  if (await isHoliday(db, q.date)) return [];
   const doctors = q.doctorId ? [{ id: q.doctorId }] : await appointmentsRepo.listBranchDoctors(db, branch.id);
   const doctorIds = doctors.map((d) => d.id);
   const rooms = await repo.listUsableRooms(db, branch.id);
