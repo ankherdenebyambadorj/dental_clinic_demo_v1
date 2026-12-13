@@ -73,7 +73,7 @@ async function openDoctorApp(page: Page, email = DOCTOR_EMAIL): Promise<string[]
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Цэс' });
 
-test('эмч: дараагийн өвчтөн харшилтай, үзлэг эхлүүлж, материал ба нэхэмжлэхийг шалгаад дуусгана', async ({ page }) => {
+test('эмч: дараагийн өвчтөн харшилтай, үзлэг эхлүүлж, нэхэмжлэхийг шалгаад дуусгана', async ({ page }) => {
   const errors = await openDoctorApp(page);
   await expect(menu(page).getByRole('button')).toHaveText(['Өнөөдөр', 'Хуваарь', 'Өвчтөн', 'Профайл']);
   await expect(page.getByTestId('clinic-name')).not.toHaveText('');
@@ -92,8 +92,7 @@ test('эмч: дараагийн өвчтөн харшилтай, үзлэг э�
   await visit.getByRole('button', { name: 'Дуусгах' }).click();
 
   const confirm = page.getByTestId('finish-confirm');
-  await expect(confirm).toContainText('Бээлий');
-  await expect(confirm).toContainText('Композит');
+  await expect(confirm).not.toContainText('материал');
   await expect(confirm.getByTestId('invoice-total')).toHaveText(/^[\d,]+₮$/);
   await confirm.getByRole('button', { name: 'Батлаад дуусгах' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { hourOf, isoDay, money, time } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
-import { STATUS_LABELS, type DayAppointment, type Material, type Room } from '../../lib/types';
+import { STATUS_LABELS, type DayAppointment, type Room } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
@@ -90,18 +90,12 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
 }
 
 function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointment[]; onChanged: () => void }) {
-  const { token, me, go, services } = useStaff();
-  const materials = useApi<{ materials: Material[] }>('/materials', token);
+  const { me, go } = useStaff();
   const actions = useAppointmentActions(onChanged);
   const here = appts.filter((a) => a.roomId === room.id);
   const current =
     here.find((a) => a.status === 'in_treatment') ??
     here.find((a) => ['arrived', 'confirmed', 'requested'].includes(a.status));
-  const service = services.find((s) => s.id === current?.serviceId);
-  const used = (service?.materials ?? []).map((u) => {
-    const m = materials.data?.materials.find((x) => x.id === u.materialId);
-    return m ? `${m.name} ${u.qty} ${m.unit}` : '';
-  });
 
   return (
     <Card
@@ -117,7 +111,6 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
           <Info label="Эмч" value={current.doctorName} />
           <Info label="Үнэ" value={money(current.price)} />
           <Info label="Харшил" value={current.allergy || 'Тэмдэглээгүй'} warn={Boolean(current.allergy)} />
-          <Info label="Материал" value={used.filter(Boolean).join(', ') || 'Тохируулаагүй'} />
           <p className="text-sm text-ink-2 sm:col-span-2">
             {time(current.startsAt)}–{time(current.endsAt)} · {STATUS_LABELS[current.status]}
           </p>

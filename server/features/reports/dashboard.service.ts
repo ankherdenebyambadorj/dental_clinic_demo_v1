@@ -1,16 +1,6 @@
 import { and, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import {
-  appointments,
-  invoices,
-  materials,
-  patientAccounts,
-  patients,
-  payments,
-  refunds,
-  services,
-  staff,
-} from '../../db/schema';
+import { appointments, invoices, patientAccounts, patients, payments, refunds, services, staff } from '../../db/schema';
 import { clinicDayRange, zonedParts, zonedToUtc } from '../../lib/time';
 import type { StaffRow } from '../auth/auth.types';
 import { listReminders } from '../reminders/reminders.service';
@@ -93,7 +83,6 @@ export async function adminDashboard(db: Db, now: Date, period: Period) {
     )
     .groupBy(staff.id, staff.fullName)
     .orderBy(desc(sql`count(*)`));
-  const stock = await db.select().from(materials).where(eq(materials.active, true)).orderBy(materials.name);
   return {
     period,
     from: start,
@@ -110,7 +99,6 @@ export async function adminDashboard(db: Db, now: Date, period: Period) {
     newPatients: newPatients.n,
     topServices,
     doctorLoad,
-    lowStock: stock.filter((m) => m.qty <= m.minQty).map((m) => ({ ...m, lowStock: true })),
   };
 }
 

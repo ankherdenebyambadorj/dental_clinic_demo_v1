@@ -18,12 +18,6 @@ describe('Админы эрх: үнэ, нөөц, тайлан, тохиргоо'
     expect((await ctx.as('doctor').patch(`/api/services/${b.filling}`).send({ price: 1 })).status).toBe(403);
   });
 
-  it('админ нөөц засна, ресепшн чадахгүй', async () => {
-    expect((await ctx.as('admin').patch(`/api/materials/${b.gloves}`).send({ qty: 50 })).status).toBe(200);
-    expect((await ctx.as('reception').patch(`/api/materials/${b.gloves}`).send({ qty: 50 })).status).toBe(403);
-    expect((await ctx.as('admin').patch(`/api/materials/${b.gloves}`).send({ qty: -1 })).status).toBe(400);
-  });
-
   it('тайланг зөвхөн админ харна', async () => {
     expect((await ctx.as('admin').get('/api/reports/summary?from=2026-12-01&to=2026-12-31')).status).toBe(200);
     expect((await ctx.as('reception').get('/api/reports/summary?from=2026-12-01&to=2026-12-31')).status).toBe(403);

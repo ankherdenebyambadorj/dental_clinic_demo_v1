@@ -22,7 +22,6 @@ export const PERMISSIONS = {
   'rooms.manage': ['admin', 'reception'],
   'catalog.view': ['admin', 'reception', 'doctor'],
   'prices.manage': ['admin'],
-  'stock.manage': ['admin'],
   'team.manage': ['admin'],
   'settings.manage': ['admin'],
   'reports.view': ['admin'],

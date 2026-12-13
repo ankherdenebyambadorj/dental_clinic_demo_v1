@@ -1,9 +1,6 @@
-import { api, errorMessage } from '../../lib/api';
 import { money } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
-import type { Material } from '../../lib/types';
-import { useToast } from '../shell/toast';
-import { Button, Card, Empty, ErrorText } from '../shell/ui';
+import { Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 
 type Dashboard = {
@@ -17,27 +14,15 @@ type Dashboard = {
   newPatients: number;
   topServices: { name: string; count: number; revenue: number }[];
   doctorLoad: { id: string; name: string; count: number }[];
-  lowStock: Material[];
 };
 
 const PERIOD_LABEL: Record<string, string> = { today: 'Өнөөдөр', week: 'Сүүлийн 7 хоног', month: 'Энэ сар' };
 
-/** Admin cards for today, 7 days or this month, from real records. "+10" records a stock receipt. */
+/** Admin cards for today, 7 days or this month, from real records. */
 export function AdminCards({ period }: { period: string }) {
   const { token } = useStaff();
-  const toast = useToast();
   const data = useApi<Dashboard>(`/reports/dashboard?period=${period}`, token);
   const d = data.data;
-
-  const receive = async (m: Material) => {
-    try {
-      await api(`/materials/${m.id}/receipts`, { token, body: { qty: 10 } });
-      toast(`${m.name}: +10 ${m.unit} орлого бичлээ`);
-      data.reload();
-    } catch (err) {
-      toast(errorMessage(err), 'error');
-    }
-  };
 
   return (
     <div className="flex flex-col gap-4" data-testid="admin-cards">
@@ -53,7 +38,7 @@ export function AdminCards({ period }: { period: string }) {
         <Stat label="Цуцалсан" value={d ? String(d.cancelled) : '…'} />
         <Stat label="Ирээгүй" value={d ? String(d.noShow) : '…'} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Түгээмэл үйлчилгээ">
           {d && d.topServices.length === 0 && <Empty>Дууссан үзлэг алга.</Empty>}
           <ul className="flex flex-col gap-2">
@@ -74,21 +59,6 @@ export function AdminCards({ period }: { period: string }) {
               <li key={x.id} className="flex justify-between gap-2">
                 <span>{x.name || 'Нэргүй эмч'}</span>
                 <span>{x.count}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card title="Бараа материал дуусах дөхсөн" testId="low-stock">
-          {d && d.lowStock.length === 0 && <Empty>Бүх материал хангалттай.</Empty>}
-          <ul className="flex flex-col gap-2">
-            {d?.lowStock.map((m) => (
-              <li key={m.id} className="flex items-center justify-between gap-2">
-                <span>
-                  {m.name}: {m.qty} / {m.minQty} {m.unit}
-                </span>
-                <Button size="sm" onClick={() => void receive(m)}>
-                  +10
-                </Button>
               </li>
             ))}
           </ul>

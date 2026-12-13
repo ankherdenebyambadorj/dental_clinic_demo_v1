@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { appointments, auditLog, invoices, materials, rooms } from '../../db/schema';
+import { appointments, auditLog, invoices, rooms } from '../../db/schema';
 import { book, seedBasics, type Basics } from '../fixtures';
 import { createTestContext, localIso, resetDb } from '../harness';
 
@@ -39,11 +39,7 @@ describe('Үзлэг дуусгах (дүрэм 2)', () => {
     const [appt] = await ctx.db.select().from(appointments).where(eq(appointments.id, apptId));
     expect(appt.status).toBe('done');
 
-    const [gloves] = await ctx.db.select().from(materials).where(eq(materials.id, b.gloves));
-    const [composite] = await ctx.db.select().from(materials).where(eq(materials.id, b.composite));
-    expect(gloves.qty).toBe(8);
-    expect(composite.qty).toBe(0); // 1 - 3 is clamped at 0
-    expect(res.body.lowStock.map((m: { id: string }) => m.id)).toEqual([b.composite]);
+    expect(res.body).not.toHaveProperty('lowStock');
 
     const inv = await ctx.db.select().from(invoices);
     expect(inv).toHaveLength(1);

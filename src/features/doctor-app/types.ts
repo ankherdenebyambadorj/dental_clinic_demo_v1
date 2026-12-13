@@ -68,7 +68,6 @@ export interface VisitDetail {
   patient: { id: string; fullName: string; birthDate: string | null; allergy: string };
   serviceName: string;
   finish: {
-    materials: { id: string; name: string; unit: string; qty: number; stock: number }[];
     invoiceTotal: number;
   };
 }

@@ -1,15 +1,14 @@
 import { useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { money } from '../../lib/format';
-import { useApi } from '../../lib/useApi';
-import type { Material, Service } from '../../lib/types';
+import type { Service } from '../../lib/types';
 import { useToast } from '../shell/toast';
-import { Button, Card, Dialog, ErrorText, Field, Select, Switch, TextInput } from '../shell/ui';
+import { Button, Card, Dialog, ErrorText, Field, Switch, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
 
-type Draft = { name: string; minutes: string; price: string; materials: { materialId: string; qty: string }[] };
+type Draft = { name: string; minutes: string; price: string };
 
-/** Services with minutes, price and materials. Admin adds, edits and switches off; others read. */
+/** Services with minutes and price. Admin adds, edits and switches off; others read. */
 export function ServicesCard({ readOnly }: { readOnly: boolean }) {
   const { services, reloadLists, token } = useStaff();
   const toast = useToast();
@@ -68,12 +67,10 @@ export function ServicesCard({ readOnly }: { readOnly: boolean }) {
 function ServiceDialog({ service, onClose }: { service: Service | null; onClose: () => void }) {
   const { token, reloadLists } = useStaff();
   const toast = useToast();
-  const materials = useApi<{ materials: Material[] }>('/materials', token);
   const [d, setD] = useState<Draft>({
     name: service?.name ?? '',
     minutes: String(service?.minutes ?? 30),
     price: String(service?.price ?? 0),
-    materials: (service?.materials ?? []).map((m) => ({ materialId: m.materialId, qty: String(m.qty) })),
   });
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
@@ -82,7 +79,6 @@ function ServiceDialog({ service, onClose }: { service: Service | null; onClose:
       name: d.name,
       minutes: Number(d.minutes),
       price: Number(d.price),
-      materials: d.materials.filter((m) => m.materialId).map((m) => ({ materialId: m.materialId, qty: Number(m.qty) })),
     };
     try {
       await api(service ? `/services/${service.id}` : '/services', { token, method: service ? 'PATCH' : 'POST', body });
@@ -93,10 +89,6 @@ function ServiceDialog({ service, onClose }: { service: Service | null; onClose:
       setError(errorMessage(err));
     }
   };
-  const options = [
-    { value: '', label: 'Материал сонгох' },
-    ...(materials.data?.materials ?? []).map((m) => ({ value: m.id, label: `${m.name} (${m.unit})` })),
-  ];
   return (
     <Dialog title={service ? 'Үйлчилгээ засах' : 'Шинэ үйлчилгээ'} onClose={onClose}>
       <div className="flex flex-col gap-3">
@@ -121,41 +113,6 @@ function ServiceDialog({ service, onClose }: { service: Service | null; onClose:
             />
           </Field>
         </div>
-        <span className="text-sm">Ашиглах материал</span>
-        {d.materials.map((m, i) => (
-          <div key={i} className="flex gap-2">
-            <Select
-              ariaLabel="Материал"
-              value={m.materialId}
-              options={options}
-              onChange={(materialId) =>
-                setD({ ...d, materials: d.materials.map((x, j) => (j === i ? { ...x, materialId } : x)) })
-              }
-            />
-            <div className="w-24">
-              <TextInput
-                value={m.qty}
-                onChange={(qty) => setD({ ...d, materials: d.materials.map((x, j) => (j === i ? { ...x, qty } : x)) })}
-                inputMode="numeric"
-                ariaLabel="Тоо"
-              />
-            </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setD({ ...d, materials: d.materials.filter((_, j) => j !== i) })}
-            >
-              Хасах
-            </Button>
-          </div>
-        ))}
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setD({ ...d, materials: [...d.materials, { materialId: '', qty: '1' }] })}
-        >
-          + Материал
-        </Button>
         <ErrorText>{error}</ErrorText>
         <Button onClick={() => void save()}>Хадгалах</Button>
       </div>

@@ -214,7 +214,7 @@ test('Захиалга: оройтсон цуцлалт, шалтгаантай 
   await page.goto('/app/bookings');
   await page.getByRole('tab', { name: 'Өнгөрсөн' }).click();
   await expect(page.getByTestId('appointment-card')).toContainText('Оройтсон цуцлалт');
-  await page.getByRole('tab', { name: 'Удахгүй' }).click();
+  await page.getByRole('tab', { name: 'Ирэх' }).click();
   await page.getByRole('button', { name: 'Цуцлах' }).click();
   const sheet = page.getByRole('dialog', { name: 'Цаг цуцлах' });
   await expect(sheet).toContainText('Оройтсон цуцлалт');

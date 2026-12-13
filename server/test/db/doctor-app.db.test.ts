@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { invoices, materials, staff, visits } from '../../db/schema';
+import { invoices, staff, visits } from '../../db/schema';
 import { book, linkedPatient, seedBasics, WEEK_HOURS, type Basics } from '../fixtures';
 import { createTestContext, localIso, resetDb } from '../harness';
 
@@ -18,11 +18,6 @@ async function startedVisit(): Promise<{ appointmentId: string; visitId: string 
   return { appointmentId, visitId: res.body.visit.id as string };
 }
 
-async function stock(id: string): Promise<number> {
-  const [m] = await ctx.db.select().from(materials).where(eq(materials.id, id));
-  return m.qty;
-}
-
 beforeEach(async () => {
   await resetDb(ctx.db);
   ctx.clock.current = new Date(localIso('2026-12-14', '08:00'));
@@ -30,19 +25,14 @@ beforeEach(async () => {
 });
 
 describe('Эмчийн апп: өөр эмчийн үзлэг', () => {
-  it('эмч өөрийн үзлэгийг нээж, дуусгахад ашиглах материал, нэхэмжлэхийн дүнг харна', async () => {
+  it('эмч өөрийн үзлэгийг нээж, дуусгахад үүсэх нэхэмжлэхийн дүнг харна', async () => {
     const { visitId } = await startedVisit();
     const res = await ctx.as('doctor').get(`/api/visits/${visitId}`);
     expect(res.status).toBe(200);
     expect(res.body.visit).toMatchObject({ id: visitId, status: 'in_progress', internalNote: '', patientAdvice: '' });
     expect(res.body.patient).toMatchObject({ id: b.patient1, fullName: 'Туршилт Бат' });
     expect(res.body.finish.invoiceTotal).toBe(50_000);
-    expect(res.body.finish.materials).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({ name: 'Бээлий', qty: 2, unit: 'хос' }),
-        expect.objectContaining({ name: 'Композит', qty: 3, unit: 'гр' }),
-      ]),
-    );
+    expect(res.body.finish).toEqual({ invoiceTotal: 50_000 });
   });
 
   it('эмч өөр эмчийн үзлэгийг нээж чадахгүй', async () => {
@@ -73,17 +63,16 @@ describe('Эмчийн апп: өөр эмчийн үзлэг', () => {
     expect(row).toMatchObject({ internalNote: '', patientAdvice: '' });
   });
 
-  it('эмч өөр эмчийн үзлэгийг дуусгаж чадахгүй, нэхэмжлэх үүсэхгүй, материал хасагдахгүй', async () => {
+  it('эмч өөр эмчийн үзлэгийг дуусгаж чадахгүй, нэхэмжлэх үүсэхгүй', async () => {
     const { visitId } = await startedVisit();
     const res = await ctx.as('doctor2').post(`/api/visits/${visitId}/finish`).send({ advice: 'y' });
     expect(res.status).toBe(403);
     expect(await ctx.db.select().from(invoices)).toHaveLength(0);
-    expect(await stock(b.gloves)).toBe(10);
   });
 });
 
 describe('Эмчийн апп: үзлэгийг хоёр удаа дуусгах', () => {
-  it('дараалан хоёр удаа дуусгахад нэг л нэхэмжлэх үүсч, материал нэг удаа хасагдана', async () => {
+  it('дараалан хоёр удаа дуусгахад нэг л нэхэмжлэх үүснэ', async () => {
     const { visitId } = await startedVisit();
     const first = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({ advice: 'Зөвлөгөө' });
     const second = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({ advice: 'Зөвлөгөө' });
@@ -91,10 +80,9 @@ describe('Эмчийн апп: үзлэгийг хоёр удаа дуусгах
     expect(second.status).toBe(409);
     expect(second.body.code).toBe('already_done');
     expect(await ctx.db.select().from(invoices)).toHaveLength(1);
-    expect(await stock(b.gloves)).toBe(8);
   });
 
-  it('зэрэг хоёр хүсэлт ирэхэд нэг л нэхэмжлэх үүсч, материал нэг удаа хасагдана', async () => {
+  it('зэрэг хоёр хүсэлт ирэхэд нэг л нэхэмжлэх үүснэ', async () => {
     const { visitId } = await startedVisit();
     const results = await Promise.all([
       ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({}),
@@ -104,7 +92,6 @@ describe('Эмчийн апп: үзлэгийг хоёр удаа дуусгах
     const rows = await ctx.db.select().from(invoices).where(eq(invoices.visitId, visitId));
     expect(rows).toHaveLength(1);
     expect(rows[0].total).toBe(50_000);
-    expect(await stock(b.gloves)).toBe(8);
   });
 });
 

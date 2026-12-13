@@ -63,7 +63,7 @@ describe('Админы самбар', () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ revenue: 20_000, invoiced: 50_000, unpaid: 30_000, done: 1, appointments: 1 });
     expect(res.body.topServices[0]).toMatchObject({ name: 'Ломбо', count: 1 });
-    expect(res.body.lowStock.map((m: { id: string }) => m.id)).toContain(b.composite);
+    expect(res.body).not.toHaveProperty('lowStock');
   });
 
   it('ресепшн, эмч самбарыг харж чадахгүй', async () => {
