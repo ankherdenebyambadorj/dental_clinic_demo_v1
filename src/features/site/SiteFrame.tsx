@@ -311,7 +311,7 @@ export function SiteFooter({ clinic }: { clinic: Clinic }) {
           }}
         >
           <span>
-            © {new Date().getFullYear()} {clinic.name}
+            © {new Date().getFullYear()} {clinic.name}. Бүх эрх хуулиар хамгаалагдсан.
           </span>
           <span className="flex flex-wrap gap-x-6 gap-y-2">
             <a href="/app">Өвчтөний апп</a>

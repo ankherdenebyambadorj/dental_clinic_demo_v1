@@ -253,7 +253,28 @@ export function ResultsPage() {
           <Photo {...ROOM_PHOTOS.sterile} style={{ gridColumn: 'span 2' }} />
         </div>
       </Section>
-      <BookBand text="Таны инээмсэглэлийн дараагийн хуудсыг хамт бичье." />
+      <section
+        style={{
+          position: 'relative',
+          marginTop: 'calc(120px*var(--sx))',
+          background: '#0B1020',
+          color: '#fff',
+          borderRadius: 'calc(56px*var(--rs))',
+          overflow: 'hidden',
+        }}
+      >
+        <Orb size={520} color="#6A4CF0" opacity={0.5} style={{ right: -140, top: -200 }} />
+        <Orb size={460} color="#3F72AF" opacity={0.45} style={{ left: -160, bottom: -220 }} delay="-6s" />
+        <div
+          className="gi-pad gi-reveal"
+          style={{ position: 'relative', maxWidth: 1080, margin: '0 auto', padding: 'calc(110px*var(--sx)) 40px' }}
+        >
+          <p style={{ fontSize: 'clamp(28px,4vw,48px)', lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>
+            Инээмсэглэл бүр өөрийн түүхтэй. Таны түүхийн дараагийн хуудсыг хамт бичье.
+          </p>
+        </div>
+      </section>
+      <BookBand text="Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай." />
     </>
   );
 }

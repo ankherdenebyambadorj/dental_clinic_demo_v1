@@ -5,16 +5,23 @@ describe('Вэбсайтын хуудас', () => {
   it('хаяг бүр өөрийн хуудсыг нээнэ', () => {
     expect(pageOf('/')).toBe('home');
     expect(pageOf('/services')).toBe('services');
-    expect(pageOf('/doctors/')).toBe('doctors');
+    expect(pageOf('/dentists/')).toBe('doctors');
     expect(SITE_PAGES.map((p) => p.path)).toEqual([
       '/',
       '/about',
       '/services',
-      '/doctors',
+      '/dentists',
       '/pricing',
       '/results',
       '/contact',
     ]);
+  });
+
+  it('вэбсайтын хаяг /app, /doctor аппын service worker-ийн хүрээнд орохгүй', () => {
+    // A service worker scope is a plain prefix: "/doctor" also covers "/doctors".
+    for (const { path } of SITE_PAGES) {
+      expect(path.startsWith('/app') || path.startsWith('/doctor')).toBe(false);
+    }
   });
 
   it('мэдэгдэхгүй хаяг "олдсонгүй" хуудас', () => {

@@ -55,7 +55,7 @@ const PAGES = [
   ['/', 'Инээмсэглэлдээ итгэлтэй байх тань эндээс эхэлнэ', 'Нүүр'],
   ['/about', 'Бид инээмсэглэлийг л бодно', 'Бидний тухай'],
   ['/services', 'Үйлчилгээ', 'Үйлчилгээ'],
-  ['/doctors', 'Эмч нар', 'Эмч нар'],
+  ['/dentists', 'Эмч нар', 'Эмч нар'],
   ['/pricing', 'Ил тод үнэ', 'Үнэ'],
   ['/results', 'Үр дүн ба манай орчин', 'Үр дүн'],
   ['/contact', 'Холбоо барих', 'Холбоо барих'],
@@ -92,7 +92,7 @@ test('үнийн хүснэгт үйлчилгээ бүрийг ₮-өөр, 0 б
 });
 
 test('эмч нарыг салбараар шүүнэ', async ({ page }) => {
-  await open(page, '/doctors');
+  await open(page, '/dentists');
   await expect(page.getByTestId('site-doctor')).toHaveCount(2);
   await page.getByRole('button', { name: 'Зүүн салбар' }).click();
   await expect(page.getByTestId('site-doctor')).toHaveCount(1);

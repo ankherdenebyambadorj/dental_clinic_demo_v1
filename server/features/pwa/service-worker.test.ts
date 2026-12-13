@@ -104,4 +104,13 @@ describe('Service worker (сүлжээгүй горим)', () => {
     expect(onFetch('https://clinic.example/api/doctor/schedule?from=2026-12-14')).toBeNull();
     expect(onFetch('https://clinic.example/api/files/1/link?mode=view')).toBeNull();
   });
+
+  it('өөр хэсгийн хуудсыг (вэбсайт /doctors, /application) барьж авахгүй', () => {
+    const doctor = loadWorker(false, DOCTOR_AREA);
+    expect(doctor.onFetch('https://clinic.example/doctors', { mode: 'navigate' })).toBeNull();
+    expect(doctor.onFetch('https://clinic.example/doctorx/a', { mode: 'navigate' })).toBeNull();
+    const patient = loadWorker(false);
+    expect(patient.onFetch('https://clinic.example/application', { mode: 'navigate' })).toBeNull();
+    expect(patient.onFetch('https://clinic.example/', { mode: 'navigate' })).toBeNull();
+  });
 });

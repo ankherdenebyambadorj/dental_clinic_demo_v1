@@ -4,7 +4,7 @@ export const SITE_PAGES: { id: SitePage; path: string; label: string }[] = [
   { id: 'home', path: '/', label: 'Нүүр' },
   { id: 'about', path: '/about', label: 'Бидний тухай' },
   { id: 'services', path: '/services', label: 'Үйлчилгээ' },
-  { id: 'doctors', path: '/doctors', label: 'Эмч нар' },
+  { id: 'doctors', path: '/dentists', label: 'Эмч нар' },
   { id: 'pricing', path: '/pricing', label: 'Үнэ' },
   { id: 'results', path: '/results', label: 'Үр дүн' },
   { id: 'contact', path: '/contact', label: 'Холбоо барих' },
