@@ -1,18 +1,24 @@
 import { BranchesCard } from './BranchesCard';
+import { BundlesCard } from './BundlesCard';
 import { ClinicInfoCard } from './ClinicInfoCard';
 import { DoctorScheduleCard } from './DoctorScheduleCard';
+import { HolidaysCard } from './HolidaysCard';
 import { RoomsCard } from './RoomsCard';
 import { ServicesCard } from './ServicesCard';
+import { SocialHoursCard } from './SocialHoursCard';
 
 /** "Эмнэлэг" tab, admin only. Things with history are switched off, never deleted. */
 export function ClinicTab() {
   return (
     <>
       <ClinicInfoCard />
+      <SocialHoursCard />
       <BranchesCard />
       <RoomsCard />
       <ServicesCard readOnly={false} />
+      <BundlesCard />
       <DoctorScheduleCard />
+      <HolidaysCard />
     </>
   );
 }

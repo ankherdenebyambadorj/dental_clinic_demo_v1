@@ -59,6 +59,8 @@ export interface Rules {
   maxMoves: number;
   texts: string[];
   howToPay: string[];
+  /** New rules that start soon or started in the last two weeks. */
+  notice?: { effectiveFrom: string; upcoming: boolean; texts: string[] } | null;
 }
 
 export interface PatientFile {

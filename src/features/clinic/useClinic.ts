@@ -7,10 +7,24 @@ export interface Clinic {
   address: string;
   logoUrl: string | null;
   siteUrl: string | null;
+  facebookUrl: string | null;
+  instagramUrl: string | null;
+  /** Clinic-wide opening hours from settings; empty means "use the branch hours". */
+  hours: Record<string, [string, string]>;
   branches: { name: string; address: string; phone: string | null; hours: Record<string, [string, string]> }[];
 }
 
-const FALLBACK: Clinic = { name: 'Эмнэлэг', phone: null, address: '', logoUrl: null, siteUrl: null, branches: [] };
+const FALLBACK: Clinic = {
+  name: 'Эмнэлэг',
+  phone: null,
+  address: '',
+  logoUrl: null,
+  siteUrl: null,
+  facebookUrl: null,
+  instagramUrl: null,
+  hours: {},
+  branches: [],
+};
 
 /** Clinic name, phone and logo always come from the server settings, never from code. */
 export function useClinic(): { clinic: Clinic; reload: (fresh?: Partial<Clinic>) => void } {

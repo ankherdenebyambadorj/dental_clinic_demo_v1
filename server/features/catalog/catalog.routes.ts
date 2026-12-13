@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { handle, paramId } from '../../lib/http';
 import { parseInput } from '../../lib/validate';
+import { can } from '../../auth/permissions';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import * as service from './catalog.service';
 
@@ -36,7 +37,12 @@ export function catalogRoutes(deps: AppDeps): Router {
   r.get(
     '/services',
     requireStaff('catalog.view'),
-    handle(async (_q, res) => void res.json({ services: await service.listServices(deps.db) })),
+    handle(async (req, res) => {
+      const rows = await service.listServices(deps.db);
+      // Cost and margin are business figures: only whoever sets prices sees them.
+      if (can(currentStaff(req).role, 'prices.manage')) return void res.json({ services: rows });
+      res.json({ services: rows.map(({ materialCost: _cost, margin: _margin, ...rest }) => rest) });
+    }),
   );
   r.get(
     '/rooms',

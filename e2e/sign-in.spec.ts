@@ -6,6 +6,9 @@ const CLINIC = {
   address: '',
   logoUrl: null,
   siteUrl: null,
+  facebookUrl: null,
+  instagramUrl: null,
+  hours: {},
   branches: [],
 };
 

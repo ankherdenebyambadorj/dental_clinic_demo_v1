@@ -28,6 +28,12 @@ const DAYS = [
 
 type Hours = Partial<Record<string, readonly [string, string]>>;
 
+/** Clinic hours from settings; the first branch's hours when the clinic has none set. */
+export function clinicHours(clinic: { hours: Hours; branches: { hours: Hours }[] }): Hours {
+  if (Object.keys(clinic.hours).length > 0) return clinic.hours;
+  return clinic.branches[0]?.hours ?? {};
+}
+
 /** Opening hours as short lines: days in a row with the same hours are joined. */
 export function hoursLines(hours: Hours): string[] {
   const open = DAYS.filter(([key]) => hours[key]);

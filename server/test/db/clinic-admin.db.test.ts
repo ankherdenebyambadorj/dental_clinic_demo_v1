@@ -128,7 +128,17 @@ describe('GET /api/public/clinic', () => {
   it('зөвхөн нийтийн талбар, ажилтан болон өвчтөний мэдээлэлгүй', async () => {
     const res = await ctx.api.get('/api/public/clinic');
     const text = JSON.stringify(res.body);
-    expect(Object.keys(res.body).sort()).toEqual(['address', 'branches', 'facebookUrl', 'hours', 'instagramUrl', 'logoUrl', 'name', 'phone', 'siteUrl']);
+    expect(Object.keys(res.body).sort()).toEqual([
+      'address',
+      'branches',
+      'facebookUrl',
+      'hours',
+      'instagramUrl',
+      'logoUrl',
+      'name',
+      'phone',
+      'siteUrl',
+    ]);
     for (const secret of ['@example.com', 'Туршилт Бат', '99110011', 'ДОТООД', 'Туршилт doctor']) {
       expect(text).not.toContain(secret);
     }

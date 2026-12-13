@@ -24,4 +24,12 @@ describe('цэс ба таб эрхээр', () => {
     expect(ids(tabsFor('home', 'reception', [{ id: 'r1', label: '101' }]))).toEqual(['r1', 'waiting']);
     expect(ids(tabsFor('home', 'admin', [{ id: 'r1', label: '101' }]))).toEqual(['today', 'week', 'month']);
   });
+
+  it('аудит, буцаалтын хүсэлтийн табыг зөвхөн админ харна', () => {
+    expect(ids(tabsFor('profile', 'admin', []))).toContain('audit');
+    expect(ids(tabsFor('payments', 'admin', []))).toContain('refunds');
+    expect(ids(tabsFor('profile', 'reception', []))).not.toContain('audit');
+    expect(ids(tabsFor('payments', 'reception', []))).not.toContain('refunds');
+    expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('audit');
+  });
 });

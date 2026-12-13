@@ -7,6 +7,9 @@ const CLINIC = {
   address: '',
   logoUrl: null,
   siteUrl: null,
+  facebookUrl: null,
+  instagramUrl: null,
+  hours: {},
   branches: [
     { name: 'Төв салбар', address: '', phone: '77001133', hours: { mon: ['09:00', '18:00'] } },
     { name: 'Зүүн салбар', address: '', phone: null, hours: { mon: ['09:00', '18:00'] } },
@@ -76,6 +79,7 @@ interface Fake {
   clinic?: object;
   me?: object;
   appointments?: object[];
+  rules?: object;
   writes?: string[];
 }
 
@@ -99,7 +103,7 @@ async function fakeApi(page: Page, opts: Fake = {}) {
         invoices: [{ id: 'i1', total: 150000, paid: 50000, refunded: 0, balance: 100000, createdAt: inDays(-3) }],
       },
       '/me/treatment': TREATMENT,
-      '/me/rules': RULES,
+      '/me/rules': opts.rules ?? RULES,
       '/me/preferences': { remindersEnabled: true },
       '/me/files': { files: FILES },
       '/me/files/f1/link': { url: '/fake-signed/xray.png', expiresIn: 300 },
@@ -160,6 +164,27 @@ test('Нүүр: эмнэлгийн нэр, дараагийн цаг, товчн
   await expect(page.getByTestId('balance')).toHaveText('100,000₮');
   await expect(page.getByText('Эмч Болд').last()).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Цаг сануулах дуудлага' })).toHaveAttribute('aria-checked', 'true');
+});
+
+test('шинэ дүрэм товлогдсон бол хүчинтэй болох өдөр ба шинэ дүрмийг мэдэгдэнэ', async ({ page }) => {
+  const notice = {
+    effectiveFrom: '2027-01-05',
+    upcoming: true,
+    rules: { freeHours: 48, lockHours: 4, maxMoves: 1, noShowLimit: 3, noShowWindowDays: 90 },
+    texts: ['Цаг эхлэхээс 48 ба түүнээс дээш цагийн өмнө чөлөөтэй цуцалж, сольж болно.'],
+  };
+  await fakeApi(page, { rules: { ...RULES, notice } });
+  await page.goto('/app');
+  const banner = page.getByTestId('rule-notice');
+  await expect(banner).toContainText('2027.01.05-аас дүрэм өөрчлөгдөнө');
+  await expect(banner).toContainText(notice.texts[0]);
+});
+
+test('товлосон дүрэм байхгүй бол мэдэгдэл харагдахгүй', async ({ page }) => {
+  await fakeApi(page, { rules: { ...RULES, notice: null } });
+  await page.goto('/app');
+  await expect(page.getByTestId('balance')).toBeVisible();
+  await expect(page.getByTestId('rule-notice')).toHaveCount(0);
 });
 
 test('цаг ойрхон бол "Ресепшн рүү залгах": салбар бүрийн утас, утасгүй салбарт эмнэлгийн утас', async ({ page }) => {

@@ -7,6 +7,9 @@ const CLINIC = {
   address: 'Улаанбаатар, Туршилтын гудамж 1',
   logoUrl: null,
   siteUrl: null,
+  facebookUrl: null,
+  instagramUrl: null,
+  hours: {},
   branches: [
     {
       name: 'Төв салбар',
@@ -40,11 +43,11 @@ const OPTIONS = {
   ],
 };
 
-async function open(page: Page, path: string): Promise<string[]> {
+async function open(page: Page, path: string, clinic: object = CLINIC): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.route('**/api/public/clinic', (r) => r.fulfill({ json: CLINIC }));
+  await page.route('**/api/public/clinic', (r) => r.fulfill({ json: clinic }));
   await page.route('**/api/public/booking-options', (r) => r.fulfill({ json: OPTIONS }));
   await page.goto(path);
   await expect(page.getByRole('navigation', { name: 'Вэбсайтын цэс' })).toContainText(CLINIC.name);
@@ -109,6 +112,29 @@ test('холбоо барих хуудас утас, салбар, ажилла�
   );
   await expect(page.getByTestId('site-branch')).toHaveCount(2);
   await expect(page.getByTestId('site-branch').first()).toContainText('Даваа–Баасан 09:00–18:00');
+});
+
+test('тохиргооны сошиал хаяг, эмнэлгийн ажлын цагийг вэб сайт харуулна', async ({ page }) => {
+  const clinic = {
+    ...CLINIC,
+    facebookUrl: 'https://facebook.example/test-clinic',
+    instagramUrl: 'https://instagram.example/test-clinic',
+    hours: { mon: ['08:00', '20:00'], tue: ['08:00', '20:00'] },
+  };
+  const errors = await open(page, '/contact', clinic);
+  const footer = page.locator('footer');
+  await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveAttribute('href', clinic.facebookUrl);
+  await expect(footer.getByRole('link', { name: 'Instagram' })).toHaveAttribute('href', clinic.instagramUrl);
+  await expect(footer).toContainText('08:00–20:00');
+  await expect(footer).not.toContainText('Бямба 10:00–14:00');
+  expect(errors).toEqual([]);
+});
+
+test('сошиал хаяг хоосон бол холбоос харагдахгүй, салбарын цагийг авна', async ({ page }) => {
+  await open(page, '/contact');
+  const footer = page.locator('footer');
+  await expect(footer.getByRole('link', { name: 'Facebook' })).toHaveCount(0);
+  await expect(footer).toContainText('09:00–18:00');
 });
 
 test('хуучин ажилтны холбоос (/#хэсэг) /staff руу шилжинэ', async ({ page }) => {

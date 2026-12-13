@@ -59,6 +59,28 @@ export function ReminderSwitch() {
   );
 }
 
+/** "From 2027.01.05 the rules change": shown before and for two weeks after the date. */
+export function RuleNotice() {
+  const { data } = usePatient();
+  const notice = data.rules.notice;
+  if (!notice) return null;
+  const day = notice.effectiveFrom.replaceAll('-', '.');
+  return (
+    <Card>
+      <div data-testid="rule-notice">
+        <h3 className="mb-2 font-extrabold">
+          {notice.upcoming ? `${day}-аас дүрэм өөрчлөгдөнө` : `${day}-аас дүрэм өөрчлөгдсөн`}
+        </h3>
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+          {notice.texts.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </Card>
+  );
+}
+
 export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }) {
   const { data, clinic } = usePatient();
   const next = data.appointments.filter((a) => isUpcoming(a)).sort((x, y) => x.startsAt.localeCompare(y.startsAt))[0];
@@ -76,6 +98,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
           <p>Ирэх цаг алга.</p>
         </Card>
       )}
+      <RuleNotice />
       <div className="grid grid-cols-2 gap-2">
         <RulesButton />
         <CallReceptionButton clinic={clinic} />

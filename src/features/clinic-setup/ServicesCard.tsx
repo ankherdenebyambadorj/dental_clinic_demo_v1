@@ -5,6 +5,7 @@ import type { Service } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, ErrorText, Field, Switch, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { PriceHistoryDialog } from './PriceHistoryDialog';
 
 type Draft = { name: string; minutes: string; price: string };
 
@@ -13,6 +14,7 @@ export function ServicesCard({ readOnly }: { readOnly: boolean }) {
   const { services, reloadLists, token } = useStaff();
   const toast = useToast();
   const [editing, setEditing] = useState<Service | 'new' | null>(null);
+  const [history, setHistory] = useState<Service | null>(null);
   const toggle = async (s: Service) => {
     try {
       await api(`/services/${s.id}`, { token, method: 'PATCH', body: { active: !s.active } });
@@ -44,8 +46,16 @@ export function ServicesCard({ readOnly }: { readOnly: boolean }) {
               {s.name} · {s.minutes} мин
             </span>
             <span className="font-bold tabular-nums">{money(s.price)}</span>
+            {!readOnly && s.margin !== undefined && (
+              <span className="muted text-xs tabular-nums" data-testid="service-margin">
+                материал {money(s.materialCost ?? 0)} · ашиг {money(s.margin)}
+              </span>
+            )}
             {!readOnly && (
               <>
+                <Button size="sm" variant="ghost" onClick={() => setHistory(s)}>
+                  Үнийн түүх
+                </Button>
                 <Switch
                   label={s.active ? 'Идэвхтэй' : 'Унтраасан'}
                   checked={s.active}
@@ -59,6 +69,7 @@ export function ServicesCard({ readOnly }: { readOnly: boolean }) {
           </li>
         ))}
       </ul>
+      {history && <PriceHistoryDialog service={history} onClose={() => setHistory(null)} />}
       {editing && <ServiceDialog service={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
     </Card>
   );

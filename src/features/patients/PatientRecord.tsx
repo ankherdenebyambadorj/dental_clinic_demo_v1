@@ -7,6 +7,7 @@ import { STATUS_LABELS, type AppointmentStatus } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Empty, ErrorText, Field, Tabs, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { SellBundleButton } from '../payments/SellBundleButton';
 import { FilesTab } from './FilesTab';
 import { LinkRequests } from './LinkRequests';
 
@@ -21,6 +22,7 @@ type History = {
     roomName: string;
     cancelReason: string | null;
     visitNote: string | null;
+    visitId: string | null;
   }[];
   invoices: { id: string; createdAt: string; total: number; paid: number; balance: number; voidedAt: string | null }[];
 };
@@ -120,6 +122,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
               Төлбөр
             </Button>
           )}
+          {me.role !== 'doctor' && <SellBundleButton patientId={id} onDone={() => history.reload()} />}
         </div>
       </Card>
       {me.role !== 'doctor' && <LinkRequests phone={p.phone} patientId={p.id} />}
@@ -160,7 +163,12 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
           </ul>
         </Card>
       ) : (
-        <FilesTab patientId={id} />
+        <FilesTab
+          patientId={id}
+          visits={(history.data?.appointments ?? [])
+            .filter((a) => a.visitId)
+            .map((a) => ({ id: a.visitId ?? '', label: `${date(a.startsAt)} ${a.serviceName}` }))}
+        />
       )}
     </>
   );

@@ -55,13 +55,19 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
         { id: 'unpaid', label: 'Төлөөгүй' },
         { id: 'paid', label: 'Төлсөн' },
         { id: 'all', label: 'Бүгд' },
+        ...(role === 'admin' ? [{ id: 'refunds', label: 'Буцаалтын хүсэлт' }] : []),
       ];
     case 'profile':
       return [
         { id: 'me', label: 'Профайл' },
         { id: 'team', label: 'Эмч нар' },
         { id: 'settings', label: 'Тохиргоо' },
-        ...(role === 'admin' ? [{ id: 'clinic', label: 'Эмнэлэг' }] : []),
+        ...(role === 'admin'
+          ? [
+              { id: 'clinic', label: 'Эмнэлэг' },
+              { id: 'audit', label: 'Аудит' },
+            ]
+          : []),
       ];
   }
 }

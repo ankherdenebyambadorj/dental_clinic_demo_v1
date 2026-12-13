@@ -6,6 +6,8 @@ import { usePrefs } from '../shell/prefs';
 import { useToast } from '../shell/toast';
 import { Button, Card, Chip, ErrorText, Field, Switch, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { RefundApprovalCard } from './RefundApprovalCard';
+import { RuleChangesCard } from './RuleChangesCard';
 
 const LEADS = [5, 10, 15, 30] as const;
 
@@ -42,7 +44,13 @@ export function SettingsTab() {
           <Switch label="3D хөдөлгөөн" checked={prefs.motion3d} onChange={(motion3d) => set({ motion3d })} />
         </div>
       </Card>
-      {me.role === 'admin' && <PatientLimits />}
+      {me.role === 'admin' && (
+        <>
+          <PatientLimits />
+          <RuleChangesCard />
+          <RefundApprovalCard />
+        </>
+      )}
       <Card title="Эмнэлгийн мэдээлэл" testId="clinic-readonly">
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <Row label="Нэр" value={clinic.name} />

@@ -11,11 +11,16 @@ export const EMAILS = {
 
 /** Signs in with the development token and collects console errors, page errors and failed responses. */
 export async function openAs(page: Page, role: keyof typeof EMAILS): Promise<string[]> {
+  return openWithEmail(page, EMAILS[role]);
+}
+
+/** Same as openAs, for any fake e-mail (for example someone invited during the test). */
+export async function openWithEmail(page: Page, email: string): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${new URL(r.url()).pathname}`));
-  await page.addInitScript((email) => localStorage.setItem('dev-auth-email', email), EMAILS[role]);
+  await page.addInitScript((value) => localStorage.setItem('dev-auth-email', value), email);
   await page.goto(REAL_SERVER);
   await expect(page.getByRole('navigation', { name: 'Үндсэн цэс' })).toBeVisible();
   return errors;
