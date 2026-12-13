@@ -94,7 +94,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
       `/appointments/:id/${action}`,
       requireStaff('appointments.manage'),
       handle(async (req, res) => {
-        const appointment = await service.changeStatus(deps.db, currentStaff(req), paramId(req), action);
+        const appointment = await service.changeStatus(deps.db, now(), currentStaff(req), paramId(req), action);
         res.json({ appointment });
       }),
     );

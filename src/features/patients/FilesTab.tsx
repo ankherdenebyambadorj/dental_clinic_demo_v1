@@ -5,6 +5,7 @@ import { useApi } from '../../lib/useApi';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, Empty, ErrorText, Select, Switch } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { QrUploadDialog } from './QrUploadDialog';
 
 type FileItem = {
   id: string;
@@ -30,19 +31,24 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
   const [openedAll, setOpenedAll] = useState<{ label: string; files: Opened[] } | null>(null);
   const canShare = me.role !== 'reception';
 
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
+  const [qrOpen, setQrOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+
+  const upload = async (list: File[]) => {
+    if (!list.length) return;
     setError(null);
-    const form = new FormData();
-    form.append('file', file);
-    if (visitId) form.append('visitId', visitId);
     try {
-      await api(`/patients/${patientId}/files`, { token, formData: form });
-      toast('Файл нэмлээ. Өвчтөнд харагдахгүй.');
-      files.reload();
+      for (const file of list) {
+        const form = new FormData();
+        form.append('file', file);
+        if (visitId) form.append('visitId', visitId);
+        await api(`/patients/${patientId}/files`, { token, formData: form });
+      }
+      toast(list.length > 1 ? `${list.length} файл нэмлээ. Өвчтөнд харагдахгүй.` : 'Файл нэмлээ. Өвчтөнд харагдахгүй.');
     } catch (err) {
       setError(errorMessage(err));
     } finally {
+      files.reload();
       if (input.current) input.current.value = '';
     }
   };
@@ -96,14 +102,36 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
             accept="image/jpeg,image/png,application/pdf"
             className="hidden"
             aria-label="Файл сонгох"
-            onChange={(e) => void upload(e.target.files?.[0])}
+            multiple
+            onChange={(e) => void upload(Array.from(e.target.files ?? []))}
           />
           <Button size="sm" onClick={() => input.current?.click()}>
             Файл нэмэх
           </Button>
+          <Button size="sm" variant="ghost" onClick={() => setQrOpen(true)}>
+            Утаснаас (QR)
+          </Button>
         </>
       }
     >
+      <div
+        data-testid="drop-zone"
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          void upload(Array.from(e.dataTransfer.files));
+        }}
+        className={`mb-3 rounded-2xl border-2 border-dashed p-4 text-center text-sm transition-colors ${
+          dragging ? 'border-accent bg-white/60' : 'border-ink/20'
+        }`}
+      >
+        Файлаа энд чирч оруулна уу (JPG, PNG, PDF, 20MB хүртэл)
+      </div>
       <ErrorText>{error ?? files.error}</ErrorText>
       <VisitGroups files={files.data?.files ?? []} visits={visits} onOpenAll={(v) => void openAll(v)} />
       {files.data?.files.length === 0 && <Empty>Файл алга. JPG, PNG эсвэл PDF (20MB хүртэл) нэмнэ үү.</Empty>}
@@ -148,6 +176,16 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
             )}
           </div>
         </Dialog>
+      )}
+      {qrOpen && (
+        <QrUploadDialog
+          patientId={patientId}
+          visitId={visitId}
+          onClose={() => {
+            setQrOpen(false);
+            files.reload();
+          }}
+        />
       )}
       {preview && (
         <Dialog title={preview.file.originalName || 'Файл'} onClose={() => setPreview(null)} wide>

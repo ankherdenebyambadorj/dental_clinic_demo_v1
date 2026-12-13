@@ -2,13 +2,14 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import multer from 'multer';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
-import { AppError, badRequest } from '../../lib/errors';
+import { AppError, badRequest, notFound } from '../../lib/errors';
 import { handle, paramId } from '../../lib/http';
 import { idField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import { MAX_FILE_BYTES } from './file-type';
 import * as service from './files.service';
+import * as links from './upload-links.service';
 
 const uploadFieldsSchema = z.object({ visitId: idField('Үзлэг').optional() });
 const modeSchema = z.enum(['view', 'download'], { message: 'mode нь view эсвэл download байна.' });
@@ -86,7 +87,45 @@ export function fileRoutes(deps: AppDeps): Router {
       res.json({ file: service.toFileDto(row) });
     }),
   );
+  r.post(
+    '/patients/:id/upload-links',
+    requireStaff('files.upload'),
+    handle(async (req, res) => {
+      const { visitId } = parseInput(uploadFieldsSchema, req.body ?? {});
+      const link = await links.createUploadLink(deps.db, deps.clock.now(), currentStaff(req), paramId(req), visitId ?? null);
+      res.status(201).json(link);
+    }),
+  );
+
+  r.get(
+    '/upload-links/:token',
+    requireStaff('files.upload'),
+    handle(async (req, res) => {
+      const { link, patientName } = await links.useUploadLink(deps.db, deps.clock.now(), currentStaff(req), tokenParam(req));
+      res.json({ patientName, expiresAt: link.expiresAt });
+    }),
+  );
+
+  r.post(
+    '/upload-links/:token/files',
+    requireStaff('files.upload'),
+    singleFile,
+    handle(async (req, res) => {
+      const actor = currentStaff(req);
+      const { link } = await links.useUploadLink(deps.db, deps.clock.now(), actor, tokenParam(req));
+      if (!req.file) throw badRequest('file_missing', 'Оруулах зургаа сонгоно уу.');
+      const row = await service.upload(deps.db, deps.storage, actor, link.patientId, req.file, link.visitId);
+      res.status(201).json({ file: service.toFileDto(row) });
+    }),
+  );
   return r;
+}
+
+/** Tokens are 43 base64url characters; anything else is simply not found. */
+function tokenParam(req: Request): string {
+  const token = req.params.token;
+  if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(token)) throw notFound('Холбоос олдсонгүй.');
+  return token;
 }
 
 export { modeSchema };

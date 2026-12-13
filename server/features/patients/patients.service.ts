@@ -8,7 +8,30 @@ import type { StaffRow } from '../auth/auth.types';
 import { invoiceTotals } from '../payments/payments.repository';
 import { invoiceBalance } from '../payments/money-rules';
 import { assertCanSeePatient } from './patients.access';
+import { isPossibleDuplicate, maskPhone, normalizeName, similarPhones, type PersonKey } from './duplicates';
 import * as repo from './patients.repository';
+
+/** Patients that may be the same person: same name, or a phone one slip away. */
+export function findSimilar(db: Executor, input: PersonKey) {
+  return repo.findSimilarPatients(db, normalizeName(input.fullName), similarPhones(input.phone));
+}
+
+/** Reception must look before a likely duplicate is saved; the client resends with confirmDuplicate. */
+async function assertNotDuplicate(db: Executor, input: PersonKey) {
+  const similar = (await findSimilar(db, input)).filter((p) => isPossibleDuplicate(input, p));
+  if (!similar.length) return;
+  const list = similar.map((p) => `${p.fullName} (${maskPhone(p.phone)})`).join(', ');
+  throw conflict(
+    'possible_duplicate',
+    `Төстэй өвчтөн бүртгэлтэй байна: ${list}. Хайлтаас сонгох эсвэл өөр хүн бол "Шинэ өвчтөн гэж хадгалах" дарна уу.`,
+  );
+}
+
+/** "Өмнөх шиг": the doctor and service to suggest first in a new booking. */
+export async function lastBooking(db: Db, actor: StaffRow, patientId: string) {
+  await assertCanSeePatient(db, actor, patientId);
+  return repo.findLastBooking(db, patientId);
+}
 
 export function search(db: Db, actor: StaffRow, now: Date, q: string, filter: repo.PatientFilter) {
   return repo.searchPatients(db, q, {
@@ -28,11 +51,13 @@ async function assertPhoneFree(db: Executor, phone: string, exceptId?: string) {
 export async function create(
   db: Db,
   actor: StaffRow,
-  input: { fullName: string; phone: string; birthDate?: string | null; allergy?: string },
+  input: { fullName: string; phone: string; birthDate?: string | null; allergy?: string; confirmDuplicate?: boolean },
 ) {
+  const { confirmDuplicate, ...values } = input;
   return db.transaction(async (tx) => {
-    await assertPhoneFree(tx, input.phone);
-    const patient = await repo.insertPatient(tx, { ...input, birthDate: input.birthDate ?? null });
+    await assertPhoneFree(tx, values.phone);
+    if (!confirmDuplicate) await assertNotDuplicate(tx, values);
+    const patient = await repo.insertPatient(tx, { ...values, birthDate: values.birthDate ?? null });
     await writeAudit(tx, { kind: 'staff', id: actor.id }, 'patient.create', 'patient', patient.id);
     return patient;
   });

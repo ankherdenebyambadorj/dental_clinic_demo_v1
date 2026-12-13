@@ -7,9 +7,11 @@ export interface Prefs {
   callReminders: boolean;
   /** Minutes before the appointment; null = the clinic default. */
   leadMinutes: 5 | 10 | 15 | 30 | null;
+  /** A short sound when a new online request arrives. */
+  requestSound: boolean;
 }
 
-const DEFAULTS: Prefs = { movingBackground: true, motion3d: true, callReminders: true, leadMinutes: null };
+const DEFAULTS: Prefs = { movingBackground: true, motion3d: true, callReminders: true, leadMinutes: null, requestSound: true };
 const KEY = 'staff-prefs';
 
 function load(): Prefs {

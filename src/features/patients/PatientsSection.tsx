@@ -6,6 +6,7 @@ import type { PatientListItem } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, Empty, ErrorText, Field, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { DuplicateWarning, useDuplicateCheck } from './duplicates';
 import { LinkRequests } from './LinkRequests';
 import { PatientRecord } from './PatientRecord';
 
@@ -82,13 +83,15 @@ function NewPatientDialog({ onClose, onDone }: { onClose: () => void; onDone: (i
   const [birthDate, setBirthDate] = useState('');
   const [allergy, setAllergy] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const save = async () => {
+  const dup = useDuplicateCheck(token);
+  const save = async (confirmDuplicate = false) => {
     setError(null);
     if (!/^[0-9]{8}$/.test(phone)) return setError('Утасны дугаар 8 оронтой тоо байна.');
     try {
+      if (!confirmDuplicate && (await dup.check(name, phone))) return;
       const res = await api<{ patient: { id: string } }>('/patients', {
         token,
-        body: { fullName: name, phone, birthDate: birthDate || null, allergy },
+        body: { fullName: name, phone, birthDate: birthDate || null, allergy, confirmDuplicate },
       });
       toast('Өвчтөн нэмлээ');
       onDone(res.patient.id);
@@ -100,12 +103,12 @@ function NewPatientDialog({ onClose, onDone }: { onClose: () => void; onDone: (i
     <Dialog title="Шинэ өвчтөн" onClose={onClose}>
       <div className="flex flex-col gap-3">
         <Field label="Овог нэр">
-          <TextInput value={name} onChange={setName} ariaLabel="Овог нэр" />
+          <TextInput value={name} onChange={(v) => (setName(v), dup.clear())} ariaLabel="Овог нэр" />
         </Field>
         <Field label="Утас (8 орон)">
           <TextInput
             value={phone}
-            onChange={(v) => setPhone(v.replace(/\D/g, ''))}
+            onChange={(v) => (setPhone(v.replace(/\D/g, '')), dup.clear())}
             inputMode="numeric"
             maxLength={8}
             ariaLabel="Утас"
@@ -118,9 +121,13 @@ function NewPatientDialog({ onClose, onDone }: { onClose: () => void; onDone: (i
           <TextInput value={allergy} onChange={setAllergy} ariaLabel="Харшил" />
         </Field>
         <ErrorText>{error}</ErrorText>
-        <Button disabled={!name.trim() || phone.length !== 8} onClick={() => void save()}>
-          Хадгалах
-        </Button>
+        {dup.similar.length > 0 ? (
+          <DuplicateWarning similar={dup.similar} onPick={(p) => onDone(p.id)} onSaveNew={() => void save(true)} />
+        ) : (
+          <Button disabled={!name.trim() || phone.length !== 8} onClick={() => void save()}>
+            Хадгалах
+          </Button>
+        )}
       </div>
     </Dialog>
   );

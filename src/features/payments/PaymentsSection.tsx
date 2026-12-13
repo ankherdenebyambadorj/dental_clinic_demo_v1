@@ -3,6 +3,7 @@ import { useApi } from '../../lib/useApi';
 import type { InvoiceRow } from '../../lib/types';
 import { Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { DayClosing } from './DayClosing';
 import { InvoiceDetail } from './InvoiceDetail';
 import { RefundRequests } from './RefundRequests';
 
@@ -15,11 +16,12 @@ export function PaymentsSection({ tab, detail }: { tab: string; detail: string }
   const invoiceId = detail && !patientId ? detail : '';
   const status = STATUS_FOR_TAB[tab] ?? 'unpaid';
   const list = useApi<{ invoices: InvoiceRow[] }>(
-    invoiceId || tab === 'refunds' ? null : `/invoices?status=${status}${patientId ? `&patientId=${patientId}` : ''}`,
+    invoiceId || tab === 'refunds' || tab === 'closing' ? null : `/invoices?status=${status}${patientId ? `&patientId=${patientId}` : ''}`,
     token,
   );
 
   if (tab === 'refunds') return <RefundRequests />;
+  if (tab === 'closing') return <DayClosing />;
   if (invoiceId) return <InvoiceDetail id={invoiceId} onBack={() => go('payments', tab)} />;
   const rows = list.data?.invoices ?? [];
   const due = rows.filter((i) => !i.voidedAt).reduce((s, i) => s + i.balance, 0);

@@ -7,6 +7,7 @@ import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import { assertCanSeePatient } from './patients.access';
 import { isFdiTooth } from './fdi';
+import { isPossibleDuplicate } from './duplicates';
 import * as repo from './patients.repository';
 import * as service from './patients.service';
 
@@ -16,7 +17,9 @@ const createSchema = z.object({
   phone: phoneField,
   birthDate: dateField.nullish(),
   allergy: allergyField.optional(),
+  confirmDuplicate: z.boolean().optional(),
 });
+const similarSchema = z.object({ fullName: z.string().trim().max(120).default(''), phone: z.string().trim().max(8).default('') });
 const patchSchema = z
   .object({ fullName: nameField, phone: phoneField, birthDate: dateField.nullable(), allergy: allergyField })
   .partial()
@@ -50,6 +53,24 @@ export function patientRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const patient = await service.create(deps.db, currentStaff(req), parseInput(createSchema, req.body));
       res.status(201).json({ patient });
+    }),
+  );
+
+  r.get(
+    '/patients/similar',
+    requireStaff('patients.manage'),
+    handle(async (req, res) => {
+      const input = parseInput(similarSchema, req.query);
+      const rows = await service.findSimilar(deps.db, input);
+      res.json({ patients: rows.filter((p) => isPossibleDuplicate(input, p)) });
+    }),
+  );
+
+  r.get(
+    '/patients/:id/last-booking',
+    requireStaff('patients.view'),
+    handle(async (req, res) => {
+      res.json({ last: await service.lastBooking(deps.db, currentStaff(req), paramId(req)) });
     }),
   );
 

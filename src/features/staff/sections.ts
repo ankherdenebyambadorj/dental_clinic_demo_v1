@@ -17,7 +17,7 @@ export function sectionsFor(role: Role): SectionId[] {
   return ['home', 'booking', 'treatment', 'patients', 'payments', 'profile'];
 }
 
-export type Tab = { id: string; label: string };
+export type Tab = { id: string; label: string; count?: number };
 
 /** Top tabs per section. Home room tabs come from the room list. */
 export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] {
@@ -55,6 +55,7 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
         { id: 'unpaid', label: 'Төлөөгүй' },
         { id: 'paid', label: 'Төлсөн' },
         { id: 'all', label: 'Бүгд' },
+        { id: 'closing', label: 'Өдрийн хаалт' },
         ...(role === 'admin' ? [{ id: 'refunds', label: 'Буцаалтын хүсэлт' }] : []),
       ];
     case 'profile':

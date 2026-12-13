@@ -30,6 +30,8 @@ describe('цэс ба таб эрхээр', () => {
     expect(ids(tabsFor('payments', 'admin', []))).toContain('refunds');
     expect(ids(tabsFor('profile', 'reception', []))).not.toContain('audit');
     expect(ids(tabsFor('payments', 'reception', []))).not.toContain('refunds');
+    expect(ids(tabsFor('payments', 'reception', []))).toContain('closing');
+    expect(ids(tabsFor('payments', 'admin', []))).toContain('closing');
     expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('audit');
   });
 });

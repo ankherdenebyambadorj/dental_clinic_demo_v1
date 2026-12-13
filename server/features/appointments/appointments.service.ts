@@ -78,13 +78,20 @@ const TRANSITIONS = {
   arrive: { from: ['requested', 'confirmed'], message: 'Энэ цагийг "ирсэн" болгох боломжгүй.' },
 } satisfies Record<string, Transition>;
 
-export async function changeStatus(db: Db, actor: StaffRow, id: string, action: keyof typeof TRANSITIONS) {
+export async function changeStatus(
+  db: Db,
+  now: Date,
+  actor: StaffRow,
+  id: string,
+  action: keyof typeof TRANSITIONS,
+) {
   return db.transaction(async (tx) => {
     const appt = await mustFind(tx, id);
     const t: Transition = TRANSITIONS[action];
     if (!t.from.includes(appt.status)) throw conflict('invalid_status', t.message);
     const status: AppointmentStatus = action === 'confirm' ? 'confirmed' : 'arrived';
-    const updated = await repo.updateAppointment(tx, id, { status });
+    // The arrival time drives the "waiting N min" label on the today list.
+    const updated = await repo.updateAppointment(tx, id, status === 'arrived' ? { status, arrivedAt: now } : { status });
     await writeAudit(tx, staffActor(actor), `appointment.${action}`, 'appointment', id, { from: appt.status });
     return updated;
   });

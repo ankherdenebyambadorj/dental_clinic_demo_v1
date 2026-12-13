@@ -3,6 +3,7 @@ import { SignInScreen } from '../auth/SignInScreen';
 import type { Session } from '../auth/useSession';
 import { ClinicHeader, GlassButton, GlassPage, LoadingCard, SessionErrorCard } from '../shell/Glass';
 import { ToastProvider } from '../shell/toast';
+import { PhoneUpload, uploadTokenOf } from '../patients/PhoneUpload';
 import { StaffApp } from './StaffApp';
 
 export const NOT_STAFF_TEXT = 'Таны эрх нээгдээгүй байна. Админдаа хандана уу.';
@@ -25,6 +26,9 @@ export function StaffArea({
 
   const signOut = () => void session.auth.signOut();
   if (session.me.kind !== 'staff') return <Message clinic={clinic} text={NOT_STAFF_TEXT} onSignOut={signOut} />;
+
+  const uploadLink = uploadTokenOf(window.location.pathname);
+  if (uploadLink) return <PhoneUpload clinic={clinic} token={session.token} link={uploadLink} />;
 
   return (
     <ToastProvider>

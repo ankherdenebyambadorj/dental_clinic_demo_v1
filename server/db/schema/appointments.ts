@@ -2,6 +2,8 @@ import { boolean, integer, pgTable, smallint, text, timestamp, uuid } from 'driz
 
 export const APPOINTMENT_STATUSES = ['requested', 'confirmed', 'arrived', 'in_treatment', 'done', 'cancelled'] as const;
 export type AppointmentStatus = (typeof APPOINTMENT_STATUSES)[number];
+export const CALL_RESULTS = ['no_answer', 'coming', 'cancel'] as const;
+export type CallResult = (typeof CALL_RESULTS)[number];
 export type AppointmentSource = 'staff' | 'online' | 'patient';
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
@@ -27,6 +29,8 @@ export const appointments = pgTable('appointments', {
   informNeeded: boolean('inform_needed').notNull().default(false),
   staffChangedAt: tz('staff_changed_at'),
   calledAt: tz('called_at'),
+  arrivedAt: tz('arrived_at'),
+  callResult: text('call_result').$type<CallResult>(),
   snoozedUntil: tz('snoozed_until'),
   createdBy: uuid('created_by'),
   createdAt: tz('created_at').notNull().defaultNow(),

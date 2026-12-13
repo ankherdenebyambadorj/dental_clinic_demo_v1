@@ -7,6 +7,7 @@ import { useToast } from '../shell/toast';
 import { Button, Dialog, Empty, ErrorText, Field, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { TimePicker, type Slot } from './TimePicker';
+import { DuplicateWarning, useDuplicateCheck } from '../patients/duplicates';
 
 type Step = 'patient' | 'service' | 'doctor' | 'day' | 'time' | 'confirm';
 const STEPS: Step[] = ['patient', 'service', 'doctor', 'day', 'time', 'confirm'];
@@ -48,6 +49,15 @@ export function BookingWizard({
   const doctor = staff.find((s) => s.id === doctorId);
   const index = STEPS.indexOf(step);
   const next = () => setStep(STEPS[index + 1]);
+  // "Өмнөх шиг": the patient's last doctor and service are offered first.
+  const last = useApi<{ last: { doctorId: string; serviceId: string } | null }>(
+    patient ? `/patients/${patient.id}/last-booking` : null,
+    token,
+  ).data?.last;
+  const lastService = services.find((s) => s.id === last?.serviceId && s.active);
+  const lastDoctor = staff.find((s) => s.id === last?.doctorId && s.role === 'doctor');
+  const firstThen = <T extends { id: string }>(list: T[], id: string | undefined) =>
+    [...list].sort((a, b) => Number(b.id === id) - Number(a.id === id));
 
   const book = async () => {
     if (!patient || !slot) return;
@@ -78,22 +88,41 @@ export function BookingWizard({
             }}
           />
         )}
+        {step === 'service' && lastService && lastDoctor && (
+          <button
+            type="button"
+            data-testid="repeat-last"
+            onClick={() => {
+              setServiceId(lastService.id);
+              setDoctorId(lastDoctor.id);
+              setStep('day');
+            }}
+            className="rounded-2xl bg-accent px-4 py-3 text-left text-white"
+          >
+            <span className="block text-xs opacity-90">Өмнөх шиг</span>
+            {lastService.name} · {lastDoctor.fullName || 'Нэргүй эмч'}
+          </button>
+        )}
         {step === 'service' &&
-          services
-            .filter((s) => s.active)
-            .map((s) => (
-              <Choice key={s.id} onClick={() => (setServiceId(s.id), next())} active={s.id === serviceId}>
-                {s.name} · {s.minutes} мин · {money(s.price)}
-              </Choice>
-            ))}
+          firstThen(
+            services.filter((s) => s.active),
+            lastService?.id,
+          ).map((s) => (
+            <Choice key={s.id} onClick={() => (setServiceId(s.id), next())} active={s.id === serviceId}>
+              {s.name} · {s.minutes} мин · {money(s.price)}
+              {s.id === lastService?.id && <span className="ml-2 text-xs">(өмнөх)</span>}
+            </Choice>
+          ))}
         {step === 'doctor' &&
-          staff
-            .filter((s) => s.role === 'doctor')
-            .map((d) => (
-              <Choice key={d.id} onClick={() => (setDoctorId(d.id), next())} active={d.id === doctorId}>
-                {d.fullName || 'Нэргүй эмч'}
-              </Choice>
-            ))}
+          firstThen(
+            staff.filter((s) => s.role === 'doctor'),
+            lastDoctor?.id,
+          ).map((d) => (
+            <Choice key={d.id} onClick={() => (setDoctorId(d.id), next())} active={d.id === doctorId}>
+              {d.fullName || 'Нэргүй эмч'}
+              {d.id === lastDoctor?.id && <span className="ml-2 text-xs">(өмнөх эмч)</span>}
+            </Choice>
+          ))}
         {step === 'day' && (
           <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
             {Array.from({ length: 21 }, (_, i) => addDays(today, i)).map((d) => (
@@ -183,13 +212,15 @@ function PatientStep({ onPick }: { onPick: (p: { id: string; fullName: string })
     token,
   );
 
-  const add = async () => {
+  const dup = useDuplicateCheck(token);
+  const add = async (confirmDuplicate = false) => {
     setError(null);
     if (!/^[0-9]{8}$/.test(phone)) return setError('Утасны дугаар 8 оронтой тоо байна.');
     try {
+      if (!confirmDuplicate && (await dup.check(name, phone))) return;
       const res = await api<{ patient: { id: string; fullName: string } }>('/patients', {
         token,
-        body: { fullName: name, phone },
+        body: { fullName: name, phone, confirmDuplicate },
       });
       onPick(res.patient);
     } catch (err) {
@@ -201,21 +232,25 @@ function PatientStep({ onPick }: { onPick: (p: { id: string; fullName: string })
     return (
       <>
         <Field label="Овог нэр">
-          <TextInput value={name} onChange={setName} ariaLabel="Овог нэр" />
+          <TextInput value={name} onChange={(v) => (setName(v), dup.clear())} ariaLabel="Овог нэр" />
         </Field>
         <Field label="Утас (8 орон)">
           <TextInput
             value={phone}
-            onChange={(v) => setPhone(v.replace(/\D/g, ''))}
+            onChange={(v) => (setPhone(v.replace(/\D/g, '')), dup.clear())}
             inputMode="numeric"
             maxLength={8}
             ariaLabel="Утас"
           />
         </Field>
         <ErrorText>{error}</ErrorText>
-        <Button disabled={!name.trim() || phone.length !== 8} onClick={() => void add()}>
-          Нэмээд үргэлжлүүлэх
-        </Button>
+        {dup.similar.length > 0 ? (
+          <DuplicateWarning similar={dup.similar} onPick={onPick} onSaveNew={() => void add(true)} />
+        ) : (
+          <Button disabled={!name.trim() || phone.length !== 8} onClick={() => void add()}>
+            Нэмээд үргэлжлүүлэх
+          </Button>
+        )}
         <Button variant="ghost" onClick={() => setAdding(false)}>
           Хайлт руу буцах
         </Button>

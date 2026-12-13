@@ -1,6 +1,6 @@
 import { inArray } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { patients } from '../../db/schema';
+import { patients, type CallResult } from '../../db/schema';
 import { writeAudit } from '../../lib/audit';
 import { conflict } from '../../lib/errors';
 import { addMinutes, clinicDayRange } from '../../lib/time';
@@ -51,6 +51,37 @@ export async function mark(db: Db, now: Date, actor: StaffRow, id: string, what:
           : { informNeeded: false };
     const updated = await repo.updateAppointment(tx, id, values);
     await writeAudit(tx, { kind: 'staff', id: actor.id }, `appointment.${what}`, 'appointment', id);
+    return updated;
+  });
+}
+
+export const PHONE_CANCEL_REASON = 'Утсаар цуцалсан';
+
+/**
+ * One tap after the reminder call. "coming" confirms, "no_answer" asks again in 5 minutes,
+ * "cancel" cancels for the patient, who was just told on the phone, so no inform call follows.
+ */
+export async function recordCallResult(db: Db, now: Date, actor: StaffRow, id: string, result: CallResult) {
+  return db.transaction(async (tx) => {
+    const appt = await mustFind(tx, id);
+    if (appt.status !== 'requested' && appt.status !== 'confirmed') {
+      throw conflict('invalid_status', 'Энэ цаг ирсэн, дууссан эсвэл цуцлагдсан тул дуудлагын үр дүн тэмдэглэхгүй.');
+    }
+    const values =
+      result === 'coming'
+        ? { callResult: result, calledAt: now, status: 'confirmed' as const }
+        : result === 'no_answer'
+          ? { callResult: result, snoozedUntil: addMinutes(now, SNOOZE_MINUTES) }
+          : {
+              callResult: result,
+              calledAt: now,
+              status: 'cancelled' as const,
+              cancelReason: PHONE_CANCEL_REASON,
+              cancelledBy: 'patient' as const,
+              cancelledAt: now,
+            };
+    const updated = await repo.updateAppointment(tx, id, values);
+    await writeAudit(tx, { kind: 'staff', id: actor.id }, 'appointment.call_result', 'appointment', id, { result });
     return updated;
   });
 }
