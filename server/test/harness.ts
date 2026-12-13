@@ -4,6 +4,7 @@ import request from 'supertest';
 import { createApp, type AppDeps } from '../app';
 import { FakeAuthVerifier, type VerifiedIdentity } from '../auth/verifier';
 import { createDb, createPool, type Db } from '../db/client';
+import { FakeSessionRevoker } from '../auth/sessions';
 import { FakeFileStorage } from '../storage/storage';
 import { zonedToUtc } from '../lib/time';
 import { TEST_DATABASE_URL } from './global-setup';
@@ -22,6 +23,7 @@ export interface TestContext {
   db: Db;
   verifier: FakeAuthVerifier;
   storage: FakeFileStorage;
+  sessions: FakeSessionRevoker;
   clock: { current: Date; now(): Date };
   deps: AppDeps;
   api: ReturnType<typeof request>;
@@ -44,6 +46,7 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
   const db = createDb(pool);
   const verifier = new FakeAuthVerifier();
   const storage = new FakeFileStorage();
+  const sessions = new FakeSessionRevoker();
   const clock = {
     current: MONDAY_8AM,
     now() {
@@ -54,6 +57,7 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
     db,
     verifier,
     storage,
+    sessions,
     clock,
     adminEmail: ADMIN_EMAIL,
     publicAuth: { mode: 'dev' },
@@ -69,6 +73,7 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
     db,
     verifier,
     storage,
+    sessions,
     clock,
     deps,
     api,

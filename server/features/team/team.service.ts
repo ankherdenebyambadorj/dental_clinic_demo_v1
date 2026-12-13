@@ -1,3 +1,4 @@
+import type { SessionRevoker } from '../../auth/sessions';
 import { and, asc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { appointments, doctorSchedules, staff, staffInvites, type OpeningHours, type StaffRole } from '../../db/schema';
@@ -195,4 +196,21 @@ export async function deactivateStaff(db: Db, now: Date, actor: StaffRow, id: st
     await writeAudit(tx, actorOf(actor), 'staff.deactivate', 'staff', id, { futureAppointments: ahead.n });
     return { staff: row, futureAppointments: ahead.n };
   });
+}
+
+/**
+ * Ends (or restores) the person's sign-in sessions at the auth provider after their row changed.
+ * The database change has already happened and is what the server enforces, so a provider
+ * failure does not undo it: the caller reports `sessionsRevoked: false` instead.
+ */
+export async function syncSessions(revoker: SessionRevoker, row: StaffRow, active: boolean): Promise<boolean> {
+  if (!row.authUserId) return true;
+  try {
+    await (active ? revoker.restore(row.authUserId) : revoker.revoke(row.authUserId));
+    return true;
+  } catch (err) {
+    // Staff id only: never names, emails or phones in logs.
+    console.warn(`session ${active ? 'restore' : 'revoke'} failed for staff ${row.id}: ${err instanceof Error ? err.message : 'unknown'}`);
+    return false;
+  }
 }

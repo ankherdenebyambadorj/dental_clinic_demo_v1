@@ -108,7 +108,7 @@ test('самбар: өмнөх хугацаатай харьцуулалт, эм
   expect(errors).toEqual([]);
 });
 
-test('үнийн түүх, материалын өртөг ба ашиг, багцаар нэхэмжлэх', async ({ page }) => {
+test('үнийн түүх, багцаар нэхэмжлэх', async ({ page }) => {
   const errors = await openAs(page, 'admin');
   await profileTab(page, 'Эмнэлэг');
 
@@ -118,9 +118,6 @@ test('үнийн түүх, материалын өртөг ба ашиг, баг
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'Үйлчилгээний нэр' }).fill('Туршилтын цэвэрлэгээ');
   await dialog.getByRole('textbox', { name: 'Үнэ' }).fill('10000');
-  await dialog.getByRole('button', { name: '+ Материал' }).click();
-  await dialog.getByRole('combobox', { name: 'Материал' }).selectOption({ index: 1 });
-  await dialog.getByRole('textbox', { name: 'Тоо' }).fill('2');
   await dialog.getByRole('button', { name: 'Хадгалах' }).click();
   await toast(page, 'Хадгаллаа');
   const row = services.locator('li').filter({ hasText: 'Туршилтын цэвэрлэгээ' });
@@ -131,17 +128,6 @@ test('үнийн түүх, материалын өртөг ба ашиг, баг
   await row.getByRole('button', { name: 'Үнийн түүх' }).click();
   await expect(page.getByTestId('price-history')).toContainText('10,000₮ → 12,000₮');
   await page.getByRole('button', { name: 'Хаах', exact: true }).click();
-
-  // Supplier and unit cost on the first material: the service margin follows.
-  const materials = page.getByTestId('materials-card');
-  await materials.getByRole('button', { name: 'Засах' }).first().click();
-  await page.getByRole('textbox', { name: 'Нийлүүлэгч' }).fill('Туршилтын нийлүүлэгч ХХК');
-  await page.getByRole('textbox', { name: 'Нэгжийн өртөг' }).fill('1500');
-  await page.getByRole('dialog').getByRole('button', { name: 'Хадгалах' }).click();
-  await toast(page, 'Хадгаллаа');
-  await expect(materials).toContainText('Туршилтын нийлүүлэгч ХХК · нэгж 1,500₮');
-  await page.reload();
-  await expect(row.getByTestId('service-margin')).toContainText('материал 3,000₮ · ашиг 9,000₮');
 
   // A bundle of two services at one price.
   const bundles = page.getByTestId('bundles-card');

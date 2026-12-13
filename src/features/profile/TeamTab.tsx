@@ -252,15 +252,17 @@ function DeactivateDialog(props: { member: Member; onClose: () => void; onSaved:
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ futureAppointments: number }>(`/team/staff/${props.member.id}/deactivate`, {
+      const res = await api<{ futureAppointments: number; sessionsRevoked: boolean }>(`/team/staff/${props.member.id}/deactivate`, {
         token,
         method: 'POST',
       });
-      toast(
+      const moved =
         res.futureAppointments > 0
-          ? `Эрхийг хаалаа. Ирэх ${res.futureAppointments} захиалгыг өөр эмч рүү шилжүүлнэ үү.`
-          : 'Эрхийг хаалаа',
-      );
+          ? ` Ирэх ${res.futureAppointments} захиалгыг өөр эмч рүү шилжүүлнэ үү.`
+          : '';
+      // The server already refuses them; a failed provider logout only means old tabs stay open until refresh.
+      const sessions = res.sessionsRevoked ? '' : ' Нээлттэй цонхыг гаргаж чадсангүй, систем түүнийг хүлээж авахгүй.';
+      toast(`Эрхийг хаалаа.${moved}${sessions}`);
       props.onSaved();
       props.onClose();
     } catch (err) {
@@ -273,7 +275,7 @@ function DeactivateDialog(props: { member: Member; onClose: () => void; onSaved:
     <Dialog title="Ажлаас гарсан" onClose={props.onClose}>
       <div className="flex flex-col gap-3">
         <p>
-          {props.member.fullName || props.member.email}-ийн нэвтрэх эрх шууд хаагдана. Үзлэг, төлбөр, файлын түүх
+          {props.member.fullName || props.member.email}-ийн нэвтрэх эрх шууд хаагдаж, бүх төхөөрөмжөөс гаргана. Үзлэг, төлбөр, файлын түүх
           хадгалагдана.
         </p>
         <ErrorText>{error}</ErrorText>

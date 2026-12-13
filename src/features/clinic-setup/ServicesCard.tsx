@@ -46,11 +46,6 @@ export function ServicesCard({ readOnly }: { readOnly: boolean }) {
               {s.name} · {s.minutes} мин
             </span>
             <span className="font-bold tabular-nums">{money(s.price)}</span>
-            {!readOnly && s.margin !== undefined && (
-              <span className="muted text-xs tabular-nums" data-testid="service-margin">
-                материал {money(s.materialCost ?? 0)} · ашиг {money(s.margin)}
-              </span>
-            )}
             {!readOnly && (
               <>
                 <Button size="sm" variant="ghost" onClick={() => setHistory(s)}>

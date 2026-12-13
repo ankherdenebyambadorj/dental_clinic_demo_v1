@@ -1,3 +1,4 @@
+import type { SessionRevoker } from './auth/sessions';
 import express, { type Express } from 'express';
 import type { AuthVerifier } from './auth/verifier';
 import type { Db } from './db/client';
@@ -39,6 +40,8 @@ export interface AppDeps {
   db: Db;
   verifier: AuthVerifier;
   storage: FileStorage;
+  /** Ends a staff member's auth sessions when they are deactivated. */
+  sessions: SessionRevoker;
   clock: Clock;
   adminEmail: string | null;
   publicAuth: PublicAuthConfig;

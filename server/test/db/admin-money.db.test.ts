@@ -189,39 +189,6 @@ describe('Үнийн түүх ба багц', () => {
   });
 });
 
-describe('Материалын нийлүүлэгч, нэгжийн өртөг, ашиг', () => {
-  it('үйлчилгээ бүрийн материалын өртөг ба ашгийг тооцно', async () => {
-    await ctx.as('admin').patch(`/api/materials/${b.gloves}`).send({ unitCost: 500, supplier: 'Туршилт ХХК' });
-    await ctx.as('admin').patch(`/api/materials/${b.composite}`).send({ unitCost: 4_000 });
-    const res = await ctx.as('admin').get('/api/services');
-    const filling = res.body.services.find((s: { id: string }) => s.id === b.filling);
-    // 2 × 500 + 3 × 4,000 = 13,000; 50,000 − 13,000 = 37,000.
-    expect(filling).toMatchObject({ materialCost: 13_000, margin: 37_000 });
-    const materials = await ctx.as('admin').get('/api/materials');
-    expect(materials.body.materials.find((m: { id: string }) => m.id === b.gloves).supplier).toBe('Туршилт ХХК');
-  });
-
-  it('өртөг, ашгийг зөвхөн админ харна; эмч, ресепшнд нуугдана', async () => {
-    await ctx.as('admin').patch(`/api/materials/${b.gloves}`).send({ unitCost: 500 });
-    for (const role of ['doctor', 'reception']) {
-      const res = await ctx.as(role).get('/api/services');
-      expect(res.status).toBe(200);
-      const filling = res.body.services.find((s: { id: string }) => s.id === b.filling);
-      expect(filling).not.toHaveProperty('materialCost');
-      expect(filling).not.toHaveProperty('margin');
-      const materials = await ctx.as(role).get('/api/materials');
-      expect(materials.status).toBe(200);
-      expect(materials.body.materials[0]).not.toHaveProperty('unitCost');
-      expect(materials.body.materials[0]).not.toHaveProperty('supplier');
-    }
-  });
-
-  it('сөрөг өртгийг татгалзана; ресепшн өртөг солихгүй', async () => {
-    expect((await ctx.as('admin').patch(`/api/materials/${b.gloves}`).send({ unitCost: -1 })).status).toBe(400);
-    expect((await ctx.as('reception').patch(`/api/materials/${b.gloves}`).send({ unitCost: 1 })).status).toBe(403);
-  });
-});
-
 describe('Буцаалтыг хоёр дахь админ батлах (заавал биш)', () => {
   let invoiceId: string;
   beforeEach(async () => {

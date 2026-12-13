@@ -69,7 +69,10 @@ export function teamRoutes(deps: AppDeps): Router {
     guard,
     handle(async (req, res) => {
       const input = parseInput(staffPatchSchema, req.body);
-      res.json({ staff: await service.updateStaff(deps.db, currentStaff(req), paramId(req), input) });
+      const row = await service.updateStaff(deps.db, currentStaff(req), paramId(req), input);
+      const sessionsRevoked =
+        input.active === undefined ? undefined : await service.syncSessions(deps.sessions, row, input.active);
+      res.json({ staff: row, sessionsRevoked });
     }),
   );
 
@@ -77,7 +80,8 @@ export function teamRoutes(deps: AppDeps): Router {
     '/team/staff/:id/deactivate',
     guard,
     handle(async (req, res) => {
-      res.json(await service.deactivateStaff(deps.db, deps.clock.now(), currentStaff(req), paramId(req)));
+      const result = await service.deactivateStaff(deps.db, deps.clock.now(), currentStaff(req), paramId(req));
+      res.json({ ...result, sessionsRevoked: await service.syncSessions(deps.sessions, result.staff, false) });
     }),
   );
 

@@ -15,6 +15,31 @@ beforeEach(async () => {
 });
 
 describe('Ажилтныг идэвхгүй болгох', () => {
+  it('идэвхгүй болгоход нэвтрэлтийн сешн хаагдаж, дахин идэвхжүүлэхэд сэргэнэ', async () => {
+    const [row] = await ctx.db.select().from(staff).where(eq(staff.id, b.doctor2));
+    expect((await ctx.as('admin').post(`/api/team/staff/${b.doctor2}/deactivate`)).body.sessionsRevoked).toBe(true);
+    expect(ctx.sessions.revoked.has(row.authUserId ?? '')).toBe(true);
+    const back = await ctx.as('admin').patch(`/api/team/staff/${b.doctor2}`).send({ active: true });
+    expect(back.status).toBe(200);
+    expect(ctx.sessions.revoked.has(row.authUserId ?? '')).toBe(false);
+  });
+
+  it('сешн хаах үйлчилгээ ажиллахгүй байсан ч эрх хаагдана, хариунд тэмдэглэнэ', async () => {
+    ctx.sessions.failNext = true;
+    const res = await ctx.as('admin').post(`/api/team/staff/${b.doctor2}/deactivate`);
+    expect(res.status).toBe(200);
+    expect(res.body.sessionsRevoked).toBe(false);
+    expect((await ctx.as('doctor2').get('/api/badges')).status).toBe(403);
+  });
+
+  it('засах цонхоор идэвхгүй болгоход ч сешн хаагдана; ресепшн хааж чадахгүй', async () => {
+    const [row] = await ctx.db.select().from(staff).where(eq(staff.id, b.doctor));
+    expect((await ctx.as('reception').patch(`/api/team/staff/${b.doctor}`).send({ active: false })).status).toBe(403);
+    expect(ctx.sessions.revoked.has(row.authUserId ?? '')).toBe(false);
+    await ctx.as('admin').patch(`/api/team/staff/${b.doctor}`).send({ active: false });
+    expect(ctx.sessions.revoked.has(row.authUserId ?? '')).toBe(true);
+  });
+
   it('нэг товчоор идэвхгүй болгоход эрх нь тэр даруй хаагдаж, түүх үлдэнэ', async () => {
     await book(ctx, b, localIso('2026-12-15', '10:00'), { doctorId: b.doctor2 });
     expect((await ctx.as('doctor2').get('/api/badges')).status).toBe(200);

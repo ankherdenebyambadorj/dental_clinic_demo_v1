@@ -1,4 +1,4 @@
--- Admin improvements (step 2A). Safe to paste into the Supabase SQL editor after 0001-0007.
+-- Admin improvements (step 2A). Safe to paste into the Supabase SQL editor after 0001-0008.
 
 -- 2A.3 Price history: one row per price change of a service.
 create table if not exists public.service_price_history (
@@ -30,13 +30,8 @@ create table if not exists public.service_bundle_items (
 alter table public.invoices
   add column if not exists bundle_id uuid references public.service_bundles (id);
 
--- 2A.4 Supplier and unit cost (whole tugriks per unit) of each material.
-alter table public.materials
-  add column if not exists supplier text not null default '' check (length(supplier) <= 120),
-  add column if not exists unit_cost integer not null default 0 check (unit_cost >= 0);
-
--- 2A.5 Optional second-admin approval for large refunds (off by default).
--- 2A.7 Social links and clinic-wide opening hours shown on the website.
+-- 2A.4 Optional second-admin approval for large refunds (off by default).
+-- 2A.6 Social links and clinic-wide opening hours shown on the website.
 alter table public.settings
   add column if not exists refund_approval_enabled boolean not null default false,
   add column if not exists refund_approval_threshold integer not null default 0
@@ -65,12 +60,12 @@ create table if not exists public.refund_requests (
 );
 create index if not exists refund_requests_status_idx on public.refund_requests (status, requested_at);
 
--- 2A.6 Who deactivated a staff member and when. The row and its history stay.
+-- 2A.5 Who deactivated a staff member and when. The row and its history stay.
 alter table public.staff
   add column if not exists deactivated_at timestamptz,
   add column if not exists deactivated_by uuid references public.staff (id);
 
--- 2A.8 Public holidays: the whole clinic (all branches, all doctors) is closed.
+-- 2A.7 Public holidays: the whole clinic (all branches, all doctors) is closed.
 create table if not exists public.clinic_holidays (
   day date primary key,
   name text not null check (length(trim(name)) between 1 and 80),
@@ -78,7 +73,7 @@ create table if not exists public.clinic_holidays (
   created_at timestamptz not null default now()
 );
 
--- 2A.9 Booking rule changes with an "effective from" date, applied on that date.
+-- 2A.8 Booking rule changes with an "effective from" date, applied on that date.
 create table if not exists public.booking_rule_changes (
   id uuid primary key default gen_random_uuid(),
   effective_from date not null,
