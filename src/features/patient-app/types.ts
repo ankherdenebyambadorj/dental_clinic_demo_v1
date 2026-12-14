@@ -24,6 +24,14 @@ export interface Invoice {
   refunded: number;
   balance: number;
   createdAt: string;
+  /** From the instalment schedule reception made, or null. */
+  nextPayment: NextPayment | null;
+}
+
+export interface NextPayment {
+  dueDate: string;
+  amount: number;
+  overdue: boolean;
 }
 
 export interface Treatment {
@@ -39,9 +47,13 @@ export interface Treatment {
       tooth: number | null;
       status: 'planned' | 'done' | 'cancelled';
       serviceName: string | null;
+      /** Approximate price of the step. */
+      price: number;
     }[];
   }[];
   progress: { done: number; total: number };
+  /** The first step still to do in an active plan. */
+  next: { planTitle: string; serviceName: string | null; tooth: number | null; price: number } | null;
   history: {
     visitId: string;
     date: string;

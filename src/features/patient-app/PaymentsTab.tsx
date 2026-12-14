@@ -4,6 +4,7 @@ import { CallReceptionButton } from './CallReception';
 import { usePatient } from './context';
 import { formatDate, formatMoney } from './format';
 import { totalBalance } from './HomeTab';
+import { NextPaymentNote } from './NextPaymentNote';
 import { Button, Card, Empty, Sheet } from '../mobile/ui';
 
 /** Balance and invoices. Payments are made at reception; there is no online payment. */
@@ -39,6 +40,7 @@ export function PaymentsTab() {
             <dt className="text-ink-2">Үлдэгдэл</dt>
             <dd className="text-right font-extrabold">{formatMoney(Math.max(i.balance, 0))}</dd>
           </dl>
+          {i.nextPayment && i.balance > 0 && <NextPaymentNote payment={i.nextPayment} />}
         </Card>
       ))}
       {howTo && (

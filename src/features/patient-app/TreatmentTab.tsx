@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { usePatient } from './context';
 import { FileViewer } from '../mobile/FileViewer';
-import { formatDate } from './format';
+import { formatDate, formatMoney } from './format';
+import { LetterButton } from './LetterButton';
 import type { PatientFile } from './types';
 import { Button, Card, Empty, ErrorText, Segments } from '../mobile/ui';
 
@@ -69,6 +70,7 @@ export function TreatmentTab() {
 function Progress() {
   const { data } = usePatient();
   const { plans, progress } = data.treatment;
+  const next = data.treatment.next ?? null;
   if (plans.length === 0) return <Empty text="Эмчилгээний төлөвлөгөө алга." />;
   return (
     <>
@@ -76,6 +78,16 @@ function Progress() {
         <p className="text-lg font-extrabold">
           {progress.done}/{progress.total} алхам хийгдсэн
         </p>
+        {next && (
+          <div className="mt-3 rounded-2xl bg-white/45 px-3 py-2" data-testid="next-step">
+            <p className="text-sm text-ink-2">Дараагийн алхам</p>
+            <p className="font-bold">
+              {next.serviceName ?? next.planTitle}
+              {next.tooth ? ` · шүд ${next.tooth}` : ''}
+            </p>
+            <p className="text-sm">Ойролцоогоор {formatMoney(next.price)}</p>
+          </div>
+        )}
       </Card>
       {plans.map((p) => (
         <Card key={p.id}>
@@ -94,7 +106,12 @@ function Progress() {
                   {s.seq}. {s.serviceName ?? 'Алхам'}
                   {s.tooth ? ` · шүд ${s.tooth}` : ''}
                 </span>
-                <span className="text-sm">{STEP_LABELS[s.status]}</span>
+                <span className="text-right text-sm">
+                  {STEP_LABELS[s.status]}
+                  {s.status === 'planned' && typeof s.price === 'number' && (
+                    <span className="block text-xs text-ink-2">~{formatMoney(s.price)}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ol>
@@ -209,6 +226,7 @@ function History() {
               ))}
             </ul>
           )}
+          <LetterButton visitId={h.visitId} label={`${formatDate(h.date)} · ${h.serviceName}`} />
         </Card>
       ))}
     </>

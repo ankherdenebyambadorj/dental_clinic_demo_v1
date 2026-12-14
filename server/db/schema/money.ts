@@ -1,4 +1,4 @@
-import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigint, boolean, date, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -108,5 +108,35 @@ export const uploadLinks = pgTable('upload_links', {
   visitId: uuid('visit_id'),
   createdBy: uuid('created_by').notNull(),
   expiresAt: tz('expires_at').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});
+
+export const instalmentPlans = pgTable('instalment_plans', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  invoiceId: uuid('invoice_id').notNull(),
+  basePaid: integer('base_paid').notNull(),
+  createdBy: uuid('created_by').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+  voidedAt: tz('voided_at'),
+  voidedBy: uuid('voided_by'),
+  voidReason: text('void_reason'),
+});
+
+export const instalments = pgTable('instalments', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  planId: uuid('plan_id').notNull(),
+  seq: integer('seq').notNull(),
+  dueDate: date('due_date', { mode: 'string' }).notNull(),
+  amount: integer('amount').notNull(),
+});
+
+export const patientLinkCodes = pgTable('patient_link_codes', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  codeHash: text('code_hash').notNull(),
+  patientId: uuid('patient_id').notNull(),
+  createdBy: uuid('created_by').notNull(),
+  expiresAt: tz('expires_at').notNull(),
+  usedAt: tz('used_at'),
+  usedByAccount: uuid('used_by_account'),
   createdAt: tz('created_at').notNull().defaultNow(),
 });

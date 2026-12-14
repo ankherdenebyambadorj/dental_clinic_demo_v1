@@ -1,3 +1,4 @@
+import { previousDoctorName, previousFirst } from './previousDoctor';
 import { ChevronLeft } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError } from '../../lib/api';
@@ -12,7 +13,7 @@ const ANY_DOCTOR = '';
 
 /** A new booking, one question at a time. It is a request until reception confirms it. */
 export function NewBooking({ onDone }: { onDone: () => void }) {
-  const { change, reload, canChange } = usePatient();
+  const { change, reload, canChange, data } = usePatient();
   const [options, setOptions] = useState<BookingOptions | null>(null);
   const [step, setStep] = useState<Step>('branch');
   const [branchId, setBranchId] = useState('');
@@ -47,7 +48,8 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
 
   const branch = options?.branches.find((b) => b.id === branchId);
   const service = options?.services.find((s) => s.id === serviceId);
-  const doctors = options?.doctors.filter((d) => d.branchId === branchId) ?? [];
+  const previous = previousDoctorName(data.appointments);
+  const doctors = previousFirst(options?.doctors.filter((d) => d.branchId === branchId) ?? [], previous);
   const doctor = doctors.find((d) => d.id === doctorId);
   const dates = useMemo(() => (branch ? openDates(new Date(), DAYS_AHEAD, branch.hours) : []), [branch]);
   const timesPath = useCallback(
@@ -55,6 +57,12 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       `/me/available-times?date=${date}&branchId=${branchId}&serviceId=${serviceId}${doctorId ? `&doctorId=${doctorId}` : ''}`,
     [branchId, serviceId, doctorId],
   );
+
+  const doctorChoice = (d: { id: string; fullName: string }, hint: string | null) =>
+    choice(d.id, d.fullName, hint, () => {
+      setDoctorId(d.id);
+      go('time');
+    });
 
   const submit = async () => {
     setError(null);
@@ -113,16 +121,14 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       )}
       {options && step === 'doctor' && (
         <Question text="Аль эмчид үзүүлэх вэ?">
+          {doctors
+            .filter((d) => d.fullName === previous)
+            .map((d) => doctorChoice(d, 'Өмнө үзүүлсэн эмч'))}
           {choice('any', 'Аль ч эмч', 'Сул эмчийг эмнэлэг сонгоно', () => {
             setDoctorId(ANY_DOCTOR);
             go('time');
           })}
-          {doctors.map((d) =>
-            choice(d.id, d.fullName, null, () => {
-              setDoctorId(d.id);
-              go('time');
-            }),
-          )}
+          {doctors.filter((d) => d.fullName !== previous).map((d) => doctorChoice(d, null))}
         </Question>
       )}
       {step === 'time' && (

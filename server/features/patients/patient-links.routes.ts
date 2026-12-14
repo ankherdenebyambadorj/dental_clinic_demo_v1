@@ -5,6 +5,7 @@ import { handle, paramId } from '../../lib/http';
 import { idField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
+import * as codes from './link-codes.service';
 import * as service from './patient-links.service';
 
 export function patientLinkRoutes(deps: AppDeps): Router {
@@ -17,6 +18,14 @@ export function patientLinkRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const status = parseInput(z.enum(['pending', 'linked', 'rejected']).default('pending'), req.query.status);
       res.json({ accounts: await service.listByStatus(deps.db, status) });
+    }),
+  );
+
+  r.post(
+    '/patients/:id/link-code',
+    guard,
+    handle(async (req, res) => {
+      res.status(201).json(await codes.createLinkCode(deps.db, deps.clock.now(), currentStaff(req), paramId(req)));
     }),
   );
 

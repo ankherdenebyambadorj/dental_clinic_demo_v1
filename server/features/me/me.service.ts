@@ -7,6 +7,7 @@ import { findPatient } from '../patients/patients.repository';
 import { invoiceTotals } from '../payments/payments.repository';
 import { invoiceBalance } from '../payments/money-rules';
 import { appointmentActions } from '../patient-app/appointment-actions';
+import { invoiceInstalments } from '../payments/instalments.service';
 import { getSettingsAt } from '../settings/rule-changes.service';
 
 /** What the signed-in user is. Patients never get internal notes. */
@@ -53,7 +54,7 @@ export async function myAppointments(db: Db, patientId: string, now: Date) {
   }));
 }
 
-export async function myInvoices(db: Db, patientId: string) {
+export async function myInvoices(db: Db, patientId: string, now: Date = new Date()) {
   const rows = await db
     .select()
     .from(invoices)
@@ -68,6 +69,7 @@ export async function myInvoices(db: Db, patientId: string) {
         createdAt: i.createdAt,
         ...totals,
         balance: invoiceBalance({ total: i.total, ...totals }),
+        nextPayment: (await invoiceInstalments(db, i.id, now))?.next ?? null,
       };
     }),
   );

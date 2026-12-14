@@ -1,3 +1,5 @@
+import { NextPaymentNote } from './NextPaymentNote';
+import { soonestPayment } from './payments';
 import { BookOpen, CalendarPlus } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '../../lib/api';
@@ -87,6 +89,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
   const { done, total } = data.treatment.progress;
   const doctors = [...new Set(data.appointments.filter((a) => a.status !== 'cancelled').map((a) => a.doctorName))];
   const balance = totalBalance(data.invoices);
+  const nextPayment = soonestPayment(data.invoices);
 
   return (
     <div className="flex flex-col gap-4">
@@ -130,6 +133,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
           <p className="text-2xl font-extrabold" data-testid="balance">
             {formatMoney(balance)}
           </p>
+          {nextPayment && <NextPaymentNote payment={nextPayment} />}
         </Card>
       </button>
       {doctors.length > 0 && (

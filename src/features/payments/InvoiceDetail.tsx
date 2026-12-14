@@ -5,6 +5,7 @@ import { useApi } from '../../lib/useApi';
 import { useToast } from '../shell/toast';
 import { Button, Card, Chip, Dialog, ErrorText, Field, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { InstalmentsCard, type Instalments } from './InstalmentsCard';
 
 type Method = 'cash' | 'card' | 'transfer';
 const METHOD_LABELS: Record<Method, string> = { cash: 'Бэлэн', card: 'Карт', transfer: 'Данс' };
@@ -18,6 +19,7 @@ interface Summary {
   balance: number;
   payments: { id: string; amount: number; method: Method; createdAt: string; voidedAt: string | null }[];
   refunds: { id: string; amount: number; reason: string; createdAt: string }[];
+  instalments: Instalments | null;
 }
 
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 9);
@@ -149,6 +151,9 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
           </div>
           <ErrorText>{error}</ErrorText>
         </Card>
+      )}
+      {open && (
+        <InstalmentsCard invoiceId={id} balance={s.balance} instalments={s.instalments} onChanged={data.reload} />
       )}
       <Card title="Түүх" testId="payment-history">
         {history.length === 0 && <p className="text-sm">Төлбөр хийгдээгүй.</p>}

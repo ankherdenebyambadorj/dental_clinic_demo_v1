@@ -11,6 +11,7 @@ import * as patientAppointments from '../appointments/patient-appointments.servi
 import { modeSchema } from '../files/files.routes';
 import * as files from '../files/files.service';
 import { listPatientFiles } from '../files/files.repository';
+import { redeemLinkCode } from '../patients/link-codes.service';
 import { requestLink } from '../patients/patient-links.service';
 import * as service from './me.service';
 
@@ -36,6 +37,19 @@ export function meRoutes(deps: AppDeps): Router {
       const me = await service.describeMe(deps.db, req.principal!);
       logEvent('me', 'described', { kind: me.kind, ms: Date.now() - started });
       res.json(me);
+    }),
+  );
+
+  r.post(
+    '/link-code',
+    requireSignedIn,
+    handle(async (req, res) => {
+      const { code } = parseInput(
+        z.object({ code: z.string().trim().regex(/^\d{8}$/, { message: 'Код 8 оронтой тоо байна.' }) }),
+        req.body,
+      );
+      const account = await redeemLinkCode(deps.db, now(), req.principal!, code);
+      res.json({ account: { id: account.id, status: account.status } });
     }),
   );
 
@@ -111,7 +125,7 @@ export function meRoutes(deps: AppDeps): Router {
     '/invoices',
     requireLinkedPatient,
     handle(async (req, res) => {
-      res.json({ invoices: await service.myInvoices(deps.db, currentLinkedPatient(req).patientId) });
+      res.json({ invoices: await service.myInvoices(deps.db, currentLinkedPatient(req).patientId, now()) });
     }),
   );
 

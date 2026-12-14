@@ -9,6 +9,7 @@ import { Button, Card, Empty, ErrorText, Field, Tabs, TextInput } from '../shell
 import { useStaff } from '../staff/context';
 import { SellBundleButton } from '../payments/SellBundleButton';
 import { FilesTab } from './FilesTab';
+import { LinkCodeButton } from './LinkCodeButton';
 import { LinkRequests } from './LinkRequests';
 import { SummaryCard } from './SummaryCard';
 
@@ -124,6 +125,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
             </Button>
           )}
           {me.role !== 'doctor' && <SellBundleButton patientId={id} onDone={() => history.reload()} />}
+          {me.role !== 'doctor' && <LinkCodeButton patientId={id} />}
         </div>
       </Card>
       <SummaryCard patientId={p.id} />
