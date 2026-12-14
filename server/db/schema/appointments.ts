@@ -84,3 +84,28 @@ export const treatmentSteps = pgTable('treatment_steps', {
   note: text('note').notNull().default(''),
   createdAt: tz('created_at').notNull().defaultNow(),
 });
+
+export const freeGapOffers = pgTable('free_gap_offers', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  doctorId: uuid('doctor_id').notNull(),
+  startsAt: tz('starts_at').notNull(),
+  endsAt: tz('ends_at').notNull(),
+  dismissedAt: tz('dismissed_at'),
+  dismissedBy: uuid('dismissed_by'),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});
+
+export type TransferStatus = 'pending' | 'approved' | 'rejected';
+
+export const transferRequests = pgTable('transfer_requests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  appointmentId: uuid('appointment_id').notNull(),
+  fromDoctorId: uuid('from_doctor_id').notNull(),
+  toDoctorId: uuid('to_doctor_id').notNull(),
+  reason: text('reason').notNull(),
+  status: text('status').$type<TransferStatus>().notNull().default('pending'),
+  decidedBy: uuid('decided_by'),
+  decidedAt: tz('decided_at'),
+  decisionNote: text('decision_note').notNull().default(''),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});

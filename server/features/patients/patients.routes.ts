@@ -10,6 +10,7 @@ import { isFdiTooth } from './fdi';
 import { isPossibleDuplicate } from './duplicates';
 import * as repo from './patients.repository';
 import * as service from './patients.service';
+import * as summary from './summary.service';
 
 const allergyField = z.string().trim().max(500, { message: 'Харшлын мэдээлэл 500 тэмдэгтээс хэтрэхгүй.' });
 const createSchema = z.object({
@@ -20,6 +21,9 @@ const createSchema = z.object({
   confirmDuplicate: z.boolean().optional(),
 });
 const similarSchema = z.object({ fullName: z.string().trim().max(120).default(''), phone: z.string().trim().max(8).default('') });
+const nextNoteSchema = z.object({
+  text: z.string().trim().max(2000, { message: 'Тэмдэглэл 2000 тэмдэгтээс хэтрэхгүй.' }),
+});
 const patchSchema = z
   .object({ fullName: nameField, phone: phoneField, birthDate: dateField.nullable(), allergy: allergyField })
   .partial()
@@ -105,7 +109,8 @@ export function patientRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const id = paramId(req);
       await assertCanSeePatient(deps.db, currentStaff(req), id);
-      res.json({ teeth: await repo.listTeeth(deps.db, id) });
+      const [teeth, planned] = await Promise.all([repo.listTeeth(deps.db, id), summary.plannedTeeth(deps.db, id)]);
+      res.json({ teeth, planned });
     }),
   );
 
@@ -116,6 +121,23 @@ export function patientRoutes(deps: AppDeps): Router {
       const input = parseInput(toothSchema, req.body);
       const record = await service.addTooth(deps.db, currentStaff(req), paramId(req), input);
       res.status(201).json({ record });
+    }),
+  );
+
+  r.get(
+    '/patients/:id/summary',
+    requireStaff('patients.view'),
+    handle(async (req, res) => {
+      res.json(await summary.patientSummary(deps.db, currentStaff(req), paramId(req)));
+    }),
+  );
+
+  r.put(
+    '/patients/:id/next-doctor-note',
+    requireStaff('visits.work'),
+    handle(async (req, res) => {
+      const { text } = parseInput(nextNoteSchema, req.body);
+      res.json({ note: await summary.setNextDoctorNote(deps.db, deps.clock.now(), currentStaff(req), paramId(req), text) });
     }),
   );
 

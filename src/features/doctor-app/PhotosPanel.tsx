@@ -3,10 +3,13 @@ import { useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { FileViewer } from '../mobile/FileViewer';
-import { Button, Card, Empty, ErrorText, Switch } from '../mobile/ui';
+import { Button, Card, Empty, ErrorText, Sheet, Switch } from '../mobile/ui';
+import { BeforeAfterView, comparePair, KIND_OPTIONS } from '../patients/beforeAfter';
 import { useDoctor } from './context';
 import type { FileItem } from './types';
 import { useLive } from './useLive';
+
+type Side = { url: string; createdAt: string };
 
 /**
  * Photos and files of one patient. A new file is hidden from the patient until
@@ -20,6 +23,8 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
   const [open, setOpen] = useState<FileItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [compare, setCompare] = useState<{ before: Side; after: Side } | null>(null);
+  const pair = comparePair(files.data?.files ?? []);
 
   const send = async (input: HTMLInputElement | null) => {
     const file = input?.files?.[0];
@@ -42,6 +47,31 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
     try {
       await change(`/files/${f.id}/share`, { shared }, 'PATCH');
       files.reload();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
+  const setKind = async (f: FileItem, kind: string) => {
+    setError(null);
+    try {
+      await change(`/files/${f.id}/kind`, { kind: kind || null }, 'PATCH');
+      files.reload();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
+  const openCompare = async () => {
+    if (!pair) return;
+    setError(null);
+    try {
+      const side = async (f: FileItem) => ({
+        url: (await read<{ url: string }>(`/files/${f.id}/link?mode=view`)).url,
+        createdAt: f.createdAt,
+      });
+      const [before, after] = await Promise.all([side(pair.before), side(pair.after)]);
+      setCompare({ before, after });
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -77,6 +107,11 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
         </Button>
       </div>
       <p className="mb-2 text-xs text-ink-2">JPG, PNG эсвэл PDF, 20MB хүртэл.</p>
+      {pair && (
+        <Button variant="ghost" className="mb-2 w-full" disabled={!canChange} onClick={() => void openCompare()}>
+          Өмнө / дараа харьцуулах
+        </Button>
+      )}
       <ErrorText text={files.error ?? error} />
       {notice && (
         <p role="status" className="mb-2 text-sm">
@@ -91,6 +126,21 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
               <span className="block truncate font-bold">{f.originalName || 'Файл'}</span>
               <span className="text-xs text-ink-2">{dateTime(f.createdAt)}</span>
             </button>
+            {f.mimeType !== 'application/pdf' && (
+              <select
+                aria-label="Өмнө эсвэл дараа"
+                disabled={!canChange}
+                value={f.photoKind ?? ''}
+                onChange={(e) => void setKind(f, e.target.value)}
+                className="my-1 w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-1.5 text-sm text-ink [&>option]:text-ink"
+              >
+                {KIND_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            )}
             <Switch
               label="Өвчтөнд харуулах"
               checked={f.sharedWithPatient}
@@ -100,6 +150,11 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
           </li>
         ))}
       </ul>
+      {compare && (
+        <Sheet title="Өмнө ба дараа" onClose={() => setCompare(null)}>
+          <BeforeAfterView before={compare.before} after={compare.after} />
+        </Sheet>
+      )}
       {open && (
         <FileViewer
           file={open}

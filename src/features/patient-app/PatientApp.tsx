@@ -1,6 +1,6 @@
 import { CalendarDays, House, Stethoscope, UserRound, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { api, ApiError, downloadFile } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
 import type { Clinic } from '../clinic/useClinic';
 import { MobileFrame, type FrameTab } from '../mobile/MobileFrame';
@@ -85,19 +85,7 @@ export function PatientApp(props: {
       update,
       read: async (path) => api(path, { token: live() }),
       change: async (path, body, method = 'POST') => api(path, { token: live(), body, method }),
-      download: async (path, fileName) => {
-        const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${live()}` } });
-        if (!res.ok) {
-          const e = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
-          throw new ApiError(res.status, e.code ?? 'network', e.message ?? 'Татаж чадсангүй. Дахин оролдоно уу.');
-        }
-        const url = URL.createObjectURL(await res.blob());
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      },
+      download: async (path, fileName) => downloadFile(path, live(), fileName),
       offlineCopyEnabled,
       setOfflineCopyEnabled: (on) => {
         patientSnapshot.setEnabled(on);

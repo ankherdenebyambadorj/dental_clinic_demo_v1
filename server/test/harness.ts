@@ -90,6 +90,8 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
 }
 
 const TABLES = [
+  'transfer_requests',
+  'free_gap_offers',
   'upload_links',
   'booking_rule_changes',
   'clinic_holidays',

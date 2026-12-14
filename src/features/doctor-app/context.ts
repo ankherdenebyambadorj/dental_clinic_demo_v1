@@ -11,8 +11,10 @@ export interface DoctorCtx {
   reload(): Promise<void>;
   /** Live read, never saved for offline use (visits, tooth chart, files). */
   read<T>(path: string): Promise<T>;
-  /** A change (POST/PATCH). Refused while offline. */
-  change<T>(path: string, body: unknown, method?: 'POST' | 'PATCH'): Promise<T>;
+  /** A change (POST/PATCH/PUT). Refused while offline. */
+  change<T>(path: string, body: unknown, method?: 'POST' | 'PATCH' | 'PUT'): Promise<T>;
+  /** Downloads a rendered file (a PDF). Refused while offline. */
+  download(path: string, fileName: string): Promise<void>;
   /** Sends one file as multipart field "file". Refused while offline. */
   upload<T>(path: string, file: File): Promise<T>;
   /** Opens a patient's record in the Өвчтөн tab. */

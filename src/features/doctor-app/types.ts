@@ -37,6 +37,8 @@ export interface DoctorProfile {
   phone: string | null;
   photoUrl: string | null;
   branchName: string | null;
+  qualifications: string;
+  experienceYears: number | null;
   workHours: Partial<Record<string, [string, string]>>;
 }
 
@@ -105,6 +107,7 @@ export interface FileItem {
   originalName: string;
   sharedWithPatient: boolean;
   createdAt: string;
+  photoKind: 'before' | 'after' | null;
 }
 
 export interface HistoryItem {

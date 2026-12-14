@@ -10,6 +10,7 @@ import { useStaff } from '../staff/context';
 import { SellBundleButton } from '../payments/SellBundleButton';
 import { FilesTab } from './FilesTab';
 import { LinkRequests } from './LinkRequests';
+import { SummaryCard } from './SummaryCard';
 
 type Patient = { id: string; fullName: string; phone: string; birthDate: string | null; allergy: string };
 type History = {
@@ -125,6 +126,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
           {me.role !== 'doctor' && <SellBundleButton patientId={id} onDone={() => history.reload()} />}
         </div>
       </Card>
+      <SummaryCard patientId={p.id} />
       {me.role !== 'doctor' && <LinkRequests phone={p.phone} patientId={p.id} />}
       <Tabs
         label="Өвчтөний карт"

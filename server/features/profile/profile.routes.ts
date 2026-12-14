@@ -16,6 +16,14 @@ const profileSchema = z
   .object({
     fullName: z.string().trim().min(1, { message: 'Нэрээ оруулна уу.' }).max(120),
     phone: optionalPhoneField,
+    // Shown on the website doctor card once filled in.
+    qualifications: z.string().trim().max(300, { message: 'Мэргэшил 300 тэмдэгтээс хэтрэхгүй.' }),
+    experienceYears: z
+      .number({ message: 'Туршлагын жилийг тоогоор оруулна уу.' })
+      .int({ message: 'Туршлагын жил бүхэл тоо байна.' })
+      .min(0, { message: 'Туршлага 0-70 жил байна.' })
+      .max(70, { message: 'Туршлага 0-70 жил байна.' })
+      .nullable(),
   })
   .partial()
   .strict();
@@ -59,7 +67,15 @@ export function profileRoutes(deps: AppDeps): Router {
       await writeAudit(deps.db, { kind: 'staff', id: me.id }, 'staff.profile_update', 'staff', me.id, {
         fields: Object.keys(input),
       });
-      res.json({ staff: { id: row.id, fullName: row.fullName, phone: row.phone } });
+      res.json({
+        staff: {
+          id: row.id,
+          fullName: row.fullName,
+          phone: row.phone,
+          qualifications: row.qualifications,
+          experienceYears: row.experienceYears,
+        },
+      });
     }),
   );
 

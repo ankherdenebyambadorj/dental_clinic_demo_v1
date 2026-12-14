@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api, errorMessage } from '../../lib/api';
+import { api, downloadFile, errorMessage } from '../../lib/api';
 import { money } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import type { PatientListItem } from '../../lib/types';
@@ -55,7 +55,9 @@ export function PlansTab() {
           const marks: Partial<Record<number, ToothMark>> = {};
           for (const s of p.steps)
             if (s.tooth && s.status !== 'cancelled') marks[s.tooth] = s.status === 'done' ? 'done' : 'planned';
-          const total = p.steps.filter((s) => s.status !== 'cancelled').reduce((sum, s) => sum + s.price, 0);
+          const live = p.steps.filter((s) => s.status !== 'cancelled');
+          const total = live.reduce((sum, s) => sum + s.price, 0);
+          const left = live.filter((s) => s.status === 'planned').reduce((sum, s) => sum + s.price, 0);
           return (
             <Card
               key={p.id}
@@ -68,7 +70,7 @@ export function PlansTab() {
               }
             >
               <p className="mb-2 text-sm text-ink-2">
-                {p.doctorName} · Нийт {money(total)}
+                {p.doctorName} · Нийт ойролцоогоор {money(total)} · үлдсэн {money(left)}
               </p>
               <ToothChart marks={marks} />
               <ul className="mt-3 flex flex-col gap-2">
@@ -79,7 +81,7 @@ export function PlansTab() {
                   >
                     <span className="flex-1">
                       {s.tooth ? `${s.tooth}: ` : ''}
-                      {s.serviceName ?? s.note} · {money(s.price)}
+                      {s.serviceName ?? s.note} · ~{money(s.price)}
                     </span>
                     <span className="text-xs">
                       {{ planned: 'Төлөвлөсөн', done: 'Хийсэн', cancelled: 'Цуцалсан' }[s.status]}
@@ -108,20 +110,33 @@ export function PlansTab() {
                   </li>
                 ))}
               </ul>
-              {canWrite && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button size="sm" onClick={() => setStepFor(p)}>
-                    + Алхам
-                  </Button>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    void downloadFile(`/treatment-plans/${p.id}/pdf`, token, 'emchilgeenii-tolovlogoo.pdf').catch(
+                      (err: unknown) => toast(errorMessage(err), 'error'),
+                    )
+                  }
+                >
+                  Өвчтөнд PDF
+                </Button>
+                {canWrite && (
+                  <>
+                    <Button size="sm" onClick={() => setStepFor(p)}>
+                      + Алхам
+                    </Button>
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={() => void act(`/treatment-plans/${p.id}/finish`, {}, 'Төлөвлөгөө дууслаа')}
                   >
-                    Төлөвлөгөө дуусгах
-                  </Button>
-                </div>
-              )}
+                      Төлөвлөгөө дуусгах
+                    </Button>
+                  </>
+                )}
+              </div>
             </Card>
           );
         })}

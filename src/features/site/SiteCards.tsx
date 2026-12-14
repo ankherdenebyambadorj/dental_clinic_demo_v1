@@ -131,6 +131,16 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
       </div>
       <div style={{ padding: '20px 14px 12px' }}>
         <h3 style={{ fontSize: 21, fontWeight: 800 }}>{doctor.fullName}</h3>
+        {doctor.qualifications && (
+          <p className="gi-mu" style={{ marginTop: 6, fontSize: 14.5 }} data-testid="doctor-qualifications">
+            {doctor.qualifications}
+          </p>
+        )}
+        {doctor.experienceYears !== null && doctor.experienceYears > 0 && (
+          <p style={{ marginTop: 4, fontSize: 14, fontWeight: 700, color: '#3F72AF' }}>
+            {doctor.experienceYears} жилийн туршлагатай
+          </p>
+        )}
         <div
           style={{
             marginTop: 16,

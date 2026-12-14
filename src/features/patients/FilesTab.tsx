@@ -5,6 +5,8 @@ import { useApi } from '../../lib/useApi';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, Empty, ErrorText, Select, Switch } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { KIND_OPTIONS, type PhotoKind } from './beforeAfter';
+import { CompareButton } from './CompareButton';
 import { QrUploadDialog } from './QrUploadDialog';
 
 type FileItem = {
@@ -15,6 +17,7 @@ type FileItem = {
   sharedWithPatient: boolean;
   createdAt: string;
   visitId: string | null;
+  photoKind: PhotoKind | null;
 };
 export type VisitOption = { id: string; label: string };
 type Opened = FileItem & { url: string };
@@ -82,6 +85,15 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
     }
   };
 
+  const setKind = async (file: FileItem, kind: string) => {
+    try {
+      await api(`/files/${file.id}/kind`, { token, method: 'PATCH', body: { kind: kind || null } });
+      files.reload();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+
   return (
     <Card
       testId="patient-files"
@@ -111,6 +123,7 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
           <Button size="sm" variant="ghost" onClick={() => setQrOpen(true)}>
             Утаснаас (QR)
           </Button>
+          <CompareButton files={files.data?.files ?? []} />
         </>
       }
     >
@@ -151,6 +164,14 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
             <Button size="sm" variant="ghost" onClick={() => void open(f, 'download')}>
               Татах
             </Button>
+            {canShare && f.mimeType !== 'application/pdf' && (
+              <Select
+                ariaLabel="Өмнө эсвэл дараа"
+                value={f.photoKind ?? ''}
+                onChange={(v) => void setKind(f, v)}
+                options={KIND_OPTIONS}
+              />
+            )}
             {canShare ? (
               <Switch label="Өвчтөнд харуулах" checked={f.sharedWithPatient} onChange={(v) => void share(f, v)} />
             ) : (

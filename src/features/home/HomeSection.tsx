@@ -7,6 +7,8 @@ import { Button, Card, Empty } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { AdminCards } from './AdminCards';
 import { CallReminders } from './CallReminders';
+import { DoctorSignals } from './DoctorSignals';
+import { PatientSummaryView, type PatientSummary } from '../patients/summary';
 import { TodayBoard } from './TodayBoard';
 
 export function HomeSection({ tab }: { tab: string }) {
@@ -16,6 +18,7 @@ export function HomeSection({ tab }: { tab: string }) {
     return (
       <>
         <AdminCards period={tab} />
+        {tab === 'today' && <DoctorSignals />}
         {tab === 'today' && <TodayBoard roomTab={null} />}
       </>
     );
@@ -27,7 +30,8 @@ export function HomeSection({ tab }: { tab: string }) {
         <TodayBoard roomTab={tab} refreshKey={refreshKey} />
       </div>
       {me.role === 'reception' && (
-        <div>
+        <div className="flex flex-col gap-4">
+          <DoctorSignals onChanged={() => setRefreshKey((k) => k + 1)} />
           <CallReminders onChanged={() => setRefreshKey((k) => k + 1)} />
         </div>
       )}
@@ -45,6 +49,7 @@ function NextPatient() {
     appts.find((a) => a.status === 'in_treatment') ??
     appts.find((a) => a.status === 'arrived') ??
     appts.find((a) => ['confirmed', 'requested'].includes(a.status) && new Date(a.endsAt).getTime() > now);
+  const summary = useApi<PatientSummary>(next ? `/patients/${next.patientId}/summary` : null, token);
   return (
     <Card title="Миний дараагийн өвчтөн" testId="next-patient">
       {!next && <Empty>Өнөөдөр дараагийн өвчтөн алга.</Empty>}
@@ -62,6 +67,11 @@ function NextPatient() {
           <Button variant="ghost" onClick={() => go('patients', 'all', next.patientId)}>
             Өвчтөний карт
           </Button>
+          {summary.data && (
+            <div className="w-full">
+              <PatientSummaryView summary={summary.data} />
+            </div>
+          )}
         </div>
       )}
     </Card>

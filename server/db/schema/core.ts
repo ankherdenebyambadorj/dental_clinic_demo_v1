@@ -39,6 +39,8 @@ export const staff = pgTable('staff', {
   branchId: uuid('branch_id'),
   photoPath: text('photo_path'),
   phone: text('phone'),
+  qualifications: text('qualifications').notNull().default(''),
+  experienceYears: integer('experience_years'),
   workHours: jsonb('work_hours')
     .$type<OpeningHours>()
     .notNull()

@@ -10,6 +10,9 @@ export interface StaffMe {
   branchId: string | null;
   photoPath: string | null;
   phone: string | null;
+  /** Doctors: shown on the website doctor card. */
+  qualifications: string;
+  experienceYears: number | null;
 }
 
 export interface DayAppointment {

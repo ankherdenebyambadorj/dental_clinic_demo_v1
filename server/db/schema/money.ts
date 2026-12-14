@@ -3,6 +3,7 @@ import { bigint, boolean, integer, jsonb, pgTable, text, timestamp, uuid } from 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 
 export type PaymentMethod = 'cash' | 'card' | 'transfer';
+export type PhotoKind = 'before' | 'after';
 export type FileMimeType = 'image/jpeg' | 'image/png' | 'application/pdf';
 
 export const invoices = pgTable('invoices', {
@@ -47,6 +48,7 @@ export const files = pgTable('files', {
   sizeBytes: integer('size_bytes').notNull(),
   originalName: text('original_name').notNull().default(''),
   sharedWithPatient: boolean('shared_with_patient').notNull().default(false),
+  photoKind: text('photo_kind').$type<PhotoKind>(),
   uploadedBy: uuid('uploaded_by').notNull(),
   createdAt: tz('created_at').notNull().defaultNow(),
   voidedAt: tz('voided_at'),

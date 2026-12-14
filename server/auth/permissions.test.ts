@@ -17,6 +17,7 @@ const expected: Record<StaffRole, Permission[]> = {
     'rooms.manage',
     'catalog.view',
     'plans.view',
+    'transfers.decide',
   ],
   doctor: [
     'appointments.view',
@@ -30,9 +31,13 @@ const expected: Record<StaffRole, Permission[]> = {
     'plans.view',
     'plans.write',
     'doctorApp.use',
+    'transfers.request',
   ],
   // The doctor app (/doctor) is for doctors only: it shows the signed-in doctor's own day.
-  admin: (Object.keys(PERMISSIONS) as Permission[]).filter((p) => p !== 'reminders.calls' && p !== 'doctorApp.use'),
+  // Only the treating doctor asks for a transfer; the admin decides.
+  admin: (Object.keys(PERMISSIONS) as Permission[]).filter(
+    (p) => p !== 'reminders.calls' && p !== 'doctorApp.use' && p !== 'transfers.request',
+  ),
 };
 
 describe('Эрхийн хүснэгт', () => {

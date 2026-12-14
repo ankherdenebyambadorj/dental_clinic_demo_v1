@@ -1,6 +1,6 @@
 import { CalendarDays, Stethoscope, Sun, UserRound } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api, ApiError } from '../../lib/api';
+import { api, ApiError, downloadFile } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
 import type { Clinic } from '../clinic/useClinic';
 import { MobileFrame, type FrameTab } from '../mobile/MobileFrame';
@@ -71,6 +71,7 @@ export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorI
       reload,
       read: async (path) => api(path, { token: live() }),
       change: async (path, body, method = 'POST') => api(path, { token: live(), body, method }),
+      download: async (path, fileName) => downloadFile(path, live(), fileName),
       upload: async (path, file) => {
         const form = new FormData();
         form.append('file', file);

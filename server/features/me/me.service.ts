@@ -12,8 +12,11 @@ import { getSettingsAt } from '../settings/rule-changes.service';
 /** What the signed-in user is. Patients never get internal notes. */
 export async function describeMe(db: Db, p: Principal) {
   if (p.kind === 'staff') {
-    const { id, email, fullName, role, branchId, photoPath, phone } = p.staff;
-    return { kind: 'staff' as const, staff: { id, email, fullName, role, branchId, photoPath, phone } };
+    const { id, email, fullName, role, branchId, photoPath, phone, qualifications, experienceYears } = p.staff;
+    return {
+      kind: 'staff' as const,
+      staff: { id, email, fullName, role, branchId, photoPath, phone, qualifications, experienceYears },
+    };
   }
   if (p.kind === 'patient') {
     const { status, phone, fullName, patientId } = p.account;

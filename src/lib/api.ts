@@ -66,3 +66,18 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
 export function errorMessage(err: unknown): string {
   return err instanceof ApiError ? err.message : NETWORK_MESSAGE;
 }
+
+/** Downloads a file the API renders (e.g. a PDF) and saves it under fileName. */
+export async function downloadFile(path: string, token: string, fileName: string): Promise<void> {
+  const res = await fetch(`/api${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) {
+    const e = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
+    throw new ApiError(res.status, e.code ?? 'network', e.message ?? 'Татаж чадсангүй. Дахин оролдоно уу.');
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
