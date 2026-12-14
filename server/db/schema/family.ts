@@ -23,4 +23,7 @@ export const visitRatings = pgTable('visit_ratings', {
   comment: text('comment').notNull().default(''),
   publishConsent: boolean('publish_consent').notNull().default(false),
   createdAt: tz('created_at').notNull().defaultNow(),
+  /** Step 3F: shown on the website once approved (needs the patient's consent). */
+  approvedAt: tz('approved_at'),
+  approvedBy: uuid('approved_by'),
 });

@@ -51,6 +51,26 @@ const settingsSchema = z
     facebookUrl: httpsUrl('Facebook'),
     instagramUrl: httpsUrl('Instagram'),
     googleReviewUrl: httpsUrl('Google review'),
+    messengerUrl: z
+      .string()
+      .trim()
+      .regex(/^(https:\/\/m\.me\/[A-Za-z0-9._-]+\/?)?$/, {
+        message: 'Messenger холбоос https://m.me/хуудасны-нэр хэлбэртэй байна.',
+      }),
+    latitude: z
+      .number({ message: 'Өргөрөгийг тоогоор оруулна уу.' })
+      .min(-90, { message: 'Өргөрөг -90-ээс 90 хооронд байна.' })
+      .max(90, { message: 'Өргөрөг -90-ээс 90 хооронд байна.' })
+      .nullable(),
+    longitude: z
+      .number({ message: 'Уртрагийг тоогоор оруулна уу.' })
+      .min(-180, { message: 'Уртраг -180-аас 180 хооронд байна.' })
+      .max(180, { message: 'Уртраг -180-аас 180 хооронд байна.' })
+      .nullable(),
+    englishEnabled: z.boolean({ message: 'Англи хувилбарыг асаах эсвэл унтраана уу.' }),
+    googleReviewsEnabled: z.boolean({ message: 'Google сэтгэгдлийг асаах эсвэл унтраана уу.' }),
+    clinicNameEn: z.string().trim().max(120, { message: 'Англи нэр 120 тэмдэгтээс хэтрэхгүй.' }),
+    clinicAddressEn: z.string().trim().max(300, { message: 'Англи хаяг 300 тэмдэгтээс хэтрэхгүй.' }),
     openingHours: weekHoursField,
     qpayEnabled: z.boolean({ message: 'QPay-г асаах эсвэл унтраана уу.' }),
     smsEnabled: z.boolean({ message: 'SMS сануулгыг асаах эсвэл унтраана уу.' }),
@@ -72,7 +92,13 @@ const settingsSchema = z
     }),
   })
   .partial()
-  .strict();
+  .strict()
+  .refine((s) => (s.latitude === undefined) === (s.longitude === undefined), {
+    message: 'Өргөрөг, уртрагийг хамт оруулна уу.',
+  })
+  .refine((s) => (s.latitude === null) === (s.longitude === null), {
+    message: 'Өргөрөг, уртрагийг хамт оруулна уу.',
+  });
 
 const ruleChangeSchema = z
   .object({

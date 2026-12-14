@@ -16,6 +16,12 @@ export interface PublicClinic {
   siteUrl: string | null;
   facebookUrl: string | null;
   instagramUrl: string | null;
+  /** Step 3F: Messenger button (https://m.me/…), map location and the English website. */
+  messengerUrl: string | null;
+  location: { lat: number; lng: number } | null;
+  englishEnabled: boolean;
+  nameEn: string;
+  addressEn: string;
   /** Clinic-wide opening hours from settings; empty when the admin has not set them. */
   hours: Record<string, [string, string]>;
   branches: { name: string; address: string; phone: string | null; hours: Record<string, [string, string]> }[];
@@ -32,6 +38,11 @@ async function loadClinic(db: Db, storage: FileStorage): Promise<PublicClinic> {
     siteUrl: s.clinicSiteUrl || null,
     facebookUrl: s.facebookUrl || null,
     instagramUrl: s.instagramUrl || null,
+    messengerUrl: s.messengerUrl || null,
+    location: s.latitude !== null && s.longitude !== null ? { lat: Number(s.latitude), lng: Number(s.longitude) } : null,
+    englishEnabled: s.englishEnabled,
+    nameEn: s.clinicNameEn,
+    addressEn: s.clinicAddressEn,
     hours: s.openingHours as Record<string, [string, string]>,
     branches: rows.map((b) => ({
       name: b.name,

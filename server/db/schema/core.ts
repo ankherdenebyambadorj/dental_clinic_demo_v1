@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { DEFAULT_SMS_TEMPLATE } from '../../features/notify/sms-text';
-import { boolean, date, integer, jsonb, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, integer, jsonb, numeric, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
@@ -111,6 +111,13 @@ export const settings = pgTable('settings', {
   codeSignInEnabled: boolean('code_sign_in_enabled').notNull().default(false),
   dicomEnabled: boolean('dicom_enabled').notNull().default(false),
   googleReviewUrl: text('google_review_url').notNull().default(''),
+  messengerUrl: text('messenger_url').notNull().default(''),
+  latitude: numeric('latitude', { precision: 9, scale: 6, mode: 'number' }),
+  longitude: numeric('longitude', { precision: 9, scale: 6, mode: 'number' }),
+  englishEnabled: boolean('english_enabled').notNull().default(false),
+  googleReviewsEnabled: boolean('google_reviews_enabled').notNull().default(false),
+  clinicNameEn: text('clinic_name_en').notNull().default(''),
+  clinicAddressEn: text('clinic_address_en').notNull().default(''),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by'),
 });
