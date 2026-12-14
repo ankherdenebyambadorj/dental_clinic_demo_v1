@@ -8,6 +8,7 @@ import { useToast } from '../shell/toast';
 import { Button, Card, Empty, ErrorText, Field, Switch, Tabs, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { SellBundleButton } from '../payments/SellBundleButton';
+import { FamilyCard } from './FamilyCard';
 import { FilesTab } from './FilesTab';
 import { PatientNotes } from '../team-desk/PatientNotes';
 import { useStaffClient } from '../team-desk/staffClient';
@@ -156,6 +157,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
       </Card>
       <SummaryCard patientId={p.id} />
       {me.role !== 'doctor' && <LinkRequests phone={p.phone} patientId={p.id} />}
+      {me.role !== 'doctor' && <FamilyCard patientId={p.id} />}
       <Tabs
         label="Өвчтөний карт"
         value={tab}

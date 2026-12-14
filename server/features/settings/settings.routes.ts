@@ -50,6 +50,7 @@ const settingsSchema = z
     refundApprovalThreshold: int(0, 100_000_000, 'Батламж шаардах дүн'),
     facebookUrl: httpsUrl('Facebook'),
     instagramUrl: httpsUrl('Instagram'),
+    googleReviewUrl: httpsUrl('Google review'),
     openingHours: weekHoursField,
     qpayEnabled: z.boolean({ message: 'QPay-г асаах эсвэл унтраана уу.' }),
     smsEnabled: z.boolean({ message: 'SMS сануулгыг асаах эсвэл унтраана уу.' }),

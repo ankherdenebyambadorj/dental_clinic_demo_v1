@@ -8,7 +8,7 @@ import { Button, Card, ErrorText, Field, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { WeekHoursEditor } from './WeekHoursEditor';
 
-type Social = { facebookUrl: string; instagramUrl: string; openingHours: WeekHours };
+type Social = { facebookUrl: string; instagramUrl: string; googleReviewUrl: string; openingHours: WeekHours };
 
 /** Facebook, Instagram and clinic opening hours. The public website reads the same values. */
 export function SocialHoursCard() {
@@ -18,6 +18,7 @@ export function SocialHoursCard() {
   const [d, setD] = useDraft(data.data?.settings, (s) => ({
     facebookUrl: s.facebookUrl,
     instagramUrl: s.instagramUrl,
+    googleReviewUrl: s.googleReviewUrl,
     openingHours: s.openingHours,
   }));
   const [error, setError] = useState<string | null>(null);
@@ -52,6 +53,18 @@ export function SocialHoursCard() {
             inputMode="url"
             placeholder="https://"
             ariaLabel="Instagram хаяг"
+          />
+        </Field>
+        <Field
+          label="Google review холбоос (заавал биш)"
+          hint="4-5 од өгсөн өвчтөнд аппад харагдана. Google Business Profile → Ask for reviews-ээс хуулна."
+        >
+          <TextInput
+            value={d.googleReviewUrl}
+            onChange={(v) => setD({ ...d, googleReviewUrl: v.trim() })}
+            inputMode="url"
+            placeholder="https://g.page/r/…/review"
+            ariaLabel="Google review холбоос"
           />
         </Field>
       </div>

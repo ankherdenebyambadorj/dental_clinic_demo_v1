@@ -41,6 +41,7 @@ import type { SmsGateway } from './integrations/sms';
 import type { PushGateway } from './integrations/webpush';
 import { notifyRoutes } from './features/notify/notify.routes';
 import { clinicalRoutes } from './features/clinical/clinical.routes';
+import { familyRoutes } from './features/family/family.routes';
 
 /** What the browser needs to start Google sign-in. Only the publishable key is exposed. */
 export type PublicAuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
@@ -94,6 +95,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(moneyOpsRoutes(deps));
   api.use(notifyRoutes(deps));
   api.use(clinicalRoutes(deps));
+  api.use(familyRoutes(deps));
   api.use('/public', publicRoutes(deps, clinic));
   api.use('/me', patientAppRoutes(deps));
   api.use('/me', meRoutes(deps));
