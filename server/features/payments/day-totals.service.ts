@@ -26,7 +26,8 @@ export async function dayTotals(db: Db, date: string) {
     cash,
     card,
     transfer,
-    qpay,
+    // Only once QPay has taken money, so the drawer view stays the same for clinics without it.
+    ...(qpay ? { qpay } : {}),
     refunds: refunded.sum,
     net: cash + card + transfer + qpay - refunded.sum,
     count: rows.reduce((n, r) => n + r.n, 0),
