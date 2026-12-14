@@ -196,7 +196,12 @@ describe('Аудитын шүүлтүүр', () => {
     expect(byActor.body.entries.every((e: { actorId: string }) => e.actorId === b.reception)).toBe(true);
     const byAction = await ctx.as('admin').get('/api/audit?action=announcement');
     expect(byAction.body.entries.map((e: { action: string }) => e.action)).toEqual(['announcement.create']);
-    const future = await ctx.as('admin').get('/api/audit?from=2026-12-15');
+    // Audit rows get the database's real now(), not the test clock, so "tomorrow" comes from the real date.
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toLocaleDateString('en-CA', {
+      timeZone: 'Asia/Ulaanbaatar',
+    });
+    const future = await ctx.as('admin').get(`/api/audit?from=${tomorrow}`);
+    expect(future.status).toBe(200);
     expect(future.body.entries).toEqual([]);
     expect((await ctx.as('reception').get('/api/audit')).status).toBe(403);
   });
