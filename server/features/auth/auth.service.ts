@@ -4,6 +4,8 @@ import { staff } from '../../db/schema';
 import { writeAudit, SYSTEM_ACTOR } from '../../lib/audit';
 import type { VerifiedIdentity } from '../../auth/verifier';
 import * as repo from './auth.repository';
+import { unauthorized } from '../../lib/errors';
+import { getSettings } from '../settings/settings.repository';
 import type { Principal, StaffRow } from './auth.types';
 
 /** Steps of resolvePrincipal, reported for logs so Render shows where a slow sign-in stopped. */
@@ -27,6 +29,13 @@ export async function resolvePrincipal(
   options: ResolveOptions,
 ): Promise<Principal> {
   const step = options.onStep ?? (() => undefined);
+  if (identity.anonymous) {
+    // A code-only device is never staff. While the clinic has code sign-in off it is signed out.
+    if (!(await getSettings(db)).codeSignInEnabled) throw unauthorized();
+    step('patient_lookup');
+    const account = await repo.findPatientAccount(db, identity.userId);
+    return account ? { kind: 'patient', identity, account } : { kind: 'none', identity };
+  }
   step('staff_lookup');
   const known = await repo.findStaffByAuthUser(db, identity.userId);
   if (known) return known.active ? { kind: 'staff', identity, staff: known } : { kind: 'none', identity };

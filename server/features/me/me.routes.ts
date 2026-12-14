@@ -13,6 +13,7 @@ import { modeSchema } from '../files/files.routes';
 import * as files from '../files/files.service';
 import { listPatientFiles } from '../files/files.repository';
 import { redeemLinkCode } from '../patients/link-codes.service';
+import { redeemSignInCode } from '../patients/sign-in-codes.service';
 import { requestLink } from '../patients/patient-links.service';
 import * as service from './me.service';
 
@@ -42,11 +43,34 @@ export function meRoutes(deps: AppDeps): Router {
   );
 
   r.post(
+    '/sign-in-code',
+    requireSignedIn,
+    handle(async (req, res) => {
+      const { code } = parseInput(
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{6}$/, { message: 'Код 6 оронтой тоо байна.' }),
+        }),
+        req.body,
+      );
+      const account = await redeemSignInCode(deps.db, now(), req.principal!, code);
+      res.json({ account: { id: account.id, status: account.status } });
+    }),
+  );
+
+  r.post(
     '/link-code',
     requireSignedIn,
     handle(async (req, res) => {
       const { code } = parseInput(
-        z.object({ code: z.string().trim().regex(/^\d{8}$/, { message: 'Код 8 оронтой тоо байна.' }) }),
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{8}$/, { message: 'Код 8 оронтой тоо байна.' }),
+        }),
         req.body,
       );
       const account = await redeemLinkCode(deps.db, now(), req.principal!, code);

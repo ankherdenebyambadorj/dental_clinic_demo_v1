@@ -43,6 +43,11 @@ export function ProfileTab() {
       <Card>
         <h3 className="text-sm text-ink-2">Google бүртгэл</h3>
         <p className="font-bold">{email ?? '—'}</p>
+        {!email && (
+          <p className="text-xs text-ink-2" data-testid="code-session-note">
+            Та кодоор нэвтэрсэн. Гарсны дараа дахин орохдоо ресепшнээс шинэ код авна.
+          </p>
+        )}
       </Card>
       <Button variant="ghost" onClick={() => setGuide(true)}>
         <Smartphone aria-hidden className="h-4 w-4" />

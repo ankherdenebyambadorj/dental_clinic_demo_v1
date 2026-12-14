@@ -10,7 +10,7 @@ export type Me =
       account: { phone: string; fullName: string };
       patient: { id: string; fullName: string; phone: string } | null;
     }
-  | { kind: 'none'; email: string };
+  | { kind: 'none'; email: string; anonymous?: boolean };
 
 export type Session =
   | { state: 'loading' }

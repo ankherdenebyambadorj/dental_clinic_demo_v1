@@ -24,6 +24,9 @@ beforeAll(async () => {
           identities: [{ provider: 'google' }],
         }),
       );
+    } else if (token === 'anon') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ id: '22222222-2222-4222-8222-222222222222', is_anonymous: true, app_metadata: {} }));
     } else if (token === 'boom') {
       res.writeHead(500, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ message: 'internal' }));
@@ -54,6 +57,15 @@ describe('Supabase токен шалгагч (шинэ sb_publishable_ түлх�
       emailVerified: true,
     });
     expect(seenApiKeys.at(-1)).toBe('sb_publishable_test');
+  });
+
+  it('нэрээ нууцалсан (anonymous) хэрэглэгчийг и-мэйлгүй, баталгаагүй гэж буцаана: ажилтан болж чадахгүй', async () => {
+    expect(await verifier().verify('anon')).toEqual({
+      userId: '22222222-2222-4222-8222-222222222222',
+      email: '',
+      emailVerified: false,
+      anonymous: true,
+    });
   });
 
   it('хүчингүй токенд null (401 болно)', async () => {

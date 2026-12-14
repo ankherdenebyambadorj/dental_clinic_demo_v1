@@ -37,6 +37,7 @@ class FakeSupabaseAuth implements AuthClient {
     return this.token;
   }
   async signInWithGoogle() {}
+  async signInAnonymously() {}
   async signOut() {
     this.token = null;
     this.emit();

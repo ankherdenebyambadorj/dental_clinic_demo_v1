@@ -8,6 +8,7 @@ import { CLINIC_CACHE_SECONDS, type createClinicInfo } from '../clinic/clinic.se
 import * as booking from './booking.service';
 import { doctorNearest, firstFreeSlot } from './nearest.service';
 import { hitRateLimit } from './rate-limit';
+import { getSettings } from '../settings/settings.repository';
 
 const publicNameField = z
   .string({ message: 'Нэрээ оруулна уу.' })
@@ -45,9 +46,13 @@ export function publicRoutes(deps: AppDeps, clinic: ReturnType<typeof createClin
     }),
   );
 
-  r.get('/auth-config', (_req, res) => {
-    res.json(deps.publicAuth);
-  });
+  r.get(
+    '/auth-config',
+    handle(async (_req, res) => {
+      // codeSignIn: the /app sign-in screen offers the 6-digit code from reception (no Google).
+      res.json({ ...deps.publicAuth, codeSignIn: (await getSettings(deps.db)).codeSignInEnabled });
+    }),
+  );
 
   r.get(
     '/booking-options',

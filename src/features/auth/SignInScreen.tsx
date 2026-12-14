@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
 import { ClinicHeader, GlassButton, GlassPage } from '../shell/Glass';
 import type { AuthClient } from './authClient';
@@ -28,7 +28,7 @@ function GoogleIcon() {
 }
 
 /** One glass card: clinic name and logo from the clinic details, one Google button. */
-export function SignInScreen({ clinic, auth }: { clinic: Clinic; auth: AuthClient }) {
+export function SignInScreen({ clinic, auth, extra }: { clinic: Clinic; auth: AuthClient; extra?: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   const signIn = () => {
@@ -53,6 +53,7 @@ export function SignInScreen({ clinic, auth }: { clinic: Clinic; auth: AuthClien
             {error}
           </p>
         )}
+        {extra}
       </div>
     </GlassPage>
   );

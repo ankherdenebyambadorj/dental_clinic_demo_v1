@@ -63,6 +63,7 @@ const settingsSchema = z
     }),
     smsPrice: int(0, 10_000, 'Нэг SMS-ийн үнэ'),
     pushEnabled: z.boolean({ message: 'Аппын мэдэгдлийг асаах эсвэл унтраана уу.' }),
+    codeSignInEnabled: z.boolean({ message: 'Кодоор нэвтрэхийг асаах эсвэл унтраана уу.' }),
     pushLeadMinutes: int(15, 1440, 'Мэдэгдэл илгээх хугацаа (минут)'),
     reminderLeadMinutes: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(30)], {
       message: 'Сануулах хугацаа 5, 10, 15 эсвэл 30 минут байна.',
