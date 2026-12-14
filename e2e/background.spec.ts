@@ -10,22 +10,21 @@ const CLINIC = {
   branches: [],
 };
 
-async function openBooking(page: Page): Promise<string[]> {
+/** The staff sign-in screen: /book and the website use the website design without the video. */
+async function openSignIn(page: Page): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route('**/api/public/clinic', (r) => r.fulfill({ json: CLINIC }));
-  await page.route('**/api/public/booking-options', (r) =>
-    r.fulfill({ json: { branches: [], services: [], doctors: [] } }),
-  );
-  await page.goto('/book');
+  await page.route('**/api/public/auth-config', (r) => r.fulfill({ json: { mode: 'dev' } }));
+  await page.goto('/staff');
   await expect(page.getByTestId('clinic-name')).toHaveText(CLINIC.name);
   return errors;
 }
 
 test('өргөн дэлгэц дээр дуугүй, давтагддаг бүтэн видео дэвсгэр тоглоно', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const errors = await openBooking(page);
+  const errors = await openSignIn(page);
   const video = page.getByTestId('bg-video');
   await expect(video).toHaveAttribute('src', '/media/bg-loop.mp4');
   await expect(video).toHaveAttribute('poster', '/media/bg-poster.jpg');
@@ -40,20 +39,20 @@ test('өргөн дэлгэц дээр дуугүй, давтагддаг бүт
 
 test('768px-ээс нарийн дэлгэц дээр жижиг (720p) видео авна', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openBooking(page);
+  await openSignIn(page);
   await expect(page.getByTestId('bg-video')).toHaveAttribute('src', '/media/bg-loop-720.mp4');
 });
 
 test('хөдөлгөөн багасгах тохиргоотой үед видео биш, зөвхөн зураг', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await openBooking(page);
+  await openSignIn(page);
   await expect(page.getByTestId('bg-video')).toHaveCount(0);
   await expect(page.getByTestId('bg-poster')).toHaveAttribute('src', '/media/bg-poster.jpg');
 });
 
 test('"Хөдөлгөөнтэй дэвсгэр" унтраастай бол зөвхөн зураг', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('staff-prefs', JSON.stringify({ movingBackground: false })));
-  await openBooking(page);
+  await openSignIn(page);
   await expect(page.getByTestId('bg-video')).toHaveCount(0);
   await expect(page.getByTestId('bg-poster')).toBeVisible();
 });
@@ -67,7 +66,7 @@ test('таб нуугдахад видео зогсоно', async ({ page }) => 
       document.dispatchEvent(new Event('visibilitychange'));
     };
   });
-  await openBooking(page);
+  await openSignIn(page);
   const video = page.getByTestId('bg-video');
   await expect(video).toBeAttached();
   await page.evaluate(() => (window as unknown as { setHidden: (h: boolean) => void }).setHidden(true));

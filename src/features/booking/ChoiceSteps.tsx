@@ -13,7 +13,7 @@ export function BranchStep(props: { options: BookingOptions; draft: Draft; onPic
         <Choice key={b.id} selected={props.draft.branchId === b.id} onClick={() => props.onPick(b.id)}>
           <span className="flex flex-col">
             <span className="text-[16.5px] font-extrabold">{b.name}</span>
-            {b.address && <span className="muted text-[13px]">{b.address}</span>}
+            {b.address && <span className="gi-mu text-[13px]">{b.address}</span>}
           </span>
         </Choice>
       ))}
@@ -29,9 +29,11 @@ export function ServiceStep(props: { options: BookingOptions; draft: Draft; onPi
         <Choice key={s.id} selected={props.draft.serviceId === s.id} onClick={() => props.onPick(s.id)}>
           <span className="flex flex-1 flex-col">
             <span className="text-[16.5px] font-extrabold">{s.name}</span>
-            <span className="muted text-[13px]">{s.minutes} минут</span>
+            <span className="gi-mu text-[13px]">{s.minutes} минут</span>
           </span>
-          <span className="text-sm font-extrabold">{s.price > 0 ? formatMoney(s.price) : 'Үнэгүй'}</span>
+          <span className="text-[15px] font-extrabold text-[#6A4CF0]">
+            {s.price > 0 ? formatMoney(s.price) : 'Үнэгүй'}
+          </span>
         </Choice>
       ))}
     </div>
@@ -39,11 +41,12 @@ export function ServiceStep(props: { options: BookingOptions; draft: Draft; onPi
 }
 
 function DoctorPhoto({ name, url }: { name: string; url: string | null }) {
-  if (url) return <img src={url} alt="" className="h-12 w-12 shrink-0 rounded-full bg-mist object-cover" />;
+  if (url) return <img src={url} alt="" className="h-12 w-12 shrink-0 rounded-full bg-white object-cover" />;
   return (
     <span
       aria-hidden
-      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-lg font-extrabold text-white"
+      className="gi-ico shrink-0 text-lg font-extrabold"
+      style={{ width: 48, height: 48, borderRadius: 24 }}
     >
       {name.trim().charAt(0) || '🦷'}
     </span>
@@ -56,10 +59,7 @@ export function DoctorStep(props: { options: BookingOptions; draft: Draft; onPic
     <div className="flex flex-col gap-3">
       <Question>Аль эмчид үзүүлэх вэ?</Question>
       <Choice selected={props.draft.doctorId === ANY_DOCTOR} onClick={() => props.onPick(ANY_DOCTOR)}>
-        <span
-          aria-hidden
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-white"
-        >
+        <span aria-hidden className="gi-ico shrink-0" style={{ width: 48, height: 48, borderRadius: 24 }}>
           <ToothMark size={24} />
         </span>
         <span className="text-[16.5px] font-extrabold">Аль ч эмч</span>
@@ -80,12 +80,12 @@ export function DateStep(props: { options: BookingOptions; draft: Draft; onPick:
   return (
     <div className="flex flex-col gap-3">
       <Question>Аль өдөр ирэх вэ?</Question>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {dates.map((date) => (
           <Choice key={date} chevron={false} selected={props.draft.date === date} onClick={() => props.onPick(date)}>
             <span className="flex flex-col">
               <span className="text-[16.5px] font-extrabold">{formatDate(date)}</span>
-              <span className="muted text-[13px]">{weekdayName(date)}</span>
+              <span className="gi-mu text-[13px]">{weekdayName(date)}</span>
             </span>
           </Choice>
         ))}
@@ -130,7 +130,7 @@ export function TimeStep(props: { draft: Draft; notice: string | null; onPick: (
         <p role="status">Энэ өдөр сул цаг алга. Өөр өдөр сонгоно уу.</p>
       )}
       {!loading && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
           {state.slots?.map((s) => (
             <Choice
               key={s.startsAt}

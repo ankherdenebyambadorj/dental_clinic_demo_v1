@@ -18,7 +18,7 @@ async function fakeApi(page: Page, opts: { clinic?: object; me?: object } = {}) 
 
 test('нэвтрэх дэлгэц эмнэлгийн нэр, нэг товчтой', async ({ page }) => {
   await fakeApi(page);
-  await page.goto('/');
+  await page.goto('/staff');
   await expect(page.getByTestId('clinic-name')).toHaveText(CLINIC.name);
   await expect(page.getByRole('button')).toHaveCount(1);
   await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toBeVisible();
@@ -28,7 +28,7 @@ test('нэвтрэх дэлгэц эмнэлгийн нэр, нэг товчто
 test('ажилтан биш хэрэглэгч эрхгүй гэсэн мэдээлэл харна', async ({ page }) => {
   await fakeApi(page);
   await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'stranger@example.com'));
-  await page.goto('/');
+  await page.goto('/staff');
   await expect(page.getByRole('status')).toHaveText('Таны эрх нээгдээгүй байна. Админдаа хандана уу.');
 });
 
@@ -66,7 +66,7 @@ test('нэвтэрсний дараа /api/me сүлжээний алдаа га
   await fakeApi(page);
   await page.route('**/api/me', (r) => r.abort('connectionreset'));
   await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'owner@example.com'));
-  await page.goto('/');
+  await page.goto('/staff');
   await expect(page.getByRole('alert')).toContainText('Сервертэй холбогдож чадсангүй');
   await expect(page.getByText('Failed to fetch')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Дахин оролдох' })).toBeVisible();
@@ -82,7 +82,7 @@ test('сервер 503 буцаавал серверийн мессежийг х
     return r.fulfill({ json: { kind: 'none', email: 'owner@example.com' } });
   });
   await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'owner@example.com'));
-  await page.goto('/');
+  await page.goto('/staff');
   await expect(page.getByRole('alert')).toHaveText('Нэвтрэлтийг шалгаж чадсангүй.');
   failing = false;
   await page.getByRole('button', { name: 'Дахин оролдох' }).click();

@@ -6,6 +6,7 @@ import { ConfigError, loadConfig } from './config';
 import { createDb, createPool } from './db/client';
 import { DEFAULT_BOOKING_LIMITS } from './features/booking/rate-limit';
 import { installProcessGuards } from './lib/process-guards';
+import { isPagePath } from './lib/spa';
 import { systemClock } from './lib/time';
 import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
 
@@ -45,8 +46,12 @@ async function main(): Promise<void> {
   if (config.production) {
     const clientDir = path.resolve(import.meta.dirname, '../client');
     app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
-    // Single-page app: /, /book, /app, /doctor all load index.html.
-    app.get(/^(?!\/api\/).*/, (_req, res) => res.sendFile(path.join(clientDir, 'index.html')));
+    // Single-page app: the website pages, /book, /app, /doctor and /staff all load index.html.
+    // no-cache: after a deploy every page (/ is now the website) loads the new build at once.
+    app.get(/^(?!\/api\/).*/, (req, res) => {
+      if (!isPagePath(req.path)) return void res.status(404).json({ code: 'not_found', message: 'Файл олдсонгүй.' });
+      res.sendFile(path.join(clientDir, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } });
+    });
   } else {
     const { createServer } = await import('vite');
     const vite = await createServer({ server: { middlewareMode: true }, appType: 'spa' });

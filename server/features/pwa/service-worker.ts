@@ -16,6 +16,11 @@ const SCOPE = ${scope};
 const CACHE = ${cacheName};
 const PREFIX = ${prefix};
 
+// A scope is a plain prefix ("/doctor" also covers the website's "/doctors"): only own pages.
+function isOwnPage(url) {
+  return url.pathname === SCOPE || url.pathname.startsWith(SCOPE + '/');
+}
+
 function isShellAsset(url) {
   return url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith(SCOPE + '/icons/') ||
@@ -52,6 +57,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/media/')) return;
 
   if (request.mode === 'navigate') {
+    if (!isOwnPage(url)) return;
     event.respondWith(
       fetch(request)
         .then((response) => save(SCOPE, response))

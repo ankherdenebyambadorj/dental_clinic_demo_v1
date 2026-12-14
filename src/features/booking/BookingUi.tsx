@@ -1,25 +1,22 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 
-/** Small building blocks of the booking screens, in the glass style. */
+/** Small building blocks of the booking screens, in the website style (site.css). */
 export function Question({ children }: { children: ReactNode }) {
-  return <h2 className="text-[26px] leading-[1.18] font-extrabold sm:text-[28px]">{children}</h2>;
+  return (
+    <h2 className="text-[26px] leading-[1.18] font-extrabold tracking-tight text-[#112D4E] sm:text-[30px]">
+      {children}
+    </h2>
+  );
 }
 
 export function Choice(props: { onClick: () => void; selected?: boolean; chevron?: boolean; children: ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={props.onClick}
-      aria-pressed={props.selected ?? false}
-      className={`rise flex min-h-[62px] w-full items-center gap-[13px] rounded-[20px] border border-white/90 px-3.5 py-2.5 text-left transition active:scale-[0.97] ${
-        props.selected ? 'bg-white/90 shadow-[0_0_0_2px_var(--color-ink)]' : 'bg-white/52 hover:bg-white/88'
-      }`}
-    >
+    <button type="button" onClick={props.onClick} aria-pressed={props.selected ?? false} className="gi-choice">
       {props.children}
       {props.chevron !== false && (
-        <span aria-hidden className="ml-auto text-[22px]">
-          ›
-        </span>
+        <svg className="gi-i ml-auto text-[#6A4CF0]" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
       )}
     </button>
   );
@@ -27,7 +24,7 @@ export function Choice(props: { onClick: () => void; selected?: boolean; chevron
 
 export function Alert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="note-bad text-sm">
+    <p role="alert" className="gi-alert">
       {children}
     </p>
   );
@@ -40,12 +37,7 @@ export function PrimaryButton(props: {
   disabled?: boolean;
 }) {
   return (
-    <button
-      type={props.type ?? 'button'}
-      onClick={props.onClick}
-      disabled={props.disabled}
-      className="btn w-full min-h-[54px] rounded-[27px] text-[17px]"
-    >
+    <button type={props.type ?? 'button'} onClick={props.onClick} disabled={props.disabled} className="gi-btn w-full">
       {props.children}
     </button>
   );
@@ -70,9 +62,9 @@ export function FieldStep(props: {
     if (props.validate(value) === null) props.onDone(value.trim());
   };
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
       <Question>{props.question}</Question>
-      <label className="muted flex flex-col gap-2 text-sm">
+      <label className="gi-mu flex flex-col gap-2 text-[15px] font-bold">
         {props.label}
         <input
           autoFocus
@@ -83,11 +75,11 @@ export function FieldStep(props: {
           aria-invalid={error !== null}
           aria-describedby={error ? 'field-error' : undefined}
           onChange={(e) => setValue(props.inputMode === 'numeric' ? e.target.value.replace(/\D/g, '') : e.target.value)}
-          className="h-[58px] rounded-[18px] border-2 border-accent bg-white/86 px-4 text-xl font-extrabold text-ink outline-none"
+          className="gi-input"
         />
       </label>
       {error && (
-        <p id="field-error" className="text-sm font-bold text-bad-fg">
+        <p id="field-error" className="text-sm font-bold text-[#9a3412]">
           {error}
         </p>
       )}

@@ -74,7 +74,7 @@ async function setup(page: Page, answerMe: (n: number) => { status: number; json
 
 test('Supabase сешнтэй ажилтан нэвтэрсний дараа хоосон карт биш үндсэн дэлгэц харна', async ({ page }) => {
   const calls = await setup(page, () => ({ status: 200, json: STAFF_ME }));
-  await page.goto('/');
+  await page.goto('/staff');
   await expect(page.getByText('Туршилтын Админ').first()).toBeVisible({ timeout: 10_000 });
   // supabase-js fires INITIAL_SESSION on every subscribe: that must not restart the session again and again.
   await page.waitForTimeout(1500);
@@ -100,7 +100,7 @@ test('/api/me хариу өгөхгүй бол хоосон карт биш ал
     await r.fulfill({ json: STAFF_ME });
   });
   await page.clock.install();
-  await page.goto('/');
+  await page.goto('/staff');
   await page.clock.fastForward(20_000);
   await expect(page.getByRole('alert')).toContainText('удаан');
   hang = false;
