@@ -995,3 +995,48 @@
 .gi-answer:hover {
   background: #fff;
 }
+
+/* Phones: "Цаг захиалах" stays at the bottom of the screen. */
+.gi-sticky-book {
+  display: none;
+}
+@media (max-width: 640px) {
+  .gi-sticky-book {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3f72af, #6a4cf0);
+    color: #fff;
+    font-family: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+    font-weight: 800;
+    font-size: 16.5px;
+    text-decoration: none;
+    box-shadow: 0 16px 32px -12px rgba(106, 76, 240, 0.7);
+  }
+  /* Room under the footer so the button never covers its last line. */
+  .gi-has-sticky {
+    padding-bottom: 84px;
+  }
+}
+
+/* Cheap phones (html[data-lite]): no blur, no moving blobs, no animation. */
+html[data-lite] .gi *,
+html[data-lite] .gi {
+  animation: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-lite] .gi-orb {
+  display: none;
+}
+html[data-lite] .gi-glass {
+  background: rgba(255, 255, 255, 0.92);
+}

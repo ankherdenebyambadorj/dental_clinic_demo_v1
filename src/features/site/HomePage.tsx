@@ -4,10 +4,14 @@ import { Hero, Marquee } from './HomeHero';
 import { IconTile, type IconName } from './Icons';
 import { DoctorCard, Loading, Photo, ROOM_PHOTOS, ServiceCard } from './SiteCards';
 import { cssVars, H2, Section } from './SiteFrame';
+import { AppSection, GalleryGrid } from './SiteMedia';
 import type { SiteData } from './useSiteData';
+import { useDoctorNearest, useSiteMedia } from './useSiteMedia';
 
 export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
   const o = data.options;
+  const media = useSiteMedia();
+  const nearest = useDoctorNearest();
   return (
     <>
       <Hero clinic={clinic} />
@@ -49,14 +53,19 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
             Цэвэр, гэрэлтэй, том хүн бүрт мөн хүүхдэд тохирсон тав тухтай орчин.
           </p>
         </div>
-        <div
-          className="gi-g gi-ag gi-g12"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(12,minmax(0,1fr))', gridAutoRows: 260, gap: 24 }}
-        >
-          <Photo {...ROOM_PHOTOS.reception} style={{ gridColumn: 'span 7', gridRow: 'span 2' }} />
-          <Photo {...ROOM_PHOTOS.waiting} style={{ gridColumn: 'span 5' }} />
-          <Photo {...ROOM_PHOTOS.kids} style={{ gridColumn: 'span 5' }} />
-        </div>
+        <GalleryGrid
+          images={media.gallery.slice(0, 6)}
+          fallback={
+            <div
+              className="gi-g gi-ag gi-g12"
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(12,minmax(0,1fr))', gridAutoRows: 260, gap: 24 }}
+            >
+              <Photo {...ROOM_PHOTOS.reception} style={{ gridColumn: 'span 7', gridRow: 'span 2' }} />
+              <Photo {...ROOM_PHOTOS.waiting} style={{ gridColumn: 'span 5' }} />
+              <Photo {...ROOM_PHOTOS.kids} style={{ gridColumn: 'span 5' }} />
+            </div>
+          }
+        />
       </Section>
 
       <TreatmentRoom />
@@ -75,7 +84,7 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
             style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24 }}
           >
             {o.doctors.slice(0, 3).map((d, i) => (
-              <DoctorCard key={d.id} doctor={d} options={o} index={i} />
+              <DoctorCard key={d.id} doctor={d} options={o} index={i} nearest={nearest.get(d.id)} />
             ))}
           </div>
         </Section>
@@ -117,6 +126,8 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
           </div>
         </div>
       </Section>
+
+      <AppSection shots={media.app} />
 
       <BookSteps />
     </>

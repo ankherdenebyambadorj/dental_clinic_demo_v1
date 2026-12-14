@@ -24,6 +24,7 @@ export const PERMISSIONS = {
   'prices.manage': ['admin'],
   'team.manage': ['admin'],
   'settings.manage': ['admin'],
+  'site.manage': ['admin'],
   'reports.view': ['admin'],
   'audit.view': ['admin'],
   'plans.view': ['admin', 'reception', 'doctor'],

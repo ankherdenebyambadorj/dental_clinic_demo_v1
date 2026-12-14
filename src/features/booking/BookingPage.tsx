@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import type { Clinic } from '../clinic/useClinic';
 import { SiteShell } from '../site/SiteFrame';
+import { BookingDone } from './BookingDone';
 import { BookingIntro } from './BookingIntro';
 import { fetchOptions, submitBooking, TIME_ERROR_CODES } from './bookingApi';
 import { Alert, FieldStep, PrimaryButton, Question } from './BookingUi';
@@ -19,7 +20,9 @@ import {
   type Draft,
   type Step,
 } from './flow';
-import { donePhoneText, formatDate, validateName, validatePhone } from './format';
+import { formatDate, validateName, validatePhone } from './format';
+import { NearestSlotButton } from './NearestSlotButton';
+import { prefillFromQuery } from './prefill';
 
 const CONFIRM_NOTE = 'Ресепшн утсаар баталгаажуулна. Солих, цуцлах бол 24 цагийн өмнө залгана.';
 const STEP_LABELS: Record<Exclude<Step, 'confirm' | 'done'>, string> = {
@@ -62,10 +65,17 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
   const [timeNotice, setTimeNotice] = useState<string | null>(null);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchOptions()
-      .then(setOptions)
+      .then((o) => {
+        // A service or doctor picked on the website skips those questions.
+        const pre = prefillFromQuery(window.location.search, o);
+        setDraft(pre.draft);
+        setStep(pre.step);
+        setOptions(o);
+      })
       .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : 'Сүлжээний алдаа гарлаа.'));
   }, []);
 
@@ -83,7 +93,8 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
     setSending(true);
     setSendError(null);
     try {
-      await submitBooking(draft);
+      const { appointment } = await submitBooking(draft);
+      setAppointmentId(appointment.id);
       setStep('done');
     } catch (e) {
       if (e instanceof ApiError && TIME_ERROR_CODES.has(e.code)) {
@@ -102,7 +113,7 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
   const branch = options?.branches.find((b) => b.id === draft.branchId);
 
   return (
-    <SiteShell clinic={clinic} active={null} brandHref={clinic.siteUrl ?? '/'}>
+    <SiteShell clinic={clinic} active={null} brandHref={clinic.siteUrl ?? '/'} stickyBook={false}>
       <section
         className="gi-pad"
         style={{
@@ -199,6 +210,12 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
                     />
                   )}
                   {step === 'date' && (
+                    <NearestSlotButton
+                      draft={draft}
+                      onFound={(date, slot) => answer('time', { ...chooseDate(draft, date), slot })}
+                    />
+                  )}
+                  {step === 'date' && (
                     <DateStep
                       options={options}
                       draft={draft}
@@ -255,26 +272,13 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
                 </>
               )}
               {step === 'done' && (
-                <div className="flex flex-col items-center gap-4 py-6 text-center" data-testid="booking-done">
-                  <span className="gi-ico" style={{ width: 68, height: 68, borderRadius: 24 }} aria-hidden>
-                    <svg className="gi-i" viewBox="0 0 24 24">
-                      <path d="M5 12.5l4.2 4.2L19 7" />
-                    </svg>
-                  </span>
-                  <Question>Таны хүсэлт илгээгдлээ</Question>
-                  {draft.date && draft.slot && (
-                    <p className="text-lg font-extrabold text-[#112D4E]">
-                      {formatDate(draft.date)}, {draft.slot.time}
-                      {branch ? ` · ${branch.name}` : ''}
-                    </p>
-                  )}
-                  <p data-testid="done-phone" className="gi-mu">
-                    {donePhoneText(branch?.phone ?? null, clinic.phone)}
-                  </p>
-                  <a href={clinic.siteUrl ?? '/'} className="gi-ghost">
-                    Нүүр хуудас руу буцах
-                  </a>
-                </div>
+                <BookingDone
+                  clinic={clinic}
+                  draft={draft}
+                  branch={branch}
+                  service={options?.services.find((x) => x.id === draft.serviceId)}
+                  appointmentId={appointmentId}
+                />
               )}
             </div>
           </div>

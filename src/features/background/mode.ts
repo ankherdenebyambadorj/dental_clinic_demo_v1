@@ -8,8 +8,13 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 export type BackgroundMode = { kind: 'video'; src: string; poster: string } | { kind: 'poster'; poster: string };
 
-/** The moving video only when the user allows motion; otherwise the still poster. */
-export function backgroundMode(input: { moving: boolean; reducedMotion: boolean; narrow: boolean }): BackgroundMode {
-  if (!input.moving || input.reducedMotion) return { kind: 'poster', poster: BG_POSTER };
+/** The moving video only when the user allows motion on a capable device; otherwise the still poster. */
+export function backgroundMode(input: {
+  moving: boolean;
+  reducedMotion: boolean;
+  narrow: boolean;
+  lowEnd?: boolean;
+}): BackgroundMode {
+  if (!input.moving || input.reducedMotion || input.lowEnd) return { kind: 'poster', poster: BG_POSTER };
   return { kind: 'video', src: input.narrow ? BG_VIDEO_SMALL : BG_VIDEO, poster: BG_POSTER };
 }

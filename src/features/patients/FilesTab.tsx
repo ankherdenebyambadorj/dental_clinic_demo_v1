@@ -8,6 +8,7 @@ import { useStaff } from '../staff/context';
 import { KIND_OPTIONS, type PhotoKind } from './beforeAfter';
 import { CompareButton } from './CompareButton';
 import { QrUploadDialog } from './QrUploadDialog';
+import { SitePhotosButton } from './SitePhotosButton';
 
 type FileItem = {
   id: string;
@@ -124,6 +125,7 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
             Утаснаас (QR)
           </Button>
           <CompareButton files={files.data?.files ?? []} />
+          {me.role !== 'doctor' && <SitePhotosButton patientId={patientId} files={files.data?.files ?? []} />}
         </>
       }
     >
