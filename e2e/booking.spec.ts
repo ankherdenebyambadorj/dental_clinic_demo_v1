@@ -30,22 +30,8 @@ const OPTIONS = {
     { id: 's2', name: 'Зөвлөгөө', minutes: 15, price: 0 },
   ],
   doctors: [
-    {
-      id: 'd1',
-      fullName: 'Туршилт Эмч Болд',
-      branchId: 'b1',
-      photoUrl: null,
-      qualifications: '',
-      experienceYears: null,
-    },
-    {
-      id: 'd2',
-      fullName: 'Туршилт Эмч Сарнай',
-      branchId: 'b2',
-      photoUrl: null,
-      qualifications: '',
-      experienceYears: null,
-    },
+    { id: 'd1', fullName: 'Туршилт Эмч Болд', branchId: 'b1', photoUrl: null, qualifications: '', experienceYears: null },
+    { id: 'd2', fullName: 'Туршилт Эмч Сарнай', branchId: 'b2', photoUrl: null, qualifications: '', experienceYears: null },
   ],
 };
 const SLOTS = [

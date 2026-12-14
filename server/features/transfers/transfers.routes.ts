@@ -23,9 +23,7 @@ export function transferRoutes(deps: AppDeps): Router {
     requireStaff('transfers.request'),
     handle(async (req, res) => {
       const input = parseInput(requestSchema, req.body);
-      res
-        .status(201)
-        .json({ request: await service.requestTransfer(deps.db, deps.clock.now(), currentStaff(req), input) });
+      res.status(201).json({ request: await service.requestTransfer(deps.db, deps.clock.now(), currentStaff(req), input) });
     }),
   );
 

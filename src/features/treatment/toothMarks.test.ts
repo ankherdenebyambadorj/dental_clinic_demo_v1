@@ -3,11 +3,7 @@ import { toothMarks } from './toothMarks';
 
 describe('Шүдний диаграмын өнгө', () => {
   it('бичлэгтэй шүдийг эмчилсэн, төлөвлөгөөнд байгааг эмчлэх гэж ялгана', () => {
-    expect(toothMarks([{ tooth: 11 }, { tooth: 11 }, { tooth: 21 }], [36])).toEqual({
-      11: 'done',
-      21: 'done',
-      36: 'planned',
-    });
+    expect(toothMarks([{ tooth: 11 }, { tooth: 11 }, { tooth: 21 }], [36])).toEqual({ 11: 'done', 21: 'done', 36: 'planned' });
   });
 
   it('эмчилсэн боловч дахин төлөвлөсөн шүдийг эмчлэх гэж харуулна', () => {

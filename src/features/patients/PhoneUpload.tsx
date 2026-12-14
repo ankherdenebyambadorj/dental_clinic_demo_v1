@@ -6,8 +6,7 @@ import type { Clinic } from '../clinic/useClinic';
 import { ClinicHeader, GlassButton, GlassPage } from '../shell/Glass';
 
 /** The QR code on the computer opens /staff/upload/<token> on the same staff member's phone. */
-export const uploadTokenOf = (path: string): string | null =>
-  /^\/staff\/upload\/([A-Za-z0-9_-]{43})$/.exec(path)?.[1] ?? null;
+export const uploadTokenOf = (path: string): string | null => /^\/staff\/upload\/([A-Za-z0-9_-]{43})$/.exec(path)?.[1] ?? null;
 
 /** Phone page: take or pick photos and they go straight into the patient's files (hidden from the patient). */
 export function PhoneUpload({ clinic, token, link }: { clinic: Clinic; token: string; link: string }) {
@@ -62,9 +61,7 @@ export function PhoneUpload({ clinic, token, link }: { clinic: Clinic; token: st
               aria-label="Зураг сонгох"
               onChange={(e) => void send(e.target.files)}
             />
-            <GlassButton onClick={() => input.current?.click()}>
-              {busy ? 'Илгээж байна…' : 'Зураг авах / сонгох'}
-            </GlassButton>
+            <GlassButton onClick={() => input.current?.click()}>{busy ? 'Илгээж байна…' : 'Зураг авах / сонгох'}</GlassButton>
             {sent > 0 && (
               <p role="status" className="text-center font-bold">
                 {sent} зураг өвчтөний картад нэмэгдлээ. Өвчтөнд харагдахгүй.

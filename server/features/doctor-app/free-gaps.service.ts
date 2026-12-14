@@ -22,10 +22,7 @@ export async function offerGap(db: Db, now: Date, actor: StaffRow, startsAt: Dat
     throw conflict('not_free', 'Энэ хугацаа таны сул цаг биш байна. Хуваариасаа сул цагаа сонгоно уу.');
   }
   return db.transaction(async (tx) => {
-    const [gap] = await tx
-      .insert(freeGapOffers)
-      .values({ doctorId: actor.id, startsAt, endsAt, createdAt: now })
-      .returning();
+    const [gap] = await tx.insert(freeGapOffers).values({ doctorId: actor.id, startsAt, endsAt, createdAt: now }).returning();
     await writeAudit(tx, { kind: 'staff', id: actor.id }, 'free_gap.offer', 'staff', actor.id, { gapId: gap.id });
     return gap;
   });

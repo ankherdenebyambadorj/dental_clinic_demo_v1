@@ -83,10 +83,7 @@ describe('Хуваан төлөх', () => {
     expect(wrong.status).toBe(400);
     expect(wrong.body.code).toBe('invalid_instalments');
     expect((await setPlan([{ dueDate: '2026-12-01', amount: 300_000 }])).status).toBe(400);
-    await ctx.db
-      .update(invoices)
-      .set({ voidedAt: new Date(), voidReason: 'Туршилт' })
-      .where(eq(invoices.id, invoiceId));
+    await ctx.db.update(invoices).set({ voidedAt: new Date(), voidReason: 'Туршилт' }).where(eq(invoices.id, invoiceId));
     expect((await setPlan(PLAN)).status).toBe(409);
   });
 

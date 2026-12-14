@@ -105,13 +105,7 @@ export function fileRoutes(deps: AppDeps): Router {
     requireStaff('files.upload'),
     handle(async (req, res) => {
       const { visitId } = parseInput(uploadFieldsSchema, req.body ?? {});
-      const link = await links.createUploadLink(
-        deps.db,
-        deps.clock.now(),
-        currentStaff(req),
-        paramId(req),
-        visitId ?? null,
-      );
+      const link = await links.createUploadLink(deps.db, deps.clock.now(), currentStaff(req), paramId(req), visitId ?? null);
       res.status(201).json(link);
     }),
   );
@@ -120,12 +114,7 @@ export function fileRoutes(deps: AppDeps): Router {
     '/upload-links/:token',
     requireStaff('files.upload'),
     handle(async (req, res) => {
-      const { link, patientName } = await links.useUploadLink(
-        deps.db,
-        deps.clock.now(),
-        currentStaff(req),
-        tokenParam(req),
-      );
+      const { link, patientName } = await links.useUploadLink(deps.db, deps.clock.now(), currentStaff(req), tokenParam(req));
       res.json({ patientName, expiresAt: link.expiresAt });
     }),
   );

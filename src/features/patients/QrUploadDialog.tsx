@@ -36,13 +36,7 @@ export function QrUploadDialog(props: { patientId: string; visitId: string; onCl
         <ErrorText>{error}</ErrorText>
         {qr && (
           <>
-            <img
-              src={qr.image}
-              alt="Зураг оруулах QR код"
-              width={240}
-              height={240}
-              className="rounded-2xl bg-white p-2"
-            />
+            <img src={qr.image} alt="Зураг оруулах QR код" width={240} height={240} className="rounded-2xl bg-white p-2" />
             <p className="text-sm">
               Өөрийн нэвтэрсэн утасныхаа камераар уншуулна уу. Код {time(qr.expiresAt)} хүртэл ажиллана.
             </p>

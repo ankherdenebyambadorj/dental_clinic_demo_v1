@@ -20,10 +20,7 @@ const createSchema = z.object({
   allergy: allergyField.optional(),
   confirmDuplicate: z.boolean().optional(),
 });
-const similarSchema = z.object({
-  fullName: z.string().trim().max(120).default(''),
-  phone: z.string().trim().max(8).default(''),
-});
+const similarSchema = z.object({ fullName: z.string().trim().max(120).default(''), phone: z.string().trim().max(8).default('') });
 const nextNoteSchema = z.object({
   text: z.string().trim().max(2000, { message: 'Тэмдэглэл 2000 тэмдэгтээс хэтрэхгүй.' }),
 });
@@ -140,9 +137,7 @@ export function patientRoutes(deps: AppDeps): Router {
     requireStaff('visits.work'),
     handle(async (req, res) => {
       const { text } = parseInput(nextNoteSchema, req.body);
-      res.json({
-        note: await summary.setNextDoctorNote(deps.db, deps.clock.now(), currentStaff(req), paramId(req), text),
-      });
+      res.json({ note: await summary.setNextDoctorNote(deps.db, deps.clock.now(), currentStaff(req), paramId(req), text) });
     }),
   );
 

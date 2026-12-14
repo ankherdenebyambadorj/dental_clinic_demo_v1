@@ -39,13 +39,7 @@ export function reminderRoutes(deps: AppDeps): Router {
     guard,
     handle(async (req, res) => {
       const { result } = parseInput(callResultSchema, req.body);
-      const appointment = await service.recordCallResult(
-        deps.db,
-        deps.clock.now(),
-        currentStaff(req),
-        paramId(req),
-        result,
-      );
+      const appointment = await service.recordCallResult(deps.db, deps.clock.now(), currentStaff(req), paramId(req), result);
       res.json({ appointment });
     }),
   );

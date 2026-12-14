@@ -14,7 +14,13 @@ export const UPLOAD_LINK_MINUTES = 15;
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 /** "QR-аар утаснаас": a short-lived link for this staff member's own signed-in phone. */
-export async function createUploadLink(db: Db, now: Date, actor: StaffRow, patientId: string, visitId: string | null) {
+export async function createUploadLink(
+  db: Db,
+  now: Date,
+  actor: StaffRow,
+  patientId: string,
+  visitId: string | null,
+) {
   await assertCanSeePatient(db, actor, patientId);
   const token = randomBytes(32).toString('base64url');
   const expiresAt = addMinutes(now, UPLOAD_LINK_MINUTES);
@@ -32,10 +38,7 @@ export async function createUploadLink(db: Db, now: Date, actor: StaffRow, patie
 
 /** The link must exist, belong to the signed-in staff member and still be fresh. */
 export async function useUploadLink(db: Db, now: Date, actor: StaffRow, token: string) {
-  const [link] = await db
-    .select()
-    .from(uploadLinks)
-    .where(eq(uploadLinks.tokenHash, hashToken(token)));
+  const [link] = await db.select().from(uploadLinks).where(eq(uploadLinks.tokenHash, hashToken(token)));
   if (!link) throw notFound('Холбоос олдсонгүй. Компьютер дээрээс шинэ QR код үүсгэнэ үү.');
   if (link.createdBy !== actor.id) {
     throw forbidden('not_link_owner', 'Энэ QR кодыг үүсгэсэн ажилтан өөрийн утаснаас нээнэ үү.');

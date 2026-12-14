@@ -10,14 +10,7 @@ export interface PlanPdfInput {
   doctorName: string;
   title: string;
   generatedAt: Date;
-  steps: {
-    seq: number;
-    serviceName: string | null;
-    tooth: number | null;
-    note: string;
-    price: number;
-    status: string;
-  }[];
+  steps: { seq: number; serviceName: string | null; tooth: number | null; note: string; price: number; status: string }[];
 }
 
 const STATUS: Record<string, string> = { planned: 'Хийгдэнэ', done: 'Хийгдсэн', cancelled: 'Цуцалсан' };

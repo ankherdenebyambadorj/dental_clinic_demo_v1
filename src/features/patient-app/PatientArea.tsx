@@ -33,8 +33,7 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
   if (me.kind === 'staff') {
     return <Card clinic={clinic} text="Ажилтны бүртгэлээр үйлчлүүлэгчийн апп ашиглах боломжгүй." onSignOut={signOut} />;
   }
-  if (me.kind === 'patient' && me.status === 'pending')
-    return <PendingCard clinic={clinic} token={session.token} onLinked={session.refresh} onSignOut={signOut} />;
+  if (me.kind === 'patient' && me.status === 'pending') return <PendingCard clinic={clinic} token={session.token} onLinked={session.refresh} onSignOut={signOut} />;
   if (me.kind === 'patient' && me.status === 'linked' && me.patient) {
     return <PatientApp clinic={clinic} token={session.token} patient={me.patient} auth={session.auth} />;
   }

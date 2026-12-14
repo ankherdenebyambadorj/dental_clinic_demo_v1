@@ -13,16 +13,9 @@ export function treatmentProgress(plans: { status: string; steps: { status: stri
 
 /** The first step still to do in an active plan, with its approximate price. */
 export function nextStep(
-  plans: {
-    title: string;
-    status: string;
-    createdAt: Date;
-    steps: { status: string; serviceName: string | null; tooth: number | null; price: number }[];
-  }[],
+  plans: { title: string; status: string; createdAt: Date; steps: { status: string; serviceName: string | null; tooth: number | null; price: number }[] }[],
 ) {
-  const active = plans
-    .filter((p) => p.status === 'active')
-    .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+  const active = plans.filter((p) => p.status === 'active').sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   for (const p of active) {
     const s = p.steps.find((x) => x.status === 'planned');
     if (s) return { planTitle: p.title, serviceName: s.serviceName, tooth: s.tooth, price: s.price };

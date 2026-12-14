@@ -10,16 +10,8 @@ const REAL = 'http://localhost:5175';
 const BRANCH = '10000000-0000-4000-8000-000000000001';
 const ROOM = '20000000-0000-4000-8000-0000000002c1';
 const FILLING = '40000000-0000-4000-8000-000000000002';
-const DOCTOR = {
-  id: '30000000-0000-4000-8000-0000000002c1',
-  email: 'e2e.doctor2c@example.com',
-  name: 'Туршилт Эмч Хулан',
-};
-const OTHER = {
-  id: '30000000-0000-4000-8000-0000000002c2',
-  email: 'e2e.doctor2c-b@example.com',
-  name: 'Туршилт Эмч Ану',
-};
+const DOCTOR = { id: '30000000-0000-4000-8000-0000000002c1', email: 'e2e.doctor2c@example.com', name: 'Туршилт Эмч Хулан' };
+const OTHER = { id: '30000000-0000-4000-8000-0000000002c2', email: 'e2e.doctor2c-b@example.com', name: 'Туршилт Эмч Ану' };
 const PATIENT = { id: '60000000-0000-4000-8000-0000000002c1', name: 'Туршилт Дараагийн' };
 const SHOT_PATIENT = { id: '60000000-0000-4000-8000-0000000002c2', name: 'Туршилт Зурагт' };
 const LAST_NOTE = 'Сувгийн эмчилгээ эхэлсэн, эм тавьсан';
@@ -76,12 +68,7 @@ test.beforeAll(async () => {
         [id, BRANCH, ROOM, DOCTOR.id, patient, FILLING, status],
       );
     await appt('75000000-0000-4000-8000-000000000001', PATIENT.id, `now() - interval '1 day'`, 'done');
-    await appt(
-      '75000000-0000-4000-8000-000000000002',
-      PATIENT.id,
-      `date_trunc('minute', now()) + interval '60 minutes'`,
-      'confirmed',
-    );
+    await appt('75000000-0000-4000-8000-000000000002', PATIENT.id, `date_trunc('minute', now()) + interval '60 minutes'`, 'confirmed');
     await appt('75000000-0000-4000-8000-000000000003', PATIENT.id, `'${at('11:00')}'::timestamptz`, 'confirmed');
     await appt('75000000-0000-4000-8000-000000000004', SHOT_PATIENT.id, `'${at('14:00')}'::timestamptz`, 'confirmed');
     await client.query(
@@ -141,10 +128,7 @@ const menu = (page: Page) => page.getByRole('navigation', { name: 'Цэс' });
 async function openRecord(page: Page): Promise<void> {
   await menu(page).getByRole('button', { name: 'Өвчтөн' }).click();
   await page.getByRole('searchbox', { name: 'Өвчтөн хайх' }).fill('Дараагийн');
-  await page
-    .getByTestId('patient-list')
-    .getByRole('button', { name: new RegExp(PATIENT.name) })
-    .click();
+  await page.getByTestId('patient-list').getByRole('button', { name: new RegExp(PATIENT.name) }).click();
   await expect(page.getByTestId('patient-record')).toBeVisible();
 }
 
@@ -286,11 +270,7 @@ async function shot(page: Page, name: string, mode: Mode): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, `${name}: хэвтээ гүйлгэх`).toBeLessThanOrEqual(0);
   if (process.env.SCREENSHOTS) {
-    await page.screenshot({
-      path: `docs/screenshots/2c/${name}-${mode.width}-${mode.scheme}.jpg`,
-      fullPage: true,
-      quality: 70,
-    });
+    await page.screenshot({ path: `docs/screenshots/2c/${name}-${mode.width}-${mode.scheme}.jpg`, fullPage: true, quality: 70 });
   }
 }
 

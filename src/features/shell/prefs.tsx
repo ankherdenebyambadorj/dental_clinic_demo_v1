@@ -11,13 +11,7 @@ export interface Prefs {
   requestSound: boolean;
 }
 
-const DEFAULTS: Prefs = {
-  movingBackground: true,
-  motion3d: true,
-  callReminders: true,
-  leadMinutes: null,
-  requestSound: true,
-};
+const DEFAULTS: Prefs = { movingBackground: true, motion3d: true, callReminders: true, leadMinutes: null, requestSound: true };
 const KEY = 'staff-prefs';
 
 function load(): Prefs {

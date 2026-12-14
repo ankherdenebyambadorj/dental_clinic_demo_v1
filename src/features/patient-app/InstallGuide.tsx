@@ -38,12 +38,7 @@ function PhoneFigure({ figure }: { figure: Figure }) {
         <>
           <rect x="10" y="118" width="60" height="12" rx="6" className="fill-ink/10" />
           <circle cx="40" cy="124" r="9" className={mark} opacity="0.35" />
-          <path
-            d="M36 126 v-6 h8 v6 M40 117 v7 M37 120 l3 -3 l3 3"
-            className="stroke-ink"
-            strokeWidth="1.5"
-            fill="none"
-          />
+          <path d="M36 126 v-6 h8 v6 M40 117 v7 M37 120 l3 -3 l3 3" className="stroke-ink" strokeWidth="1.5" fill="none" />
         </>
       )}
       {figure === 'list' && (

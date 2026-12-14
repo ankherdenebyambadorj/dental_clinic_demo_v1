@@ -173,15 +173,8 @@ test('өвчтөн: дараагийн алхам ба үнэ, тодорхой�
 
 test('өвчтөн цаг цуцлахад хамгийн ойрын сул цагийг санал болгож, нэг товчоор дахин авна', async ({ page }) => {
   const errors = await openPatientApp(page, '/app/bookings');
-  await page
-    .getByTestId('appointment-card')
-    .filter({ hasText: DOCTOR.name })
-    .getByRole('button', { name: 'Цуцлах' })
-    .click();
-  await page
-    .getByRole('dialog', { name: 'Цаг цуцлах' })
-    .getByRole('button', { name: 'Цуцлахыг баталгаажуулах' })
-    .click();
+  await page.getByTestId('appointment-card').filter({ hasText: DOCTOR.name }).getByRole('button', { name: 'Цуцлах' }).click();
+  await page.getByRole('dialog', { name: 'Цаг цуцлах' }).getByRole('button', { name: 'Цуцлахыг баталгаажуулах' }).click();
   const rebook = page.getByTestId('rebook');
   await expect(rebook.getByTestId('nearest-slot')).toBeVisible();
   await rebook.getByRole('button', { name: 'Энэ цагийг авах' }).click();
@@ -195,10 +188,7 @@ test('шинэ захиалгад өмнө үзүүлсэн эмч эхэнд', 
   await page.getByRole('button', { name: 'Шинэ цаг захиалах' }).click();
   const box = page.getByTestId('new-booking');
   await box.getByRole('button', { name: /Төв салбар/ }).click();
-  await box
-    .getByRole('button', { name: /Шүдний ломбо/ })
-    .first()
-    .click();
+  await box.getByRole('button', { name: /Шүдний ломбо/ }).first().click();
   // The first button is "Буцах"; the first choice follows it.
   const firstChoice = box.getByRole('button').nth(1);
   await expect(firstChoice).toContainText(DOCTOR.name);
@@ -218,11 +208,7 @@ async function shot(page: Page, name: string, mode: Mode): Promise<void> {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow, `${name}: хэвтээ гүйлгэх`).toBeLessThanOrEqual(0);
   if (process.env.SCREENSHOTS) {
-    await page.screenshot({
-      path: `docs/screenshots/2d/${name}-${mode.width}-${mode.scheme}.jpg`,
-      fullPage: true,
-      quality: 70,
-    });
+    await page.screenshot({ path: `docs/screenshots/2d/${name}-${mode.width}-${mode.scheme}.jpg`, fullPage: true, quality: 70 });
   }
 }
 
@@ -230,10 +216,7 @@ for (const mode of MODES) {
   test(`${mode.width}px, ${mode.scheme === 'dark' ? 'харанхуй' : 'цайвар'}: өвчтөний аппын шинэ дэлгэц алдаагүй`, async ({
     browser,
   }) => {
-    const context = await browser.newContext({
-      viewport: { width: mode.width, height: mode.height },
-      colorScheme: mode.scheme,
-    });
+    const context = await browser.newContext({ viewport: { width: mode.width, height: mode.height }, colorScheme: mode.scheme });
     const app = await context.newPage();
     const errors = await openPatientApp(app, '/app', true);
     await expect(app.getByTestId('install-guide')).toBeVisible();

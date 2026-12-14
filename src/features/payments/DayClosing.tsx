@@ -4,15 +4,7 @@ import { useApi } from '../../lib/useApi';
 import { Button, Card, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 
-type Totals = {
-  date: string;
-  cash: number;
-  card: number;
-  transfer: number;
-  refunds: number;
-  net: number;
-  count: number;
-};
+type Totals = { date: string; cash: number; card: number; transfer: number; refunds: number; net: number; count: number };
 
 /** End of day: what reception should hold in the drawer (Бэлэн) and see on the bank side (Карт, Данс). */
 export function DayClosing() {
