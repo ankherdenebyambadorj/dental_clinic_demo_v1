@@ -76,10 +76,12 @@ export function GlassButton(props: {
   children: ReactNode;
   variant?: 'primary' | 'ghost';
   type?: 'button' | 'submit';
+  disabled?: boolean;
 }) {
   return (
     <button
       type={props.type ?? 'button'}
+      disabled={props.disabled}
       onClick={props.onClick}
       className={`${props.variant === 'ghost' ? 'btn2' : 'btn'} btn-lg w-full`}
     >

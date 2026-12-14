@@ -128,12 +128,17 @@ async function fakeApi(page: Page, opts: Fake = {}) {
         doctors: [{ id: 'd1', fullName: 'Эмч Болд', branchId: 'b1' }],
       },
       '/me/available-times': { times: [inDays(1, 1)] },
+      '/me/nearest-time': { slot: null },
     };
     if (path in json) return route.fulfill({ json: json[path] });
     return route.fulfill({ status: 404, json: { code: 'not_found', message: 'Олдсонгүй' } });
   });
   await page.route('**/fake-signed/**', (r) => r.fulfill({ body: PNG_1PX, contentType: 'image/png' }));
-  await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'patient@example.com'));
+  await page.addInitScript(() => {
+    localStorage.setItem('dev-auth-email', 'patient@example.com');
+    // A returning user: the first-run install guide (staff-patient-tools.spec.ts) was already seen.
+    localStorage.setItem('app-install-guide-seen', '1');
+  });
   return writes;
 }
 

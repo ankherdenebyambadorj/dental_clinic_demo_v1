@@ -1,3 +1,4 @@
+import { InstallGuideSheet, useFirstRunGuide } from './InstallGuide';
 import { CalendarDays, House, Stethoscope, UserRound, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, downloadFile } from '../../lib/api';
@@ -42,6 +43,7 @@ export function PatientApp(props: {
   const { clinic, token, patient, auth } = props;
   const { state, online, reload, update } = usePatientData(token, patient, clinic);
   const [tab, setTab] = useTabRoute('/app', TAB_NAMES);
+  const [guideOpen, closeGuide] = useFirstRunGuide();
   const [newBooking, setNewBooking] = useState(false);
   const [offlineCopyEnabled, setCopyEnabled] = useState(patientSnapshot.isEnabled());
   const [user, setUser] = useState<{ email: string; pictureUrl: string | null } | null>(null);
@@ -121,6 +123,7 @@ export function PatientApp(props: {
           {tab === 'treatment' && <TreatmentTab />}
           {tab === 'payments' && <PaymentsTab />}
           {tab === 'profile' && <ProfileTab />}
+          {guideOpen && <InstallGuideSheet onClose={closeGuide} />}
         </PatientContext.Provider>
       )}
     </MobileFrame>

@@ -7,6 +7,7 @@ import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import { parsePaymentMethod } from './money-rules';
 import { dayTotals } from './day-totals.service';
+import * as instalmentService from './instalments.service';
 import * as service from './payments.service';
 
 const amountField = z.number({ message: 'Дүнгээ тоогоор оруулна уу.' });
@@ -21,6 +22,15 @@ const paymentSchema = z.object({
     }
     return method;
   }),
+});
+
+const instalmentsSchema = z.object({
+  items: z
+    .array(
+      z.object({ dueDate: dateField, amount: amountField }),
+      { message: 'Хуваарийн хэсгүүдийг оруулна уу.' },
+    )
+    .max(12, { message: 'Хуваарь 1-12 хэсэгтэй байна.' }),
 });
 
 const refundSchema = z.object({ amount: amountField, reason: reasonField });
@@ -50,7 +60,33 @@ export function paymentRoutes(deps: AppDeps): Router {
     '/invoices/:id',
     requireStaff('invoices.view'),
     handle(async (req, res) => {
-      res.json(await service.invoiceSummary(deps.db, paramId(req)));
+      const id = paramId(req);
+      const [summary, instalments] = await Promise.all([
+        service.invoiceSummary(deps.db, id),
+        instalmentService.invoiceInstalments(deps.db, id, deps.clock.now()),
+      ]);
+      res.json({ ...summary, instalments });
+    }),
+  );
+
+  r.put(
+    '/invoices/:id/instalments',
+    requireStaff('payments.create'),
+    handle(async (req, res) => {
+      const { items } = parseInput(instalmentsSchema, req.body);
+      const id = paramId(req);
+      await instalmentService.setInstalments(deps.db, currentStaff(req), id, items, deps.clock.now());
+      res.json({ instalments: await instalmentService.invoiceInstalments(deps.db, id, deps.clock.now()) });
+    }),
+  );
+
+  r.post(
+    '/invoices/:id/instalments/void',
+    requireStaff('payments.create'),
+    handle(async (req, res) => {
+      const { reason } = parseInput(z.object({ reason: reasonField }), req.body);
+      await instalmentService.voidInstalments(deps.db, currentStaff(req), paramId(req), reason, deps.clock.now());
+      res.json({ instalments: null });
     }),
   );
 

@@ -66,3 +66,24 @@ async function patientBusy(db: Executor, patientId: string, from: Date, to: Date
       ),
     );
 }
+
+/** How far ahead "the nearest free time" looks. */
+export const NEAREST_DAYS = 14;
+
+/**
+ * After a cancellation: the nearest free start with the same branch, service and doctor,
+ * from today on. Null when nothing is free within NEAREST_DAYS.
+ */
+export async function nearestFreeTime(db: Executor, now: Date, patientId: string, appointmentId: string) {
+  const own = await repo.findAppointment(db, appointmentId);
+  if (!own || own.patientId !== patientId) throw notFound('Цаг захиалга олдсонгүй. Хуудсаа шинэчилнэ үү.');
+  const today = zonedParts(now).date;
+  for (let n = 0; n < NEAREST_DAYS; n += 1) {
+    const date = zonedParts(addMinutes(zonedToUtc(today, 12 * 60), n * 24 * 60)).date;
+    const [first] = await freeTimes(db, now, patientId, { date, appointmentId });
+    if (first) {
+      return { startsAt: first, branchId: own.branchId, serviceId: own.serviceId, doctorId: own.doctorId };
+    }
+  }
+  return null;
+}

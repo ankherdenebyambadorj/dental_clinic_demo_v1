@@ -1,4 +1,6 @@
-import { LogOut } from 'lucide-react';
+import { LogOut, Smartphone } from 'lucide-react';
+import { useState } from 'react';
+import { InstallGuideSheet } from './InstallGuide';
 import { usePatient } from './context';
 import { MovingBackgroundSwitch } from '../background/MovingBackgroundSwitch';
 import { ReminderSwitch } from './HomeTab';
@@ -6,6 +8,7 @@ import { Button, Card, Switch } from '../mobile/ui';
 
 export function ProfileTab() {
   const { data, email, pictureUrl, offlineCopyEnabled, setOfflineCopyEnabled, signOut } = usePatient();
+  const [guide, setGuide] = useState(false);
   const initials = Array.from(data.patient.fullName.trim())[0] ?? '?';
   return (
     <div className="flex flex-col gap-4">
@@ -39,6 +42,11 @@ export function ProfileTab() {
         <h3 className="text-sm text-ink-2">Google бүртгэл</h3>
         <p className="font-bold">{email ?? '—'}</p>
       </Card>
+      <Button variant="ghost" onClick={() => setGuide(true)}>
+        <Smartphone aria-hidden className="h-4 w-4" />
+        Апп суулгах заавар
+      </Button>
+      {guide && <InstallGuideSheet onClose={() => setGuide(false)} />}
       <Button variant="ghost" onClick={signOut}>
         <LogOut aria-hidden className="h-4 w-4" />
         Гарах

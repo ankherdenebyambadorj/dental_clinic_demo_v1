@@ -12,9 +12,10 @@ import { findPatient } from '../patients/patients.repository';
 import { getSettingsAt, ruleNotice } from '../settings/rule-changes.service';
 import { getSettings } from '../settings/settings.repository';
 import { howToPayTexts, ruleTexts } from './appointment-actions';
-import { freeTimes } from './availability.service';
+import { freeTimes, nearestFreeTime } from './availability.service';
 import { exportPatientZip } from './export.service';
 import { setReminders } from './preferences.repository';
+import { letterData, renderReferenceLetterPdf } from './reference-letter';
 import { renderTreatmentSummaryPdf } from './summary-pdf';
 import { myTreatment } from './treatment.service';
 
@@ -29,6 +30,10 @@ const timesSchema = z.union([
     })
     .strict(),
 ]);
+const letterSchema = z.object({
+  visitId: idField('Үзлэг'),
+  purpose: z.enum(['insurance', 'employer'], { message: 'Зорилгоо сонгоно уу: даатгал эсвэл ажил олгогч.' }),
+});
 const preferencesSchema = z.object({ remindersEnabled: z.boolean({ message: 'Сануулгыг асаах эсвэл унтраана уу.' }) });
 
 /**
@@ -106,6 +111,42 @@ export function patientAppRoutes(deps: AppDeps): Router {
   );
 
   r.get(
+    '/nearest-time',
+    requireLinkedPatient,
+    handle(async (req, res) => {
+      const { appointmentId } = parseInput(z.object({ appointmentId: idField('Цаг захиалга') }), req.query);
+      res.json({ slot: await nearestFreeTime(deps.db, now(), currentLinkedPatient(req).patientId, appointmentId) });
+    }),
+  );
+
+  r.get(
+    '/reference-letter.pdf',
+    requireLinkedPatient,
+    handle(async (req, res) => {
+      const me = currentLinkedPatient(req);
+      const { visitId, purpose } = parseInput(letterSchema, req.query);
+      const [settings, data] = await Promise.all([getSettings(deps.db), letterData(deps.db, me.patientId, visitId)]);
+      const pdf = await renderReferenceLetterPdf({
+        clinic: {
+          name: settings.clinicName.trim() || DEFAULT_CLINIC_NAME,
+          address: settings.clinicAddress,
+          phone: settings.clinicPhone,
+        },
+        purpose,
+        generatedAt: now(),
+        data,
+      });
+      await writeAudit(deps.db, { kind: 'patient', id: me.id }, 'patient.reference_letter', 'patient', me.patientId, {
+        visitId,
+        purpose,
+      });
+      res.set('Content-Type', 'application/pdf');
+      res.set('Content-Disposition', 'attachment; filename="reference-letter.pdf"');
+      res.send(pdf);
+    }),
+  );
+
+  r.get(
     '/treatment-summary.pdf',
     requireLinkedPatient,
     handle(async (req, res) => {
@@ -114,7 +155,7 @@ export function patientAppRoutes(deps: AppDeps): Router {
         getSettings(deps.db),
         findPatient(deps.db, me.patientId),
         myTreatment(deps.db, me.patientId),
-        myInvoices(deps.db, me.patientId),
+        myInvoices(deps.db, me.patientId, now()),
       ]);
       const pdf = await renderTreatmentSummaryPdf({
         clinicName: settings.clinicName.trim() || DEFAULT_CLINIC_NAME,

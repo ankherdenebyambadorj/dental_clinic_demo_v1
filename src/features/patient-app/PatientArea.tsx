@@ -5,6 +5,7 @@ import type { Session } from '../auth/useSession';
 import type { Clinic } from '../clinic/useClinic';
 import { useInstallableArea } from '../pwa/installable';
 import { ClinicHeader, ClinicPhone, GlassButton, GlassPage, LoadingCard, SessionErrorCard } from '../shell/Glass';
+import { LinkCodeForm } from './LinkCodeForm';
 import { PatientApp } from './PatientApp';
 import { patientSnapshot } from './usePatientData';
 
@@ -32,7 +33,7 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
   if (me.kind === 'staff') {
     return <Card clinic={clinic} text="Ажилтны бүртгэлээр үйлчлүүлэгчийн апп ашиглах боломжгүй." onSignOut={signOut} />;
   }
-  if (me.kind === 'patient' && me.status === 'pending') return <PendingCard clinic={clinic} onSignOut={signOut} />;
+  if (me.kind === 'patient' && me.status === 'pending') return <PendingCard clinic={clinic} token={session.token} onLinked={session.refresh} onSignOut={signOut} />;
   if (me.kind === 'patient' && me.status === 'linked' && me.patient) {
     return <PatientApp clinic={clinic} token={session.token} patient={me.patient} auth={session.auth} />;
   }
@@ -48,7 +49,8 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
 }
 
 /** Until reception links the account: no patient data, only the booking page. */
-function PendingCard({ clinic, onSignOut }: { clinic: Clinic; onSignOut: () => void }) {
+function PendingCard(props: { clinic: Clinic; token: string; onLinked: () => void; onSignOut: () => void }) {
+  const { clinic, onSignOut } = props;
   return (
     <GlassPage>
       <div className="flex flex-col gap-6">
@@ -60,6 +62,7 @@ function PendingCard({ clinic, onSignOut }: { clinic: Clinic; onSignOut: () => v
           Цаг захиалах
         </a>
         <ClinicPhone clinic={clinic} />
+        <LinkCodeForm token={props.token} onDone={props.onLinked} />
         <GlassButton variant="ghost" onClick={onSignOut}>
           Гарах
         </GlassButton>
@@ -122,10 +125,13 @@ function LinkForm(props: {
         <GlassButton type="submit" onClick={() => undefined}>
           Илгээх
         </GlassButton>
+      </form>
+      <div className="mt-6 flex flex-col gap-4 border-t border-white/50 pt-6">
+        <LinkCodeForm token={props.token} onDone={props.onDone} />
         <GlassButton variant="ghost" onClick={props.onSignOut}>
           Гарах
         </GlassButton>
-      </form>
+      </div>
     </GlassPage>
   );
 }
