@@ -135,7 +135,7 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
 }
 
 export function Tabs<T extends string>(props: {
-  tabs: { id: T; label: string }[];
+  tabs: { id: T; label: string; count?: number }[];
   value: T;
   onChange: (id: T) => void;
   label: string;
@@ -158,6 +158,11 @@ export function Tabs<T extends string>(props: {
           }`}
         >
           {t.label}
+          {t.count ? (
+            <span className="ml-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-warn-strong px-1.5 align-middle text-[10.5px] font-extrabold text-white">
+              {t.count > 99 ? '99+' : t.count}
+            </span>
+          ) : null}
         </button>
       ))}
     </div>

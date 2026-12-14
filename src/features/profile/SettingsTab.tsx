@@ -36,6 +36,13 @@ export function SettingsTab() {
               </div>
             </>
           )}
+          {me.role !== 'doctor' && (
+            <Switch
+              label="Шинэ хүсэлтийн дуут дохио"
+              checked={prefs.requestSound}
+              onChange={(requestSound) => set({ requestSound })}
+            />
+          )}
           <Switch
             label="Хөдөлгөөнтэй дэвсгэр"
             checked={prefs.movingBackground}

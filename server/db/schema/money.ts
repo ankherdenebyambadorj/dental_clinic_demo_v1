@@ -97,3 +97,14 @@ export const refundRequests = pgTable('refund_requests', {
   decisionNote: text('decision_note').notNull().default(''),
   refundId: uuid('refund_id'),
 });
+
+/** QR upload from a staff phone: only the token hash is stored; one patient, one creator, short life. */
+export const uploadLinks = pgTable('upload_links', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tokenHash: text('token_hash').notNull(),
+  patientId: uuid('patient_id').notNull(),
+  visitId: uuid('visit_id'),
+  createdBy: uuid('created_by').notNull(),
+  expiresAt: tz('expires_at').notNull(),
+  createdAt: tz('created_at').notNull().defaultNow(),
+});

@@ -95,3 +95,31 @@ export async function insertTooth(db: Executor, values: typeof toothRecords.$inf
   const [row] = await db.insert(toothRecords).values(values).returning();
   return row;
 }
+
+/** Patients with the same normalized name, or a phone from `phones` (see duplicates.ts). */
+export async function findSimilarPatients(db: Executor, normalizedName: string, phones: string[]) {
+  if (!normalizedName && !phones.length) return [];
+  return db
+    .select({ id: patients.id, fullName: patients.fullName, phone: patients.phone })
+    .from(patients)
+    .where(
+      or(
+        normalizedName
+          ? sql`lower(regexp_replace(btrim(${patients.fullName}), '\\s+', ' ', 'g')) = ${normalizedName}`
+          : undefined,
+        phones.length ? inArray(patients.phone, phones) : undefined,
+      ),
+    )
+    .limit(5);
+}
+
+/** The doctor and service of the patient's most recent appointment that was not cancelled. */
+export async function findLastBooking(db: Executor, patientId: string) {
+  const [row] = await db
+    .select({ doctorId: appointments.doctorId, serviceId: appointments.serviceId })
+    .from(appointments)
+    .where(and(eq(appointments.patientId, patientId), ne(appointments.status, 'cancelled')))
+    .orderBy(desc(appointments.startsAt))
+    .limit(1);
+  return row ?? null;
+}

@@ -8,6 +8,8 @@ import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { mainAction } from './actions';
 import { HourlyChart } from './HourlyChart';
+import { lateness } from './lateness';
+import { useNow } from '../../lib/useNow';
 import { useAppointmentActions } from './useAppointmentActions';
 import { StatusPill } from '../shell/StatusPill';
 
@@ -27,6 +29,7 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
   const actions = useAppointmentActions(list.reload);
   const appts = useMemo(() => list.data?.appointments ?? [], [list.data]);
   const room = rooms.find((r) => r.id === roomTab) ?? null;
+  const now = useNow();
   const shown = appts.filter(
     (a) => (hour === null || hourOf(a.startsAt) === hour) && (roomTab !== 'waiting' || a.status === 'arrived'),
   );
@@ -49,21 +52,31 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
           <ul className="flex flex-col gap-2">
             {shown.map((a) => {
               const action = mainAction(a.status, me.role);
+              const wait = lateness(a, now);
               return (
                 <li
                   key={a.id}
-                  className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
+                  className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${wait?.kind === 'late' ? 'bg-bad-bg text-bad-fg' : 'bg-white/40'}`}
                   data-testid="today-item"
+                  data-late={wait?.kind === 'late' || undefined}
                 >
                   <span className="w-12 font-extrabold tabular-nums">{time(a.startsAt)}</span>
                   <span className="min-w-40 flex-1">
                     <span className="block font-bold">
                       {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}
                     </span>
-                    <span className="block text-sm text-ink-2">
+                    <span className={`block text-sm ${wait?.kind === 'late' ? '' : 'text-ink-2'}`}>
                       {a.serviceName} · {a.doctorName} · {a.roomName}
                     </span>
+                    {wait && (
+                      <span className="block text-sm font-extrabold" data-testid="wait-label">
+                        {wait.kind === 'late' ? `${wait.minutes} мин хоцорч байна` : `${wait.minutes} мин хүлээж байна`}
+                      </span>
+                    )}
                   </span>
+                  {a.callResult && a.callResult !== 'cancel' && a.status !== 'cancelled' && (
+                    <span className="pill">{a.callResult === 'coming' ? 'Утсаар: ирнэ' : 'Утас аваагүй'}</span>
+                  )}
                   <StatusPill status={a.status} />
                   <Button
                     size="sm"

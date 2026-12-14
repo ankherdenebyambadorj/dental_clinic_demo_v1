@@ -26,6 +26,8 @@ export interface DayAppointment {
   noShow: boolean;
   cancelReason: string | null;
   informNeeded: boolean;
+  arrivedAt: string | null;
+  callResult: 'no_answer' | 'coming' | 'cancel' | null;
   patientName: string;
   patientPhone: string;
   allergy: string;

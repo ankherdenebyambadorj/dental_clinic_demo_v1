@@ -2,10 +2,11 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { handle, paramId } from '../../lib/http';
-import { reasonField } from '../../lib/schemas';
+import { dateField, reasonField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import { parsePaymentMethod } from './money-rules';
+import { dayTotals } from './day-totals.service';
 import * as service from './payments.service';
 
 const amountField = z.number({ message: 'Дүнгээ тоогоор оруулна уу.' });
@@ -34,6 +35,14 @@ export function paymentRoutes(deps: AppDeps): Router {
       const patientId = typeof req.query.patientId === 'string' ? parseInput(z.uuid(), req.query.patientId) : undefined;
       const filter = parseInput(z.enum(['unpaid', 'paid', 'all']).default('all'), req.query.status);
       res.json({ invoices: await service.listInvoicesDetailed(deps.db, filter, patientId) });
+    }),
+  );
+
+  r.get(
+    '/payments/day-totals',
+    requireStaff('payments.create'),
+    handle(async (req, res) => {
+      res.json(await dayTotals(deps.db, parseInput(dateField, req.query.date)));
     }),
   );
 

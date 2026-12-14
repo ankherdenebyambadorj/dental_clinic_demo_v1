@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { dateTime, time } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
@@ -18,6 +18,11 @@ type Reminder = {
 type Reminders = { leadMinutes: number; calls: Reminder[]; inform: Reminder[] };
 
 const LEADS = [5, 10, 15, 30] as const;
+const RESULT_TOAST = {
+  coming: 'Ирнэ гэж баталгаажууллаа',
+  no_answer: 'Утас аваагүй. 5 минутын дараа дахин сануулна',
+  cancel: 'Утсаар цуцалсан гэж тэмдэглэлээ',
+} as const;
 
 /** Reception only: who to call before their appointment, and who to tell about a clinic change. */
 export function CallReminders({ onChanged }: { onChanged: () => void }) {
@@ -44,10 +49,24 @@ export function CallReminders({ onChanged }: { onChanged: () => void }) {
     }
   }, [data.data, toast]);
 
-  const mark = async (id: string, what: 'called' | 'snooze' | 'informed' | 'arrive', done: string) => {
+  const mark = async (id: string, what: 'snooze' | 'informed' | 'arrive', done: string) => {
     try {
       await api(`/appointments/${id}/${what}`, { token, body: {} });
       toast(done);
+      reload();
+      onChanged();
+      refreshBadges();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+
+  const [confirmCancel, setConfirmCancel] = useState<string | null>(null);
+  const result = async (c: Reminder, value: 'coming' | 'no_answer' | 'cancel') => {
+    setConfirmCancel(null);
+    try {
+      await api(`/appointments/${c.id}/call-result`, { token, body: { result: value } });
+      toast(RESULT_TOAST[value]);
       reload();
       onChanged();
       refreshBadges();
@@ -81,9 +100,21 @@ export function CallReminders({ onChanged }: { onChanged: () => void }) {
                 {c.patientPhone}
               </a>
               <div className="mt-2 flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => void mark(c.id, 'called', 'Холбогдсон гэж тэмдэглэлээ')}>
-                  Холбогдсон
+                <Button size="sm" onClick={() => void result(c, 'coming')}>
+                  Ирнэ
                 </Button>
+                <Button size="sm" variant="ghost" onClick={() => void result(c, 'no_answer')}>
+                  Утас аваагүй
+                </Button>
+                {confirmCancel === c.id ? (
+                  <Button size="sm" variant="danger" onClick={() => void result(c, 'cancel')}>
+                    Тийм, цуцлах
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="ghost" onClick={() => setConfirmCancel(c.id)}>
+                    Цуцална
+                  </Button>
+                )}
                 <Button size="sm" variant="ghost" onClick={() => void mark(c.id, 'arrive', `${c.patientName} ирлээ`)}>
                   Ирсэн
                 </Button>
