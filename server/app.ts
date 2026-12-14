@@ -27,6 +27,7 @@ import { reminderRoutes } from './features/reminders/reminders.routes';
 import { reportRoutes } from './features/reports/reports.routes';
 import { siteRoutes } from './features/site/site.routes';
 import { teamDeskRoutes } from './features/team-desk/team-desk.routes';
+import { moneyOpsRoutes } from './features/money-ops/money-ops.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
 import { teamRoutes } from './features/team/team.routes';
 import { treatmentRoutes } from './features/treatment/treatment.routes';
@@ -35,6 +36,7 @@ import { errorHandler, notFound, responseDeadline } from './lib/errors';
 import { requestLog } from './lib/log';
 import type { Clock } from './lib/time';
 import type { FileStorage } from './storage/storage';
+import type { QpayGateway } from './integrations/qpay';
 
 /** What the browser needs to start Google sign-in. Only the publishable key is exposed. */
 export type PublicAuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
@@ -49,6 +51,8 @@ export interface AppDeps {
   adminEmail: string | null;
   publicAuth: PublicAuthConfig;
   bookingLimits: BookingLimits;
+  /** QPay: the fake in development and tests; null in production without QPAY_* keys. */
+  qpay?: QpayGateway | null;
   /** How long to wait for Supabase Auth before answering 503. Default 10 s. */
   authTimeoutMs?: number;
   /** Database limit for the sign-in lookups and first-admin claim. Default 8 s. */
@@ -78,6 +82,8 @@ export function createApp(deps: AppDeps): Express {
   );
 
   const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
+  // Before /me: the patient's QPay routes live under /me as well.
+  api.use(moneyOpsRoutes(deps));
   api.use('/public', publicRoutes(deps, clinic));
   api.use('/me', patientAppRoutes(deps));
   api.use('/me', meRoutes(deps));
