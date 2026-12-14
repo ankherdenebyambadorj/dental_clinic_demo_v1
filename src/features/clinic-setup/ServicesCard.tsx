@@ -7,7 +7,7 @@ import { Button, Card, Dialog, ErrorText, Field, Switch, TextInput } from '../sh
 import { useStaff } from '../staff/context';
 import { PriceHistoryDialog } from './PriceHistoryDialog';
 
-type Draft = { name: string; minutes: string; price: string };
+type Draft = { name: string; minutes: string; price: string; noteTemplate: string };
 
 /** Services with minutes and price. Admin adds, edits and switches off; others read. */
 export function ServicesCard({ readOnly }: { readOnly: boolean }) {
@@ -77,15 +77,14 @@ function ServiceDialog({ service, onClose }: { service: Service | null; onClose:
     name: service?.name ?? '',
     minutes: String(service?.minutes ?? 30),
     price: String(service?.price ?? 0),
+    noteTemplate: service?.noteTemplate ?? '',
   });
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
     setError(null);
-    const body = {
-      name: d.name,
-      minutes: Number(d.minutes),
-      price: Number(d.price),
-    };
+    const fields = { name: d.name, minutes: Number(d.minutes), price: Number(d.price) };
+    // The template is set when editing; a new service starts with an empty one.
+    const body = service ? { ...fields, noteTemplate: d.noteTemplate } : fields;
     try {
       await api(service ? `/services/${service.id}` : '/services', { token, method: service ? 'PATCH' : 'POST', body });
       toast('Хадгаллаа');
@@ -119,6 +118,22 @@ function ServiceDialog({ service, onClose }: { service: Service | null; onClose:
             />
           </Field>
         </div>
+        {service && (
+          <Field
+            label="Тэмдэглэлийн загвар"
+            hint="Эмч үзлэгийн тэмдэглэлд нэг товчоор оруулна; эмч бүр өөрийнхөөрөө засаж болно."
+          >
+            <textarea
+              value={d.noteTemplate}
+              onChange={(e) => setD({ ...d, noteTemplate: e.target.value })}
+              aria-label="Тэмдэглэлийн загвар"
+              rows={5}
+              maxLength={4000}
+              placeholder={'Жишээ: Гомдол:\nШүд:\nХийсэн эмчилгээ:'}
+              className="field w-full"
+            />
+          </Field>
+        )}
         <ErrorText>{error}</ErrorText>
         <Button onClick={() => void save()}>Хадгалах</Button>
       </div>

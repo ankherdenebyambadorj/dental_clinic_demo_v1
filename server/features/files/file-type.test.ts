@@ -16,6 +16,14 @@ describe('Файлын төрөл (6)', () => {
     expect(detectFileType(bytes())).toBeNull();
   });
 
+  it('DICOM-ийг зөвхөн асаалттай үед танина', () => {
+    const dicom = new Uint8Array(140);
+    dicom.set([0x44, 0x49, 0x43, 0x4d], 128);
+    expect(detectFileType(dicom)).toBeNull();
+    expect(detectFileType(dicom, { dicom: true })).toBe('application/dicom');
+    expect(detectFileType(new Uint8Array(140), { dicom: true })).toBeNull();
+  });
+
   it('дээд хэмжээ 20MB', () => {
     expect(MAX_FILE_BYTES).toBe(20 * 1024 * 1024);
   });

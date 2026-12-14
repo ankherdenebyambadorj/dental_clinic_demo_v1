@@ -37,6 +37,8 @@ export const services = pgTable('services', {
   minutes: integer('minutes').notNull(),
   price: integer('price').notNull(),
   active: boolean('active').notNull().default(true),
+  /** Step 3D: the clinic's note template for this service; each doctor may keep an own version. */
+  noteTemplate: text('note_template').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

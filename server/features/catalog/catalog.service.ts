@@ -41,7 +41,7 @@ export async function updateService(
   db: Db,
   actor: StaffRow,
   id: string,
-  input: { name?: string; minutes?: number; price?: number; active?: boolean },
+  input: { name?: string; minutes?: number; price?: number; active?: boolean; noteTemplate?: string },
 ) {
   return db.transaction(async (tx) => {
     const [before] = await tx.select().from(services).where(eq(services.id, id)).for('update');
@@ -58,6 +58,7 @@ export async function updateService(
       price: { from: before.price, to: row.price },
       minutes: { from: before.minutes, to: row.minutes },
       active: row.active,
+      ...(input.noteTemplate !== undefined ? { noteTemplate: true } : {}),
     });
     return row;
   });

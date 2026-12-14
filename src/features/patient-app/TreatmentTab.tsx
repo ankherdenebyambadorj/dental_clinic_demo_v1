@@ -142,7 +142,7 @@ function Files() {
   if (!canChange) return <Empty text="Интернэт алга. Зураг, баримтыг зөвхөн интернэттэй үед харна." />;
   if (error) return <ErrorText text={error} />;
   if (!files) return <p className="text-ink-2">Ачаалж байна…</p>;
-  const images = files.filter((f) => f.mimeType.startsWith('image/'));
+  const images = files.filter((f) => f.mimeType.startsWith('image/') || f.mimeType === 'application/dicom');
   const pdfs = files.filter((f) => f.mimeType === 'application/pdf');
   if (files.length === 0) return <Empty text="Эмч танд хуваалцсан зураг, баримт алга." />;
 

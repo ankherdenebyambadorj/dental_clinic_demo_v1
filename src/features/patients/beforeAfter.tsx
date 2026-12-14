@@ -13,7 +13,7 @@ export const KIND_OPTIONS: { value: '' | PhotoKind; label: string }[] = [
 export function comparePair<T extends Photo>(files: T[]): { before: T; after: T } | null {
   const latest = (kind: PhotoKind) =>
     files
-      .filter((f) => f.photoKind === kind && f.mimeType !== 'application/pdf')
+      .filter((f) => f.photoKind === kind && f.mimeType.startsWith('image/'))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
   const before = latest('before');
   const after = latest('after');

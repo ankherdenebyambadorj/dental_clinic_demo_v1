@@ -90,6 +90,8 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
 }
 
 const TABLES = [
+  'prescriptions',
+  'doctor_note_templates',
   'push_log',
   'push_subscriptions',
   'sms_log',

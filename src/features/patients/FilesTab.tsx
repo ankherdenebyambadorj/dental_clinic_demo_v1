@@ -5,6 +5,8 @@ import { useApi } from '../../lib/useApi';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, Empty, ErrorText, Select, Switch } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { DicomView } from '../mobile/DicomView';
+import { DICOM_ACCEPT } from '../mobile/dicom';
 import { KIND_OPTIONS, type PhotoKind } from './beforeAfter';
 import { CompareButton } from './CompareButton';
 import { QrUploadDialog } from './QrUploadDialog';
@@ -27,7 +29,9 @@ type Opened = FileItem & { url: string };
 export function FilesTab({ patientId, visits }: { patientId: string; visits: VisitOption[] }) {
   const { token, me } = useStaff();
   const toast = useToast();
-  const files = useApi<{ files: FileItem[] }>(`/patients/${patientId}/files`, token);
+  const files = useApi<{ files: FileItem[]; dicomEnabled?: boolean }>(`/patients/${patientId}/files`, token);
+  const dicom = files.data?.dicomEnabled === true;
+  const kinds = dicom ? 'JPG, PNG, PDF, DICOM' : 'JPG, PNG, PDF';
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<{ file: FileItem; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +116,7 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
           <input
             ref={input}
             type="file"
-            accept="image/jpeg,image/png,application/pdf"
+            accept={`image/jpeg,image/png,application/pdf${dicom ? DICOM_ACCEPT : ''}`}
             className="hidden"
             aria-label="Файл сонгох"
             multiple
@@ -145,11 +149,11 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
           dragging ? 'border-accent bg-white/60' : 'border-ink/20'
         }`}
       >
-        Файлаа энд чирч оруулна уу (JPG, PNG, PDF, 20MB хүртэл)
+        Файлаа энд чирч оруулна уу ({kinds}, 20MB хүртэл)
       </div>
       <ErrorText>{error ?? files.error}</ErrorText>
       <VisitGroups files={files.data?.files ?? []} visits={visits} onOpenAll={(v) => void openAll(v)} />
-      {files.data?.files.length === 0 && <Empty>Файл алга. JPG, PNG эсвэл PDF (20MB хүртэл) нэмнэ үү.</Empty>}
+      {files.data?.files.length === 0 && <Empty>Файл алга. {kinds} (20MB хүртэл) нэмнэ үү.</Empty>}
       <ul className="flex flex-col gap-2">
         {files.data?.files.map((f) => (
           <li
@@ -158,7 +162,8 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
             data-testid="file-row"
           >
             <span className="flex-1 text-sm">
-              {f.mimeType === 'application/pdf' ? '📄' : '🖼️'} {f.originalName || 'Файл'} · {dateTime(f.createdAt)}
+              {f.mimeType === 'application/pdf' ? '📄' : f.mimeType === 'application/dicom' ? '🩻' : '🖼️'}{' '}
+              {f.originalName || 'Файл'} · {dateTime(f.createdAt)}
             </span>
             <Button size="sm" variant="ghost" onClick={() => void open(f, 'view')}>
               Харах
@@ -166,7 +171,7 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
             <Button size="sm" variant="ghost" onClick={() => void open(f, 'download')}>
               Татах
             </Button>
-            {canShare && f.mimeType !== 'application/pdf' && (
+            {canShare && f.mimeType.startsWith('image/') && (
               <Select
                 ariaLabel="Өмнө эсвэл дараа"
                 value={f.photoKind ?? ''}
@@ -186,7 +191,9 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
         <Dialog title={`${openedAll.label}: бүх файл`} onClose={() => setOpenedAll(null)} wide>
           <div className="flex flex-col gap-4" data-testid="visit-files">
             {openedAll.files.map((f) =>
-              f.mimeType === 'application/pdf' ? (
+              f.mimeType === 'application/dicom' ? (
+                <DicomView key={f.id} url={f.url} />
+              ) : f.mimeType === 'application/pdf' ? (
                 <iframe
                   key={f.id}
                   title={f.originalName || 'Файл'}
@@ -212,7 +219,9 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
       )}
       {preview && (
         <Dialog title={preview.file.originalName || 'Файл'} onClose={() => setPreview(null)} wide>
-          {preview.file.mimeType === 'application/pdf' ? (
+          {preview.file.mimeType === 'application/dicom' ? (
+            <DicomView url={preview.url} />
+          ) : preview.file.mimeType === 'application/pdf' ? (
             <iframe title="Файл" src={preview.url} className="h-[70dvh] w-full rounded-2xl bg-white" />
           ) : (
             <img

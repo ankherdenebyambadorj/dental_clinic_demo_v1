@@ -6,3 +6,4 @@ export * from './site';
 export * from './team';
 export * from './money-ops';
 export * from './notify';
+export * from './clinical';

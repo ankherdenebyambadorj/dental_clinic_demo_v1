@@ -68,7 +68,10 @@ export interface VisitDetail {
     finishedAt: string | null;
   };
   patient: { id: string; fullName: string; birthDate: string | null; allergy: string };
+  serviceId: string | null;
   serviceName: string;
+  /** This doctor's template for the service, or the clinic's; empty when none. */
+  noteTemplate: string;
   finish: {
     invoiceTotal: number;
   };

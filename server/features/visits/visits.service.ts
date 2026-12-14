@@ -4,6 +4,7 @@ import { conflict, notFound } from '../../lib/errors';
 import type { StaffRow } from '../auth/auth.types';
 import * as apptRepo from '../appointments/appointments.repository';
 import { assertOwnAppointment, mustFind } from '../appointments/appointments.service';
+import { noteTemplate } from '../clinical/note-templates.service';
 import { findPatient } from '../patients/patients.repository';
 import * as repo from './visits.repository';
 
@@ -116,6 +117,7 @@ export async function openVisit(db: Db, actor: StaffRow, visitId: string) {
     findPatient(db, visit.patientId),
   ]);
   if (!patient) throw notFound('Үйлчлүүлэгч олдсонгүй.');
+  const template = service ? (await noteTemplate(db, visit.doctorId, service.id)).text : '';
   return {
     visit: {
       id: visit.id,
@@ -127,7 +129,9 @@ export async function openVisit(db: Db, actor: StaffRow, visitId: string) {
       finishedAt: visit.finishedAt,
     },
     patient: { id: patient.id, fullName: patient.fullName, birthDate: patient.birthDate, allergy: patient.allergy },
+    serviceId: service?.id ?? null,
     serviceName: service?.name ?? '',
+    noteTemplate: template,
     finish: { invoiceTotal: service?.price ?? 0 },
   };
 }
