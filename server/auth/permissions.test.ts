@@ -18,6 +18,7 @@ const expected: Record<StaffRole, Permission[]> = {
     'catalog.view',
     'plans.view',
     'transfers.decide',
+    'tv.manage',
   ],
   doctor: [
     'appointments.view',

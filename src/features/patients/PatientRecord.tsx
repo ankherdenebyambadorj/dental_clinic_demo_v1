@@ -9,6 +9,8 @@ import { Button, Card, Empty, ErrorText, Field, Tabs, TextInput } from '../shell
 import { useStaff } from '../staff/context';
 import { SellBundleButton } from '../payments/SellBundleButton';
 import { FilesTab } from './FilesTab';
+import { PatientNotes } from '../team-desk/PatientNotes';
+import { useStaffClient } from '../team-desk/staffClient';
 import { LinkCodeButton } from './LinkCodeButton';
 import { LinkRequests } from './LinkRequests';
 import { SummaryCard } from './SummaryCard';
@@ -35,7 +37,8 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
   const toast = useToast();
   const data = useApi<{ patient: Patient }>(`/patients/${id}`, token);
   const history = useApi<History>(`/patients/${id}/history`, token);
-  const [tab, setTab] = useState<'history' | 'files'>('history');
+  const [tab, setTab] = useState<'history' | 'files' | 'notes'>('history');
+  const client = useStaffClient();
   const [error, setError] = useState<string | null>(null);
   const p = data.data?.patient;
   const [draft, setDraft] = useDraft(p, (x) => x);
@@ -137,6 +140,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
         tabs={[
           { id: 'history', label: 'Түүх' },
           { id: 'files', label: 'Зураг, баримт' },
+          { id: 'notes', label: 'Тэмдэглэл' },
         ]}
       />
       {tab === 'history' ? (
@@ -165,6 +169,18 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
               </li>
             ))}
           </ul>
+        </Card>
+      ) : tab === 'notes' ? (
+        <Card testId="patient-notes-card">
+          <PatientNotes
+            client={client}
+            patientId={id}
+            meId={me.id}
+            appointments={(history.data?.appointments ?? []).map((a) => ({
+              id: a.id,
+              label: `${dateTime(a.startsAt)} ${a.serviceName}`,
+            }))}
+          />
         </Card>
       ) : (
         <FilesTab

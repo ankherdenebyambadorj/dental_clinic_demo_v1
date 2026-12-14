@@ -10,6 +10,7 @@ import { CallReminders } from './CallReminders';
 import { DoctorSignals } from './DoctorSignals';
 import { PatientSummaryView, type PatientSummary } from '../patients/summary';
 import { TodayBoard } from './TodayBoard';
+import { HomeTeamCards } from '../team-desk/HomeTeamCards';
 
 export function HomeSection({ tab }: { tab: string }) {
   const { me } = useStaff();
@@ -18,6 +19,11 @@ export function HomeSection({ tab }: { tab: string }) {
     return (
       <>
         <AdminCards period={tab} />
+        {tab === 'today' && (
+          <div className="grid gap-4 xl:grid-cols-3">
+            <HomeTeamCards />
+          </div>
+        )}
         {tab === 'today' && <DoctorSignals />}
         {tab === 'today' && <TodayBoard roomTab={null} />}
       </>
@@ -29,12 +35,15 @@ export function HomeSection({ tab }: { tab: string }) {
         {me.role === 'doctor' && <NextPatient />}
         <TodayBoard roomTab={tab} refreshKey={refreshKey} />
       </div>
-      {me.role === 'reception' && (
-        <div className="flex flex-col gap-4">
-          <DoctorSignals onChanged={() => setRefreshKey((k) => k + 1)} />
-          <CallReminders onChanged={() => setRefreshKey((k) => k + 1)} />
-        </div>
-      )}
+      <div className="flex flex-col gap-4">
+        {me.role === 'reception' && (
+          <>
+            <DoctorSignals onChanged={() => setRefreshKey((k) => k + 1)} />
+            <CallReminders onChanged={() => setRefreshKey((k) => k + 1)} />
+          </>
+        )}
+        <HomeTeamCards />
+      </div>
     </div>
   );
 }
