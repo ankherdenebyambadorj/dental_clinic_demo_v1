@@ -26,6 +26,7 @@ import { pwaRoutes } from './features/pwa/pwa.routes';
 import { reminderRoutes } from './features/reminders/reminders.routes';
 import { reportRoutes } from './features/reports/reports.routes';
 import { siteRoutes } from './features/site/site.routes';
+import { teamDeskRoutes } from './features/team-desk/team-desk.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
 import { teamRoutes } from './features/team/team.routes';
 import { treatmentRoutes } from './features/treatment/treatment.routes';
@@ -101,6 +102,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(doctorAppRoutes(deps));
   api.use(transferRoutes(deps));
   api.use(siteRoutes(deps));
+  api.use(teamDeskRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
   // Installable apps (/app and /doctor): manifest, icons and service worker.

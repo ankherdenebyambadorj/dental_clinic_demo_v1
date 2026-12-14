@@ -90,6 +90,12 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
 }
 
 const TABLES = [
+  'tv_links',
+  'time_entries',
+  'staff_requests',
+  'staff_notes',
+  'announcement_reads',
+  'announcements',
   'site_results',
   'patient_photo_consents',
   'site_images',
