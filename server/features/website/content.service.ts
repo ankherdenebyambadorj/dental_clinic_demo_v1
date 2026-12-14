@@ -39,7 +39,10 @@ export const publicFaqs = (db: Db) =>
 
 export async function createFaq(db: Db, actor: StaffRow, input: FaqInput, now: Date) {
   return db.transaction(async (tx) => {
-    const [row] = await tx.insert(faqs).values({ ...input, createdAt: now, updatedAt: now }).returning();
+    const [row] = await tx
+      .insert(faqs)
+      .values({ ...input, createdAt: now, updatedAt: now })
+      .returning();
     await writeAudit(tx, actorOf(actor), 'faq.create', 'faq', row.id);
     return row;
   });
@@ -98,7 +101,10 @@ function assertFuture(endsOn: string | undefined, now: Date) {
 export async function createPromotion(db: Db, actor: StaffRow, input: PromotionInput, now: Date) {
   assertFuture(input.endsOn, now);
   return db.transaction(async (tx) => {
-    const [row] = await tx.insert(promotions).values({ ...input, createdAt: now, updatedAt: now }).returning();
+    const [row] = await tx
+      .insert(promotions)
+      .values({ ...input, createdAt: now, updatedAt: now })
+      .returning();
     await writeAudit(tx, actorOf(actor), 'promotion.create', 'promotion', row.id, { endsOn: input.endsOn });
     return row;
   });
@@ -190,8 +196,7 @@ export async function updatePost(
     db.transaction(async (tx) => {
       const [before] = await tx.select().from(posts).where(eq(posts.id, id)).for('update');
       if (!before) throw notFound('Нийтлэл олдсонгүй.');
-      const publishedAt =
-        publish === undefined ? before.publishedAt : publish ? (before.publishedAt ?? now) : null;
+      const publishedAt = publish === undefined ? before.publishedAt : publish ? (before.publishedAt ?? now) : null;
       const [row] = await tx
         .update(posts)
         .set({ ...fields, publishedAt, updatedAt: now })

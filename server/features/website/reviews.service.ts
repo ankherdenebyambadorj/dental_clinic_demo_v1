@@ -20,10 +20,20 @@ export async function setApproval(db: Db, actor: StaffRow, visitId: string, appr
     }
     const [row] = await tx
       .update(visitRatings)
-      .set(approved ? { approvedAt: rating.approvedAt ?? now, approvedBy: actor.id } : { approvedAt: null, approvedBy: null })
+      .set(
+        approved
+          ? { approvedAt: rating.approvedAt ?? now, approvedBy: actor.id }
+          : { approvedAt: null, approvedBy: null },
+      )
       .where(eq(visitRatings.visitId, visitId))
       .returning();
-    await writeAudit(tx, { kind: 'staff', id: actor.id }, approved ? 'rating.approve' : 'rating.unapprove', 'visit', visitId);
+    await writeAudit(
+      tx,
+      { kind: 'staff', id: actor.id },
+      approved ? 'rating.approve' : 'rating.unapprove',
+      'visit',
+      visitId,
+    );
     return row;
   });
 }

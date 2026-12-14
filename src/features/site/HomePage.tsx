@@ -1,9 +1,11 @@
 import type { Clinic } from '../clinic/useClinic';
 import { BookSteps, SectionHead, Stat, WhyUs } from './HomeBlocks';
 import { Hero, Marquee } from './HomeHero';
+import { useT } from './i18n';
 import { IconTile, type IconName } from './Icons';
 import { DoctorCard, Loading, Photo, ROOM_PHOTOS, ServiceCard } from './SiteCards';
 import { cssVars, H2, Section } from './SiteFrame';
+import { PromotionsSection, ReviewsSection } from './SiteExtras';
 import { AppSection, GalleryGrid } from './SiteMedia';
 import type { SiteData } from './useSiteData';
 import { useDoctorNearest, useSiteMedia } from './useSiteMedia';
@@ -12,9 +14,11 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
   const o = data.options;
   const media = useSiteMedia();
   const nearest = useDoctorNearest();
+  const t = useT();
   return (
     <>
       <Hero clinic={clinic} />
+      <PromotionsSection />
       {o && o.services.length > 0 && <Marquee items={o.services.map((s) => s.name)} />}
       {o && (
         <Section top={48}>
@@ -22,17 +26,17 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
             className="gi-glass gi-g gi-pop"
             style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', padding: '44px 12px' }}
           >
-            <Stat value={o.branches.length} label="Салбар" first />
-            <Stat value={o.doctors.length} label="Эмч" />
-            <Stat value={o.services.length} label="Үйлчилгээ" />
+            <Stat value={o.branches.length} label={t('Салбар')} first />
+            <Stat value={o.doctors.length} label={t('Эмч')} />
+            <Stat value={o.services.length} label={t('Үйлчилгээ')} />
           </div>
         </Section>
       )}
 
       <Section>
         <SectionHead
-          title="Таны хэрэгтэй бүх эмчилгээ"
-          text="Үзлэгээс имплант хүртэл нэг дор, нэг эмнэлэгт."
+          title={t('Таны хэрэгтэй бүх эмчилгээ')}
+          text={t('Үзлэгээс имплант хүртэл нэг дор, нэг эмнэлэгт.')}
           link={{ href: '/services', label: 'Бүх үйлчилгээ' }}
         />
         {!o && <Loading error={data.error} />}
@@ -48,9 +52,9 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
 
       <Section>
         <div className="gi-reveal" style={{ maxWidth: 640, marginBottom: 44 }}>
-          <H2>Таныг тайван угтах орчин</H2>
+          <H2>{t('Таныг тайван угтах орчин')}</H2>
           <p className="gi-mu" style={{ marginTop: 12 }}>
-            Цэвэр, гэрэлтэй, том хүн бүрт мөн хүүхдэд тохирсон тав тухтай орчин.
+            {t('Цэвэр, гэрэлтэй, том хүн бүрт мөн хүүхдэд тохирсон тав тухтай орчин.')}
           </p>
         </div>
         <GalleryGrid
@@ -75,8 +79,8 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
       {o && o.doctors.length > 0 && (
         <Section>
           <SectionHead
-            title="Манай эмч нар"
-            text="Мэргэжлийн эмч нар таныг хүлээж байна."
+            title={t('Манай эмч нар')}
+            text={t('Мэргэжлийн эмч нар таныг хүлээж байна.')}
             link={{ href: '/dentists', label: 'Бүх эмч нар' }}
           />
           <div
@@ -101,12 +105,12 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
           }}
         >
           <div className="gi-l" style={{ gridColumn: 'span 5' }}>
-            <H2>Өөрчлөлтийг нэг гүйлгэхэд хар</H2>
+            <H2>{t('Өөрчлөлтийг нэг гүйлгэхэд хар')}</H2>
             <p className="gi-mu" style={{ marginTop: 14, maxWidth: 440 }}>
-              Гажиг засал, цайруулалтын дараах инээмсэглэл хэрхэн өөрчлөгдөхийг харуулсан жишээ.
+              {t('Гажиг засал, цайруулалтын дараах инээмсэглэл хэрхэн өөрчлөгдөхийг харуулсан жишээ.')}
             </p>
             <a href="/results" className="gi-btn" style={{ marginTop: 36 }}>
-              Бүх үр дүнг үзэх
+              {t('Бүх үр дүнг үзэх')}
             </a>
           </div>
           <div style={{ gridColumn: 'span 7' }}>
@@ -114,11 +118,11 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
               className="gi-wipe gi-photo"
               style={{ position: 'relative', aspectRatio: '4 / 3', overflow: 'hidden', background: '#fff' }}
             >
-              <img src="/media/site/smile-before.jpg" alt="Эмчилгээний өмнөх шүд (жишээ)" style={WIPE_IMG} />
+              <img src="/media/site/smile-before.jpg" alt={t('Эмчилгээний өмнөх шүд (жишээ)')} style={WIPE_IMG} />
               <img
                 className="gi-wipe-top"
                 src="/media/site/smile-after.jpg"
-                alt="Эмчилгээний дараах шүд (жишээ)"
+                alt={t('Эмчилгээний дараах шүд (жишээ)')}
                 style={WIPE_IMG}
               />
               <div className="gi-wipe-line" aria-hidden />
@@ -126,6 +130,8 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
           </div>
         </div>
       </Section>
+
+      <ReviewsSection />
 
       <AppSection shots={media.app} />
 
@@ -151,6 +157,7 @@ const CARE: { icon: IconName; title: string; text: string }[] = [
 
 /** "Эмчилгээний өрөө": a large room photo, what keeps treatment safe, and two smaller photos. */
 function TreatmentRoom() {
+  const t = useT();
   return (
     <Section>
       <div
@@ -160,9 +167,9 @@ function TreatmentRoom() {
         <Photo {...ROOM_PHOTOS.treatment} style={{ gridColumn: 'span 7', height: 'clamp(280px, 34vw, 460px)' }} />
         <div className="gi-reveal" style={{ gridColumn: 'span 5', display: 'flex', flexDirection: 'column', gap: 22 }}>
           <span className="gi-mu" style={{ fontSize: 14, fontWeight: 700, letterSpacing: '0.04em' }}>
-            ЭМЧИЛГЭЭНИЙ ӨРӨӨ
+            {t('ЭМЧИЛГЭЭНИЙ ӨРӨӨ')}
           </span>
-          <H2>Цэвэр, аюулгүй, орчин үеийн</H2>
+          <H2>{t('Цэвэр, аюулгүй, орчин үеийн')}</H2>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 18 }}>
             {CARE.map((c, i) => (
               <li
@@ -172,9 +179,9 @@ function TreatmentRoom() {
               >
                 <IconTile name={c.icon} />
                 <div>
-                  <h3 style={{ fontSize: 18, fontWeight: 800 }}>{c.title}</h3>
+                  <h3 style={{ fontSize: 18, fontWeight: 800 }}>{t(c.title)}</h3>
                   <p className="gi-mu" style={{ fontSize: 15, marginTop: 4 }}>
-                    {c.text}
+                    {t(c.text)}
                   </p>
                 </div>
               </li>

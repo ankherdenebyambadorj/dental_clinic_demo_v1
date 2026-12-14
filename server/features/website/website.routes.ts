@@ -54,8 +54,14 @@ const postSchema = z
   .strict();
 const active = { active: z.boolean({ message: 'Харуулах эсэхээ сонгоно уу.' }) };
 // Partial updates: only the fields sent change (no defaults filled in).
-const faqPatch = z.object({ ...faqSchema.shape, ...active }).partial().strict();
-const promotionPatch = z.object({ ...promotionSchema.shape, ...active }).partial().strict();
+const faqPatch = z
+  .object({ ...faqSchema.shape, ...active })
+  .partial()
+  .strict();
+const promotionPatch = z
+  .object({ ...promotionSchema.shape, ...active })
+  .partial()
+  .strict();
 const postPatch = postSchema.partial().strict();
 const stripDefaults = <T extends object>(input: T, body: unknown): Partial<T> =>
   Object.fromEntries(
@@ -72,12 +78,18 @@ export function websiteRoutes(deps: AppDeps): Router {
   const now = () => deps.clock.now();
 
   // ---- public ----
-  r.get('/public/faqs', handle(async (_q, res) => void res.json({ faqs: await content.publicFaqs(deps.db) })));
+  r.get(
+    '/public/faqs',
+    handle(async (_q, res) => void res.json({ faqs: await content.publicFaqs(deps.db) })),
+  );
   r.get(
     '/public/promotions',
     handle(async (_q, res) => void res.json({ promotions: await content.publicPromotions(deps.db, now()) })),
   );
-  r.get('/public/posts', handle(async (_q, res) => void res.json({ posts: await content.publicPosts(deps.db) })));
+  r.get(
+    '/public/posts',
+    handle(async (_q, res) => void res.json({ posts: await content.publicPosts(deps.db) })),
+  );
   r.get(
     '/public/posts/:slug',
     handle(async (req, res) => {
@@ -86,10 +98,17 @@ export function websiteRoutes(deps: AppDeps): Router {
       res.json({ post });
     }),
   );
-  r.get('/public/reviews', handle(async (_q, res) => void res.json(await publicReviews(deps.db, deps.places))));
+  r.get(
+    '/public/reviews',
+    handle(async (_q, res) => void res.json(await publicReviews(deps.db, deps.places))),
+  );
 
   // ---- admin ----
-  r.get('/admin/faqs', admin, handle(async (_q, res) => void res.json({ faqs: await content.listFaqs(deps.db) })));
+  r.get(
+    '/admin/faqs',
+    admin,
+    handle(async (_q, res) => void res.json({ faqs: await content.listFaqs(deps.db) })),
+  );
   r.post(
     '/admin/faqs',
     admin,
@@ -129,7 +148,11 @@ export function websiteRoutes(deps: AppDeps): Router {
     }),
   );
 
-  r.get('/admin/posts', admin, handle(async (_q, res) => void res.json({ posts: await content.listPosts(deps.db) })));
+  r.get(
+    '/admin/posts',
+    admin,
+    handle(async (_q, res) => void res.json({ posts: await content.listPosts(deps.db) })),
+  );
   r.post(
     '/admin/posts',
     admin,
@@ -151,7 +174,10 @@ export function websiteRoutes(deps: AppDeps): Router {
     '/ratings/:id/approval',
     admin,
     handle(async (req, res) => {
-      const { approved } = parseInput(z.object({ approved: z.boolean({ message: 'Батлах эсэхээ сонгоно уу.' }) }), req.body);
+      const { approved } = parseInput(
+        z.object({ approved: z.boolean({ message: 'Батлах эсэхээ сонгоно уу.' }) }),
+        req.body,
+      );
       res.json({ rating: await setApproval(deps.db, currentStaff(req), paramId(req), approved, now()) });
     }),
   );
@@ -163,13 +189,19 @@ export function seoRoutes(deps: AppDeps): Router {
   const r = Router();
   r.get('/sitemap.xml', async (req, res, next) => {
     try {
-      res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(await sitemapXml(deps.db, originOf(req)));
+      res
+        .type('application/xml')
+        .set('Cache-Control', 'public, max-age=3600')
+        .send(await sitemapXml(deps.db, originOf(req)));
     } catch (err) {
       next(err);
     }
   });
   r.get('/robots.txt', (req, res) => {
-    res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(robotsTxt(originOf(req)));
+    res
+      .type('text/plain')
+      .set('Cache-Control', 'public, max-age=3600')
+      .send(robotsTxt(originOf(req)));
   });
   return r;
 }

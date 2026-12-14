@@ -1,10 +1,12 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
+import { useLang, useT } from './i18n';
 import { Icon } from './Icons';
-import { clinicHours, hoursLines, SITE_PAGES, type SitePage } from './pages';
+import { BOOK_URL, clinicHours, hoursLines, SITE_PAGES, type SitePage } from './pages';
+import { LangSwitch, MessengerButton } from './SiteChat';
 import './site.css';
 
-export const BOOK_URL = '/book';
+export { BOOK_URL };
 
 /** Custom properties such as --d (animation delay) and --i (stagger index) for inline styles. */
 export function cssVars(vars: Record<`--${string}`, string | number>): CSSProperties {
@@ -79,11 +81,12 @@ export function SiteNav({
   brandHref?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
   const cls = (id: SitePage, base: string) => (id === active ? `${base} gi-on` : base);
   return (
     <div className="gi-navwrap" style={{ position: 'relative', zIndex: 30, padding: '20px 40px 0', fontSize: 16 }}>
       <nav
-        aria-label="Вэбсайтын цэс"
+        aria-label={t('Вэбсайтын цэс')}
         className="gi-glass gi-navbar"
         style={{
           maxWidth: 1280,
@@ -102,25 +105,26 @@ export function SiteNav({
           <span className="max-w-[320px] truncate">{clinic.name}</span>
         </a>
         <div className="gi-nav-links" style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          {SITE_PAGES.map((p) => (
+          {SITE_PAGES.filter((p) => p.top).map((p) => (
             <a
               key={p.id}
               href={p.path}
               className={cls(p.id, 'gi-navlink')}
               aria-current={p.id === active ? 'page' : undefined}
             >
-              {p.label}
+              {t(p.label)}
             </a>
           ))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LangSwitch clinic={clinic} />
           <a href={BOOK_URL} className="gi-btn gi-navcta" style={{ minHeight: 48, padding: '0 24px' }}>
-            Цаг захиалах
+            {t('Цаг захиалах')}
           </a>
           <button
             type="button"
             className="gi-burger"
-            aria-label={open ? 'Цэсийг хаах' : 'Цэс нээх'}
+            aria-label={open ? t('Цэсийг хаах') : t('Цэс нээх')}
             aria-expanded={open}
             onClick={() => setOpen(!open)}
           >
@@ -132,11 +136,11 @@ export function SiteNav({
         <div className="gi-glass gi-menu">
           {SITE_PAGES.map((p) => (
             <a key={p.id} href={p.path} className={cls(p.id, 'gi-menulink')}>
-              {p.label}
+              {t(p.label)}
             </a>
           ))}
           <a href={BOOK_URL} className="gi-btn" style={{ marginTop: 8 }}>
-            Цаг захиалах
+            {t('Цаг захиалах')}
           </a>
         </div>
       )}
@@ -202,6 +206,7 @@ export function PageHero({ title, lead, children }: { title: string; lead: strin
 
 /** The blue booking band near the bottom of every page. */
 export function BookBand({ title = 'Цагаа нэг минутад захиал', text }: { title?: string; text: string }) {
+  const t = useT();
   return (
     <Section top={112} bottom={112}>
       <div
@@ -222,11 +227,11 @@ export function BookBand({ title = 'Цагаа нэг минутад захиа�
       >
         <Orb size={420} color="#fff" opacity={0.3} style={{ right: -100, top: -160 }} />
         <div style={{ position: 'relative', maxWidth: 640 }}>
-          <H2 light>{title}</H2>
-          <p style={{ marginTop: 16, fontSize: 18 }}>{text}</p>
+          <H2 light>{t(title)}</H2>
+          <p style={{ marginTop: 16, fontSize: 18 }}>{t(text)}</p>
         </div>
         <a href={BOOK_URL} className="gi-btn gi-btn-w" style={{ position: 'relative' }}>
-          Цаг захиалах
+          {t('Цаг захиалах')}
         </a>
       </div>
     </Section>
@@ -238,7 +243,9 @@ export function telHref(phone: string): string {
 }
 
 export function SiteFooter({ clinic }: { clinic: Clinic }) {
-  const hours = hoursLines(clinicHours(clinic));
+  const t = useT();
+  const { lang } = useLang();
+  const hours = hoursLines(clinicHours(clinic), lang);
   return (
     <footer
       style={{
@@ -271,23 +278,31 @@ export function SiteFooter({ clinic }: { clinic: Clinic }) {
               {clinic.name}
             </div>
             <p className="gi-mud" style={{ marginTop: 20, maxWidth: 360, fontSize: 17 }}>
-              Таны инээмсэглэлд зориулсан тайван, ухаалаг шүдний эмнэлэг.
+              {t('Таны инээмсэглэлд зориулсан тайван, ухаалаг шүдний эмнэлэг.')}
             </p>
             <a href={BOOK_URL} className="gi-btn gi-btn-w" style={{ marginTop: 28 }}>
-              Цаг захиалах
+              {t('Цаг захиалах')}
             </a>
           </div>
-          <FooterColumn title="Цэс" span={2}>
-            {SITE_PAGES.slice(0, 6).map((p) => (
+          <FooterColumn title={t('Цэс')} span={2}>
+            {SITE_PAGES.filter((p) => p.id !== 'contact').map((p) => (
               <a key={p.id} href={p.path}>
-                {p.label}
+                {t(p.label)}
               </a>
             ))}
           </FooterColumn>
-          <FooterColumn title="Холбоо барих" span={3}>
-            {clinic.phone && <a href={telHref(clinic.phone)}>Утас: {clinic.phone}</a>}
-            {clinic.address && <span>Хаяг: {clinic.address}</span>}
-            <a href="/contact">Салбарууд</a>
+          <FooterColumn title={t('Холбоо барих')} span={3}>
+            {clinic.phone && (
+              <a href={telHref(clinic.phone)}>
+                {t('Утас:')} {clinic.phone}
+              </a>
+            )}
+            {clinic.address && (
+              <span>
+                {t('Хаяг:')} {clinic.address}
+              </span>
+            )}
+            <a href="/contact">{t('Салбарууд')}</a>
             {clinic.facebookUrl && (
               <a href={clinic.facebookUrl} target="_blank" rel="noopener noreferrer">
                 Facebook
@@ -299,8 +314,8 @@ export function SiteFooter({ clinic }: { clinic: Clinic }) {
               </a>
             )}
           </FooterColumn>
-          <FooterColumn title="Ажиллах цаг" span={2}>
-            {hours.length === 0 && <span>Ресепшнээс лавлана уу</span>}
+          <FooterColumn title={t('Ажиллах цаг')} span={2}>
+            {hours.length === 0 && <span>{t('Ресепшнээс лавлана уу')}</span>}
             {hours.map((line) => (
               <span key={line}>{line}</span>
             ))}
@@ -320,11 +335,11 @@ export function SiteFooter({ clinic }: { clinic: Clinic }) {
           }}
         >
           <span>
-            © {new Date().getFullYear()} {clinic.name}. Бүх эрх хуулиар хамгаалагдсан.
+            © {new Date().getFullYear()} {clinic.name}. {t('Бүх эрх хуулиар хамгаалагдсан.')}
           </span>
           <span className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href="/app">Өвчтөний апп</a>
-            <a href="/staff">Ажилтны нэвтрэх</a>
+            <a href="/app">{t('Өвчтөний апп')}</a>
+            <a href="/staff">{t('Ажилтны нэвтрэх')}</a>
           </span>
         </div>
       </div>
@@ -352,6 +367,7 @@ export function SiteShell(props: {
   stickyBook?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <>
       <div className={props.stickyBook === false ? 'gi' : 'gi gi-has-sticky'}>
@@ -364,9 +380,10 @@ export function SiteShell(props: {
       {/* Outside .gi: a size container would hold a fixed element inside itself. */}
       {props.stickyBook !== false && (
         <a href={BOOK_URL} className="gi-sticky-book" data-testid="sticky-book">
-          Цаг захиалах
+          {t('Цаг захиалах')}
         </a>
       )}
+      <MessengerButton clinic={props.clinic} sticky={props.stickyBook !== false} />
     </>
   );
 }

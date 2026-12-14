@@ -3,7 +3,17 @@ import { getSettings } from '../settings/settings.repository';
 import { publicPost, sitemapPosts } from './content.service';
 
 /** Public website pages (src/features/site/pages.ts SITE_PAGES plus FAQ and blog). */
-export const SITE_PATHS = ['/', '/about', '/services', '/dentists', '/pricing', '/results', '/contact', '/faq', '/blog'];
+export const SITE_PATHS = [
+  '/',
+  '/about',
+  '/services',
+  '/dentists',
+  '/pricing',
+  '/results',
+  '/contact',
+  '/faq',
+  '/blog',
+];
 const BLOG_POST = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
 const DESCRIPTION_LENGTH = 160;
 
@@ -79,5 +89,13 @@ export async function sitemapXml(db: Db, origin: string): Promise<string> {
 
 /** robots.txt: the website is open; the apps and the API are not for search engines. */
 export function robotsTxt(origin: string): string {
-  return ['User-agent: *', 'Disallow: /api/', 'Disallow: /staff', 'Disallow: /app', 'Disallow: /doctor', `Sitemap: ${origin}/sitemap.xml`, ''].join('\n');
+  return [
+    'User-agent: *',
+    'Disallow: /api/',
+    'Disallow: /staff',
+    'Disallow: /app',
+    'Disallow: /doctor',
+    `Sitemap: ${origin}/sitemap.xml`,
+    '',
+  ].join('\n');
 }

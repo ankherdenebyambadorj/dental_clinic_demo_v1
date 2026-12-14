@@ -47,4 +47,10 @@ describe('цэс ба таб эрхээр', () => {
     expect(ids(tabsFor('profile', 'reception', []))).toContain('tv');
     expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('tv');
   });
+
+  it('вэбсайтын таб (FAQ, урамшуулал, блог) зөвхөн админд', () => {
+    expect(ids(tabsFor('profile', 'admin', []))).toContain('website');
+    expect(ids(tabsFor('profile', 'reception', []))).not.toContain('website');
+    expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('website');
+  });
 });

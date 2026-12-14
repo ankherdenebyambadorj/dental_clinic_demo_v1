@@ -1,9 +1,13 @@
 import type { Clinic } from '../clinic/useClinic';
+import { useT } from './i18n';
 import { IconTile, type IconName } from './Icons';
 import { CompareSlider, Photo, ROOM_PHOTOS } from './SiteCards';
 import { GalleryGrid, RealResults } from './SiteMedia';
 import { useSiteMedia } from './useSiteMedia';
 import { BOOK_URL, BookBand, cssVars, H2, Orb, PageHero, Section } from './SiteFrame';
+
+const ABOUT_LEAD =
+  '{name} бол орчин үеийн тоног төхөөрөмж, мэргэшсэн эмч нарыг тайван, халамжтай хандлагатай хослуулсан шүдний эмнэлэг.';
 
 const VALUES: { icon: IconName; title: string; text: string }[] = [
   {
@@ -35,6 +39,7 @@ const TECH: { icon: IconName; title: string; text: string }[] = [
 
 export function AboutPage({ clinic }: { clinic: Clinic }) {
   const branchNames = clinic.branches.map((b) => b.name);
+  const t = useT();
   return (
     <>
       <Section top={64}>
@@ -47,18 +52,17 @@ export function AboutPage({ clinic }: { clinic: Clinic }) {
               className="gi-h1 gi-rise"
               style={{ fontSize: 58, lineHeight: 1.08, fontWeight: 800, letterSpacing: '-0.025em' }}
             >
-              Бид инээмсэглэлийг л бодно
+              {t('Бид инээмсэглэлийг л бодно')}
             </h1>
             <p
               className="gi-rise gi-mu"
               style={{ ...cssVars({ '--d': '.12s' }), marginTop: 24, fontSize: 19, maxWidth: 520 }}
             >
-              {clinic.name} бол орчин үеийн тоног төхөөрөмж, мэргэшсэн эмч нарыг тайван, халамжтай хандлагатай
-              хослуулсан шүдний эмнэлэг.
+              {t(ABOUT_LEAD).replace('{name}', clinic.name)}
             </p>
             <div className="gi-rise" style={{ ...cssVars({ '--d': '.24s' }), marginTop: 34 }}>
               <a className="gi-btn" href={BOOK_URL}>
-                Цаг захиалах
+                {t('Цаг захиалах')}
               </a>
             </div>
           </div>
@@ -67,7 +71,7 @@ export function AboutPage({ clinic }: { clinic: Clinic }) {
             style={{ ...cssVars({ '--d': '.2s' }), gridColumn: 'span 6', position: 'relative' }}
           >
             <div className="gi-zoom gi-photo" style={{ aspectRatio: '5 / 4', borderRadius: 'calc(40px*var(--rs))' }}>
-              <img src="/media/site/team.jpg" alt="Эмч нарын баг (зурмал жишээ)" />
+              <img src="/media/site/team.jpg" alt={t('Эмч нарын баг (зурмал жишээ)')} />
             </div>
             {branchNames.length > 0 && (
               <div
@@ -98,7 +102,7 @@ export function AboutPage({ clinic }: { clinic: Clinic }) {
       </Section>
       <Section top={120}>
         <div className="gi-reveal" style={{ marginBottom: 44 }}>
-          <H2>Бидний үнэт зүйлс</H2>
+          <H2>{t('Бидний үнэт зүйлс')}</H2>
         </div>
         <CardRow items={VALUES} />
       </Section>
@@ -119,12 +123,12 @@ export function AboutPage({ clinic }: { clinic: Clinic }) {
           style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: 'calc(96px*var(--sx)) 40px' }}
         >
           <div className="gi-reveal" style={{ marginBottom: 48 }}>
-            <H2 light>Технологи</H2>
+            <H2 light>{t('Технологи')}</H2>
           </div>
           <CardRow items={TECH} dark />
         </div>
       </section>
-      <BookBand text="Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай." />
+      <BookBand text={t('Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай.')} />
     </>
   );
 }
@@ -136,6 +140,7 @@ function CardRow({
   items: { icon: IconName; title: string; text: string }[];
   dark?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="gi-g gi-c3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24 }}>
       {items.map((v, i) => (
@@ -151,9 +156,9 @@ function CardRow({
           }}
         >
           <IconTile name={v.icon} />
-          <h3 style={{ fontSize: 23, fontWeight: 800 }}>{v.title}</h3>
+          <h3 style={{ fontSize: 23, fontWeight: 800 }}>{t(v.title)}</h3>
           <p className={dark ? 'gi-mud' : 'gi-mu'} style={{ fontSize: 16 }}>
-            {v.text}
+            {t(v.text)}
           </p>
         </div>
       ))}
@@ -169,17 +174,18 @@ const PAIRS = [
 export function ResultsPage() {
   const media = useSiteMedia();
   const capSmall = { left: 10, bottom: 10, fontSize: 13, padding: '6px 12px 6px 8px' };
+  const t = useT();
   return (
     <>
       <PageHero
-        title="Үр дүн ба манай орчин"
-        lead="Эмчилгээний өмнөх болон дараах өөрчлөлт, мөн таныг угтах тайван орчин."
+        title={t('Үр дүн ба манай орчин')}
+        lead={t('Эмчилгээний өмнөх болон дараах өөрчлөлт, мөн таныг угтах тайван орчин.')}
       />
       {media.results.length > 0 && (
         <Section top={56}>
           <RealResults results={media.results} />
           <p className="gi-mu" style={{ marginTop: 18, fontSize: 15 }}>
-            Өвчтөний бичгээр өгсөн зөвшөөрлөөр байршуулсан зураг.
+            {t('Өвчтөний бичгээр өгсөн зөвшөөрлөөр байршуулсан зураг.')}
           </p>
         </Section>
       )}
@@ -192,16 +198,17 @@ export function ResultsPage() {
             <CompareSlider
               before="/media/site/smile-before.jpg"
               after="/media/site/smile-after.jpg"
-              label="Гажиг засал, цайруулалт"
+              label={t('Гажиг засал, цайруулалт')}
             />
           </div>
           <div className="gi-reveal" style={{ gridColumn: 'span 4', paddingLeft: 16 }}>
             <h2 className="gi-h2s" style={{ fontSize: 32, lineHeight: 1.2, fontWeight: 800, letterSpacing: '-0.02em' }}>
-              Эмчилгээний өмнө, дараа
+              {t('Эмчилгээний өмнө, дараа')}
             </h2>
             <p className="gi-mu" style={{ marginTop: 16, fontSize: 17 }}>
-              Зураасыг чирж, өөрчлөлтийг харна уу. Эдгээр нь зурмал жишээ. Бодит өвчтөний зургийг зөвхөн тухайн хүний
-              бичгээр өгсөн зөвшөөрлөөр байршуулна.
+              {t(
+                'Зураасыг чирж, өөрчлөлтийг харна уу. Эдгээр нь зурмал жишээ. Бодит өвчтөний зургийг зөвхөн тухайн хүний бичгээр өгсөн зөвшөөрлөөр байршуулна.',
+              )}
             </p>
           </div>
         </div>
@@ -219,10 +226,10 @@ export function ResultsPage() {
               >
                 {(['before', 'after'] as const).map((k) => (
                   <div key={k} className="gi-zoom" style={{ aspectRatio: '4 / 3', borderRadius: 18 }}>
-                    <img src={p[k]} alt={`${p.title}: ${k === 'before' ? 'өмнө' : 'дараа'}`} loading="lazy" />
+                    <img src={p[k]} alt={`${t(p.title)}: ${k === 'before' ? t('өмнө') : t('дараа')}`} loading="lazy" />
                     <span className="gi-cap" style={capSmall}>
                       <i />
-                      {k === 'before' ? 'Өмнө' : 'Дараа'}
+                      {k === 'before' ? t('Өмнө') : t('Дараа')}
                     </span>
                   </div>
                 ))}
@@ -236,9 +243,9 @@ export function ResultsPage() {
                   gap: 12,
                 }}
               >
-                <h3 style={{ fontSize: 20, fontWeight: 800 }}>{p.title}</h3>
+                <h3 style={{ fontSize: 20, fontWeight: 800 }}>{t(p.title)}</h3>
                 <span className="gi-mu" style={{ fontSize: 14 }}>
-                  Жишээ зураг
+                  {t('Жишээ зураг')}
                 </span>
               </div>
             </div>
@@ -247,9 +254,9 @@ export function ResultsPage() {
       </Section>
       <Section top={112}>
         <div className="gi-reveal" style={{ marginBottom: 40 }}>
-          <H2>Манай орчин</H2>
+          <H2>{t('Манай орчин')}</H2>
           <p className="gi-mu" style={{ marginTop: 12, maxWidth: 560 }}>
-            Цэвэр, тайван, ойлгомжтой орчинд таныг угтана.
+            {t('Цэвэр, тайван, ойлгомжтой орчинд таныг угтана.')}
           </p>
         </div>
         <GalleryGrid
@@ -286,11 +293,11 @@ export function ResultsPage() {
           style={{ position: 'relative', maxWidth: 1080, margin: '0 auto', padding: 'calc(110px*var(--sx)) 40px' }}
         >
           <p style={{ fontSize: 'clamp(28px,4vw,48px)', lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em' }}>
-            Инээмсэглэл бүр өөрийн түүхтэй. Таны түүхийн дараагийн хуудсыг хамт бичье.
+            {t('Инээмсэглэл бүр өөрийн түүхтэй. Таны түүхийн дараагийн хуудсыг хамт бичье.')}
           </p>
         </div>
       </section>
-      <BookBand text="Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай." />
+      <BookBand text={t('Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай.')} />
     </>
   );
 }

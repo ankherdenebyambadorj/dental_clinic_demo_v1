@@ -70,6 +70,7 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
               { id: 'requests', label: 'Хүсэлт, ирц' },
               { id: 'reports', label: 'Тайлан, цалин' },
               { id: 'clinic', label: 'Эмнэлэг' },
+              { id: 'website', label: 'Вэбсайт' },
               { id: 'audit', label: 'Аудит' },
             ]
           : []),

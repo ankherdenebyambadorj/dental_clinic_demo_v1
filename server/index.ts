@@ -71,9 +71,14 @@ async function main(): Promise<void> {
       if (!isPagePath(req.path)) return void res.status(404).json({ code: 'not_found', message: 'Файл олдсонгүй.' });
       // Each page gets its own title and description (a blog article its own), on the clinic's domain.
       const url = `${req.protocol}://${req.get('host') ?? 'localhost'}${req.path}`;
+      // The tags are an extra: if the database cannot answer, the page still opens without them.
       pageMeta(db, req.path)
-        .then((meta) => res.set('Cache-Control', 'no-cache').type('html').send(injectMeta(indexHtml, meta, url)))
-        .catch(next);
+        .then((meta) => injectMeta(indexHtml, meta, url))
+        .catch((err: unknown) => {
+          console.error('[seo] page meta failed', err instanceof Error ? err.name : 'unknown');
+          return indexHtml;
+        })
+        .then((html) => res.set('Cache-Control', 'no-cache').type('html').send(html), next);
     });
   } else {
     const { createServer } = await import('vite');

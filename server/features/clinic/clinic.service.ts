@@ -39,7 +39,8 @@ async function loadClinic(db: Db, storage: FileStorage): Promise<PublicClinic> {
     facebookUrl: s.facebookUrl || null,
     instagramUrl: s.instagramUrl || null,
     messengerUrl: s.messengerUrl || null,
-    location: s.latitude !== null && s.longitude !== null ? { lat: Number(s.latitude), lng: Number(s.longitude) } : null,
+    location:
+      s.latitude !== null && s.longitude !== null ? { lat: Number(s.latitude), lng: Number(s.longitude) } : null,
     englishEnabled: s.englishEnabled,
     nameEn: s.clinicNameEn,
     addressEn: s.clinicAddressEn,

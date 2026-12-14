@@ -22,12 +22,17 @@ describe('Эмнэлгийн мэдээлэл GET /api/public/clinic', () => {
     expect(res.headers['cache-control']).toContain('max-age=60');
     expect(Object.keys(res.body).sort()).toEqual([
       'address',
+      'addressEn',
       'branches',
+      'englishEnabled',
       'facebookUrl',
       'hours',
       'instagramUrl',
+      'location',
       'logoUrl',
+      'messengerUrl',
       'name',
+      'nameEn',
       'phone',
       'siteUrl',
     ]);

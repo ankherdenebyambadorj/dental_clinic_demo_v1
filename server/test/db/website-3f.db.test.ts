@@ -104,12 +104,20 @@ describe('Сэтгэгдэл: зөвшөөрөл ба админы баталг�
 
 describe('Түгээмэл асуулт', () => {
   it('админ асуулт нэмж, засаж, нууна; нийтэд зөвхөн идэвхтэй нь дарааллаар гарна', async () => {
-    const a = await ctx.as('admin').post('/api/admin/faqs').send({ question: 'Өвдөх үү?', answer: 'Үгүй.', sortOrder: 2 });
+    const a = await ctx
+      .as('admin')
+      .post('/api/admin/faqs')
+      .send({ question: 'Өвдөх үү?', answer: 'Үгүй.', sortOrder: 2 });
     expect(a.status).toBe(201);
     await ctx
       .as('admin')
       .post('/api/admin/faqs')
-      .send({ question: 'Хэдэн удаа ирэх вэ?', answer: 'Эмчилгээнээс шалтгаална.', questionEn: 'How many visits?', sortOrder: 1 });
+      .send({
+        question: 'Хэдэн удаа ирэх вэ?',
+        answer: 'Эмчилгээнээс шалтгаална.',
+        questionEn: 'How many visits?',
+        sortOrder: 1,
+      });
     const list = (await ctx.api.get('/api/public/faqs')).body.faqs;
     expect(list.map((f: { question: string }) => f.question)).toEqual(['Хэдэн удаа ирэх вэ?', 'Өвдөх үү?']);
     expect(list[0].questionEn).toBe('How many visits?');
@@ -150,7 +158,12 @@ describe('Урамшуулал', () => {
 });
 
 describe('Блог', () => {
-  const article = { slug: 'shud-ugaah-zov-arga', title: 'Шүд угаах зөв арга', excerpt: 'Өдөрт 2 удаа.', body: 'Текст.' };
+  const article = {
+    slug: 'shud-ugaah-zov-arga',
+    title: 'Шүд угаах зөв арга',
+    excerpt: 'Өдөрт 2 удаа.',
+    body: 'Текст.',
+  };
 
   it('ноорог нийтэд харагдахгүй; нийтэлсний дараа өөрийн хуудас, sitemap-д гарна', async () => {
     const created = await ctx.as('admin').post('/api/admin/posts').send(article);
@@ -180,9 +193,21 @@ describe('Блог', () => {
   it('давхар slug, буруу slug, ресепшнийг татгалзана', async () => {
     expect((await ctx.as('admin').post('/api/admin/posts').send(article)).status).toBe(201);
     expect((await ctx.as('admin').post('/api/admin/posts').send(article)).status).toBe(409);
-    expect((await ctx.as('admin').post('/api/admin/posts').send({ ...article, slug: 'Буруу Slug' })).status).toBe(400);
-    expect((await ctx.as('reception').post('/api/admin/posts').send({ ...article, slug: 'oor-niitlel' })).status).toBe(
-      403,
-    );
+    expect(
+      (
+        await ctx
+          .as('admin')
+          .post('/api/admin/posts')
+          .send({ ...article, slug: 'Буруу Slug' })
+      ).status,
+    ).toBe(400);
+    expect(
+      (
+        await ctx
+          .as('reception')
+          .post('/api/admin/posts')
+          .send({ ...article, slug: 'oor-niitlel' })
+      ).status,
+    ).toBe(403);
   });
 });
