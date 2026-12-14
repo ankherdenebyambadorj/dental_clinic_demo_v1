@@ -12,6 +12,7 @@ export const patients = pgTable('patients', {
   nextDoctorNote: text('next_doctor_note').notNull().default(''),
   nextDoctorNoteBy: uuid('next_doctor_note_by'),
   nextDoctorNoteAt: timestamp('next_doctor_note_at', { withTimezone: true }),
+  smsOptOut: boolean('sms_opt_out').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

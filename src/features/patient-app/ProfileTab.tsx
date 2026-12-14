@@ -1,6 +1,7 @@
 import { LogOut, Smartphone } from 'lucide-react';
 import { useState } from 'react';
 import { InstallGuideSheet } from './InstallGuide';
+import { NotificationsCard } from './NotificationsCard';
 import { usePatient } from './context';
 import { MovingBackgroundSwitch } from '../background/MovingBackgroundSwitch';
 import { ReminderSwitch } from './HomeTab';
@@ -38,6 +39,7 @@ export function ProfileTab() {
         <MovingBackgroundSwitch />
         <p className="text-xs text-ink-2">Зураг, рентген, файл хэзээ ч төхөөрөмжид хадгалагдахгүй.</p>
       </Card>
+      <NotificationsCard />
       <Card>
         <h3 className="text-sm text-ink-2">Google бүртгэл</h3>
         <p className="font-bold">{email ?? '—'}</p>

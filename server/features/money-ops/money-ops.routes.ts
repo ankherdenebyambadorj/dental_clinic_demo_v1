@@ -105,7 +105,11 @@ export function moneyOpsRoutes(deps: AppDeps): Router {
     '/admin/integrations',
     requireStaff('settings.manage'),
     handle(async (_req, res) => {
-      res.json({ qpay: deps.qpay ? deps.qpay.kind : 'missing' });
+      res.json({
+        qpay: deps.qpay ? deps.qpay.kind : 'missing',
+        sms: deps.sms ? deps.sms.kind : 'missing',
+        push: deps.push ? deps.push.kind : 'missing',
+      });
     }),
   );
 

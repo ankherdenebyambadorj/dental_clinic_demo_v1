@@ -90,6 +90,9 @@ export function createTestContext(overrides: Partial<AppDeps> = {}): TestContext
 }
 
 const TABLES = [
+  'push_log',
+  'push_subscriptions',
+  'sms_log',
   'qpay_charges',
   'cash_closings',
   'pay_runs',

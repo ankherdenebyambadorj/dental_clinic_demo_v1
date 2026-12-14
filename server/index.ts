@@ -11,6 +11,9 @@ import { systemClock } from './lib/time';
 import { FakeSessionRevoker, SupabaseSessionRevoker } from './auth/sessions';
 import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
 import { qpayFromEnv } from './integrations/qpay';
+import { smsFromEnv } from './integrations/sms';
+import { pushFromEnv } from './integrations/webpush';
+import { startReminders } from './features/notify/scheduler';
 import { startMonthlyReports } from './features/money-ops/scheduler';
 
 /** Development only: serves the in-memory files so logos, photos and previews show. */
@@ -34,6 +37,8 @@ async function main(): Promise<void> {
 
   // Without Supabase secrets (development only) a fake sign-in and in-memory storage are used.
   const storage = supabase ? new SupabaseFileStorage(supabase) : new FakeFileStorage();
+  const sms = smsFromEnv(process.env, config.production);
+  const push = pushFromEnv(process.env, config.production);
   const app = createApp({
     db,
     verifier: supabase ? new SupabaseAuthVerifier(supabase) : new DevAuthVerifier(),
@@ -44,8 +49,11 @@ async function main(): Promise<void> {
     publicAuth,
     bookingLimits: DEFAULT_BOOKING_LIMITS,
     qpay: qpayFromEnv(process.env, config.production),
+    sms,
+    push,
   });
   startMonthlyReports(db, systemClock);
+  startReminders(db, { sms, push }, systemClock);
 
   if (storage instanceof FakeFileStorage) app.use('/fake-storage', serveFakeStorage(storage));
 

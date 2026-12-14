@@ -5,3 +5,4 @@ export * from './money';
 export * from './site';
 export * from './team';
 export * from './money-ops';
+export * from './notify';

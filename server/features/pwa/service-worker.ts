@@ -7,6 +7,38 @@ import type { PwaArea } from './pwa-areas';
  * (normal HTTP caching only). The app keeps its own read-only copy of the
  * last data and blocks every change while offline.
  */
+/**
+ * Web push carries no payload, so the vendor's push service never sees an appointment:
+ * the worker always shows the same general text and opens the bookings tab.
+ */
+function pushSource(area: PwaArea): string {
+  if (!area.push) return '';
+  const icon = JSON.stringify(`${area.path}/icons/192.png`);
+  const target = JSON.stringify(`${area.path}/bookings`);
+  return `
+self.addEventListener('push', (event) => {
+  event.waitUntil(
+    self.registration.showNotification('Цагийн сануулга', {
+      body: 'Таны эмнэлгийн цаг удахгүй. Дэлгэрэнгүйг аппаас харна уу.',
+      icon: ${icon},
+      tag: 'appointment-soon',
+    }),
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then((list) => {
+      const open = list.find((c) => isOwnPage(new URL(c.url)));
+      if (open) return open.navigate(${target}).then((c) => (c || open).focus());
+      return self.clients.openWindow(${target});
+    }),
+  );
+});
+`;
+}
+
 export function serviceWorkerSource(area: PwaArea, version: string): string {
   const scope = JSON.stringify(area.path);
   const cacheName = JSON.stringify(`shell${area.path.replaceAll('/', '-')}-${version}`);
@@ -74,5 +106,5 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
-`;
+${pushSource(area)}`;
 }
