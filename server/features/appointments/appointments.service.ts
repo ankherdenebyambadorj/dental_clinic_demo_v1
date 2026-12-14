@@ -1,4 +1,4 @@
-import type { Db } from '../../db/client';
+import type { Db, Executor } from '../../db/client';
 import type { AppointmentStatus } from '../../db/schema';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, conflict, forbidden, notFound } from '../../lib/errors';
@@ -144,36 +144,39 @@ export interface StaffMoveInput {
 
 /** Validates the new slot, then moves the same row in one transaction. */
 export async function moveByStaff(db: Db, now: Date, actor: StaffRow, id: string, input: StaffMoveInput) {
-  return db.transaction(async (tx) => {
-    const appt = await mustFind(tx, id);
-    if (!['requested', 'confirmed'].includes(appt.status)) {
-      throw conflict('invalid_status', 'Зөвхөн хүсэлт эсвэл баталгаажсан цагийг шилжүүлнэ.');
-    }
-    const slot = await resolveSlot(tx, now, {
-      branchId: appt.branchId,
-      serviceId: appt.serviceId,
-      startsAt: input.startsAt,
-      doctorId: input.doctorId ?? appt.doctorId,
-      roomId: input.roomId,
-      preferRoomId: appt.roomId,
-      exceptAppointmentId: appt.id,
-    });
-    const updated = await withOverlapCheck(() =>
-      repo.updateAppointment(tx, id, {
-        ...slot,
-        informNeeded: true,
-        staffChangedAt: now,
-        calledAt: null,
-        snoozedUntil: null,
-      }),
-    );
-    await writeAudit(tx, staffActor(actor), 'appointment.move', 'appointment', id, {
-      by: 'staff',
-      from: appt.startsAt.toISOString(),
-      to: slot.startsAt.toISOString(),
-    });
-    return updated;
+  return db.transaction((tx) => moveInTransaction(tx, now, actor, id, input));
+}
+
+/** The move itself, for callers that already hold a transaction (doctor transfer approval). */
+export async function moveInTransaction(tx: Executor, now: Date, actor: StaffRow, id: string, input: StaffMoveInput) {
+  const appt = await mustFind(tx, id);
+  if (!['requested', 'confirmed'].includes(appt.status)) {
+    throw conflict('invalid_status', 'Зөвхөн хүсэлт эсвэл баталгаажсан цагийг шилжүүлнэ.');
+  }
+  const slot = await resolveSlot(tx, now, {
+    branchId: appt.branchId,
+    serviceId: appt.serviceId,
+    startsAt: input.startsAt,
+    doctorId: input.doctorId ?? appt.doctorId,
+    roomId: input.roomId,
+    preferRoomId: appt.roomId,
+    exceptAppointmentId: appt.id,
   });
+  const updated = await withOverlapCheck(() =>
+    repo.updateAppointment(tx, id, {
+      ...slot,
+      informNeeded: true,
+      staffChangedAt: now,
+      calledAt: null,
+      snoozedUntil: null,
+    }),
+  );
+  await writeAudit(tx, staffActor(actor), 'appointment.move', 'appointment', id, {
+    by: 'staff',
+    from: appt.startsAt.toISOString(),
+    to: slot.startsAt.toISOString(),
+  });
+  return updated;
 }
 
 export async function mustFind(db: Parameters<typeof repo.findAppointment>[0], id: string) {

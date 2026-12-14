@@ -64,3 +64,10 @@ export function weekdayShort(day: string): string {
   const [y, m, d] = day.split('-').map(Number);
   return WEEKDAYS_MN[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
+
+/** Clinic-local day "YYYY-MM-DD" and time "HH:MM" as an instant. Ulaanbaatar is UTC+8 all year. */
+export function clinicInstant(day: string, hhmm: string): Date {
+  const [y, m, d] = day.split('-').map(Number);
+  const [h, min] = hhmm.split(':').map(Number);
+  return new Date(Date.UTC(y, m - 1, d, h - 8, min));
+}

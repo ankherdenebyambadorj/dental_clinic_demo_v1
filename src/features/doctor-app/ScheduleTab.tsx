@@ -1,10 +1,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
-import { dayLabel, isoDay, time, weekdayShort } from '../../lib/format';
-import { Card, Empty } from '../mobile/ui';
+import { errorMessage } from '../../lib/api';
+import { clinicInstant, dayLabel, isoDay, time, weekdayShort } from '../../lib/format';
+import { Card, Empty, ErrorText } from '../mobile/ui';
 import { AppointmentRow } from './AppointmentRow';
 import { useDoctor } from './context';
 import { dayTimeline, minutesLabel } from './schedule';
+import { TransferButton } from './TransferButton';
+import type { DoctorAppointment, Gap } from './types';
 import { VisitSheet } from './VisitSheet';
 
 const WEEK = 7;
@@ -85,15 +88,15 @@ export function ScheduleTab() {
                       ? setVisitId(item.appointment.visitId)
                       : openPatient(item.appointment.patientId)
                   }
-                />
-              ) : (
-                <li
-                  key={`gap-${item.gap.start}`}
-                  data-testid="free-gap"
-                  className="rounded-2xl border border-dashed border-white/80 px-3 py-2 text-sm"
                 >
-                  Сул: {item.gap.start}–{item.gap.end} ({minutesLabel(item.gap.minutes)})
-                </li>
+                  {canTransfer(item.appointment) && (
+                    <div className="mt-1 flex justify-end">
+                      <TransferButton appointment={item.appointment} compact />
+                    </div>
+                  )}
+                </AppointmentRow>
+              ) : (
+                <GapRow key={`gap-${item.gap.start}`} day={day.date} gap={item.gap} />
               ),
             )}
           </ul>
@@ -101,5 +104,55 @@ export function ScheduleTab() {
       )}
       {visitId && <VisitSheet visitId={visitId} onClose={() => setVisitId(null)} />}
     </>
+  );
+}
+
+/** Not started and still ahead: the doctor may ask for another doctor to take it. */
+const canTransfer = (a: DoctorAppointment) =>
+  !a.visitId && ['requested', 'confirmed'].includes(a.status) && new Date(a.startsAt) > new Date();
+
+/** A free gap; "Өвчтөн авч болно" tells reception the doctor can take a patient then. */
+function GapRow({ day, gap }: { day: string; gap: Gap }) {
+  const { change, canChange } = useDoctor();
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const past = clinicInstant(day, gap.end) <= new Date();
+
+  const offer = async () => {
+    setError(null);
+    try {
+      await change('/doctor/free-gaps', {
+        startsAt: clinicInstant(day, gap.start).toISOString(),
+        endsAt: clinicInstant(day, gap.end).toISOString(),
+      });
+      setSent(true);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+  return (
+    <li data-testid="free-gap" className="rounded-2xl border border-dashed border-white/80 px-3 py-2 text-sm">
+      <div className="flex items-center justify-between gap-2">
+        <span>
+          Сул: {gap.start}–{gap.end} ({minutesLabel(gap.minutes)})
+        </span>
+        {!past &&
+          (sent ? (
+            <span className="pill pill-ok px-3 text-xs" role="status">
+              Ресепшнд мэдэгдлээ
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={!canChange}
+              onClick={() => void offer()}
+              className="rounded-full bg-ink px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40"
+            >
+              Өвчтөн авч болно
+            </button>
+          ))}
+      </div>
+      <ErrorText text={error} />
+    </li>
   );
 }

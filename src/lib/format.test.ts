@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, date, dayLabel, isoDay, money, time, weekdayShort } from './format';
+import { addDays, clinicInstant, date, dayLabel, isoDay, money, time, weekdayShort } from './format';
 
 describe('Формат', () => {
   it('мөнгийг 150,000₮ хэлбэрээр', () => {
@@ -16,5 +16,10 @@ describe('Формат', () => {
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(dayLabel('2026-12-05')).toBe('2026.12.05');
     expect(weekdayShort('2026-12-13')).toBe('Ня');
+  });
+  it('эмнэлгийн цагийг UTC агшин болгоно', () => {
+    expect(clinicInstant('2026-12-05', '09:30').toISOString()).toBe('2026-12-05T01:30:00.000Z');
+    expect(clinicInstant('2026-12-05', '24:00').toISOString()).toBe('2026-12-05T16:00:00.000Z');
+    expect(time(clinicInstant('2026-12-05', '07:15'))).toBe('07:15');
   });
 });

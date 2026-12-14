@@ -12,13 +12,19 @@ export function MyProfile() {
   const toast = useToast();
   const [fullName, setFullName] = useState(me.fullName);
   const [phone, setPhone] = useState(me.phone ?? '');
+  const [qualifications, setQualifications] = useState(me.qualifications);
+  const [years, setYears] = useState(me.experienceYears === null ? '' : String(me.experienceYears));
+  const isDoctor = me.role === 'doctor';
   const [error, setError] = useState<string | null>(null);
   const photo = staff.find((s) => s.id === me.id)?.photoUrl ?? null;
 
   const save = async () => {
     setError(null);
     try {
-      await api('/me/profile', { token, method: 'PATCH', body: { fullName, phone: phone || null } });
+      const doctor = isDoctor
+        ? { qualifications: qualifications.trim(), experienceYears: years ? Number(years) : null }
+        : {};
+      await api('/me/profile', { token, method: 'PATCH', body: { fullName, phone: phone || null, ...doctor } });
       toast('Хадгаллаа');
       refreshMe();
       reloadLists();
@@ -51,6 +57,27 @@ export function MyProfile() {
             ariaLabel="Утас"
           />
         </Field>
+        {isDoctor && (
+          <>
+            <Field label="Мэргэшил" hint="Вэбсайтын эмчийн картанд гарна">
+              <TextInput
+                value={qualifications}
+                onChange={setQualifications}
+                maxLength={300}
+                placeholder="Жишээ нь: Ортодонт, гажиг заслын эмч"
+                ariaLabel="Мэргэшил"
+              />
+            </Field>
+            <Field label="Туршлага (жил)">
+              <TextInput
+                value={years}
+                onChange={(v) => setYears(v.replace(/\D/g, '').slice(0, 2))}
+                inputMode="numeric"
+                ariaLabel="Туршлага (жил)"
+              />
+            </Field>
+          </>
+        )}
       </div>
       <ErrorText>{error}</ErrorText>
       <div className="mt-3">

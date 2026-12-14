@@ -52,6 +52,8 @@ export async function profile(db: Db, storage: FileStorage, actor: StaffRow) {
     phone: row.phone,
     photoUrl: photoUrl(storage, row.photoPath),
     branchName: branch?.name ?? null,
+    qualifications: row.qualifications,
+    experienceYears: row.experienceYears,
     // Empty: the doctor works the branch hours.
     workHours: Object.keys(row.workHours).length ? row.workHours : (branch?.openingHours ?? {}),
   };

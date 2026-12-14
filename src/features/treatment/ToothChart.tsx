@@ -8,8 +8,8 @@ export function ToothChart(props: {
   marks: Partial<Record<number, ToothMark>>;
   selected?: number | null;
   onPick?: (tooth: number) => void;
-  /** What the colours mean; plans by default. */
-  legend?: string;
+  /** A short hint under the legend, e.g. how to add a record. */
+  hint?: string;
 }) {
   const row = (teeth: number[]) => (
     <div className="flex justify-center gap-1">
@@ -43,7 +43,21 @@ export function ToothChart(props: {
     <div className="flex flex-col gap-2 overflow-x-auto py-1" data-testid="tooth-chart">
       {row(UPPER)}
       {row(LOWER)}
-      <p className="text-center text-xs text-ink-2">{props.legend ?? 'Шар: төлөвлөсөн · Ногоон: хийсэн'}</p>
+      <div className="flex flex-wrap justify-center gap-3 text-xs text-ink-2" data-testid="tooth-legend">
+        <span className="flex items-center gap-1">
+          <span aria-hidden className="h-3 w-3 rounded bg-accent" />
+          Эмчилсэн
+        </span>
+        <span className="flex items-center gap-1">
+          <span aria-hidden className="h-3 w-3 rounded bg-warn-bg ring-1 ring-warn-fg/40" />
+          Эмчлэх
+        </span>
+        <span className="flex items-center gap-1">
+          <span aria-hidden className="h-3 w-3 rounded bg-white/60 ring-1 ring-white" />
+          Тэмдэглэлгүй
+        </span>
+      </div>
+      {props.hint && <p className="text-center text-xs text-ink-2">{props.hint}</p>}
     </div>
   );
 }

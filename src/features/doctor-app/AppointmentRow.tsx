@@ -1,11 +1,20 @@
 import { TriangleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { time } from '../../lib/format';
 import { STATUS_LABELS } from './schedule';
 import type { DoctorAppointment } from './types';
 import { StatusPill } from '../shell/StatusPill';
 
-/** One line of a day list: time, patient, service and status. */
-export function AppointmentRow({ appointment: a, onOpen }: { appointment: DoctorAppointment; onOpen: () => void }) {
+/** One line of a day list: time, patient, service and status, with optional actions under it. */
+export function AppointmentRow({
+  appointment: a,
+  onOpen,
+  children,
+}: {
+  appointment: DoctorAppointment;
+  onOpen: () => void;
+  children?: ReactNode;
+}) {
   return (
     <li>
       <button
@@ -25,6 +34,7 @@ export function AppointmentRow({ appointment: a, onOpen }: { appointment: Doctor
         </span>
         <StatusPill status={a.status} labels={STATUS_LABELS} />
       </button>
+      {children}
     </li>
   );
 }

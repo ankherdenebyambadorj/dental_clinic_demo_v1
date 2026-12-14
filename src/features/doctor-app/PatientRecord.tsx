@@ -5,6 +5,7 @@ import { date } from '../../lib/format';
 import { Button, Card, ErrorText, Segments, Sheet } from '../mobile/ui';
 import { AllergyNote } from './AllergyNote';
 import { useDoctor } from './context';
+import { RecordSummary } from './NextDoctorNote';
 import { PhotosPanel } from './PhotosPanel';
 import { PlansPanel } from './PlansPanel';
 import { STATUS_LABELS } from './schedule';
@@ -46,6 +47,9 @@ export function PatientRecord({ patientId, onBack }: { patientId: string; onBack
               {p.birthDate ? ` · ${date(p.birthDate)}` : ''}
             </p>
             <AllergyEditor patient={p} onSaved={patient.reload} />
+          </Card>
+          <Card>
+            <RecordSummary patientId={p.id} />
           </Card>
           <Segments value={part} options={PARTS} onChange={setPart} />
           {part === 'teeth' && <ToothPanel patientId={p.id} />}

@@ -68,6 +68,17 @@ export function treatmentRoutes(deps: AppDeps): Router {
     }),
   );
   r.get(
+    '/treatment-plans/:id/pdf',
+    requireStaff('plans.view'),
+    handle(async (req, res) => {
+      const pdf = await service.planPdf(deps.db, deps.clock.now(), currentStaff(req), paramId(req));
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', 'attachment; filename="emchilgeenii-tuluvluguu.pdf"');
+      res.setHeader('Cache-Control', 'no-store');
+      res.send(pdf);
+    }),
+  );
+  r.get(
     '/visits',
     requireStaff('plans.view'),
     handle(async (req, res) => {

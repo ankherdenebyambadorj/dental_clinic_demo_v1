@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { errorMessage } from '../../lib/api';
 import { date } from '../../lib/format';
 import { Button, Card, ErrorText, Sheet } from '../mobile/ui';
-import { ToothChart, type ToothMark } from '../treatment/ToothChart';
+import { ToothChart } from '../treatment/ToothChart';
+import { toothMarks } from '../treatment/toothMarks';
 import { useDoctor } from './context';
 import type { ToothRecord } from './types';
 import { useLive } from './useLive';
@@ -14,16 +15,15 @@ const input =
 
 /** Tooth chart editor (FDI): tap a tooth to see its records and add one. */
 export function ToothPanel({ patientId }: { patientId: string }) {
-  const teeth = useLive<{ teeth: ToothRecord[] }>(`/patients/${patientId}/teeth`);
+  const teeth = useLive<{ teeth: ToothRecord[]; planned: number[] }>(`/patients/${patientId}/teeth`);
   const [tooth, setTooth] = useState<number | null>(null);
   const records = teeth.data?.teeth ?? [];
-  const marks: Partial<Record<number, ToothMark>> = {};
-  for (const r of records) marks[r.tooth] = 'done';
+  const marks = toothMarks(records, teeth.data?.planned ?? []);
 
   return (
     <Card>
       <ErrorText text={teeth.error} />
-      <ToothChart marks={marks} selected={tooth} onPick={setTooth} legend="Ногоон: бичлэгтэй шүд. Шүдээ дарж нэмнэ." />
+      <ToothChart marks={marks} selected={tooth} onPick={setTooth} hint="Шүдээ дарж бичлэг нэмнэ." />
       {tooth !== null && (
         <ToothSheet
           patientId={patientId}

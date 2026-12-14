@@ -24,6 +24,8 @@ export function ProfileTab() {
   const photo = useRef<HTMLInputElement>(null);
   const [fullName, setFullName] = useState(profile.fullName);
   const [phone, setPhone] = useState(profile.phone ?? '');
+  const [qualifications, setQualifications] = useState(profile.qualifications);
+  const [years, setYears] = useState(profile.experienceYears === null ? '' : String(profile.experienceYears));
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -98,6 +100,29 @@ export function ProfileTab() {
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
             />
           </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Мэргэшил
+            <input
+              className={input}
+              value={qualifications}
+              maxLength={300}
+              disabled={!canChange}
+              placeholder="Жишээ нь: Ортодонт, гажиг заслын эмч"
+              onChange={(e) => setQualifications(e.target.value)}
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-sm">
+            Туршлага (жил)
+            <input
+              className={input}
+              inputMode="numeric"
+              maxLength={2}
+              value={years}
+              disabled={!canChange}
+              onChange={(e) => setYears(e.target.value.replace(/\D/g, ''))}
+            />
+          </label>
+          <p className="text-xs text-ink-2">Мэргэшил, туршлага вэбсайтын эмчийн картанд автоматаар гарна.</p>
           <ErrorText text={error} />
           {notice && (
             <p role="status" className="text-sm">
@@ -108,7 +133,17 @@ export function ProfileTab() {
             disabled={!canChange}
             onClick={() =>
               void run(
-                () => change('/me/profile', { fullName: fullName.trim(), phone: phone || null }, 'PATCH'),
+                () =>
+                  change(
+                    '/me/profile',
+                    {
+                      fullName: fullName.trim(),
+                      phone: phone || null,
+                      qualifications: qualifications.trim(),
+                      experienceYears: years ? Number(years) : null,
+                    },
+                    'PATCH',
+                  ),
                 'Хадгаллаа',
               )
             }

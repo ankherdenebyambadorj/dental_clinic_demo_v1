@@ -5,7 +5,14 @@ import type { Interval } from './free-slots';
 
 export async function listActiveDoctors(db: Executor) {
   return db
-    .select({ id: staff.id, fullName: staff.fullName, branchId: staff.branchId, photoPath: staff.photoPath })
+    .select({
+      id: staff.id,
+      fullName: staff.fullName,
+      branchId: staff.branchId,
+      photoPath: staff.photoPath,
+      qualifications: staff.qualifications,
+      experienceYears: staff.experienceYears,
+    })
     .from(staff)
     .where(and(eq(staff.role, 'doctor'), eq(staff.active, true)))
     .orderBy(asc(staff.fullName));

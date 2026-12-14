@@ -9,6 +9,9 @@ export const patients = pgTable('patients', {
   birthDate: date('birth_date'),
   internalNote: text('internal_note').notNull().default(''),
   allergy: text('allergy').notNull().default(''),
+  nextDoctorNote: text('next_doctor_note').notNull().default(''),
+  nextDoctorNoteBy: uuid('next_doctor_note_by'),
+  nextDoctorNoteAt: timestamp('next_doctor_note_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

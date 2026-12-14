@@ -16,7 +16,7 @@ const input =
 
 /** Active treatment plans of this patient: new plan, steps with tooth and service, step done. */
 export function PlansPanel({ patientId }: { patientId: string }) {
-  const { change, canChange } = useDoctor();
+  const { change, canChange, download } = useDoctor();
   const plans = useLive<{ plans: Plan[] }>(`/treatment-plans?status=active&patientId=${patientId}`);
   const [title, setTitle] = useState('');
   const [stepFor, setStepFor] = useState<Plan | null>(null);
@@ -51,7 +51,7 @@ export function PlansPanel({ patientId }: { patientId: string }) {
                 <span className={s.status === 'cancelled' ? 'line-through opacity-60' : ''}>
                   {s.seq}. {s.serviceName ?? (s.note || 'Алхам')}
                   {s.tooth ? ` · шүд ${s.tooth}` : ''}
-                  <span className="block text-xs text-ink-2">{money(s.price)}</span>
+                  <span className="block text-xs text-ink-2">ойролцоогоор {money(s.price)}</span>
                 </span>
                 {s.status === 'planned' ? (
                   <Button
@@ -67,7 +67,8 @@ export function PlansPanel({ patientId }: { patientId: string }) {
               </li>
             ))}
           </ol>
-          <div className="flex gap-2">
+          <PlanTotals steps={p.steps} />
+          <div className="flex flex-wrap gap-2">
             <Button variant="ghost" className="flex-1" disabled={!canChange} onClick={() => setStepFor(p)}>
               + Алхам
             </Button>
@@ -78,6 +79,18 @@ export function PlansPanel({ patientId }: { patientId: string }) {
               onClick={() => void act(`/treatment-plans/${p.id}/finish`, {})}
             >
               Дуусгах
+            </Button>
+            <Button
+              variant="ghost"
+              className="w-full"
+              disabled={!canChange}
+              onClick={() =>
+                void download(`/treatment-plans/${p.id}/pdf`, 'emchilgeenii-tolovlogoo.pdf').catch((err: unknown) =>
+                  setError(errorMessage(err)),
+                )
+              }
+            >
+              Өвчтөнд PDF
             </Button>
           </div>
         </Card>
@@ -111,6 +124,18 @@ export function PlansPanel({ patientId }: { patientId: string }) {
         />
       )}
     </>
+  );
+}
+
+/** Approximate total and what is left, as on the patient's PDF. */
+function PlanTotals({ steps }: { steps: PlanStep[] }) {
+  const live = steps.filter((s) => s.status !== 'cancelled');
+  const total = live.reduce((sum, s) => sum + s.price, 0);
+  const left = live.filter((s) => s.status === 'planned').reduce((sum, s) => sum + s.price, 0);
+  return (
+    <p className="mb-3 text-sm" data-testid="plan-totals">
+      Нийт ойролцоогоор <b>{money(total)}</b> · үлдсэн <b>{money(left)}</b>
+    </p>
   );
 }
 

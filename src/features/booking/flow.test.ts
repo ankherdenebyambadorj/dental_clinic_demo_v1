@@ -19,8 +19,8 @@ const OPTIONS: BookingOptions = {
   ],
   services: [{ id: 's1', name: 'Ломбо', minutes: 30, price: 50000 }],
   doctors: [
-    { id: 'd1', fullName: 'Эмч А', branchId: 'b1', photoUrl: null },
-    { id: 'd2', fullName: 'Эмч Б', branchId: 'b2', photoUrl: null },
+    { id: 'd1', fullName: 'Эмч А', branchId: 'b1', photoUrl: null, qualifications: '', experienceYears: null },
+    { id: 'd2', fullName: 'Эмч Б', branchId: 'b2', photoUrl: null, qualifications: '', experienceYears: null },
   ],
 };
 const SLOT = { startsAt: '2026-12-19T02:00:00.000Z', time: '10:00' };

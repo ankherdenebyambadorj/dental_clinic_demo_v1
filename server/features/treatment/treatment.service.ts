@@ -16,6 +16,9 @@ import type { StaffRow } from '../auth/auth.types';
 import { assertCanSeePatient } from '../patients/patients.access';
 import { invoiceTotals } from '../payments/payments.repository';
 import { invoiceBalance } from '../payments/money-rules';
+import { DEFAULT_CLINIC_NAME } from '../clinic/clinic.service';
+import { getSettings } from '../settings/settings.repository';
+import { renderPlanPdf } from './plan-pdf';
 
 const actorOf = (s: StaffRow): Actor => ({ kind: 'staff', id: s.id });
 type PlanStatus = 'draft' | 'active' | 'done' | 'cancelled';
@@ -188,4 +191,34 @@ export async function finishedVisits(db: Db, actor: StaffRow, since: Date) {
         };
       }),
   );
+}
+
+/** The plan as a PDF for the patient. Downloading it is a file download, so it is audited. */
+export async function planPdf(db: Db, now: Date, actor: StaffRow, planId: string) {
+  const [row] = await db
+    .select({ plan: treatmentPlans, patientName: patients.fullName, doctorName: staff.fullName })
+    .from(treatmentPlans)
+    .innerJoin(patients, eq(patients.id, treatmentPlans.patientId))
+    .innerJoin(staff, eq(staff.id, treatmentPlans.doctorId))
+    .where(eq(treatmentPlans.id, planId));
+  if (!row) throw notFound('Төлөвлөгөө олдсонгүй.');
+  await assertCanSeePatient(db, actor, row.plan.patientId);
+  const steps = await db
+    .select({ step: treatmentSteps, serviceName: services.name })
+    .from(treatmentSteps)
+    .leftJoin(services, eq(services.id, treatmentSteps.serviceId))
+    .where(eq(treatmentSteps.planId, planId))
+    .orderBy(asc(treatmentSteps.seq));
+  const clinic = await getSettings(db);
+  const pdf = await renderPlanPdf({
+    clinicName: clinic.clinicName.trim() || DEFAULT_CLINIC_NAME,
+    clinicPhone: clinic.clinicPhone || null,
+    patientName: row.patientName,
+    doctorName: row.doctorName,
+    title: row.plan.title,
+    generatedAt: now,
+    steps: steps.map((s) => ({ ...s.step, serviceName: s.serviceName })),
+  });
+  await writeAudit(db, actorOf(actor), 'plan.pdf_download', 'patient', row.plan.patientId, { planId });
+  return pdf;
 }

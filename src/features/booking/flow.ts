@@ -20,6 +20,9 @@ export interface Doctor {
   fullName: string;
   branchId: string | null;
   photoUrl: string | null;
+  /** From the doctor's own profile; empty or null until filled in. */
+  qualifications: string;
+  experienceYears: number | null;
 }
 export interface BookingOptions {
   branches: Branch[];

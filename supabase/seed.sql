@@ -22,11 +22,11 @@ insert into public.rooms (id, branch_id, name) values
   ('20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000002', '201')
 on conflict (id) do nothing;
 
-insert into public.staff (id, email, full_name, role, branch_id) values
-  ('30000000-0000-4000-8000-000000000001', 'demo.doctor1@example.com', 'Демо Эмч Болд', 'doctor', '10000000-0000-4000-8000-000000000001'),
-  ('30000000-0000-4000-8000-000000000002', 'demo.doctor2@example.com', 'Демо Эмч Сарнай', 'doctor', '10000000-0000-4000-8000-000000000001'),
-  ('30000000-0000-4000-8000-000000000003', 'demo.doctor3@example.com', 'Демо Эмч Тэмүүлэн', 'doctor', '10000000-0000-4000-8000-000000000002'),
-  ('30000000-0000-4000-8000-000000000004', 'demo.reception@example.com', 'Демо Ресепшн Номин', 'reception', '10000000-0000-4000-8000-000000000001')
+insert into public.staff (id, email, full_name, role, branch_id, qualifications, experience_years) values
+  ('30000000-0000-4000-8000-000000000001', 'demo.doctor1@example.com', 'Демо Эмч Болд', 'doctor', '10000000-0000-4000-8000-000000000001', 'Ерөнхий шүдний эмч, сувгийн эмчилгээ', 12),
+  ('30000000-0000-4000-8000-000000000002', 'demo.doctor2@example.com', 'Демо Эмч Сарнай', 'doctor', '10000000-0000-4000-8000-000000000001', 'Ортодонт, гажиг засал', 8),
+  ('30000000-0000-4000-8000-000000000003', 'demo.doctor3@example.com', 'Демо Эмч Тэмүүлэн', 'doctor', '10000000-0000-4000-8000-000000000002', '', null),
+  ('30000000-0000-4000-8000-000000000004', 'demo.reception@example.com', 'Демо Ресепшн Номин', 'reception', '10000000-0000-4000-8000-000000000001', '', null)
 on conflict (id) do nothing;
 
 insert into public.services (id, name, minutes, price) values

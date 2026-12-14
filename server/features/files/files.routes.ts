@@ -87,6 +87,19 @@ export function fileRoutes(deps: AppDeps): Router {
       res.json({ file: service.toFileDto(row) });
     }),
   );
+  r.patch(
+    '/files/:id/kind',
+    requireStaff('files.share'),
+    handle(async (req, res) => {
+      const { kind } = parseInput(
+        z.object({ kind: z.enum(['before', 'after'], { message: 'Зөвхөн "өмнө" эсвэл "дараа".' }).nullable() }),
+        req.body,
+      );
+      const row = await service.setPhotoKind(deps.db, currentStaff(req), paramId(req), kind);
+      res.json({ file: service.toFileDto(row) });
+    }),
+  );
+
   r.post(
     '/patients/:id/upload-links',
     requireStaff('files.upload'),

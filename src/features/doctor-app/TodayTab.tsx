@@ -10,6 +10,9 @@ import { nextPatient, STATUS_LABELS } from './schedule';
 import type { DoctorAppointment } from './types';
 import { VisitSheet } from './VisitSheet';
 import { StatusPill } from '../shell/StatusPill';
+import { PatientSummaryView, type PatientSummary } from '../patients/summary';
+import { TransferButton } from './TransferButton';
+import { useLive } from './useLive';
 
 /** Өнөөдөр: the next patient with the allergy warning, start and finish, then today's list. */
 export function TodayTab() {
@@ -52,6 +55,7 @@ function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointme
   const { change, canChange, reload, openPatient } = useDoctor();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const summary = useLive<PatientSummary>(`/patients/${a.patientId}/summary`);
 
   const start = async () => {
     setError(null);
@@ -80,6 +84,7 @@ function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointme
       </p>
       <div className="flex flex-col gap-2">
         <AllergyNote allergy={a.allergy} />
+        {summary.data && <PatientSummaryView summary={summary.data} />}
         <ErrorText text={error} />
         {inVisit && a.visitId ? (
           <Button disabled={!canChange} onClick={() => onVisit(a.visitId as string)}>
@@ -99,6 +104,7 @@ function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointme
         <Button variant="ghost" onClick={() => openPatient(a.patientId)}>
           Өвчтөний карт
         </Button>
+        {!a.visitId && new Date(a.startsAt) > new Date() && <TransferButton appointment={a} />}
       </div>
     </Card>
   );

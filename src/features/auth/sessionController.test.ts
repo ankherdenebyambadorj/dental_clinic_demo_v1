@@ -15,6 +15,8 @@ const STAFF: Me = {
     branchId: null,
     photoPath: null,
     phone: null,
+    qualifications: '',
+    experienceYears: null,
   },
 };
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { files, visits } from '../../db/schema';
+import { files, visits, type PhotoKind } from '../../db/schema';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, notFound } from '../../lib/errors';
 import type { FileStorage } from '../../storage/storage';
@@ -22,6 +22,7 @@ export function toFileDto(f: repo.FileRow) {
     sizeBytes: f.sizeBytes,
     originalName: f.originalName,
     sharedWithPatient: f.sharedWithPatient,
+    photoKind: f.photoKind,
     createdAt: f.createdAt,
   };
 }
@@ -84,6 +85,19 @@ export async function share(db: Db, actor: StaffRow, id: string, shared: boolean
   return db.transaction(async (tx) => {
     const row = await repo.setShared(tx, file.id, shared);
     await writeAudit(tx, { kind: 'staff', id: actor.id }, 'file.share', 'file', file.id, { shared });
+    return row;
+  });
+}
+
+/** Marks an image as taken "before" or "after" treatment (null clears it), for the side-by-side view. */
+export async function setPhotoKind(db: Db, actor: StaffRow, id: string, kind: PhotoKind | null) {
+  const file = await mustFindForStaff(db, actor, id);
+  if (kind && file.mimeType === 'application/pdf') {
+    throw badRequest('not_a_photo', 'Зөвхөн зургийг "өмнө", "дараа" гэж тэмдэглэнэ.');
+  }
+  return db.transaction(async (tx) => {
+    const [row] = await tx.update(files).set({ photoKind: kind }).where(eq(files.id, file.id)).returning();
+    await writeAudit(tx, { kind: 'staff', id: actor.id }, 'file.photo_kind', 'file', file.id, { kind });
     return row;
   });
 }

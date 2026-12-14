@@ -10,6 +10,7 @@ import type { BookingLimits } from './features/booking/rate-limit';
 import { bundleRoutes } from './features/catalog/bundles.routes';
 import { catalogRoutes } from './features/catalog/catalog.routes';
 import { createClinicInfo } from './features/clinic/clinic.service';
+import { transferRoutes } from './features/transfers/transfers.routes';
 import { doctorAppRoutes } from './features/doctor-app/doctor-app.routes';
 import { clinicAdminRoutes } from './features/clinic-admin/clinic-admin.routes';
 import { locationRoutes } from './features/locations/locations.routes';
@@ -97,6 +98,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(treatmentRoutes(deps));
   api.use(profileRoutes(deps));
   api.use(doctorAppRoutes(deps));
+  api.use(transferRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
   // Installable apps (/app and /doctor): manifest, icons and service worker.
