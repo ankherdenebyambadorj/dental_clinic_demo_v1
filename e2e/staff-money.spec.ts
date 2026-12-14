@@ -165,7 +165,8 @@ async function appPage(browser: Browser): Promise<Page> {
 }
 
 async function shot(page: Page, name: string): Promise<void> {
-  if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/3b/${name}-1440.jpg`, quality: 70 });
+  if (process.env.SCREENSHOTS)
+    await page.screenshot({ path: `docs/screenshots/3b/${name}-1440.jpg`, quality: 70, animations: 'disabled' });
 }
 
 const MODES = [
