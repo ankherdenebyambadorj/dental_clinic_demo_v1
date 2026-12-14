@@ -134,32 +134,14 @@ export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () 
   );
 }
 
-/** What finishing does: these materials leave the stock and this invoice is made. */
+/** What finishing does: the visit closes and this invoice is made. */
 function FinishConfirm(props: { detail: VisitDetail; busy: boolean; onBack: () => void; onConfirm: () => void }) {
-  const { materials, invoiceTotal } = props.detail.finish;
+  const { invoiceTotal } = props.detail.finish;
   return (
     <div className="flex flex-col gap-3" data-testid="finish-confirm">
       <p>
         <span className="font-extrabold">{props.detail.patient.fullName}</span> · {props.detail.serviceName}
       </p>
-      <div>
-        <h3 className="mb-1 text-sm text-ink-2">Ашиглах материал</h3>
-        {materials.length === 0 ? (
-          <p className="text-sm">Материал хасагдахгүй.</p>
-        ) : (
-          <ul className="flex flex-col gap-1">
-            {materials.map((m) => (
-              <li key={m.id} className="flex justify-between gap-2">
-                <span>{m.name}</span>
-                <span>
-                  {m.qty} {m.unit}
-                  {m.stock < m.qty && <span className="pill pill-warn ml-1">(үлдэгдэл {m.stock})</span>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
       <div className="flex items-center justify-between rounded-2xl bg-white/45 px-4 py-3">
         <span>Нэхэмжлэх</span>
         <span className="text-lg font-extrabold" data-testid="invoice-total">

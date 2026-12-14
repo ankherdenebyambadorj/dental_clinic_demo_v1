@@ -52,8 +52,6 @@ describe('Эмнэлгийн мэдээлэл (админ)', () => {
       expect(room.status).toBe(403);
       const service = await ctx.as(token).post('/api/services').send({ name: 'Х', minutes: 30, price: 1000 });
       expect(service.status).toBe(403);
-      const material = await ctx.as(token).post('/api/materials').send({ name: 'Х', unit: 'ш', minQty: 1 });
-      expect(material.status).toBe(403);
       const hours = await ctx
         .as(token)
         .put(`/api/team/doctors/${b.doctor}/hours`)
@@ -190,16 +188,13 @@ describe('Салбар, өрөө', () => {
   });
 });
 
-describe('Үйлчилгээ, бараа материал', () => {
-  it('админ үйлчилгээ нэмж, материалыг нь тохируулна', async () => {
-    const res = await ctx
-      .as('admin')
-      .post('/api/services')
-      .send({ name: 'Цайруулалт', minutes: 60, price: 200_000, materials: [{ materialId: b.gloves, qty: 2 }] });
+describe('Үйлчилгээ', () => {
+  it('админ үйлчилгээ нэмнэ', async () => {
+    const res = await ctx.as('admin').post('/api/services').send({ name: 'Цайруулалт', minutes: 60, price: 200_000 });
     expect(res.status).toBe(201);
     const list = await ctx.as('admin').get('/api/services');
     const s = list.body.services.find((x: { id: string }) => x.id === res.body.service.id);
-    expect(s.materials).toEqual([{ materialId: b.gloves, qty: 2 }]);
+    expect(s).toMatchObject({ name: 'Цайруулалт', minutes: 60, price: 200_000 });
   });
 
   it('үйлчилгээний үнэ сөрөг эсвэл бутархай бол татгалзана', async () => {
@@ -207,30 +202,6 @@ describe('Үйлчилгээ, бараа материал', () => {
       const res = await ctx.as('admin').post('/api/services').send({ name: 'Х', minutes: 30, price });
       expect(res.status).toBe(400);
     }
-  });
-
-  it('материал нэмж, нэгж ба доод хэмжээг засна', async () => {
-    const res = await ctx.as('admin').post('/api/materials').send({ name: 'Хөвөн', unit: 'ширхэг', minQty: 20 });
-    expect(res.status).toBe(201);
-    const edited = await ctx.as('admin').patch(`/api/materials/${res.body.material.id}`).send({ unit: 'боодол' });
-    expect(edited.body.material.unit).toBe('боодол');
-  });
-
-  it('"+10" орлого бичиж, үлдэгдлийг нэмэгдүүлж, аудит бичнэ', async () => {
-    const res = await ctx.as('admin').post(`/api/materials/${b.composite}/receipts`).send({ qty: 10 });
-    expect(res.status).toBe(201);
-    expect(res.body.material.qty).toBe(11);
-    expect(res.body.material.lowStock).toBe(false);
-    const actions = (await ctx.db.select().from(auditLog)).map((a) => a.action);
-    expect(actions).toContain('stock.receipt');
-  });
-
-  it('орлого 0 эсвэл сөрөг бол татгалзана; ресепшн орлого бичиж чадахгүй', async () => {
-    expect((await ctx.as('admin').post(`/api/materials/${b.composite}/receipts`).send({ qty: 0 })).status).toBe(400);
-    expect((await ctx.as('admin').post(`/api/materials/${b.composite}/receipts`).send({ qty: -5 })).status).toBe(400);
-    expect((await ctx.as('reception').post(`/api/materials/${b.composite}/receipts`).send({ qty: 10 })).status).toBe(
-      403,
-    );
   });
 });
 

@@ -52,9 +52,8 @@ async function mustFindOwnVisit(
 }
 
 /**
- * Rule 2, in one transaction: visit and appointment done, materials subtracted
- * (never below 0, low stock flagged), invoice when the price is above 0,
- * room set to cleaning, audit written.
+ * Rule 2, in one transaction: visit and appointment done, invoice when the
+ * price is above 0, room set to cleaning, audit written.
  */
 export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: string, notes: VisitNotes = {}) {
   return db.transaction(async (tx) => {
@@ -70,11 +69,6 @@ export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: s
       ...notesPatch(notes),
     });
     await apptRepo.updateAppointment(tx, appt.id, { status: 'done' });
-
-    const consumed = await repo.consumeServiceMaterials(tx, appt.serviceId);
-    const lowStock = consumed
-      .filter((m) => m.qty <= m.minQty)
-      .map((m) => ({ id: m.id, name: m.name, qty: m.qty, minQty: m.minQty, unit: m.unit }));
 
     const price = service?.price ?? 0;
     const invoice =
@@ -93,13 +87,11 @@ export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: s
       appointmentId: appt.id,
       invoiceId: invoice?.id ?? null,
       total: invoice?.total ?? 0,
-      materials: consumed.map((m) => ({ id: m.id, used: m.used })),
-      lowStock: lowStock.map((m) => m.id),
     });
     if (invoice) {
       await writeAudit(tx, actorOf(actor), 'invoice.create', 'invoice', invoice.id, { total: invoice.total });
     }
-    return { visit: finished, invoice, lowStock };
+    return { visit: finished, invoice };
   });
 }
 
@@ -114,7 +106,7 @@ export async function updateNotes(db: Db, actor: StaffRow, visitId: string, note
 
 /**
  * One visit for the doctor app: the patient with the allergy, both notes, and what
- * finishing will do (materials to be used and the invoice amount). Own visits only.
+ * finishing will do (the invoice amount). Own visits only.
  */
 export async function openVisit(db: Db, actor: StaffRow, visitId: string) {
   const visit = await mustFindOwnVisit(db, actor, visitId);
@@ -136,9 +128,6 @@ export async function openVisit(db: Db, actor: StaffRow, visitId: string) {
     },
     patient: { id: patient.id, fullName: patient.fullName, birthDate: patient.birthDate, allergy: patient.allergy },
     serviceName: service?.name ?? '',
-    finish: {
-      materials: await repo.listServiceMaterials(db, appt.serviceId),
-      invoiceTotal: service?.price ?? 0,
-    },
+    finish: { invoiceTotal: service?.price ?? 0 },
   };
 }

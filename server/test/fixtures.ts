@@ -1,16 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Db } from '../db/client';
-import {
-  branches,
-  materials,
-  patientAccounts,
-  patients,
-  rooms,
-  serviceMaterials,
-  services,
-  staff,
-  type StaffRole,
-} from '../db/schema';
+import { branches, patientAccounts, patients, rooms, services, staff, type StaffRole } from '../db/schema';
 import type { TestContext } from './harness';
 
 export const WEEK_HOURS = {
@@ -32,12 +22,10 @@ export interface Basics {
   doctor2: string;
   patient1: string;
   patient2: string;
-  /** 30 minutes, 50,000₮, uses materials. */
+  /** 30 minutes, 50,000₮. */
   filling: string;
   /** 15 minutes, free. */
   consult: string;
-  gloves: string;
-  composite: string;
 }
 
 async function addStaff(ctx: TestContext, role: StaffRole, token: string, branchId: string | null) {
@@ -79,17 +67,6 @@ export async function seedBasics(ctx: TestContext): Promise<Basics> {
       { name: 'Зөвлөгөө', minutes: 15, price: 0 },
     ])
     .returning();
-  const [gloves, composite] = await db
-    .insert(materials)
-    .values([
-      { name: 'Бээлий', unit: 'хос', qty: 10, minQty: 5 },
-      { name: 'Композит', unit: 'гр', qty: 1, minQty: 2 },
-    ])
-    .returning();
-  await db.insert(serviceMaterials).values([
-    { serviceId: filling.id, materialId: gloves.id, qty: 2 },
-    { serviceId: filling.id, materialId: composite.id, qty: 3 },
-  ]);
   return {
     branchId: branch.id,
     room1: r1.id,
@@ -102,8 +79,6 @@ export async function seedBasics(ctx: TestContext): Promise<Basics> {
     patient2: p2.id,
     filling: filling.id,
     consult: consult.id,
-    gloves: gloves.id,
-    composite: composite.id,
   };
 }
 

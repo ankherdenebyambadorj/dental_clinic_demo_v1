@@ -73,7 +73,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
         <AppointmentCard appointment={next} showActions />
       ) : (
         <Card>
-          <p>Удахгүй болох цаг алга.</p>
+          <p>Ирэх цаг алга.</p>
         </Card>
       )}
       <div className="grid grid-cols-2 gap-2">

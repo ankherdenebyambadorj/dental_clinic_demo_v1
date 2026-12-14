@@ -60,17 +60,6 @@ export interface Service {
   minutes: number;
   price: number;
   active: boolean;
-  materials: { materialId: string; qty: number }[];
-}
-
-export interface Material {
-  id: string;
-  name: string;
-  unit: string;
-  qty: number;
-  minQty: number;
-  active: boolean;
-  lowStock: boolean;
 }
 
 export interface DirectoryStaff {

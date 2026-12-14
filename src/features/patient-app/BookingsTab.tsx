@@ -37,11 +37,11 @@ export function BookingsTab({ startNew, onNewDone }: { startNew: boolean; onNewD
         value={segment}
         onChange={setSegment}
         options={[
-          { value: 'upcoming', label: 'Удахгүй' },
+          { value: 'upcoming', label: 'Ирэх' },
           { value: 'past', label: 'Өнгөрсөн' },
         ]}
       />
-      {list.length === 0 && <Empty text={segment === 'upcoming' ? 'Удахгүй болох цаг алга.' : 'Өнгөрсөн цаг алга.'} />}
+      {list.length === 0 && <Empty text={segment === 'upcoming' ? 'Ирэх цаг алга.' : 'Өнгөрсөн цаг алга.'} />}
       {list.map((a) => (
         <AppointmentCard key={a.id} appointment={a} showActions={segment === 'upcoming'} />
       ))}

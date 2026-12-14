@@ -1,7 +1,6 @@
 import { BranchesCard } from './BranchesCard';
 import { ClinicInfoCard } from './ClinicInfoCard';
 import { DoctorScheduleCard } from './DoctorScheduleCard';
-import { MaterialsCard } from './MaterialsCard';
 import { RoomsCard } from './RoomsCard';
 import { ServicesCard } from './ServicesCard';
 
@@ -13,7 +12,6 @@ export function ClinicTab() {
       <BranchesCard />
       <RoomsCard />
       <ServicesCard readOnly={false} />
-      <MaterialsCard />
       <DoctorScheduleCard />
     </>
   );

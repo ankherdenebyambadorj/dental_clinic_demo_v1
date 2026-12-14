@@ -46,9 +46,8 @@ export function useAppointmentActions(onDone: () => void) {
         await seat(appt);
       } else if (kind === 'finish') {
         if (!appt.visitId) throw new ApiError(409, 'no_visit', 'Үзлэг эхлээгүй байна.');
-        const res = await api<{ lowStock: { name: string }[] }>(`/visits/${appt.visitId}/finish`, { token, body: {} });
+        await api(`/visits/${appt.visitId}/finish`, { token, body: {} });
         after('Үзлэг дууслаа. Өрөөг цэвэрлэнэ үү.');
-        if (res.lowStock.length) toast(`Бараа дуусах дөхлөө: ${res.lowStock.map((m) => m.name).join(', ')}`, 'error');
       } else if (kind === 'bill') {
         go('payments', 'unpaid', appt.invoiceId ?? `patient:${appt.patientId}`);
       } else {
