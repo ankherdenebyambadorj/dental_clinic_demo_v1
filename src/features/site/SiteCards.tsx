@@ -2,7 +2,9 @@ import { useState, type CSSProperties } from 'react';
 import { formatMoney } from '../booking/format';
 import type { BookingOptions, Doctor, Service } from '../booking/flow';
 import { Icon, IconTile, serviceIcon } from './Icons';
-import { BOOK_URL, cssVars } from './SiteFrame';
+import { bookHref } from '../booking/prefill';
+import { fromPriceText, nearestText } from './nearest';
+import { cssVars } from './SiteFrame';
 
 /** Illustrations of the clinic rooms. Demo pictures: a clinic replaces them in public/media/site/. */
 export const ROOM_PHOTOS = {
@@ -62,13 +64,15 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
       <h3 style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.25 }}>{service.name}</h3>
       <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid rgba(17,45,78,.12)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-          <span style={{ fontWeight: 800, fontSize: 17, color: '#112D4E' }}>{priceText(service.price)}</span>
+          <span style={{ fontWeight: 800, fontSize: 17, color: '#112D4E' }} data-testid="service-price">
+            {fromPriceText(service.price)}
+          </span>
           <span className="gi-mu" style={{ fontSize: 14 }}>
-            {service.minutes} мин
+            ~{service.minutes} мин
           </span>
         </div>
         <a
-          href={BOOK_URL}
+          href={bookHref({ service: service.id })}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -99,7 +103,7 @@ function initials(name: string): string {
   );
 }
 
-export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; index: number }) {
+export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; index: number; nearest?: string }) {
   const { doctor } = props;
   const branch = props.options.branches.find((b) => b.id === doctor.branchId);
   return (
@@ -141,6 +145,11 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
             {doctor.experienceYears} жилийн туршлагатай
           </p>
         )}
+        {props.nearest && (
+          <p style={{ marginTop: 10, fontSize: 14.5, fontWeight: 700, color: '#0f766e' }} data-testid="doctor-nearest">
+            Ойрын сул цаг: {nearestText(props.nearest)}
+          </p>
+        )}
         <div
           style={{
             marginTop: 16,
@@ -165,7 +174,7 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
               {branch.name}
             </span>
           )}
-          <a href={BOOK_URL} style={{ fontWeight: 700, fontSize: 15, color: '#6A4CF0' }}>
+          <a href={bookHref({ doctor: doctor.id })} style={{ fontWeight: 700, fontSize: 15, color: '#6A4CF0' }}>
             Цаг авах
           </a>
         </div>
@@ -174,8 +183,9 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
   );
 }
 
-/** Before and after pictures; the line moves with the slider. Example pictures only. */
-export function CompareSlider({ before, after, label }: { before: string; after: string; label: string }) {
+/** Before and after pictures; the line moves with the slider. `example` marks sample pictures. */
+export function CompareSlider(props: { before: string; after: string; label: string; example?: boolean }) {
+  const { before, after, label, example = true } = props;
   const [pos, setPos] = useState(50);
   const img = {
     position: 'absolute',
@@ -187,8 +197,13 @@ export function CompareSlider({ before, after, label }: { before: string; after:
   } as const;
   return (
     <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 22, overflow: 'hidden' }}>
-      <img src={after} alt={`${label}: дараа`} style={img} />
-      <img src={before} alt={`${label}: өмнө`} style={{ ...img, clipPath: `inset(0 ${100 - pos}% 0 0)` }} />
+      <img src={after} alt={`${label}: дараа`} style={img} loading="lazy" />
+      <img
+        src={before}
+        alt={`${label}: өмнө`}
+        style={{ ...img, clipPath: `inset(0 ${100 - pos}% 0 0)` }}
+        loading="lazy"
+      />
       <span className="gi-cap" style={{ pointerEvents: 'none' }}>
         <i style={{ background: '#B58A52', boxShadow: '0 0 0 4px rgba(181,138,82,.25)' }} />
         Өмнө
@@ -197,22 +212,24 @@ export function CompareSlider({ before, after, label }: { before: string; after:
         <i />
         Дараа
       </span>
-      <span
-        className="gi-glass"
-        style={{
-          position: 'absolute',
-          left: 18,
-          top: 18,
-          padding: '8px 16px',
-          borderRadius: 999,
-          fontWeight: 700,
-          fontSize: 14,
-          color: '#112D4E',
-          pointerEvents: 'none',
-        }}
-      >
-        Жишээ зураг
-      </span>
+      {example && (
+        <span
+          className="gi-glass"
+          style={{
+            position: 'absolute',
+            left: 18,
+            top: 18,
+            padding: '8px 16px',
+            borderRadius: 999,
+            fontWeight: 700,
+            fontSize: 14,
+            color: '#112D4E',
+            pointerEvents: 'none',
+          }}
+        >
+          Жишээ зураг
+        </span>
+      )}
       <input
         type="range"
         className="gi-range"

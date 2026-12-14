@@ -1,0 +1,16 @@
+import { addDays, date, isoDay, time } from '../../lib/format';
+import { formatMoney } from '../booking/format';
+
+/** Service prices are starting prices: the doctor confirms the final one after the exam. */
+export function fromPriceText(price: number): string {
+  return price > 0 ? `${formatMoney(price)}-аас эхлэх` : 'Үнэгүй';
+}
+
+/** "Өнөөдөр 10:00", "Маргааш 09:30" or "2026.12.17 14:00", in clinic time. */
+export function nearestText(startsAt: string, now: Date = new Date()): string {
+  const day = isoDay(startsAt);
+  const today = isoDay(now);
+  if (day === today) return `Өнөөдөр ${time(startsAt)}`;
+  if (day === addDays(today, 1)) return `Маргааш ${time(startsAt)}`;
+  return `${date(startsAt)} ${time(startsAt)}`;
+}

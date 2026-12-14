@@ -337,3 +337,16 @@
     animation: none;
   }
 }
+
+/* Cheap phones (html[data-lite], set at start): the still poster, no blur and no motion. */
+html[data-lite] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-lite] .rise,
+html[data-lite] .sheet-up,
+html[data-lite] .motion-3d .tilt {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}

@@ -35,4 +35,11 @@ describe('Хөдөлгөөнт дэвсгэр', () => {
   it('файлууд харьцангуй замаар, одоогийн домэйноос уншигдана', () => {
     for (const src of [BG_VIDEO, BG_VIDEO_SMALL, BG_POSTER]) expect(src.startsWith('/media/')).toBe(true);
   });
+
+  it('хямд утсан дээр видео тоглуулахгүй, зөвхөн зураг', () => {
+    expect(backgroundMode({ moving: true, reducedMotion: false, narrow: true, lowEnd: true })).toEqual({
+      kind: 'poster',
+      poster: BG_POSTER,
+    });
+  });
 });

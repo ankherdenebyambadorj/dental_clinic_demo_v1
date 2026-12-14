@@ -19,7 +19,8 @@ function useMedia(query: string): boolean {
 export function GlassBackground({ moving }: { moving: boolean }) {
   const reducedMotion = useMedia(REDUCED_MOTION_QUERY);
   const narrow = useMedia(NARROW_QUERY);
-  const mode = backgroundMode({ moving, reducedMotion, narrow });
+  const lowEnd = document.documentElement.dataset.lite === '1';
+  const mode = backgroundMode({ moving, reducedMotion, narrow, lowEnd });
   const video = useRef<HTMLVideoElement>(null);
   const src = mode.kind === 'video' ? mode.src : null;
 

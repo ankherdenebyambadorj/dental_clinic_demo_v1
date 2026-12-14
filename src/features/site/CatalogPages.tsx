@@ -3,6 +3,7 @@ import { DoctorCard, Loading, priceText, ServiceCard } from './SiteCards';
 import { BookBand, H2, PageHero, Section } from './SiteFrame';
 import { Icon, IconTile } from './Icons';
 import type { SiteData } from './useSiteData';
+import { useDoctorNearest } from './useSiteMedia';
 
 export function ServicesPage({ data }: { data: SiteData }) {
   const o = data.options;
@@ -34,6 +35,7 @@ const ALL = 'all';
 export function DoctorsPage({ data }: { data: SiteData }) {
   const o = data.options;
   const [branch, setBranch] = useState(ALL);
+  const nearest = useDoctorNearest();
   const doctors = o?.doctors.filter((d) => branch === ALL || d.branchId === branch) ?? [];
   const chips = o && o.branches.length > 1 ? [{ id: ALL, name: 'Бүх салбар' }, ...o.branches] : [];
   return (
@@ -67,7 +69,10 @@ export function DoctorsPage({ data }: { data: SiteData }) {
           className="gi-g gi-m2 gi-c3"
           style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24 }}
         >
-          {o && doctors.map((d, i) => <DoctorCard key={d.id} doctor={d} options={o} index={i} />)}
+          {o &&
+            doctors.map((d, i) => (
+              <DoctorCard key={d.id} doctor={d} options={o} index={i} nearest={nearest.get(d.id)} />
+            ))}
         </div>
       </Section>
       <BookBand

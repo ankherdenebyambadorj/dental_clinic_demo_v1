@@ -1,6 +1,8 @@
 import type { Clinic } from '../clinic/useClinic';
 import { IconTile, type IconName } from './Icons';
 import { CompareSlider, Photo, ROOM_PHOTOS } from './SiteCards';
+import { GalleryGrid, RealResults } from './SiteMedia';
+import { useSiteMedia } from './useSiteMedia';
 import { BOOK_URL, BookBand, cssVars, H2, Orb, PageHero, Section } from './SiteFrame';
 
 const VALUES: { icon: IconName; title: string; text: string }[] = [
@@ -165,6 +167,7 @@ const PAIRS = [
 ];
 
 export function ResultsPage() {
+  const media = useSiteMedia();
   const capSmall = { left: 10, bottom: 10, fontSize: 13, padding: '6px 12px 6px 8px' };
   return (
     <>
@@ -172,6 +175,14 @@ export function ResultsPage() {
         title="Үр дүн ба манай орчин"
         lead="Эмчилгээний өмнөх болон дараах өөрчлөлт, мөн таныг угтах тайван орчин."
       />
+      {media.results.length > 0 && (
+        <Section top={56}>
+          <RealResults results={media.results} />
+          <p className="gi-mu" style={{ marginTop: 18, fontSize: 15 }}>
+            Өвчтөний бичгээр өгсөн зөвшөөрлөөр байршуулсан зураг.
+          </p>
+        </Section>
+      )}
       <Section top={56}>
         <div
           className="gi-g gi-stk gi-g12"
@@ -241,17 +252,22 @@ export function ResultsPage() {
             Цэвэр, тайван, ойлгомжтой орчинд таныг угтана.
           </p>
         </div>
-        <div
-          className="gi-g gi-keep2 gi-ag gi-c4"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gridAutoRows: 220, gap: 20 }}
-        >
-          <Photo {...ROOM_PHOTOS.reception} style={{ gridColumn: 'span 2', gridRow: 'span 2' }} />
-          <Photo {...ROOM_PHOTOS.waiting} />
-          <Photo {...ROOM_PHOTOS.treatment} style={{ gridRow: 'span 2' }} />
-          <Photo {...ROOM_PHOTOS.kids} />
-          <Photo {...ROOM_PHOTOS.xray} style={{ gridColumn: 'span 2' }} />
-          <Photo {...ROOM_PHOTOS.sterile} style={{ gridColumn: 'span 2' }} />
-        </div>
+        <GalleryGrid
+          images={media.gallery}
+          fallback={
+            <div
+              className="gi-g gi-keep2 gi-ag gi-c4"
+              style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gridAutoRows: 220, gap: 20 }}
+            >
+              <Photo {...ROOM_PHOTOS.reception} style={{ gridColumn: 'span 2', gridRow: 'span 2' }} />
+              <Photo {...ROOM_PHOTOS.waiting} />
+              <Photo {...ROOM_PHOTOS.treatment} style={{ gridRow: 'span 2' }} />
+              <Photo {...ROOM_PHOTOS.kids} />
+              <Photo {...ROOM_PHOTOS.xray} style={{ gridColumn: 'span 2' }} />
+              <Photo {...ROOM_PHOTOS.sterile} style={{ gridColumn: 'span 2' }} />
+            </div>
+          }
+        />
       </Section>
       <section
         style={{

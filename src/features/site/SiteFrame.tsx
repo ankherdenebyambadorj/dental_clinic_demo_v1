@@ -344,14 +344,29 @@ function FooterColumn({ title, span, children }: { title: string; span: number; 
 }
 
 /** Background, top bar and footer shared by every website page and /book. */
-export function SiteShell(props: { clinic: Clinic; active: SitePage | null; brandHref?: string; children: ReactNode }) {
+export function SiteShell(props: {
+  clinic: Clinic;
+  active: SitePage | null;
+  brandHref?: string;
+  /** The phone-only booking button fixed at the bottom; off on /book itself. */
+  stickyBook?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="gi">
-      <Orb size={640} color="#6A4CF0" opacity={0.3} style={{ right: -140, top: -120 }} />
-      <Orb size={560} color="#3F72AF" opacity={0.28} style={{ left: -180, top: 220 }} delay="-6s" />
-      <SiteNav clinic={props.clinic} active={props.active} brandHref={props.brandHref} />
-      <main>{props.children}</main>
-      <SiteFooter clinic={props.clinic} />
-    </div>
+    <>
+      <div className={props.stickyBook === false ? 'gi' : 'gi gi-has-sticky'}>
+        <Orb size={640} color="#6A4CF0" opacity={0.3} style={{ right: -140, top: -120 }} />
+        <Orb size={560} color="#3F72AF" opacity={0.28} style={{ left: -180, top: 220 }} delay="-6s" />
+        <SiteNav clinic={props.clinic} active={props.active} brandHref={props.brandHref} />
+        <main>{props.children}</main>
+        <SiteFooter clinic={props.clinic} />
+      </div>
+      {/* Outside .gi: a size container would hold a fixed element inside itself. */}
+      {props.stickyBook !== false && (
+        <a href={BOOK_URL} className="gi-sticky-book" data-testid="sticky-book">
+          Цаг захиалах
+        </a>
+      )}
+    </>
   );
 }

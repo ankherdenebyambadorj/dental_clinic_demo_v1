@@ -6,6 +6,7 @@ import { dateField, dateTimeField, idField, phoneField } from '../../lib/schemas
 import { parseInput } from '../../lib/validate';
 import { CLINIC_CACHE_SECONDS, type createClinicInfo } from '../clinic/clinic.service';
 import * as booking from './booking.service';
+import { doctorNearest, firstFreeSlot } from './nearest.service';
 import { hitRateLimit } from './rate-limit';
 
 const publicNameField = z
@@ -20,6 +21,8 @@ const slotQuerySchema = z.object({
   doctorId: idField('Эмч').optional(),
   date: dateField,
 });
+
+const nearestQuerySchema = slotQuerySchema.omit({ date: true });
 
 const bookingSchema = z.object({
   branchId: idField('Салбар'),
@@ -59,6 +62,24 @@ export function publicRoutes(deps: AppDeps, clinic: ReturnType<typeof createClin
       const query = parseInput(slotQuerySchema, req.query);
       res.set('Cache-Control', 'no-store');
       res.json({ slots: await booking.freeSlots(deps.db, deps.clock.now(), query) });
+    }),
+  );
+
+  r.get(
+    '/doctor-nearest',
+    handle(async (_req, res) => {
+      // Many visitors ask the same thing: browsers and proxies may keep it for a minute.
+      res.set('Cache-Control', 'public, max-age=60');
+      res.json({ items: await doctorNearest(deps.db, deps.clock.now()) });
+    }),
+  );
+
+  r.get(
+    '/nearest-slot',
+    handle(async (req, res) => {
+      const query = parseInput(nearestQuerySchema, req.query);
+      res.set('Cache-Control', 'no-store');
+      res.json({ slot: await firstFreeSlot(deps.db, deps.clock.now(), query) });
     }),
   );
 
