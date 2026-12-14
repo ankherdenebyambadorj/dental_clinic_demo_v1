@@ -33,8 +33,20 @@ test.beforeAll(async () => {
     }
     const day = `date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') at time zone 'Asia/Ulaanbaatar'`;
     const rows: [string, string, string, string, string][] = [
-      ['74000000-0000-4000-8000-000000000001', people[0][0], `greatest(${day}, now() - interval '30 minutes')`, 'confirmed', 'null'],
-      ['74000000-0000-4000-8000-000000000002', people[1][0], `greatest(${day}, now() - interval '30 minutes') + interval '20 minutes'`, 'arrived', `now() - interval '12 minutes'`],
+      [
+        '74000000-0000-4000-8000-000000000001',
+        people[0][0],
+        `greatest(${day}, now() - interval '30 minutes')`,
+        'confirmed',
+        'null',
+      ],
+      [
+        '74000000-0000-4000-8000-000000000002',
+        people[1][0],
+        `greatest(${day}, now() - interval '30 minutes') + interval '20 minutes'`,
+        'arrived',
+        `now() - interval '12 minutes'`,
+      ],
       ['74000000-0000-4000-8000-000000000003', people[2][0], `now() + interval '20 minutes'`, 'confirmed', 'null'],
     ];
     for (const [id, patient, start, status, arrived] of rows) {
@@ -232,7 +244,10 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void>; close?: (pag
       await rail(page).getByRole('button', { name: 'Захиалга' }).click();
       await page.getByRole('button', { name: '+ Шинэ захиалга' }).click();
       await page.getByRole('dialog').getByRole('textbox', { name: 'Өвчтөн хайх' }).fill('Бат-Эрдэнэ');
-      await page.getByRole('dialog').getByRole('button', { name: /Демо Бат-Эрдэнэ/ }).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: /Демо Бат-Эрдэнэ/ })
+        .click();
       await expect(page.getByTestId('repeat-last')).toBeVisible();
     },
     close: closeDialog,

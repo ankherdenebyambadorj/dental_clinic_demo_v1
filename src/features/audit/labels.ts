@@ -1,7 +1,9 @@
-const ENTITY: Record<string, string> = {
+export const ENTITY: Record<string, string> = {
+  announcement: 'Мэдэгдэл',
   appointment: 'Захиалга',
   booking_rules: 'Захиалгын дүрэм',
   branch: 'Салбар',
+  clock: 'Ирц',
   bundle: 'Багц',
   clinic: 'Эмнэлгийн мэдээлэл',
   doctor_hours: 'Эмчийн цаг',
@@ -20,8 +22,11 @@ const ENTITY: Record<string, string> = {
   service: 'Үйлчилгээ',
   settings: 'Тохиргоо',
   staff: 'Ажилтан',
+  staff_note: 'Ажилтны тэмдэглэл',
+  staff_request: 'Чөлөө, ээлжийн хүсэлт',
   stock: 'Агуулах',
   tooth: 'Шүд',
+  tv_link: 'Хүлээлгийн ТВ',
   visit: 'Үзлэг',
 };
 
@@ -36,10 +41,13 @@ const VERB: Record<string, string> = {
   download: 'татсан',
   export: 'экспорт хийсэн',
   finish: 'дууссан',
+  in: 'ирсэн',
   link_account: 'бүртгэл холбосон',
   move: 'шилжүүлсэн',
   no_show: 'ирээгүй гэж тэмдэглэсэн',
   note: 'тэмдэглэл бичсэн',
+  out: 'явсан',
+  pin: 'тогтоосон',
   ready: 'бэлэн болгосон',
   receipt: 'орлого авсан',
   reject: 'татгалзсан',

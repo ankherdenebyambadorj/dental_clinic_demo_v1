@@ -24,7 +24,13 @@ export async function createLinkCode(db: Db, now: Date, actor: StaffRow, patient
     await tx
       .update(patientLinkCodes)
       .set({ expiresAt: now })
-      .where(and(eq(patientLinkCodes.patientId, patientId), isNull(patientLinkCodes.usedAt), gt(patientLinkCodes.expiresAt, now)));
+      .where(
+        and(
+          eq(patientLinkCodes.patientId, patientId),
+          isNull(patientLinkCodes.usedAt),
+          gt(patientLinkCodes.expiresAt, now),
+        ),
+      );
     const [row] = await tx
       .insert(patientLinkCodes)
       .values({ codeHash: hash(code), patientId, createdBy: actor.id, expiresAt, createdAt: now })
@@ -69,7 +75,13 @@ export async function redeemLinkCode(db: Db, now: Date, principal: Principal, co
     const [row] = await tx
       .select()
       .from(patientLinkCodes)
-      .where(and(eq(patientLinkCodes.codeHash, hash(code)), isNull(patientLinkCodes.usedAt), gt(patientLinkCodes.expiresAt, now)))
+      .where(
+        and(
+          eq(patientLinkCodes.codeHash, hash(code)),
+          isNull(patientLinkCodes.usedAt),
+          gt(patientLinkCodes.expiresAt, now),
+        ),
+      )
       .for('update');
     const patient = row && (await findPatient(tx, row.patientId));
     if (!row || !patient) {
@@ -91,10 +103,20 @@ export async function redeemLinkCode(db: Db, now: Date, principal: Principal, co
             .insert(patientAccounts)
             .values({ ...linked, authUserId, email: principal.identity.email })
             .returning();
-    await tx.update(patientLinkCodes).set({ usedAt: now, usedByAccount: account.id }).where(eq(patientLinkCodes.id, row.id));
-    await writeAudit(tx, { kind: 'patient', id: account.id }, 'patient_link.code_redeem', 'patient_account', account.id, {
-      codeId: row.id,
-    });
+    await tx
+      .update(patientLinkCodes)
+      .set({ usedAt: now, usedByAccount: account.id })
+      .where(eq(patientLinkCodes.id, row.id));
+    await writeAudit(
+      tx,
+      { kind: 'patient', id: account.id },
+      'patient_link.code_redeem',
+      'patient_account',
+      account.id,
+      {
+        codeId: row.id,
+      },
+    );
     return account;
   });
 }

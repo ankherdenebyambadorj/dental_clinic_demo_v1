@@ -47,10 +47,11 @@ describe('Хуваан төлөх хуваарь', () => {
         TODAY,
       ),
     ).toMatch(/бүхэл/);
-    const many = Array.from({ length: 13 }, (_, i) => ({ dueDate: `2027-${String(i + 1).padStart(2, '0')}-01`, amount: 1 }));
-    expect(checkInstalments(many.slice(0, 12).concat([{ dueDate: '2028-01-01', amount: 1 }]), 13, TODAY)).toMatch(
-      /12/,
-    );
+    const many = Array.from({ length: 13 }, (_, i) => ({
+      dueDate: `2027-${String(i + 1).padStart(2, '0')}-01`,
+      amount: 1,
+    }));
+    expect(checkInstalments(many.slice(0, 12).concat([{ dueDate: '2028-01-01', amount: 1 }]), 13, TODAY)).toMatch(/12/);
     expect(checkInstalments([], 100_000, TODAY)).toMatch(/12/);
   });
 });
@@ -65,7 +66,11 @@ describe('Дараагийн төлөлт', () => {
   it('хуваарь гарснаас хойш төлсөн дүнгээр дараагийн огноо, үлдсэн дүнг олно', () => {
     expect(nextInstalment(plan, 0, TODAY)).toEqual({ dueDate: '2026-12-20', amount: 40_000, overdue: false });
     expect(nextInstalment(plan, 50_000, TODAY)).toEqual({ dueDate: '2027-01-20', amount: 30_000, overdue: false });
-    expect(nextInstalment(plan, 10_000, '2026-12-21')).toEqual({ dueDate: '2026-12-20', amount: 30_000, overdue: true });
+    expect(nextInstalment(plan, 10_000, '2026-12-21')).toEqual({
+      dueDate: '2026-12-20',
+      amount: 30_000,
+      overdue: true,
+    });
   });
 
   it('бүгдийг төлсөн эсвэл хуваарьгүй бол дараагийн төлөлтгүй', () => {

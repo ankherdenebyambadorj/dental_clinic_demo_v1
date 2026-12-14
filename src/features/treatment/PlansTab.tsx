@@ -127,11 +127,11 @@ export function PlansTab() {
                     <Button size="sm" onClick={() => setStepFor(p)}>
                       + Алхам
                     </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => void act(`/treatment-plans/${p.id}/finish`, {}, 'Төлөвлөгөө дууслаа')}
-                  >
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => void act(`/treatment-plans/${p.id}/finish`, {}, 'Төлөвлөгөө дууслаа')}
+                    >
                       Төлөвлөгөө дуусгах
                     </Button>
                   </>

@@ -26,10 +26,7 @@ const paymentSchema = z.object({
 
 const instalmentsSchema = z.object({
   items: z
-    .array(
-      z.object({ dueDate: dateField, amount: amountField }),
-      { message: 'Хуваарийн хэсгүүдийг оруулна уу.' },
-    )
+    .array(z.object({ dueDate: dateField, amount: amountField }), { message: 'Хуваарийн хэсгүүдийг оруулна уу.' })
     .max(12, { message: 'Хуваарь 1-12 хэсэгтэй байна.' }),
 });
 

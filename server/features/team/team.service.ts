@@ -210,7 +210,9 @@ export async function syncSessions(revoker: SessionRevoker, row: StaffRow, activ
     return true;
   } catch (err) {
     // Staff id only: never names, emails or phones in logs.
-    console.warn(`session ${active ? 'restore' : 'revoke'} failed for staff ${row.id}: ${err instanceof Error ? err.message : 'unknown'}`);
+    console.warn(
+      `session ${active ? 'restore' : 'revoke'} failed for staff ${row.id}: ${err instanceof Error ? err.message : 'unknown'}`,
+    );
     return false;
   }
 }

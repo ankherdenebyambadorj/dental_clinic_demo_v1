@@ -28,10 +28,7 @@ export function LinkCodeButton({ patientId }: { patientId: string }) {
       </Button>
       {shown && (
         <Dialog title="Апп холбох код" onClose={() => setShown(null)}>
-          <p
-            className="text-center text-4xl font-extrabold tracking-[0.25em] tabular-nums"
-            data-testid="link-code"
-          >
+          <p className="text-center text-4xl font-extrabold tracking-[0.25em] tabular-nums" data-testid="link-code">
             {shown.code.slice(0, 4)} {shown.code.slice(4)}
           </p>
           <p className="mt-3 text-center text-sm">

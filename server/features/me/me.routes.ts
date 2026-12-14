@@ -45,7 +45,12 @@ export function meRoutes(deps: AppDeps): Router {
     requireSignedIn,
     handle(async (req, res) => {
       const { code } = parseInput(
-        z.object({ code: z.string().trim().regex(/^\d{8}$/, { message: 'Код 8 оронтой тоо байна.' }) }),
+        z.object({
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{8}$/, { message: 'Код 8 оронтой тоо байна.' }),
+        }),
         req.body,
       );
       const account = await redeemLinkCode(deps.db, now(), req.principal!, code);

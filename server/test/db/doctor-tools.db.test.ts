@@ -29,7 +29,10 @@ async function finishedVisit(note: string): Promise<string> {
 }
 
 async function planWithStep(token = 'doctor', tooth = 36) {
-  const plan = await ctx.as(token).post('/api/treatment-plans').send({ patientId: b.patient1, title: 'Суваг эмчилгээ' });
+  const plan = await ctx
+    .as(token)
+    .post('/api/treatment-plans')
+    .send({ patientId: b.patient1, title: 'Суваг эмчилгээ' });
   expect(plan.status).toBe(201);
   const step = await ctx
     .as(token)
@@ -46,11 +49,20 @@ describe('Дараагийн өвчтөн: сүүлийн тэмдэглэл, д
     const res = await ctx.as('doctor').get(`/api/patients/${b.patient1}/summary`);
     expect(res.status).toBe(200);
     expect(res.body.lastVisit).toMatchObject({ note: '36-д ломбо тавьсан', doctorName: 'Туршилт doctor' });
-    expect(res.body.nextStep).toMatchObject({ planTitle: 'Суваг эмчилгээ', note: 'Суваг цэвэрлэх', tooth: 36, price: 120_000 });
+    expect(res.body.nextStep).toMatchObject({
+      planTitle: 'Суваг эмчилгээ',
+      note: 'Суваг цэвэрлэх',
+      tooth: 36,
+      price: 120_000,
+    });
   });
 
   it('өөрийн биш өвчтөний товчоог эмч харахгүй; үзлэггүй өвчтөнд хоосон', async () => {
-    await book(ctx, b, localIso('2026-12-14', '11:00'), { patientId: b.patient2, doctorId: b.doctor2, roomId: b.room2 });
+    await book(ctx, b, localIso('2026-12-14', '11:00'), {
+      patientId: b.patient2,
+      doctorId: b.doctor2,
+      roomId: b.room2,
+    });
     expect((await ctx.as('doctor').get(`/api/patients/${b.patient2}/summary`)).status).toBe(403);
     const res = await ctx.as('doctor2').get(`/api/patients/${b.patient2}/summary`);
     expect(res.body).toEqual({ lastVisit: null, nextStep: null, nextDoctorNote: null });
@@ -60,20 +72,37 @@ describe('Дараагийн өвчтөн: сүүлийн тэмдэглэл, д
 describe('Дараагийн эмчид тэмдэглэл', () => {
   it('эмч өвчтөний картад дараагийн эмчид тэмдэглэл үлдээж, нөгөө эмч товчоонд харна', async () => {
     await finishedVisit('');
-    const put = await ctx.as('doctor').put(`/api/patients/${b.patient1}/next-doctor-note`).send({ text: 'Хүүхэд айдаг, зөөлөн харьцаарай' });
+    const put = await ctx
+      .as('doctor')
+      .put(`/api/patients/${b.patient1}/next-doctor-note`)
+      .send({ text: 'Хүүхэд айдаг, зөөлөн харьцаарай' });
     expect(put.status).toBe(200);
     await book(ctx, b, localIso('2026-12-16', '10:00'), { doctorId: b.doctor2, roomId: b.room2 });
     const res = await ctx.as('doctor2').get(`/api/patients/${b.patient1}/summary`);
-    expect(res.body.nextDoctorNote).toMatchObject({ text: 'Хүүхэд айдаг, зөөлөн харьцаарай', byName: 'Туршилт doctor' });
+    expect(res.body.nextDoctorNote).toMatchObject({
+      text: 'Хүүхэд айдаг, зөөлөн харьцаарай',
+      byName: 'Туршилт doctor',
+    });
     const audit = await ctx.db.select().from(auditLog).where(eq(auditLog.action, 'patient.next_doctor_note'));
     expect(audit).toHaveLength(1);
   });
 
   it('ресепшн тэмдэглэл бичихгүй; эмч өөрийн биш өвчтөнд бичихгүй; хэт урт бол татгалзана', async () => {
     await finishedVisit('');
-    expect((await ctx.as('reception').put(`/api/patients/${b.patient1}/next-doctor-note`).send({ text: 'x' })).status).toBe(403);
-    expect((await ctx.as('doctor2').put(`/api/patients/${b.patient1}/next-doctor-note`).send({ text: 'x' })).status).toBe(403);
-    expect((await ctx.as('doctor').put(`/api/patients/${b.patient1}/next-doctor-note`).send({ text: 'x'.repeat(2001) })).status).toBe(400);
+    expect(
+      (await ctx.as('reception').put(`/api/patients/${b.patient1}/next-doctor-note`).send({ text: 'x' })).status,
+    ).toBe(403);
+    expect(
+      (await ctx.as('doctor2').put(`/api/patients/${b.patient1}/next-doctor-note`).send({ text: 'x' })).status,
+    ).toBe(403);
+    expect(
+      (
+        await ctx
+          .as('doctor')
+          .put(`/api/patients/${b.patient1}/next-doctor-note`)
+          .send({ text: 'x'.repeat(2001) })
+      ).status,
+    ).toBe(400);
   });
 });
 
@@ -88,7 +117,11 @@ describe('Сул цагаа ресепшнд мэдэгдэх', () => {
     const list = await ctx.as('reception').get('/api/free-gaps');
     expect(list.status).toBe(200);
     expect(list.body.gaps).toEqual([
-      expect.objectContaining({ id: offer.body.gap.id, doctorName: 'Туршилт doctor', startsAt: localIso('2026-12-14', '11:00') }),
+      expect.objectContaining({
+        id: offer.body.gap.id,
+        doctorName: 'Туршилт doctor',
+        startsAt: localIso('2026-12-14', '11:00'),
+      }),
     ]);
     expect((await ctx.as('reception').post(`/api/free-gaps/${offer.body.gap.id}/dismiss`)).status).toBe(200);
     expect((await ctx.as('reception').get('/api/free-gaps')).body.gaps).toHaveLength(0);
@@ -97,7 +130,10 @@ describe('Сул цагаа ресепшнд мэдэгдэх', () => {
   it('захиалгатай, өнгөрсөн, ажлын цагаас гадуурх цагийг сул гэж мэдэгдэхгүй', async () => {
     await book(ctx, b, localIso('2026-12-14', '10:00'));
     const send = (from: string, to: string) =>
-      ctx.as('doctor').post('/api/doctor/free-gaps').send({ startsAt: localIso('2026-12-14', from), endsAt: localIso('2026-12-14', to) });
+      ctx
+        .as('doctor')
+        .post('/api/doctor/free-gaps')
+        .send({ startsAt: localIso('2026-12-14', from), endsAt: localIso('2026-12-14', to) });
     expect((await send('09:45', '10:15')).status).toBe(409);
     expect((await send('07:00', '07:30')).status).toBe(409);
     ctx.clock.current = new Date(localIso('2026-12-14', '13:00'));
@@ -118,7 +154,10 @@ describe('Өвчтөнийг өөр эмч рүү шилжүүлэх хүсэл�
     appt = await book(ctx, b, localIso('2026-12-15', '10:00'));
   });
   const ask = (token = 'doctor', body: object = {}) =>
-    ctx.as(token).post('/api/transfer-requests').send({ appointmentId: appt, toDoctorId: b.doctor2, reason: 'Мэс засал шаардлагатай', ...body });
+    ctx
+      .as(token)
+      .post('/api/transfer-requests')
+      .send({ appointmentId: appt, toDoctorId: b.doctor2, reason: 'Мэс засал шаардлагатай', ...body });
 
   it('эмч хүсэлт гаргаж, ресепшн батлахад цаг нөгөө эмч рүү шилжиж, өвчтөнд мэдэгдэх дуудлага үүснэ', async () => {
     const req = await ask();
@@ -134,11 +173,18 @@ describe('Өвчтөнийг өөр эмч рүү шилжүүлэх хүсэл�
 
   it('нөгөө эмч тэр цагт завгүй бол батлахгүй; татгалзвал цаг хэвээр', async () => {
     const req = await ask();
-    await book(ctx, b, localIso('2026-12-15', '10:00'), { patientId: b.patient2, doctorId: b.doctor2, roomId: b.room2 });
+    await book(ctx, b, localIso('2026-12-15', '10:00'), {
+      patientId: b.patient2,
+      doctorId: b.doctor2,
+      roomId: b.room2,
+    });
     const busy = await ctx.as('admin').post(`/api/transfer-requests/${req.body.request.id}/approve`);
     expect(busy.status).toBe(409);
     expect(busy.body.code).toBe('doctor_busy');
-    const no = await ctx.as('admin').post(`/api/transfer-requests/${req.body.request.id}/reject`).send({ note: 'Эмч завгүй' });
+    const no = await ctx
+      .as('admin')
+      .post(`/api/transfer-requests/${req.body.request.id}/reject`)
+      .send({ note: 'Эмч завгүй' });
     expect(no.status).toBe(200);
     const [row] = await ctx.db.select().from(appointments).where(eq(appointments.id, appt));
     expect(row.doctorId).toBe(b.doctor);
@@ -196,7 +242,9 @@ describe('Өмнө, дараах зураг', () => {
     expect(res.status).toBe(200);
     const list = await ctx.as('doctor').get(`/api/patients/${b.patient1}/files`);
     expect(list.body.files[0].photoKind).toBe('before');
-    expect((await ctx.as('doctor').patch(`/api/files/${before}/kind`).send({ kind: null })).body.file.photoKind).toBeNull();
+    expect(
+      (await ctx.as('doctor').patch(`/api/files/${before}/kind`).send({ kind: null })).body.file.photoKind,
+    ).toBeNull();
   });
 
   it('PDF-г зураг гэж тэмдэглэхгүй; ресепшн тэмдэглэхгүй; буруу утга татгалзана', async () => {
@@ -224,7 +272,14 @@ describe('Эмчийн мэргэшил, туршлага вэб сайтад', 
   });
 
   it('хэт урт мэргэшил, сөрөг эсвэл 70-аас их туршлагыг татгалзана', async () => {
-    expect((await ctx.as('doctor').patch('/api/me/profile').send({ qualifications: 'x'.repeat(301) })).status).toBe(400);
+    expect(
+      (
+        await ctx
+          .as('doctor')
+          .patch('/api/me/profile')
+          .send({ qualifications: 'x'.repeat(301) })
+      ).status,
+    ).toBe(400);
     expect((await ctx.as('doctor').patch('/api/me/profile').send({ experienceYears: -1 })).status).toBe(400);
     expect((await ctx.as('doctor').patch('/api/me/profile').send({ experienceYears: 71 })).status).toBe(400);
   });

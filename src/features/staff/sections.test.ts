@@ -34,4 +34,15 @@ describe('цэс ба таб эрхээр', () => {
     expect(ids(tabsFor('payments', 'admin', []))).toContain('closing');
     expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('audit');
   });
+
+  it('хуваарь, чөлөөний таб бүх хүнд; хүсэлт, ирц зөвхөн админд; ТВ эмчид харагдахгүй', () => {
+    for (const role of ['admin', 'reception', 'doctor'] as const) {
+      expect(ids(tabsFor('profile', role, []))).toContain('schedule');
+    }
+    expect(ids(tabsFor('profile', 'admin', []))).toContain('requests');
+    expect(ids(tabsFor('profile', 'reception', []))).not.toContain('requests');
+    expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('requests');
+    expect(ids(tabsFor('profile', 'reception', []))).toContain('tv');
+    expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('tv');
+  });
 });

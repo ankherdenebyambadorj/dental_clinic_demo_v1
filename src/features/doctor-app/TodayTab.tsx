@@ -13,10 +13,15 @@ import { StatusPill } from '../shell/StatusPill';
 import { PatientSummaryView, type PatientSummary } from '../patients/summary';
 import { TransferButton } from './TransferButton';
 import { useLive } from './useLive';
+import { Announcements } from '../team-desk/Announcements';
+import { Clock } from '../team-desk/Clock';
+import { NotesInbox } from '../team-desk/NotesInbox';
+import { useDoctorClient } from './teamClient';
 
 /** Өнөөдөр: the next patient with the allergy warning, start and finish, then today's list. */
 export function TodayTab() {
   const { data, openPatient } = useDoctor();
+  const client = useDoctorClient();
   const [visitId, setVisitId] = useState<string | null>(null);
   const today = data.days.find((d) => d.date === isoDay());
   const appointments = today?.appointments ?? [];
@@ -45,6 +50,17 @@ export function TodayTab() {
             ))}
           </ul>
         )}
+      </Card>
+      <Card testId="doctor-clock">
+        <Clock client={client} />
+      </Card>
+      <Card testId="doctor-announcements">
+        <h2 className="mb-3 font-extrabold">Мэдэгдэл</h2>
+        <Announcements client={client} isAdmin={false} />
+      </Card>
+      <Card testId="doctor-inbox">
+        <h2 className="mb-3 font-extrabold">Надад ирсэн тэмдэглэл</h2>
+        <NotesInbox client={client} onOpenPatient={openPatient} />
       </Card>
       {visitId && <VisitSheet visitId={visitId} onClose={() => setVisitId(null)} />}
     </>

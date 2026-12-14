@@ -63,8 +63,11 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
         { id: 'me', label: 'Профайл' },
         { id: 'team', label: 'Эмч нар' },
         { id: 'settings', label: 'Тохиргоо' },
+        { id: 'schedule', label: 'Хуваарь, чөлөө' },
+        ...(role === 'doctor' ? [] : [{ id: 'tv', label: 'Хүлээлгийн ТВ' }]),
         ...(role === 'admin'
           ? [
+              { id: 'requests', label: 'Хүсэлт, ирц' },
               { id: 'clinic', label: 'Эмнэлэг' },
               { id: 'audit', label: 'Аудит' },
             ]

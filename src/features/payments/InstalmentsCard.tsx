@@ -68,7 +68,9 @@ export function InstalmentsCard(props: {
         )
       }
     >
-      {!plan && <p className="text-sm text-ink-2">Хуваарь алга. Үлдэгдлийг хэд хуваан төлөхийг тохиролцвол энд гаргана.</p>}
+      {!plan && (
+        <p className="text-sm text-ink-2">Хуваарь алга. Үлдэгдлийг хэд хуваан төлөхийг тохиролцвол энд гаргана.</p>
+      )}
       {plan && (
         <>
           <ul className="flex flex-col gap-1 text-sm">

@@ -30,7 +30,13 @@ export async function requestTransfer(
     try {
       const [row] = await tx
         .insert(transferRequests)
-        .values({ appointmentId: appt.id, fromDoctorId: actor.id, toDoctorId: target.id, reason: input.reason, createdAt: now })
+        .values({
+          appointmentId: appt.id,
+          fromDoctorId: actor.id,
+          toDoctorId: target.id,
+          reason: input.reason,
+          createdAt: now,
+        })
         .returning();
       await writeAudit(tx, actorOf(actor), 'transfer.request', 'appointment', appt.id, { requestId: row.id });
       return row;

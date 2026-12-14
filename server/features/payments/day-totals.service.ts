@@ -8,7 +8,11 @@ export async function dayTotals(db: Db, date: string) {
   const start = zonedToUtc(date, 0);
   const end = zonedToUtc(date, 24 * 60);
   const rows = await db
-    .select({ method: payments.method, sum: sql<number>`coalesce(sum(${payments.amount}), 0)::int`, n: sql<number>`count(*)::int` })
+    .select({
+      method: payments.method,
+      sum: sql<number>`coalesce(sum(${payments.amount}), 0)::int`,
+      n: sql<number>`count(*)::int`,
+    })
     .from(payments)
     .where(and(gte(payments.createdAt, start), lt(payments.createdAt, end), isNull(payments.voidedAt)))
     .groupBy(payments.method);

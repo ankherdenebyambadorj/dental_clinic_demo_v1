@@ -16,7 +16,10 @@ export interface PersonKey {
 }
 
 export function isPossibleDuplicate(candidate: PersonKey, existing: PersonKey): boolean {
-  return normalizeName(candidate.fullName) === normalizeName(existing.fullName) || phonesSimilar(candidate.phone, existing.phone);
+  return (
+    normalizeName(candidate.fullName) === normalizeName(existing.fullName) ||
+    phonesSimilar(candidate.phone, existing.phone)
+  );
 }
 
 /** Shows only the first and last two digits, so a warning never reveals a whole phone number. */

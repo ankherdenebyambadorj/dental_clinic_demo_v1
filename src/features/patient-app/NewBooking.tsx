@@ -121,9 +121,7 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       )}
       {options && step === 'doctor' && (
         <Question text="Аль эмчид үзүүлэх вэ?">
-          {doctors
-            .filter((d) => d.fullName === previous)
-            .map((d) => doctorChoice(d, 'Өмнө үзүүлсэн эмч'))}
+          {doctors.filter((d) => d.fullName === previous).map((d) => doctorChoice(d, 'Өмнө үзүүлсэн эмч'))}
           {choice('any', 'Аль ч эмч', 'Сул эмчийг эмнэлэг сонгоно', () => {
             setDoctorId(ANY_DOCTOR);
             go('time');

@@ -9,12 +9,15 @@ import { dayTimeline, minutesLabel } from './schedule';
 import { TransferButton } from './TransferButton';
 import type { DoctorAppointment, Gap } from './types';
 import { VisitSheet } from './VisitSheet';
+import { MySchedule } from '../team-desk/MySchedule';
+import { useDoctorClient } from './teamClient';
 
 const WEEK = 7;
 
 /** Хуваарь: a week strip, the chosen day's appointments and the free gaps between them. */
 export function ScheduleTab() {
   const { data, openPatient } = useDoctor();
+  const client = useDoctorClient();
   const todayIndex = Math.max(
     0,
     data.days.findIndex((d) => d.date === isoDay()),
@@ -102,6 +105,10 @@ export function ScheduleTab() {
           </ul>
         </Card>
       )}
+      <Card testId="doctor-leave">
+        <h2 className="mb-3 font-extrabold">Миний хуваарь, чөлөө</h2>
+        <MySchedule client={client} me={{ id: data.profile.id, role: 'doctor' }} />
+      </Card>
       {visitId && <VisitSheet visitId={visitId} onClose={() => setVisitId(null)} />}
     </>
   );

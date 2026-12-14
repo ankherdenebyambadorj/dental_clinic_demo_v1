@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaOf, legacyStaffUrl } from './area';
+import { areaOf, legacyStaffUrl, tvToken } from './area';
 
 describe('Хаягаар апп сонгох', () => {
   it('/doctor эмчийн апп, /app өвчтөний апп, /book захиалга, /staff ажилтны веб', () => {
@@ -29,5 +29,18 @@ describe('Хуучин ажилтны холбоос', () => {
     expect(legacyStaffUrl('/', '')).toBeNull();
     expect(legacyStaffUrl('/', '#')).toBeNull();
     expect(legacyStaffUrl('/services', '#patients')).toBeNull();
+  });
+});
+
+describe('Хүлээлгийн ТВ', () => {
+  it('/tv/<түлхүүр> ТВ дэлгэц нээнэ, түлхүүрийг уншина', () => {
+    expect(areaOf('/tv/abc_123')).toBe('tv');
+    expect(tvToken('/tv/abc_123')).toBe('abc_123');
+  });
+
+  it('түлхүүргүй /tv эсвэл төстэй нэр вэбсайт хэвээр', () => {
+    expect(areaOf('/tv')).toBe('site');
+    expect(areaOf('/tv/')).toBe('site');
+    expect(areaOf('/tvshow')).toBe('site');
   });
 });
