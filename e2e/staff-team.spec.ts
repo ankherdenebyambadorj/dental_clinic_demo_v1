@@ -30,17 +30,32 @@ test.beforeAll(async () => {
     `insert into public.patients (id, full_name, phone) values ($1, $2, $3), ($4, $5, $6) on conflict (id) do nothing`,
     [PATIENT.id, PATIENT.name, PATIENT.phone, TV_PATIENT.id, TV_PATIENT.name, TV_PATIENT.phone],
   );
-  // The TV shows today's queue: one patient waiting at 06:00, before any other test's slots.
-  await sql(
-    `insert into public.appointments (id, branch_id, room_id, doctor_id, patient_id, service_id, starts_at, ends_at, status, source)
+  // The TV shows today's queue: one patient waiting in a free early-morning slot (before opening hours),
+  // kept at least an hour away from "now" because other specs book this doctor around the current time.
+  const queued = await sql(
+    `with slot as (
+       select (date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') + n * interval '15 minutes') at time zone 'Asia/Ulaanbaatar' as starts_at
+         from generate_series(0, 31) n
+     )
+     insert into public.appointments (id, branch_id, room_id, doctor_id, patient_id, service_id, starts_at, ends_at, status, source)
      select $1, '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002',
             '30000000-0000-4000-8000-000000000003', $2, '40000000-0000-4000-8000-000000000001',
-            (date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') + interval '6 hours') at time zone 'Asia/Ulaanbaatar',
-            (date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') + interval '6 hours 15 minutes') at time zone 'Asia/Ulaanbaatar',
-            'arrived', 'staff'
-     on conflict (id) do nothing`,
+            slot.starts_at, slot.starts_at + interval '15 minutes', 'arrived', 'staff'
+       from slot
+      where (slot.starts_at + interval '15 minutes' <= now() - interval '1 hour'
+             or slot.starts_at >= now() + interval '1 hour')
+        and not exists (select 1 from public.appointments a
+                         where a.status <> 'cancelled'
+                           and (a.doctor_id = '30000000-0000-4000-8000-000000000003'
+                                or a.room_id = '20000000-0000-4000-8000-000000000002')
+                           and tstzrange(a.starts_at, a.ends_at) && tstzrange(slot.starts_at, slot.starts_at + interval '15 minutes'))
+      order by abs(extract(epoch from slot.starts_at - (date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') + interval '6 hours') at time zone 'Asia/Ulaanbaatar'))
+      limit 1
+     on conflict (id) do nothing
+     returning id`,
     [TV_APPOINTMENT, TV_PATIENT.id],
   );
+  expect(queued).toHaveLength(1);
   // A free weekday 5-13 days ahead for the doctor's leave.
   const [row] = await sql<{ day: string }>(
     `select to_char(d, 'YYYY-MM-DD') as day
