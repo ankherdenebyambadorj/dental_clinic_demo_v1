@@ -20,7 +20,14 @@ async function balanceOf(db: Db, invoiceId: string) {
 }
 
 function view(row: typeof qpayCharges.$inferSelect, qrDataUrl?: string) {
-  return { id: row.id, invoiceId: row.invoiceId, amount: row.amount, status: row.status, createdAt: row.createdAt, qrDataUrl };
+  return {
+    id: row.id,
+    invoiceId: row.invoiceId,
+    amount: row.amount,
+    status: row.status,
+    createdAt: row.createdAt,
+    qrDataUrl,
+  };
 }
 
 /**
@@ -40,7 +47,11 @@ export async function createCharge(
     throw conflict('qpay_off', 'QPay асаагүй байна. Админ Эмнэлэг → Гадны үйлчилгээ хэсэгт асаана.');
   }
   if (!gateway) {
-    throw new AppError(503, 'qpay_unavailable', 'QPay-н түлхүүр тохируулаагүй байна. Админ QPAY_* орчны хувьсагчдыг нэмнэ үү.');
+    throw new AppError(
+      503,
+      'qpay_unavailable',
+      'QPay-н түлхүүр тохируулаагүй байна. Админ QPAY_* орчны хувьсагчдыг нэмнэ үү.',
+    );
   }
   const { balance } = await balanceOf(db, invoiceId);
   if (balance <= 0) throw badRequest('nothing_due', 'Энэ нэхэмжлэхэд төлөх үлдэгдэл алга.');
@@ -99,7 +110,13 @@ export async function latestCharges(db: Db, invoiceId: string) {
  * QPay's callback. The body is ignored: the secret in the URL must match and QPay itself must
  * say the invoice is paid. The row is locked, so a repeated callback never records twice.
  */
-export async function handleCallback(db: Db, gateway: QpayGateway | null | undefined, id: string, secret: string, now: Date) {
+export async function handleCallback(
+  db: Db,
+  gateway: QpayGateway | null | undefined,
+  id: string,
+  secret: string,
+  now: Date,
+) {
   const [row] = await db.select().from(qpayCharges).where(eq(qpayCharges.id, id));
   const expected = Buffer.from(row?.callbackHash ?? '', 'hex');
   const given = Buffer.from(hash(secret), 'hex');

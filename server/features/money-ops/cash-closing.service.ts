@@ -26,7 +26,8 @@ export async function closeCash(
   }
   return db.transaction(async (tx) => {
     const [existing] = await tx.select().from(cashClosings).where(eq(cashClosings.day, input.date));
-    if (existing) throw conflict('already_closed', 'Энэ өдрийн хаалт хийгдсэн байна. Зөрүү гарвал админд мэдэгдэнэ үү.');
+    if (existing)
+      throw conflict('already_closed', 'Энэ өдрийн хаалт хийгдсэн байна. Зөрүү гарвал админд мэдэгдэнэ үү.');
     const expected = (await dayTotals(db, input.date)).cash;
     const difference = input.counted - expected;
     const reason = input.reason.trim();
@@ -35,7 +36,15 @@ export async function closeCash(
     }
     const [row] = await tx
       .insert(cashClosings)
-      .values({ day: input.date, expected, counted: input.counted, difference, reason, closedBy: actor.id, createdAt: now })
+      .values({
+        day: input.date,
+        expected,
+        counted: input.counted,
+        difference,
+        reason,
+        closedBy: actor.id,
+        createdAt: now,
+      })
       .onConflictDoNothing()
       .returning();
     if (!row) throw conflict('already_closed', 'Энэ өдрийн хаалт хийгдсэн байна. Зөрүү гарвал админд мэдэгдэнэ үү.');

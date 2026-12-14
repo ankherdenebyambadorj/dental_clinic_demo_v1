@@ -71,5 +71,13 @@ describe('Дүрмийн текст тохиргооноос', () => {
     const texts = howToPayTexts().join('\n');
     expect(texts).toContain('Бэлэн, Карт, Данс');
     expect(texts).toContain('онлайн төлбөр');
+    expect(texts).not.toContain('QPay');
+  });
+
+  it('QPay асаалттай бол аппаас QPay-ээр төлөхийг хэлнэ, ресепшний аргад QPay нэмэгдэхгүй', () => {
+    const texts = howToPayTexts(true).join('\n');
+    expect(texts).toContain('QPay-ээр төлөх');
+    expect(texts).toContain('ресепшнд төлнө: Бэлэн, Карт, Данс.');
+    expect(texts).not.toContain('онлайн төлбөр хийх боломжгүй');
   });
 });

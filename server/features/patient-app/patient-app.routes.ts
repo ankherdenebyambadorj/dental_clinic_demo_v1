@@ -61,7 +61,7 @@ export function patientAppRoutes(deps: AppDeps): Router {
         lockHours: s.lockHours,
         maxMoves: s.maxMoves,
         texts: ruleTexts(s),
-        howToPay: howToPayTexts(),
+        howToPay: howToPayTexts(s.qpayEnabled),
         // A new rule set that starts soon or started recently: the app shows it as a notice.
         notice: notice && { ...notice, texts: ruleTexts(notice.rules) },
       });

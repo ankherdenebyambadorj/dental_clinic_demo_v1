@@ -10,7 +10,15 @@ describe('Excel файл', () => {
   });
 
   it('хуудас, кирилл текст, тоо зөв бичигдэнэ; XML-д аюултай тэмдэгт escape хийгдэнэ', () => {
-    const file = buildXlsx([{ name: 'Орлого', rows: [['Эмч', 'Дүн'], ['Демо <Бат> & Co', 150000]] }]);
+    const file = buildXlsx([
+      {
+        name: 'Орлого',
+        rows: [
+          ['Эмч', 'Дүн'],
+          ['Демо <Бат> & Co', 150000],
+        ],
+      },
+    ]);
     const parts = unzipSync(new Uint8Array(file));
     expect(Object.keys(parts)).toContain('xl/worksheets/sheet1.xml');
     const sheet = strFromU8(parts['xl/worksheets/sheet1.xml']);

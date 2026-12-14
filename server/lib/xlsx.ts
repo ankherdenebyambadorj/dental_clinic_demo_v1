@@ -6,8 +6,7 @@ export interface Sheet {
   rows: Cell[][];
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** "A", "B", ... "AA" for a zero-based column. */
 export function columnName(i: number): string {
@@ -44,7 +43,7 @@ function sheetXml(rows: Cell[][]): string {
 
 /** A small Excel (.xlsx) file: inline strings, whole numbers, the first row bold. No dependency besides zip. */
 export function buildXlsx(sheets: Sheet[]): Buffer {
-  const names = sheets.map((s, i) => (s.name.replace(/[[\]:*?/\\]/g, ' ').slice(0, 31) || `Sheet${i + 1}`));
+  const names = sheets.map((s, i) => s.name.replace(/[[\]:*?/\\]/g, ' ').slice(0, 31) || `Sheet${i + 1}`);
   const files: Record<string, Uint8Array> = {
     '[Content_Types].xml': strToU8(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +

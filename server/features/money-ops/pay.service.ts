@@ -35,7 +35,10 @@ export async function setDoctorPay(
 export async function computePay(db: Db, month: string): Promise<PayRow[]> {
   const { start, end } = monthRange(month);
   const [doctors, revenue, minutes] = await Promise.all([
-    db.select().from(staff).where(and(eq(staff.role, 'doctor'), eq(staff.active, true))),
+    db
+      .select()
+      .from(staff)
+      .where(and(eq(staff.role, 'doctor'), eq(staff.active, true))),
     revenueByDoctor(db, start, end),
     monthMinutes(db, month),
   ]);

@@ -68,6 +68,7 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
         ...(role === 'admin'
           ? [
               { id: 'requests', label: 'Хүсэлт, ирц' },
+              { id: 'reports', label: 'Тайлан, цалин' },
               { id: 'clinic', label: 'Эмнэлэг' },
               { id: 'audit', label: 'Аудит' },
             ]

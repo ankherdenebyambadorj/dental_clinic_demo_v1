@@ -100,8 +100,14 @@ export function reportPdf(r: MonthReport, clinicName: string): Promise<Buffer> {
   const line = (label: string, value: string) => {
     doc.font('body').fontSize(11).text(label, { continued: true }).font('bold').text(`  ${value}`);
   };
-  doc.font('bold').fontSize(18).text(clinicName || 'Эмнэлэг');
-  doc.font('body').fontSize(13).text(`Сарын тайлан · ${r.month.replace('-', '.')}`);
+  doc
+    .font('bold')
+    .fontSize(18)
+    .text(clinicName || 'Эмнэлэг');
+  doc
+    .font('body')
+    .fontSize(13)
+    .text(`Сарын тайлан · ${r.month.replace('-', '.')}`);
   doc.moveDown();
   line('Нэхэмжилсэн:', formatTugrik(r.invoiced));
   line('Төлсөн:', formatTugrik(r.paid));
@@ -126,7 +132,10 @@ export function reportPdf(r: MonthReport, clinicName: string): Promise<Buffer> {
 /** On or after the 1st: the previous month's report is saved once. Safe to call any number of times. */
 export async function ensureMonthlyReport(db: Db, now: Date): Promise<void> {
   const month = previousMonth(monthOf(now));
-  const [saved] = await db.select({ month: monthlyReports.month }).from(monthlyReports).where(eq(monthlyReports.month, month));
+  const [saved] = await db
+    .select({ month: monthlyReports.month })
+    .from(monthlyReports)
+    .where(eq(monthlyReports.month, month));
   if (saved) return;
   const data = await buildMonthReport(db, month);
   await db

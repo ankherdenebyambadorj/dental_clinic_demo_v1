@@ -11,7 +11,7 @@ export async function fetchPatientData(token: string, patient: LinkedPatient): P
   const get = <T>(path: string) => api<T>(path, { token });
   const [a, i, treatment, rules, prefs] = await Promise.all([
     get<{ appointments: Appointment[] }>('/me/appointments'),
-    get<{ invoices: Invoice[] }>('/me/invoices'),
+    get<{ invoices: Invoice[]; qpayEnabled?: boolean }>('/me/invoices'),
     get<Treatment>('/me/treatment'),
     get<Rules>('/me/rules'),
     get<{ remindersEnabled: boolean }>('/me/preferences'),
@@ -23,6 +23,7 @@ export async function fetchPatientData(token: string, patient: LinkedPatient): P
     treatment,
     rules,
     remindersEnabled: prefs.remindersEnabled,
+    qpayEnabled: i.qpayEnabled === true,
   };
 }
 

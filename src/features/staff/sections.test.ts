@@ -40,6 +40,8 @@ describe('цэс ба таб эрхээр', () => {
       expect(ids(tabsFor('profile', role, []))).toContain('schedule');
     }
     expect(ids(tabsFor('profile', 'admin', []))).toContain('requests');
+    expect(ids(tabsFor('profile', 'admin', []))).toContain('reports');
+    expect(ids(tabsFor('profile', 'reception', []))).not.toContain('reports');
     expect(ids(tabsFor('profile', 'reception', []))).not.toContain('requests');
     expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('requests');
     expect(ids(tabsFor('profile', 'reception', []))).toContain('tv');

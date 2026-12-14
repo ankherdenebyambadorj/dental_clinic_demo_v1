@@ -85,10 +85,13 @@ export function ruleTexts(r: PatientRules): string[] {
 }
 
 /** "Хэрхэн төлөх вэ?" No online payment in version 1. */
-export function howToPayTexts(): string[] {
+export function howToPayTexts(qpayEnabled = false): string[] {
+  const atDesk = [PAYMENT_METHOD_LABELS.cash, PAYMENT_METHOD_LABELS.card, PAYMENT_METHOD_LABELS.transfer];
   return [
-    `Төлбөрөө эмнэлгийн ресепшнд төлнө: ${Object.values(PAYMENT_METHOD_LABELS).join(', ')}.`,
-    'Аппаар онлайн төлбөр хийх боломжгүй.',
+    `Төлбөрөө эмнэлгийн ресепшнд төлнө: ${atDesk.join(', ')}.`,
+    qpayEnabled
+      ? 'Аппаас нэхэмжлэх дээрх "QPay-ээр төлөх" товчоор банкны аппаараа QR уншуулж төлж болно.'
+      : 'Аппаар онлайн төлбөр хийх боломжгүй.',
     'Төлсний дараа ресепшн бүртгэж, үлдэгдэл энд шинэчлэгдэнэ.',
     'Асуух зүйл байвал ресепшн рүү залгана уу.',
   ];

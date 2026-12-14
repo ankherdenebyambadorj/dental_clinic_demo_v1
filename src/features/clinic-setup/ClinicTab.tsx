@@ -2,6 +2,7 @@ import { BranchesCard } from './BranchesCard';
 import { BundlesCard } from './BundlesCard';
 import { ClinicInfoCard } from './ClinicInfoCard';
 import { DoctorScheduleCard } from './DoctorScheduleCard';
+import { ExternalServicesCard } from './ExternalServicesCard';
 import { HolidaysCard } from './HolidaysCard';
 import { RoomsCard } from './RoomsCard';
 import { ServicesCard } from './ServicesCard';
@@ -21,6 +22,7 @@ export function ClinicTab() {
       <BundlesCard />
       <DoctorScheduleCard />
       <HolidaysCard />
+      <ExternalServicesCard />
     </>
   );
 }

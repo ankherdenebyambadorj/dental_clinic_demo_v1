@@ -100,6 +100,15 @@ export function moneyOpsRoutes(deps: AppDeps): Router {
     }),
   );
 
+  /** Which external services have keys: the admin switch card explains a missing key. */
+  r.get(
+    '/admin/integrations',
+    requireStaff('settings.manage'),
+    handle(async (_req, res) => {
+      res.json({ qpay: deps.qpay ? deps.qpay.kind : 'missing' });
+    }),
+  );
+
   // Doctor pay
   r.patch(
     '/staff/:id/pay',
@@ -198,7 +207,10 @@ export function moneyOpsRoutes(deps: AppDeps): Router {
     r.post(
       '/dev/qpay/:id/pay',
       handle(async (req, res) => {
-        const [row] = await deps.db.select().from(qpayChargesTable).where(eq(qpayChargesTable.id, paramId(req)));
+        const [row] = await deps.db
+          .select()
+          .from(qpayChargesTable)
+          .where(eq(qpayChargesTable.id, paramId(req)));
         if (!row) throw notFound('QPay нэхэмжлэх олдсонгүй.');
         const url = fake.markPaid(row.qpayInvoiceId);
         const secret = url ? (new URL(url).searchParams.get('t') ?? '') : '';

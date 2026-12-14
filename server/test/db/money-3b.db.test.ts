@@ -1,7 +1,16 @@
 import { strFromU8, unzipSync } from 'fflate';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { appointments, auditLog, invoices, monthlyReports, payments, settings, timeEntries, visits } from '../../db/schema';
+import {
+  appointments,
+  auditLog,
+  invoices,
+  monthlyReports,
+  payments,
+  settings,
+  timeEntries,
+  visits,
+} from '../../db/schema';
 import { FakeQpayGateway } from '../../integrations/qpay';
 import { zonedToUtc } from '../../lib/time';
 import { linkedPatient, seedBasics, type Basics } from '../fixtures';
@@ -59,20 +68,39 @@ async function novemberWork(doctorId: string) {
 describe('Эмчийн цалин: шимтгэлийн хувь, цагийн хөлс', () => {
   it('админ эмчид хувь, цагийн хөлс тохируулна; сарын эцсийн тооцоо орлого, ирцийн цагаас бодогдоно', async () => {
     await novemberWork(b.doctor);
-    const set = await ctx.as('admin').patch(`/api/staff/${b.doctor}/pay`).send({ commissionPercent: 30, hourlyRate: 5_000 });
+    const set = await ctx
+      .as('admin')
+      .patch(`/api/staff/${b.doctor}/pay`)
+      .send({ commissionPercent: 30, hourlyRate: 5_000 });
     expect(set.status).toBe(200);
     const run = await ctx.as('admin').post('/api/reports/doctor-pay').send({ month: '2026-11' });
     expect(run.status).toBe(201);
     const row = run.body.run.rows.find((r: { staffId: string }) => r.staffId === b.doctor);
-    expect(row).toMatchObject({ revenue: 100_000, commissionPercent: 30, commission: 30_000, minutes: 600, hourlyPay: 50_000, total: 80_000 });
+    expect(row).toMatchObject({
+      revenue: 100_000,
+      commissionPercent: 30,
+      commission: 30_000,
+      minutes: 600,
+      hourlyPay: 50_000,
+      total: 80_000,
+    });
     const audit = await ctx.db.select().from(auditLog).where(eq(auditLog.action, 'pay_run.create'));
     expect(audit).toHaveLength(1);
   });
 
   it('100-аас их хувь, эмч биш хүнд хувь, ресепшн тохируулахыг татгалзана', async () => {
-    expect((await ctx.as('admin').patch(`/api/staff/${b.doctor}/pay`).send({ commissionPercent: 101, hourlyRate: 0 })).status).toBe(400);
-    expect((await ctx.as('admin').patch(`/api/staff/${b.reception}/pay`).send({ commissionPercent: 10, hourlyRate: 0 })).status).toBe(400);
-    expect((await ctx.as('reception').patch(`/api/staff/${b.doctor}/pay`).send({ commissionPercent: 10, hourlyRate: 0 })).status).toBe(403);
+    expect(
+      (await ctx.as('admin').patch(`/api/staff/${b.doctor}/pay`).send({ commissionPercent: 101, hourlyRate: 0 }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await ctx.as('admin').patch(`/api/staff/${b.reception}/pay`).send({ commissionPercent: 10, hourlyRate: 0 }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await ctx.as('reception').patch(`/api/staff/${b.doctor}/pay`).send({ commissionPercent: 10, hourlyRate: 0 }))
+        .status,
+    ).toBe(403);
   });
 
   it('дуусаагүй сарын тооцоог хадгалахгүй; ресепшн тооцоо хийх эрхгүй', async () => {
@@ -98,7 +126,9 @@ describe('Тайлан Excel, PDF', () => {
     expect(xlsx.status).toBe(200);
     expect(xlsx.headers['content-type']).toContain('spreadsheetml');
     const parts = unzipSync(new Uint8Array(xlsx.body as Buffer));
-    const all = Object.values(parts).map((p) => strFromU8(p)).join('');
+    const all = Object.values(parts)
+      .map((p) => strFromU8(p))
+      .join('');
     expect(all).toContain('100000');
     const pdf = await ctx.as('admin').get('/api/reports/export?month=2026-11&format=pdf');
     expect(pdf.status).toBe(200);
@@ -137,7 +167,10 @@ describe('Өдрийн бэлэн мөнгөний хаалт', () => {
   });
 
   it('ресепшн тоолсон бэлэн мөнгөө оруулна; зөрүү, шалтгаан хадгалагдана', async () => {
-    const res = await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-14', counted: 95_000, reason: 'Хариулт буруу өгсөн' });
+    const res = await ctx
+      .as('reception')
+      .post('/api/cash-closings')
+      .send({ date: '2026-12-14', counted: 95_000, reason: 'Хариулт буруу өгсөн' });
     expect(res.status).toBe(201);
     expect(res.body.closing).toMatchObject({ expected: 100_000, counted: 95_000, difference: -5_000 });
     const read = await ctx.as('admin').get('/api/cash-closings?date=2026-12-14');
@@ -145,13 +178,27 @@ describe('Өдрийн бэлэн мөнгөний хаалт', () => {
   });
 
   it('зөрүүтэй боловч шалтгаангүй, нэг өдөр хоёр дахь удаа, ирээдүйн өдөр, эмчийг татгалзана', async () => {
-    const noReason = await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-14', counted: 90_000, reason: '' });
+    const noReason = await ctx
+      .as('reception')
+      .post('/api/cash-closings')
+      .send({ date: '2026-12-14', counted: 90_000, reason: '' });
     expect(noReason.status).toBe(400);
     expect(noReason.body.code).toBe('reason_required');
-    expect((await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-14', counted: 100_000, reason: '' })).status).toBe(201);
-    expect((await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-14', counted: 100_000, reason: '' })).status).toBe(409);
-    expect((await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-15', counted: 0, reason: '' })).status).toBe(400);
-    expect((await ctx.as('doctor').post('/api/cash-closings').send({ date: '2026-12-13', counted: 0, reason: '' })).status).toBe(403);
+    expect(
+      (await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-14', counted: 100_000, reason: '' }))
+        .status,
+    ).toBe(201);
+    expect(
+      (await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-14', counted: 100_000, reason: '' }))
+        .status,
+    ).toBe(409);
+    expect(
+      (await ctx.as('reception').post('/api/cash-closings').send({ date: '2026-12-15', counted: 0, reason: '' }))
+        .status,
+    ).toBe(400);
+    expect(
+      (await ctx.as('doctor').post('/api/cash-closings').send({ date: '2026-12-13', counted: 0, reason: '' })).status,
+    ).toBe(403);
   });
 });
 
@@ -218,7 +265,9 @@ describe('QPay', () => {
     await linkedPatient(ctx, 'pat2', b.patient2);
     const mine = await ctx.as('pat1').post(`/api/me/invoices/${invoiceId}/qpay`).send({});
     expect(mine.status).toBe(201);
-    expect((await ctx.as('pat1').get(`/api/me/qpay-charges/${mine.body.charge.id}`)).body.charge.status).toBe('pending');
+    expect((await ctx.as('pat1').get(`/api/me/qpay-charges/${mine.body.charge.id}`)).body.charge.status).toBe(
+      'pending',
+    );
     expect((await ctx.as('pat2').post(`/api/me/invoices/${invoiceId}/qpay`).send({})).status).toBe(404);
     expect((await ctx.as('pat2').get(`/api/me/qpay-charges/${mine.body.charge.id}`)).status).toBe(404);
     expect((await charge('doctor')).status).toBe(403);

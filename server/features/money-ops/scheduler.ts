@@ -4,12 +4,12 @@ import { ensureMonthlyReport } from './report.service';
 
 const HOUR = 60 * 60 * 1000;
 
-/** Checks every hour (and at start) that last month's report exists; it is made once, on the 1st or later. */
+/** Checks a minute after start and then every hour that last month's report exists; it is made once, on the 1st or later. */
 export function startMonthlyReports(db: Db, clock: Clock): void {
   const run = () =>
     ensureMonthlyReport(db, clock.now()).catch((err: unknown) =>
       console.error('[reports] monthly report failed', err instanceof Error ? err.name : 'unknown'),
     );
-  void run();
+  setTimeout(() => void run(), 60_000).unref();
   setInterval(run, HOUR).unref();
 }
