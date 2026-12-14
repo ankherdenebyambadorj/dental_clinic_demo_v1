@@ -7,7 +7,7 @@ import { openAs, rail } from './support/staff';
 test.describe.configure({ mode: 'serial' });
 
 const REAL = 'http://localhost:5175';
-const PATIENT = { id: '60000000-0000-4000-8000-0000000002d1', name: 'Туршилт Кодоор', phone: '99002101' };
+const PATIENT = { id: '60000000-0000-4000-8000-0000000021d1', name: 'Туршилт Кодоор', phone: '99002101' };
 
 async function sql(text: string, values: unknown[] = []): Promise<void> {
   const client = new pg.Client({ connectionString: E2E_DATABASE_URL });
