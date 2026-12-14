@@ -2,7 +2,8 @@ import { bigint, boolean, date, integer, jsonb, pgTable, text, timestamp, uuid }
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 
-export type PaymentMethod = 'cash' | 'card' | 'transfer';
+/** QPay payments are recorded by the system after QPay confirms them; staff take the other three. */
+export type PaymentMethod = 'cash' | 'card' | 'transfer' | 'qpay';
 export type PhotoKind = 'before' | 'after';
 export type FileMimeType = 'image/jpeg' | 'image/png' | 'application/pdf';
 
@@ -24,7 +25,8 @@ export const payments = pgTable('payments', {
   invoiceId: uuid('invoice_id').notNull(),
   amount: integer('amount').notNull(),
   method: text('method').$type<PaymentMethod>().notNull(),
-  receivedBy: uuid('received_by').notNull(),
+  /** Null only for QPay (recorded by the system). */
+  receivedBy: uuid('received_by'),
   createdAt: tz('created_at').notNull().defaultNow(),
   voidedAt: tz('voided_at'),
   voidReason: text('void_reason'),

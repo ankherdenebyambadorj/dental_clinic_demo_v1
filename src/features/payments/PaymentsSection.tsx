@@ -16,7 +16,9 @@ export function PaymentsSection({ tab, detail }: { tab: string; detail: string }
   const invoiceId = detail && !patientId ? detail : '';
   const status = STATUS_FOR_TAB[tab] ?? 'unpaid';
   const list = useApi<{ invoices: InvoiceRow[] }>(
-    invoiceId || tab === 'refunds' || tab === 'closing' ? null : `/invoices?status=${status}${patientId ? `&patientId=${patientId}` : ''}`,
+    invoiceId || tab === 'refunds' || tab === 'closing'
+      ? null
+      : `/invoices?status=${status}${patientId ? `&patientId=${patientId}` : ''}`,
     token,
   );
 

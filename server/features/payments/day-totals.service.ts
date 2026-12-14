@@ -20,13 +20,16 @@ export async function dayTotals(db: Db, date: string) {
   const cash = by('cash');
   const card = by('card');
   const transfer = by('transfer');
+  const qpay = by('qpay');
   return {
     date,
     cash,
     card,
     transfer,
+    // Only once QPay has taken money, so the drawer view stays the same for clinics without it.
+    ...(qpay ? { qpay } : {}),
     refunds: refunded.sum,
-    net: cash + card + transfer - refunded.sum,
+    net: cash + card + transfer + qpay - refunded.sum,
     count: rows.reduce((n, r) => n + r.n, 0),
   };
 }

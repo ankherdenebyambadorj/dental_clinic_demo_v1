@@ -51,6 +51,7 @@ const settingsSchema = z
     facebookUrl: httpsUrl('Facebook'),
     instagramUrl: httpsUrl('Instagram'),
     openingHours: weekHoursField,
+    qpayEnabled: z.boolean({ message: 'QPay-г асаах эсвэл унтраана уу.' }),
     reminderLeadMinutes: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(30)], {
       message: 'Сануулах хугацаа 5, 10, 15 эсвэл 30 минут байна.',
     }),

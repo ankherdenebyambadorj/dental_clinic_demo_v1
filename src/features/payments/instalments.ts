@@ -1,4 +1,3 @@
-
 export interface InstalmentRow {
   dueDate: string;
   amount: string;

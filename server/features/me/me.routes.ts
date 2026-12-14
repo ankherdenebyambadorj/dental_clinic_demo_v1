@@ -1,3 +1,4 @@
+import { getSettings } from '../settings/settings.repository';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
@@ -125,7 +126,11 @@ export function meRoutes(deps: AppDeps): Router {
     '/invoices',
     requireLinkedPatient,
     handle(async (req, res) => {
-      res.json({ invoices: await service.myInvoices(deps.db, currentLinkedPatient(req).patientId, now()) });
+      const [invoices, settings] = await Promise.all([
+        service.myInvoices(deps.db, currentLinkedPatient(req).patientId, now()),
+        getSettings(deps.db),
+      ]);
+      res.json({ invoices, qpayEnabled: settings.qpayEnabled });
     }),
   );
 

@@ -1,3 +1,4 @@
+import { getSettings } from '../settings/settings.repository';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
@@ -61,11 +62,12 @@ export function paymentRoutes(deps: AppDeps): Router {
     requireStaff('invoices.view'),
     handle(async (req, res) => {
       const id = paramId(req);
-      const [summary, instalments] = await Promise.all([
+      const [summary, instalments, settings] = await Promise.all([
         service.invoiceSummary(deps.db, id),
         instalmentService.invoiceInstalments(deps.db, id, deps.clock.now()),
+        getSettings(deps.db),
       ]);
-      res.json({ ...summary, instalments });
+      res.json({ ...summary, instalments, qpayEnabled: settings.qpayEnabled });
     }),
   );
 

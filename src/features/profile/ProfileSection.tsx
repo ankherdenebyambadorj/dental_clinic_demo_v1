@@ -1,5 +1,6 @@
 import { AuditTab } from '../audit/AuditTab';
 import { ClinicTab } from '../clinic-setup/ClinicTab';
+import { ReportsTab } from '../reports/ReportsTab';
 import { useStaff } from '../staff/context';
 import { RequestsTab, ScheduleTab, TvTab } from '../team-desk/StaffTeamTabs';
 import { MyProfile } from './MyProfile';
@@ -14,6 +15,7 @@ export function ProfileSection({ tab }: { tab: string }) {
   if (tab === 'schedule') return <ScheduleTab />;
   if (tab === 'tv' && me.role !== 'doctor') return <TvTab />;
   if (tab === 'requests' && me.role === 'admin') return <RequestsTab />;
+  if (tab === 'reports' && me.role === 'admin') return <ReportsTab />;
   if (tab === 'clinic' && me.role === 'admin') return <ClinicTab />;
   if (tab === 'audit' && me.role === 'admin') return <AuditTab />;
   return <MyProfile />;

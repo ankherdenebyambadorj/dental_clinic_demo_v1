@@ -45,6 +45,9 @@ export const staff = pgTable('staff', {
     .$type<OpeningHours>()
     .notNull()
     .default(sql`'{}'::jsonb`),
+  /** Doctor pay: whole percent of collected revenue, and ₮ per clocked hour. */
+  commissionPercent: integer('commission_percent').notNull().default(0),
+  hourlyRate: integer('hourly_rate').notNull().default(0),
   active: boolean('active').notNull().default(true),
   deactivatedAt: timestamp('deactivated_at', { withTimezone: true }),
   deactivatedBy: uuid('deactivated_by'),
@@ -97,6 +100,7 @@ export const settings = pgTable('settings', {
     .$type<OpeningHours>()
     .notNull()
     .default(sql`'{}'::jsonb`),
+  qpayEnabled: boolean('qpay_enabled').notNull().default(false),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by'),
 });

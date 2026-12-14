@@ -103,6 +103,8 @@ export interface PatientData {
   treatment: Treatment;
   rules: Rules;
   remindersEnabled: boolean;
+  /** QPay switched on by the clinic: invoices can be paid from the app. */
+  qpayEnabled?: boolean;
 }
 
 export const STATUS_LABELS: Record<Appointment['status'], string> = {

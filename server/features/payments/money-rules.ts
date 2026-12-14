@@ -45,6 +45,7 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cash: 'Бэлэн',
   card: 'Карт',
   transfer: 'Данс',
+  qpay: 'QPay',
 };
 
 export function parsePaymentMethod(value: unknown): PaymentMethod | null {

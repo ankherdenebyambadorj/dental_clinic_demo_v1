@@ -6,9 +6,11 @@ import { useToast } from '../shell/toast';
 import { Button, Card, Chip, Dialog, ErrorText, Field, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { InstalmentsCard, type Instalments } from './InstalmentsCard';
+import { QpayPanel } from './QpayPanel';
 
 type Method = 'cash' | 'card' | 'transfer';
 const METHOD_LABELS: Record<Method, string> = { cash: 'Бэлэн', card: 'Карт', transfer: 'Данс' };
+const PAID_WITH: Record<string, string> = { ...METHOD_LABELS, qpay: 'QPay' };
 
 interface Summary {
   invoice: { id: string; patientId: string; total: number; createdAt: string; voidedAt: string | null };
@@ -17,9 +19,10 @@ interface Summary {
   paid: number;
   refunded: number;
   balance: number;
-  payments: { id: string; amount: number; method: Method; createdAt: string; voidedAt: string | null }[];
+  payments: { id: string; amount: number; method: Method | 'qpay'; createdAt: string; voidedAt: string | null }[];
   refunds: { id: string; amount: number; reason: string; createdAt: string }[];
   instalments: Instalments | null;
+  qpayEnabled?: boolean;
 }
 
 const digits = (v: string) => v.replace(/\D/g, '').slice(0, 9);
@@ -35,6 +38,7 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
   const [refund, setRefund] = useState<{ amount: string; reason: string } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [qr, setQr] = useState(false);
   const s = data.data;
 
   const pay = async () => {
@@ -81,7 +85,7 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
     ...s.payments.map((p) => ({
       id: p.id,
       at: p.createdAt,
-      text: `${METHOD_LABELS[p.method]} · ${money(p.amount)}`,
+      text: `${PAID_WITH[p.method]} · ${money(p.amount)}`,
       minus: false,
     })),
     ...s.refunds.map((r) => ({
@@ -148,6 +152,11 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
             <Button disabled={!amount || busy} onClick={() => void pay()}>
               Төлбөр бүртгэх
             </Button>
+            {s.qpayEnabled && (
+              <Button variant="ghost" onClick={() => setQr(true)}>
+                QPay QR
+              </Button>
+            )}
           </div>
           <ErrorText>{error}</ErrorText>
         </Card>
@@ -211,6 +220,18 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
               </div>
             </div>
           )}
+        </Dialog>
+      )}
+      {qr && (
+        <Dialog title="QPay QR" onClose={() => setQr(false)}>
+          <QpayPanel
+            create={() => api(`/invoices/${id}/qpay`, { token, body: {} })}
+            status={(chargeId) => api(`/qpay-charges/${chargeId}`, { token })}
+            onPaid={() => {
+              data.reload();
+              refreshBadges();
+            }}
+          />
         </Dialog>
       )}
     </>

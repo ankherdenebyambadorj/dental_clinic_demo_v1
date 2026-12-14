@@ -10,6 +10,8 @@ import { isPagePath } from './lib/spa';
 import { systemClock } from './lib/time';
 import { FakeSessionRevoker, SupabaseSessionRevoker } from './auth/sessions';
 import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
+import { qpayFromEnv } from './integrations/qpay';
+import { startMonthlyReports } from './features/money-ops/scheduler';
 
 /** Development only: serves the in-memory files so logos, photos and previews show. */
 function serveFakeStorage(storage: FakeFileStorage): express.RequestHandler {
@@ -41,7 +43,9 @@ async function main(): Promise<void> {
     adminEmail: config.adminEmail,
     publicAuth,
     bookingLimits: DEFAULT_BOOKING_LIMITS,
+    qpay: qpayFromEnv(process.env, config.production),
   });
+  startMonthlyReports(db, systemClock);
 
   if (storage instanceof FakeFileStorage) app.use('/fake-storage', serveFakeStorage(storage));
 

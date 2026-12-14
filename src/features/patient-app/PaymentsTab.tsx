@@ -6,11 +6,13 @@ import { formatDate, formatMoney } from './format';
 import { totalBalance } from './HomeTab';
 import { NextPaymentNote } from './NextPaymentNote';
 import { Button, Card, Empty, Sheet } from '../mobile/ui';
+import { QpayPanel } from '../payments/QpayPanel';
 
-/** Balance and invoices. Payments are made at reception; there is no online payment. */
+/** Balance and invoices. Paid at reception, or with QPay from here when the clinic has switched it on. */
 export function PaymentsTab() {
-  const { data, clinic } = usePatient();
+  const { data, clinic, read, change, reload, canChange } = usePatient();
   const [howTo, setHowTo] = useState(false);
+  const [paying, setPaying] = useState<string | null>(null);
   return (
     <div className="flex flex-col gap-4">
       <Card>
@@ -41,8 +43,22 @@ export function PaymentsTab() {
             <dd className="text-right font-extrabold">{formatMoney(Math.max(i.balance, 0))}</dd>
           </dl>
           {i.nextPayment && i.balance > 0 && <NextPaymentNote payment={i.nextPayment} />}
+          {data.qpayEnabled && i.balance > 0 && (
+            <Button className="mt-3 w-full" disabled={!canChange} onClick={() => setPaying(i.id)}>
+              QPay-ээр төлөх
+            </Button>
+          )}
         </Card>
       ))}
+      {paying && (
+        <Sheet title="QPay-ээр төлөх" onClose={() => setPaying(null)}>
+          <QpayPanel
+            create={() => change(`/me/invoices/${paying}/qpay`, {})}
+            status={(id) => read(`/me/qpay-charges/${id}`)}
+            onPaid={() => void reload()}
+          />
+        </Sheet>
+      )}
       {howTo && (
         <Sheet title="Хэрхэн төлөх вэ?" onClose={() => setHowTo(false)}>
           <ul className="mb-4 flex list-disc flex-col gap-2 pl-5">
