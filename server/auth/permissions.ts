@@ -25,6 +25,7 @@ export const PERMISSIONS = {
   'team.manage': ['admin'],
   'settings.manage': ['admin'],
   'reports.view': ['admin'],
+  'audit.view': ['admin'],
   'plans.view': ['admin', 'reception', 'doctor'],
   'plans.write': ['admin', 'doctor'],
   'doctorApp.use': ['doctor'],

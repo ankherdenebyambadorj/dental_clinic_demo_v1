@@ -1,6 +1,7 @@
-import { and, asc, eq, gte, isNull } from 'drizzle-orm';
+import type { SessionRevoker } from '../../auth/sessions';
+import { and, asc, eq, gte, inArray, isNull, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { doctorSchedules, staff, staffInvites, type OpeningHours, type StaffRole } from '../../db/schema';
+import { appointments, doctorSchedules, staff, staffInvites, type OpeningHours, type StaffRole } from '../../db/schema';
 import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, conflict, notFound } from '../../lib/errors';
 import type { StaffRow } from '../auth/auth.types';
@@ -71,9 +72,16 @@ export async function updateStaff(
     throw badRequest('self_change', 'Өөрийн эрхийг хасах боломжгүй. Өөр админаар хийлгэнэ үү.');
   }
   return db.transaction(async (tx) => {
+    const now = new Date();
+    const activeChange =
+      input.active === undefined
+        ? {}
+        : input.active
+          ? { deactivatedAt: null, deactivatedBy: null }
+          : { deactivatedAt: now, deactivatedBy: actor.id };
     const [row] = await tx
       .update(staff)
-      .set({ ...input, updatedAt: new Date() })
+      .set({ ...input, ...activeChange, updatedAt: now })
       .where(eq(staff.id, id))
       .returning();
     if (!row) throw notFound('Ажилтан олдсонгүй.');
@@ -157,4 +165,52 @@ export async function doctorSchedule(db: Db, doctorId: string, fromDate: string)
     .where(and(eq(doctorSchedules.doctorId, doctorId), gte(doctorSchedules.workDate, fromDate)))
     .orderBy(asc(doctorSchedules.workDate));
   return { workHours: doctor.workHours, days };
+}
+
+/**
+ * "Ажлаас гарсан": access ends at once. Every API request looks the staff row up again,
+ * so the next request with any token they still hold is refused. Records stay.
+ * Returns how many of their appointments are still ahead, for reception to move.
+ */
+export async function deactivateStaff(db: Db, now: Date, actor: StaffRow, id: string) {
+  if (id === actor.id) {
+    throw badRequest('self_change', 'Өөрийн эрхийг хасах боломжгүй. Өөр админаар хийлгэнэ үү.');
+  }
+  return db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(staff)
+      .set({ active: false, deactivatedAt: now, deactivatedBy: actor.id, updatedAt: now })
+      .where(eq(staff.id, id))
+      .returning();
+    if (!row) throw notFound('Ажилтан олдсонгүй.');
+    const [ahead] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(appointments)
+      .where(
+        and(
+          eq(appointments.doctorId, id),
+          gte(appointments.startsAt, now),
+          inArray(appointments.status, ['requested', 'confirmed']),
+        ),
+      );
+    await writeAudit(tx, actorOf(actor), 'staff.deactivate', 'staff', id, { futureAppointments: ahead.n });
+    return { staff: row, futureAppointments: ahead.n };
+  });
+}
+
+/**
+ * Ends (or restores) the person's sign-in sessions at the auth provider after their row changed.
+ * The database change has already happened and is what the server enforces, so a provider
+ * failure does not undo it: the caller reports `sessionsRevoked: false` instead.
+ */
+export async function syncSessions(revoker: SessionRevoker, row: StaffRow, active: boolean): Promise<boolean> {
+  if (!row.authUserId) return true;
+  try {
+    await (active ? revoker.restore(row.authUserId) : revoker.revoke(row.authUserId));
+    return true;
+  } catch (err) {
+    // Staff id only: never names, emails or phones in logs.
+    console.warn(`session ${active ? 'restore' : 'revoke'} failed for staff ${row.id}: ${err instanceof Error ? err.message : 'unknown'}`);
+    return false;
+  }
 }

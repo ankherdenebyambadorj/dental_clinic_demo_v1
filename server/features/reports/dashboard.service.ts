@@ -1,9 +1,11 @@
 import { and, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { appointments, invoices, patientAccounts, patients, payments, refunds, services, staff } from '../../db/schema';
+import { appointments, invoices, patientAccounts, patients, services, staff } from '../../db/schema';
 import { clinicDayRange, zonedParts, zonedToUtc } from '../../lib/time';
 import type { StaffRow } from '../auth/auth.types';
 import { listReminders } from '../reminders/reminders.service';
+import { percentChange, previousRange } from './compare';
+import { doneVisitsBetween, revenueBetween, revenueByDoctor } from './revenue.repository';
 
 export type Period = 'today' | 'week' | 'month';
 
@@ -21,14 +23,10 @@ const int = (col: unknown) => sql<number>`coalesce(sum(${col}), 0)::int`;
 /** The admin cards on Нүүр, computed from real records. */
 export async function adminDashboard(db: Db, now: Date, period: Period) {
   const { start, end } = periodRange(now, period);
-  const [paid] = await db
-    .select({ n: int(payments.amount) })
-    .from(payments)
-    .where(and(gte(payments.createdAt, start), lt(payments.createdAt, end), isNull(payments.voidedAt)));
-  const [refunded] = await db
-    .select({ n: int(refunds.amount) })
-    .from(refunds)
-    .where(and(gte(refunds.createdAt, start), lt(refunds.createdAt, end)));
+  const current = await revenueBetween(db, start, end);
+  const prev = previousRange(period, start, end);
+  const previous = await revenueBetween(db, prev.start, prev.end);
+  const previousVisits = await doneVisitsBetween(db, prev.start, prev.end);
   const [invoiced] = await db
     .select({ n: int(invoices.total) })
     .from(invoices)
@@ -87,9 +85,18 @@ export async function adminDashboard(db: Db, now: Date, period: Period) {
     period,
     from: start,
     to: end,
-    revenue: paid.n - refunded.n,
-    paid: paid.n,
-    refunded: refunded.n,
+    revenue: current.revenue,
+    paid: current.paid,
+    refunded: current.refunded,
+    previous: { from: prev.start, to: prev.end, revenue: previous.revenue, visits: previousVisits },
+    change: {
+      revenue: percentChange(current.revenue, previous.revenue),
+      visits: percentChange(
+        count((r) => r.status === 'done'),
+        previousVisits,
+      ),
+    },
+    revenueByDoctor: await revenueByDoctor(db, start, end),
     invoiced: invoiced.n,
     unpaid: unpaid?.n ?? 0,
     appointments: count(() => true),

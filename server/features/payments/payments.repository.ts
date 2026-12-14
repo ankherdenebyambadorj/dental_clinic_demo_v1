@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull, sql } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
-import { appointments, invoices, patients, payments, refunds, services, visits } from '../../db/schema';
+import { appointments, invoices, patients, payments, refunds, serviceBundles, services, visits } from '../../db/schema';
 
 export async function findInvoice(db: Executor, id: string, opts: { lock?: boolean } = {}) {
   const q = db.select().from(invoices).where(eq(invoices.id, id));
@@ -58,7 +58,10 @@ export async function listInvoicesWithPatient(db: Executor, patientId?: string) 
 }
 
 /** Patient name and the service of the visit, for the invoice detail. */
-export async function invoiceLabels(db: Executor, invoice: { patientId: string; visitId: string | null }) {
+export async function invoiceLabels(
+  db: Executor,
+  invoice: { patientId: string; visitId: string | null; bundleId: string | null },
+) {
   const [p] = await db.select({ name: patients.fullName }).from(patients).where(eq(patients.id, invoice.patientId));
   const [s] = invoice.visitId
     ? await db
@@ -67,6 +70,11 @@ export async function invoiceLabels(db: Executor, invoice: { patientId: string; 
         .innerJoin(appointments, eq(appointments.id, visits.appointmentId))
         .innerJoin(services, eq(services.id, appointments.serviceId))
         .where(eq(visits.id, invoice.visitId))
-    : [];
+    : invoice.bundleId
+      ? await db
+          .select({ name: serviceBundles.name })
+          .from(serviceBundles)
+          .where(eq(serviceBundles.id, invoice.bundleId))
+      : [];
   return { patientName: p?.name ?? '', serviceName: s?.name ?? '' };
 }

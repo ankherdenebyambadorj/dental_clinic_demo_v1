@@ -90,3 +90,11 @@ describe('Эмчийн тухайн өдрийн хуваарь', () => {
     expect(effectiveDoctorDay(null, {}, 'tue')).toBeNull();
   });
 });
+
+describe('Нийтийн амралтын өдөр', () => {
+  it('амралтын өдөр ажлын цагт ч захиалахгүй; бусад өдөр зөвшөөрнө', () => {
+    const slot = { startsAt: at('2026-12-14', '10:00'), endsAt: at('2026-12-14', '10:30'), now, openingHours: hours };
+    expect(checkSlotTime({ ...slot, doctorDay: null, holiday: true })).toBe('holiday');
+    expect(checkSlotTime({ ...slot, doctorDay: null, holiday: false })).toBeNull();
+  });
+});

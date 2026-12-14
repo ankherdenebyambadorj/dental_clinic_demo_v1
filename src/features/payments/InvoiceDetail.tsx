@@ -55,8 +55,11 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
     if (!refund) return;
     setBusy(true);
     try {
-      await api(`/invoices/${id}/refunds`, { token, body: { amount: Number(refund.amount), reason: refund.reason } });
-      toast('Буцаалт бүртгэлээ');
+      const res = await api<{ request?: unknown }>(`/invoices/${id}/refunds`, {
+        token,
+        body: { amount: Number(refund.amount), reason: refund.reason },
+      });
+      toast(res.request ? 'Хоёр дахь админы батламж хүлээж байна' : 'Буцаалт бүртгэлээ');
       setRefund(null);
       setConfirming(false);
       data.reload();

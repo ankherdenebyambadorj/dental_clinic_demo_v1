@@ -10,6 +10,7 @@ import {
   overlapFromConstraint,
   type DoctorDay,
 } from './booking-rules';
+import { isHoliday } from '../holidays/holidays.repository';
 import * as repo from './appointments.repository';
 
 export interface SlotRequest {
@@ -48,13 +49,14 @@ export async function resolveSlot(db: Executor, now: Date, req: SlotRequest): Pr
 
   const startsAt = req.startsAt;
   const endsAt = addMinutes(startsAt, service.minutes);
+  const { date: workDate, weekday } = zonedParts(startsAt);
+  const holiday = await isHoliday(db, workDate);
   const timeCheck = (doctorDay: DoctorDay | null) =>
-    checkSlotTime({ startsAt, endsAt, now, openingHours: branch.openingHours, doctorDay });
+    checkSlotTime({ startsAt, endsAt, now, openingHours: branch.openingHours, doctorDay, holiday });
 
   const branchRefusal = timeCheck(null);
   if (branchRefusal) throw refuse(branchRefusal);
 
-  const { date: workDate, weekday } = zonedParts(startsAt);
   const doctorDay = async (doctor: { id: string; workHours: OpeningHours }) =>
     effectiveDoctorDay(await repo.findDoctorDay(db, doctor.id, workDate), doctor.workHours, weekday);
   let doctorId: string;

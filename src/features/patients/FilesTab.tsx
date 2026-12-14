@@ -3,7 +3,7 @@ import { api, errorMessage } from '../../lib/api';
 import { dateTime } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import { useToast } from '../shell/toast';
-import { Button, Card, Dialog, Empty, ErrorText, Switch } from '../shell/ui';
+import { Button, Card, Dialog, Empty, ErrorText, Select, Switch } from '../shell/ui';
 import { useStaff } from '../staff/context';
 
 type FileItem = {
@@ -13,16 +13,21 @@ type FileItem = {
   originalName: string;
   sharedWithPatient: boolean;
   createdAt: string;
+  visitId: string | null;
 };
+export type VisitOption = { id: string; label: string };
+type Opened = FileItem & { url: string };
 
 /** "Зураг, баримт": upload, preview, download, and "show to patient" for doctor and admin. New files are hidden. */
-export function FilesTab({ patientId }: { patientId: string }) {
+export function FilesTab({ patientId, visits }: { patientId: string; visits: VisitOption[] }) {
   const { token, me } = useStaff();
   const toast = useToast();
   const files = useApi<{ files: FileItem[] }>(`/patients/${patientId}/files`, token);
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<{ file: FileItem; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [visitId, setVisitId] = useState('');
+  const [openedAll, setOpenedAll] = useState<{ label: string; files: Opened[] } | null>(null);
   const canShare = me.role !== 'reception';
 
   const upload = async (file: File | undefined) => {
@@ -30,6 +35,7 @@ export function FilesTab({ patientId }: { patientId: string }) {
     setError(null);
     const form = new FormData();
     form.append('file', file);
+    if (visitId) form.append('visitId', visitId);
     try {
       await api(`/patients/${patientId}/files`, { token, formData: form });
       toast('Файл нэмлээ. Өвчтөнд харагдахгүй.');
@@ -51,6 +57,15 @@ export function FilesTab({ patientId }: { patientId: string }) {
     }
   };
 
+  const openAll = async (visit: VisitOption) => {
+    try {
+      const res = await api<{ files: Opened[] }>(`/visits/${visit.id}/files/open`, { token });
+      setOpenedAll({ label: visit.label, files: res.files });
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+
   const share = async (file: FileItem, shared: boolean) => {
     try {
       await api(`/files/${file.id}/share`, { token, method: 'PATCH', body: { shared } });
@@ -67,6 +82,14 @@ export function FilesTab({ patientId }: { patientId: string }) {
       title="Зураг, баримт"
       actions={
         <>
+          {visits.length > 0 && (
+            <Select
+              ariaLabel="Файлыг үзлэгт холбох"
+              value={visitId}
+              onChange={setVisitId}
+              options={[{ value: '', label: 'Үзлэггүй' }, ...visits.map((v) => ({ value: v.id, label: v.label }))]}
+            />
+          )}
           <input
             ref={input}
             type="file"
@@ -82,6 +105,7 @@ export function FilesTab({ patientId }: { patientId: string }) {
       }
     >
       <ErrorText>{error ?? files.error}</ErrorText>
+      <VisitGroups files={files.data?.files ?? []} visits={visits} onOpenAll={(v) => void openAll(v)} />
       {files.data?.files.length === 0 && <Empty>Файл алга. JPG, PNG эсвэл PDF (20MB хүртэл) нэмнэ үү.</Empty>}
       <ul className="flex flex-col gap-2">
         {files.data?.files.map((f) => (
@@ -107,6 +131,24 @@ export function FilesTab({ patientId }: { patientId: string }) {
           </li>
         ))}
       </ul>
+      {openedAll && (
+        <Dialog title={`${openedAll.label}: бүх файл`} onClose={() => setOpenedAll(null)} wide>
+          <div className="flex flex-col gap-4" data-testid="visit-files">
+            {openedAll.files.map((f) =>
+              f.mimeType === 'application/pdf' ? (
+                <iframe
+                  key={f.id}
+                  title={f.originalName || 'Файл'}
+                  src={f.url}
+                  className="h-[60dvh] w-full rounded-2xl bg-white"
+                />
+              ) : (
+                <img key={f.id} src={f.url} alt={f.originalName} className="w-full rounded-2xl object-contain" />
+              ),
+            )}
+          </div>
+        </Dialog>
+      )}
       {preview && (
         <Dialog title={preview.file.originalName || 'Файл'} onClose={() => setPreview(null)} wide>
           {preview.file.mimeType === 'application/pdf' ? (
@@ -121,5 +163,27 @@ export function FilesTab({ patientId }: { patientId: string }) {
         </Dialog>
       )}
     </Card>
+  );
+}
+
+/** One "Бүгдийг нээх" button per visit that has files. */
+function VisitGroups(props: { files: FileItem[]; visits: VisitOption[]; onOpenAll: (v: VisitOption) => void }) {
+  const groups = props.visits
+    .map((v) => ({ visit: v, count: props.files.filter((f) => f.visitId === v.id).length }))
+    .filter((g) => g.count > 0);
+  if (groups.length === 0) return null;
+  return (
+    <ul className="mb-3 flex flex-wrap gap-2">
+      {groups.map(({ visit, count }) => (
+        <li key={visit.id} className="flex items-center gap-2 rounded-2xl bg-white/40 px-3 py-2 text-sm">
+          <span>
+            {visit.label} · {count} файл
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => props.onOpenAll(visit)}>
+            Бүгдийг нээх
+          </Button>
+        </li>
+      ))}
+    </ul>
   );
 }

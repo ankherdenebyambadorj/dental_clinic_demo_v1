@@ -24,6 +24,14 @@ export function checkRefundAmount(amount: number, paid: number, refunded: number
   return null;
 }
 
+/** Optional rule: with it on, a refund above the threshold waits for a second admin. */
+export function needsSecondAdmin(
+  amount: number,
+  rule: { refundApprovalEnabled: boolean; refundApprovalThreshold: number },
+): boolean {
+  return rule.refundApprovalEnabled && amount > rule.refundApprovalThreshold;
+}
+
 const METHODS: Record<string, PaymentMethod> = {
   cash: 'cash',
   card: 'card',

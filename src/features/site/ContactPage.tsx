@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
 import { Icon, IconTile, type IconName } from './Icons';
-import { hoursLines } from './pages';
+import { clinicHours, hoursLines } from './pages';
 import { BOOK_URL, BookBand, cssVars, H2, PageHero, Section, telHref } from './SiteFrame';
 
 function mapUrl(address: string): string {
@@ -9,7 +9,7 @@ function mapUrl(address: string): string {
 }
 
 export function ContactPage({ clinic }: { clinic: Clinic }) {
-  const hours = clinic.branches[0] ? hoursLines(clinic.branches[0].hours) : [];
+  const hours = hoursLines(clinicHours(clinic));
   return (
     <>
       <PageHero title="Холбоо барих" lead="Асуух зүйл байвал ресепшнд залгаарай, эсвэл цагаа онлайнаар захиалаарай." />

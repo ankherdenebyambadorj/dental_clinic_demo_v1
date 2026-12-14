@@ -3,6 +3,7 @@ import type { Db } from '../../db/client';
 import { appointments, branches, rooms } from '../../db/schema';
 import { badRequest } from '../../lib/errors';
 import { addMinutes, zonedParts, zonedToUtc } from '../../lib/time';
+import { findHoliday } from '../holidays/holidays.repository';
 import { checkSlotTime, effectiveDoctorDay, type SlotRefusal } from './booking-rules';
 import * as repo from './appointments.repository';
 
@@ -42,6 +43,8 @@ export async function dayAvailability(db: Db, now: Date, q: AvailabilityQuery) {
   const weekday = zonedParts(zonedToUtc(q.date, 12 * 60)).weekday;
   const hours = branch.openingHours[weekday];
   if (weekday === 'sun' || !hours) return { branchId: branch.id, closed: true, slots: [] };
+  const holiday = await findHoliday(db, q.date);
+  if (holiday) return { branchId: branch.id, closed: true, holiday: holiday.name, slots: [] };
 
   const doctorDay = effectiveDoctorDay(await repo.findDoctorDay(db, doctor.id, q.date), doctor.workHours, weekday);
   const dayEnd = zonedToUtc(q.date, 24 * 60);

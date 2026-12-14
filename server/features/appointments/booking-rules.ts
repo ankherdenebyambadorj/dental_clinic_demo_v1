@@ -5,6 +5,7 @@ export type SlotRefusal =
   | 'invalid_range'
   | 'in_past'
   | 'sunday'
+  | 'holiday'
   | 'branch_closed'
   | 'outside_hours'
   | 'doctor_day_off'
@@ -23,6 +24,7 @@ export const BOOKING_MESSAGES: Record<SlotRefusal | OverlapRefusal | 'no_free_do
   invalid_range: 'Эхлэх цаг дуусах цагаас өмнө байх ёстой. Цагаа дахин сонгоно уу.',
   in_past: 'Өнгөрсөн цагт захиалга өгөх боломжгүй. Ирээдүйн цаг сонгоно уу.',
   sunday: 'Ням гарагт эмнэлэг амарна. Өөр өдөр сонгоно уу.',
+  holiday: 'Энэ өдөр нийтийн амралтын өдөр тул эмнэлэг амарна. Өөр өдөр сонгоно уу.',
   branch_closed: 'Салбар энэ өдөр ажиллахгүй. Өөр өдөр сонгоно уу.',
   outside_hours: 'Сонгосон цаг салбарын ажлын цагаас гадуур байна. Ажлын цагт багтах цаг сонгоно уу.',
   doctor_day_off: 'Эмч энэ өдөр амарна. Өөр өдөр эсвэл өөр эмч сонгоно уу.',
@@ -41,6 +43,8 @@ export function checkSlotTime(input: {
   now: Date;
   openingHours: OpeningHours;
   doctorDay: DoctorDay | null;
+  /** The whole clinic is closed for a public holiday on this date. */
+  holiday?: boolean;
 }): SlotRefusal | null {
   const { startsAt, endsAt, now, openingHours, doctorDay } = input;
   if (endsAt <= startsAt) return 'invalid_range';
@@ -49,6 +53,7 @@ export function checkSlotTime(input: {
   const start = zonedParts(startsAt);
   const end = zonedParts(endsAt);
   if (start.weekday === 'sun') return 'sunday';
+  if (input.holiday) return 'holiday';
 
   const hours = openingHours[start.weekday];
   if (!hours) return 'branch_closed';

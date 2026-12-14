@@ -1,7 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
 import { Icon } from './Icons';
-import { hoursLines, SITE_PAGES, type SitePage } from './pages';
+import { clinicHours, hoursLines, SITE_PAGES, type SitePage } from './pages';
 import './site.css';
 
 export const BOOK_URL = '/book';
@@ -238,8 +238,7 @@ export function telHref(phone: string): string {
 }
 
 export function SiteFooter({ clinic }: { clinic: Clinic }) {
-  const firstBranch = clinic.branches[0];
-  const hours = firstBranch ? hoursLines(firstBranch.hours) : [];
+  const hours = hoursLines(clinicHours(clinic));
   return (
     <footer
       style={{
@@ -289,6 +288,16 @@ export function SiteFooter({ clinic }: { clinic: Clinic }) {
             {clinic.phone && <a href={telHref(clinic.phone)}>Утас: {clinic.phone}</a>}
             {clinic.address && <span>Хаяг: {clinic.address}</span>}
             <a href="/contact">Салбарууд</a>
+            {clinic.facebookUrl && (
+              <a href={clinic.facebookUrl} target="_blank" rel="noopener noreferrer">
+                Facebook
+              </a>
+            )}
+            {clinic.instagramUrl && (
+              <a href={clinic.instagramUrl} target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+            )}
           </FooterColumn>
           <FooterColumn title="Ажиллах цаг" span={2}>
             {hours.length === 0 && <span>Ресепшнээс лавлана уу</span>}

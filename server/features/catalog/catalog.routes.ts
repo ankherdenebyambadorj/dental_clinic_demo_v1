@@ -61,6 +61,12 @@ export function catalogRoutes(deps: AppDeps): Router {
     }),
   );
 
+  r.get(
+    '/services/:id/price-history',
+    requireStaff('prices.manage'),
+    handle(async (req, res) => void res.json({ history: await service.priceHistory(deps.db, paramId(req)) })),
+  );
+
   r.post(
     '/rooms/:id/ready',
     requireStaff('rooms.manage'),

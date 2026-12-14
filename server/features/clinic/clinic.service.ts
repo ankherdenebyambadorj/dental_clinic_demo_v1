@@ -14,6 +14,10 @@ export interface PublicClinic {
   address: string;
   logoUrl: string | null;
   siteUrl: string | null;
+  facebookUrl: string | null;
+  instagramUrl: string | null;
+  /** Clinic-wide opening hours from settings; empty when the admin has not set them. */
+  hours: Record<string, [string, string]>;
   branches: { name: string; address: string; phone: string | null; hours: Record<string, [string, string]> }[];
 }
 
@@ -26,6 +30,9 @@ async function loadClinic(db: Db, storage: FileStorage): Promise<PublicClinic> {
     address: s.clinicAddress,
     logoUrl: s.clinicLogo ? storage.publicUrl(BRANDING_BUCKET, s.clinicLogo) : null,
     siteUrl: s.clinicSiteUrl || null,
+    facebookUrl: s.facebookUrl || null,
+    instagramUrl: s.instagramUrl || null,
+    hours: s.openingHours as Record<string, [string, string]>,
     branches: rows.map((b) => ({
       name: b.name,
       address: b.address,

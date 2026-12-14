@@ -7,7 +7,7 @@ import { findPatient } from '../patients/patients.repository';
 import { invoiceTotals } from '../payments/payments.repository';
 import { invoiceBalance } from '../payments/money-rules';
 import { appointmentActions } from '../patient-app/appointment-actions';
-import { getSettings } from '../settings/settings.repository';
+import { getSettingsAt } from '../settings/rule-changes.service';
 
 /** What the signed-in user is. Patients never get internal notes. */
 export async function describeMe(db: Db, p: Principal) {
@@ -33,7 +33,7 @@ export async function describeMe(db: Db, p: Principal) {
 /** `actions` tells the app which buttons to show; the server re-checks every change. */
 export async function myAppointments(db: Db, patientId: string, now: Date) {
   const rows = await listPatientAppointments(db, patientId);
-  const rules = await getSettings(db);
+  const rules = await getSettingsAt(db, now);
   return rows.map(({ appointment: a, branchName, doctorName, serviceName }) => ({
     id: a.id,
     startsAt: a.startsAt,

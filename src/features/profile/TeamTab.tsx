@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
+import { date } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import { ROLE_LABELS, type Role } from '../../lib/types';
 import { useToast } from '../shell/toast';
@@ -16,6 +17,7 @@ type Member = {
   branchId: string | null;
   phone: string | null;
   active: boolean;
+  deactivatedAt: string | null;
 };
 type Invite = { id: string; email: string; role: Role; fullName: string | null };
 
@@ -47,8 +49,9 @@ export function TeamTab() {
 }
 
 function AdminTeam() {
-  const { token, staff, branches, reloadLists } = useStaff();
+  const { token, staff, branches, reloadLists, me } = useStaff();
   const toast = useToast();
+  const [leaving, setLeaving] = useState<Member | null>(null);
   const team = useApi<{ staff: Member[]; invites: Invite[] }>('/team', token);
   const [editing, setEditing] = useState<Member | null>(null);
   const [inviting, setInviting] = useState(false);
@@ -87,12 +90,17 @@ function AdminTeam() {
               <Avatar url={photoOf(m.id)} name={m.fullName || m.email} />
               <span className="flex-1">
                 {m.fullName || m.email} · {ROLE_LABELS[m.role]}
-                {!m.active && ' · Идэвхгүй'}
+                {!m.active && (m.deactivatedAt ? ` · Ажлаас гарсан ${date(m.deactivatedAt)}` : ' · Идэвхгүй')}
               </span>
               <PhotoButton path={`/team/staff/${m.id}/photo`} token={token} label="Зураг" onDone={refresh} />
               <Button size="sm" variant="ghost" onClick={() => setEditing(m)}>
                 Засах
               </Button>
+              {m.active && m.id !== me.id && (
+                <Button size="sm" variant="danger" onClick={() => setLeaving(m)}>
+                  Ажлаас гарсан
+                </Button>
+              )}
             </li>
           ))}
         </ul>
@@ -115,6 +123,7 @@ function AdminTeam() {
       {editing && (
         <EditMember member={editing} branches={branches} onClose={() => setEditing(null)} onSaved={refresh} />
       )}
+      {leaving && <DeactivateDialog member={leaving} onClose={() => setLeaving(null)} onSaved={refresh} />}
       {inviting && <InviteDialog onClose={() => setInviting(false)} onSaved={refresh} />}
     </>
   );
@@ -228,6 +237,51 @@ function InviteDialog(props: { onClose: () => void; onSaved: () => void }) {
         </Field>
         <ErrorText>{error}</ErrorText>
         <Button onClick={() => void save()}>Урих</Button>
+      </div>
+    </Dialog>
+  );
+}
+
+/** One click ends access at once; visits, payments and files stay in history. */
+function DeactivateDialog(props: { member: Member; onClose: () => void; onSaved: () => void }) {
+  const { token } = useStaff();
+  const toast = useToast();
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const confirm = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await api<{ futureAppointments: number; sessionsRevoked: boolean }>(`/team/staff/${props.member.id}/deactivate`, {
+        token,
+        method: 'POST',
+      });
+      const moved =
+        res.futureAppointments > 0
+          ? ` Ирэх ${res.futureAppointments} захиалгыг өөр эмч рүү шилжүүлнэ үү.`
+          : '';
+      // The server already refuses them; a failed provider logout only means old tabs stay open until refresh.
+      const sessions = res.sessionsRevoked ? '' : ' Нээлттэй цонхыг гаргаж чадсангүй, систем түүнийг хүлээж авахгүй.';
+      toast(`Эрхийг хаалаа.${moved}${sessions}`);
+      props.onSaved();
+      props.onClose();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog title="Ажлаас гарсан" onClose={props.onClose}>
+      <div className="flex flex-col gap-3">
+        <p>
+          {props.member.fullName || props.member.email}-ийн нэвтрэх эрх шууд хаагдаж, бүх төхөөрөмжөөс гаргана. Үзлэг, төлбөр, файлын түүх
+          хадгалагдана.
+        </p>
+        <ErrorText>{error}</ErrorText>
+        <Button variant="danger" disabled={busy} onClick={() => void confirm()}>
+          Эрхийг хаах
+        </Button>
       </div>
     </Dialog>
   );

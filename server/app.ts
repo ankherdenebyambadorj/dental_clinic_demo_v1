@@ -1,16 +1,20 @@
+import type { SessionRevoker } from './auth/sessions';
 import express, { type Express } from 'express';
 import type { AuthVerifier } from './auth/verifier';
 import type { Db } from './db/client';
 import { appointmentRoutes } from './features/appointments/appointments.routes';
+import { auditRoutes } from './features/audit/audit.routes';
 import { authenticate } from './features/auth/auth.middleware';
 import { publicRoutes } from './features/booking/public.routes';
 import type { BookingLimits } from './features/booking/rate-limit';
+import { bundleRoutes } from './features/catalog/bundles.routes';
 import { catalogRoutes } from './features/catalog/catalog.routes';
 import { createClinicInfo } from './features/clinic/clinic.service';
 import { doctorAppRoutes } from './features/doctor-app/doctor-app.routes';
 import { clinicAdminRoutes } from './features/clinic-admin/clinic-admin.routes';
 import { locationRoutes } from './features/locations/locations.routes';
 import { fileRoutes } from './features/files/files.routes';
+import { holidayRoutes } from './features/holidays/holidays.routes';
 import { meRoutes } from './features/me/me.routes';
 import { patientLinkRoutes } from './features/patients/patient-links.routes';
 import { patientAppRoutes } from './features/patient-app/patient-app.routes';
@@ -36,6 +40,8 @@ export interface AppDeps {
   db: Db;
   verifier: AuthVerifier;
   storage: FileStorage;
+  /** Ends a staff member's auth sessions when they are deactivated. */
+  sessions: SessionRevoker;
   clock: Clock;
   adminEmail: string | null;
   publicAuth: PublicAuthConfig;
@@ -77,6 +83,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(visitRoutes(deps));
   api.use(patientRoutes(deps));
   api.use(patientLinkRoutes(deps));
+  api.use(bundleRoutes(deps));
   api.use(paymentRoutes(deps));
   api.use(fileRoutes(deps));
   api.use(catalogRoutes(deps));
@@ -84,6 +91,8 @@ export function createApp(deps: AppDeps): Express {
   api.use(settingsRoutes(deps, () => clinic.invalidate()));
   api.use(clinicAdminRoutes(deps, () => clinic.invalidate()));
   api.use(locationRoutes(deps, () => clinic.invalidate()));
+  api.use(auditRoutes(deps));
+  api.use(holidayRoutes(deps));
   api.use(reportRoutes(deps));
   api.use(treatmentRoutes(deps));
   api.use(profileRoutes(deps));

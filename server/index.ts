@@ -8,6 +8,7 @@ import { DEFAULT_BOOKING_LIMITS } from './features/booking/rate-limit';
 import { installProcessGuards } from './lib/process-guards';
 import { isPagePath } from './lib/spa';
 import { systemClock } from './lib/time';
+import { FakeSessionRevoker, SupabaseSessionRevoker } from './auth/sessions';
 import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
 
 /** Development only: serves the in-memory files so logos, photos and previews show. */
@@ -35,6 +36,7 @@ async function main(): Promise<void> {
     db,
     verifier: supabase ? new SupabaseAuthVerifier(supabase) : new DevAuthVerifier(),
     storage,
+    sessions: supabase ? new SupabaseSessionRevoker(supabase) : new FakeSessionRevoker(),
     clock: systemClock,
     adminEmail: config.adminEmail,
     publicAuth,

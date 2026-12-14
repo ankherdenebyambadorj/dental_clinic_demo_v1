@@ -15,6 +15,9 @@ const CLINIC = {
   address: '',
   logoUrl: null,
   siteUrl: 'https://clinic.example.com/',
+  facebookUrl: null,
+  instagramUrl: null,
+  hours: {},
   branches: [],
 };
 const OPTIONS = {

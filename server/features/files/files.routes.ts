@@ -4,11 +4,13 @@ import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { AppError, badRequest } from '../../lib/errors';
 import { handle, paramId } from '../../lib/http';
+import { idField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import { MAX_FILE_BYTES } from './file-type';
 import * as service from './files.service';
 
+const uploadFieldsSchema = z.object({ visitId: idField('Үзлэг').optional() });
 const modeSchema = z.enum(['view', 'download'], { message: 'mode нь view эсвэл download байна.' });
 
 const uploader = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
@@ -33,7 +35,15 @@ export function fileRoutes(deps: AppDeps): Router {
     singleFile,
     handle(async (req, res) => {
       if (!req.file) throw badRequest('file_missing', 'Оруулах файлаа сонгоно уу.');
-      const row = await service.upload(deps.db, deps.storage, currentStaff(req), paramId(req), req.file);
+      const { visitId } = parseInput(uploadFieldsSchema, req.body ?? {});
+      const row = await service.upload(
+        deps.db,
+        deps.storage,
+        currentStaff(req),
+        paramId(req),
+        req.file,
+        visitId ?? null,
+      );
       res.status(201).json({ file: service.toFileDto(row) });
     }),
   );
@@ -53,6 +63,14 @@ export function fileRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const mode = parseInput(modeSchema, req.query.mode ?? 'view');
       res.json(await service.linkForStaff(deps.db, deps.storage, currentStaff(req), paramId(req), mode));
+    }),
+  );
+
+  r.get(
+    '/visits/:id/files/open',
+    requireStaff('files.view'),
+    handle(async (req, res) => {
+      res.json({ files: await service.openVisitFiles(deps.db, deps.storage, currentStaff(req), paramId(req)) });
     }),
   );
 

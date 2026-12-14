@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hoursLines, pageOf, SITE_PAGES } from './pages';
+import { clinicHours, hoursLines, pageOf, SITE_PAGES } from './pages';
 
 describe('Вэбсайтын хуудас', () => {
   it('хаяг бүр өөрийн хуудсыг нээнэ', () => {
@@ -54,5 +54,19 @@ describe('Ажиллах цаг', () => {
 
   it('цаг оруулаагүй бол хоосон', () => {
     expect(hoursLines({})).toEqual([]);
+  });
+});
+
+describe('Вэбсайтын ажиллах цаг', () => {
+  const branch = { hours: { mon: ['10:00', '18:00'] as [string, string] } };
+  it('тохиргооны эмнэлгийн цагийг эхэлж харуулна', () => {
+    expect(clinicHours({ hours: { tue: ['09:00', '17:00'] }, branches: [branch] })).toEqual({
+      tue: ['09:00', '17:00'],
+    });
+  });
+
+  it('эмнэлгийн цаг хоосон бол эхний салбарын цагийг авна', () => {
+    expect(clinicHours({ hours: {}, branches: [branch] })).toEqual(branch.hours);
+    expect(clinicHours({ hours: {}, branches: [] })).toEqual({});
   });
 });

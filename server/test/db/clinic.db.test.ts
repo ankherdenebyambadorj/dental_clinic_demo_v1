@@ -20,7 +20,17 @@ describe('Эмнэлгийн мэдээлэл GET /api/public/clinic', () => {
     const res = await ctx.api.get('/api/public/clinic');
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toContain('max-age=60');
-    expect(Object.keys(res.body).sort()).toEqual(['address', 'branches', 'logoUrl', 'name', 'phone', 'siteUrl']);
+    expect(Object.keys(res.body).sort()).toEqual([
+      'address',
+      'branches',
+      'facebookUrl',
+      'hours',
+      'instagramUrl',
+      'logoUrl',
+      'name',
+      'phone',
+      'siteUrl',
+    ]);
     expect(res.body).toMatchObject({
       name: 'Туршилтын эмнэлэг',
       phone: '77001122',

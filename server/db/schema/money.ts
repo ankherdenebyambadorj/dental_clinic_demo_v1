@@ -9,6 +9,8 @@ export const invoices = pgTable('invoices', {
   id: uuid('id').primaryKey().defaultRandom(),
   patientId: uuid('patient_id').notNull(),
   visitId: uuid('visit_id'),
+  /** Set for an invoice of a service bundle (no visit). */
+  bundleId: uuid('bundle_id'),
   total: integer('total').notNull(),
   createdBy: uuid('created_by'),
   createdAt: tz('created_at').notNull().defaultNow(),
@@ -78,4 +80,20 @@ export const rateLimitHits = pgTable('rate_limit_hits', {
   bucket: text('bucket').notNull(),
   keyHash: text('key_hash').notNull(),
   createdAt: tz('created_at').notNull().defaultNow(),
+});
+
+export type RefundRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export const refundRequests = pgTable('refund_requests', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  invoiceId: uuid('invoice_id').notNull(),
+  amount: integer('amount').notNull(),
+  reason: text('reason').notNull(),
+  requestedBy: uuid('requested_by').notNull(),
+  requestedAt: tz('requested_at').notNull().defaultNow(),
+  status: text('status').$type<RefundRequestStatus>().notNull().default('pending'),
+  decidedBy: uuid('decided_by'),
+  decidedAt: tz('decided_at'),
+  decisionNote: text('decision_note').notNull().default(''),
+  refundId: uuid('refund_id'),
 });

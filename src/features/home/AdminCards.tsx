@@ -2,6 +2,8 @@ import { money } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import { Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { changeText } from './change';
+import { CancellationCard, RevenueByDoctorCard } from './ReportCards';
 
 type Dashboard = {
   revenue: number;
@@ -14,6 +16,8 @@ type Dashboard = {
   newPatients: number;
   topServices: { name: string; count: number; revenue: number }[];
   doctorLoad: { id: string; name: string; count: number }[];
+  change: { revenue: number | null; visits: number | null };
+  revenueByDoctor: { id: string | null; name: string | null; revenue: number }[];
 };
 
 const PERIOD_LABEL: Record<string, string> = { today: 'Өнөөдөр', week: 'Сүүлийн 7 хоног', month: 'Энэ сар' };
@@ -29,14 +33,29 @@ export function AdminCards({ period }: { period: string }) {
       <ErrorText>{data.error}</ErrorText>
       <p className="text-sm text-ink-2">{PERIOD_LABEL[period]}</p>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Орлого" value={d ? money(d.revenue) : '…'} hint="Төлсөн минус буцаалт" />
+        <Stat
+          label="Орлого"
+          value={d ? money(d.revenue) : '…'}
+          hint="Төлсөн минус буцаалт"
+          change={d?.change.revenue ?? null}
+          testId="stat-revenue"
+        />
         <Stat label="Нэхэмжилсэн" value={d ? money(d.invoiced) : '…'} />
         <Stat label="Төлөгдөөгүй үлдэгдэл" value={d ? money(d.unpaid) : '…'} hint="Бүх нээлттэй нэхэмжлэх" />
         <Stat label="Шинэ өвчтөн" value={d ? String(d.newPatients) : '…'} />
         <Stat label="Захиалга" value={d ? String(d.appointments) : '…'} />
-        <Stat label="Дууссан үзлэг" value={d ? String(d.done) : '…'} />
+        <Stat
+          label="Дууссан үзлэг"
+          value={d ? String(d.done) : '…'}
+          change={d?.change.visits ?? null}
+          testId="stat-visits"
+        />
         <Stat label="Цуцалсан" value={d ? String(d.cancelled) : '…'} />
         <Stat label="Ирээгүй" value={d ? String(d.noShow) : '…'} />
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <RevenueByDoctorCard rows={d?.revenueByDoctor ?? null} />
+        <CancellationCard />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Түгээмэл үйлчилгээ">
@@ -68,12 +87,19 @@ export function AdminCards({ period }: { period: string }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat(props: { label: string; value: string; hint?: string; change?: number | null; testId?: string }) {
+  const text = changeText(props.change ?? null);
+  const up = (props.change ?? 0) > 0;
   return (
-    <Card>
-      <div className="text-sm text-ink-2">{label}</div>
-      <div className="text-2xl font-extrabold tabular-nums">{value}</div>
-      {hint && <div className="text-xs text-ink-2">{hint}</div>}
+    <Card testId={props.testId}>
+      <div className="text-sm text-ink-2">{props.label}</div>
+      <div className="text-2xl font-extrabold tabular-nums">{props.value}</div>
+      {text && (
+        <div className={`text-xs font-bold ${up ? 'text-ok-fg' : 'text-ink-2'}`} data-testid="change">
+          {text} <span className="font-normal">өмнөх хугацаанаас</span>
+        </div>
+      )}
+      {props.hint && <div className="text-xs text-ink-2">{props.hint}</div>}
     </Card>
   );
 }
