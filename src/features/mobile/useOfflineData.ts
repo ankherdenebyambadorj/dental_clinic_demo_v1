@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { latestOnly } from './latest';
 import { ApiError } from '../../lib/api';
 import type { Clinic } from '../clinic/useClinic';
 import { dateTime } from '../../lib/format';
@@ -38,11 +39,15 @@ export function useOfflineData<T>(opts: {
   const { store, token, owner, clinic, fetch } = opts;
   const online = useOnline();
   const [state, setState] = useState<DataState<T>>(() => savedState(store, owner) ?? { kind: 'loading' });
+  // A reload (for example after a payment) must not be overwritten by an older load that finishes later.
+  const [run] = useState(() => latestOnly<T>());
 
   const load = useCallback(async () => {
     if (!token || !owner) return;
     try {
-      const data = await fetch(token);
+      const result = await run(() => fetch(token));
+      if (!result.latest) return;
+      const data = result.value;
       store.save(owner, { clinic, data });
       setState({ kind: 'ready', data, savedAt: null });
     } catch (err) {
@@ -50,7 +55,7 @@ export function useOfflineData<T>(opts: {
       if (copy) return setState(copy);
       setState({ kind: 'error', message: err instanceof ApiError ? err.message : OFFLINE_MESSAGE });
     }
-  }, [store, token, owner, clinic, fetch]);
+  }, [store, token, owner, clinic, fetch, run]);
 
   useEffect(() => {
     // Fetches on mount and when the network comes back; state is only set after the request.
