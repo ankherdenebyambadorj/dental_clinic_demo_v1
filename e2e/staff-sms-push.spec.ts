@@ -79,7 +79,10 @@ test('админ SMS, аппын мэдэгдлийг асааж, загвар, 
   await expect(card.getByRole('alert')).toContainText('15-1440');
   await setup.getByLabel('Мэдэгдлийн хугацаа (минут)').fill('120');
   await setup.getByLabel('Нэг SMS хэсгийн үнэ').fill('35');
+  // Read the database only after the server has answered the save.
+  const saved = page.waitForResponse((r) => r.url().endsWith('/api/settings') && r.request().method() === 'PATCH');
   await setup.getByRole('button', { name: 'Сануулгын тохиргоо хадгалах' }).click();
+  expect((await saved).status()).toBe(200);
   await expect(card.getByRole('alert')).toHaveCount(0);
   await expect(setup.getByTestId('sms-summary')).toContainText('0 SMS');
   const [row] = await sql<{ sms_template: string; sms_price: number; push_lead_minutes: number }>(
