@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { money } from '../../lib/format';
 
@@ -25,10 +25,14 @@ export function QpayPanel(props: {
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<QpayCharge['status']>('pending');
 
+  // Exactly one QR per open, even when React runs the effect twice (development): a second QR
+  // would cancel the first on the server, and the one on screen could be the cancelled one.
+  const creating = useRef<Promise<{ charge: QpayCharge }> | null>(null);
+
   useEffect(() => {
     let alive = true;
-    props
-      .create()
+    creating.current ??= props.create();
+    creating.current
       .then((r) => alive && setCharge(r.charge))
       .catch((err: unknown) => alive && setError(errorMessage(err)));
     return () => {
@@ -75,9 +79,11 @@ export function QpayPanel(props: {
               type="button"
               className="btn2 btn-sm"
               onClick={() =>
-                void api(`/dev/qpay/${charge.id}/pay`, { body: {} })
-                  .then(() => setState('paid'))
-                  .then(props.onPaid)
+                void api<{ status: QpayCharge['status'] }>(`/dev/qpay/${charge.id}/pay`, { body: {} }).then((r) => {
+                  // The server's answer, not a guess: a cancelled QR goes to review, not paid.
+                  setState(r.status);
+                  if (r.status === 'paid') props.onPaid();
+                })
               }
             >
               Туршилтын төлбөр (зөвхөн хөгжүүлэлтэд)
