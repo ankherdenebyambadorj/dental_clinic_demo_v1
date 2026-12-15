@@ -308,6 +308,8 @@ for (const mode of MODES) {
   test(`${mode.width}px, ${mode.scheme === 'dark' ? 'харанхуй' : 'цайвар'}: ресепшний шинэ дэлгэц алдаагүй`, async ({
     browser,
   }) => {
+    // Many screens in one test: CI machines are slower than the 30 s default allows.
+    test.slow();
     const context = await browser.newContext({
       viewport: { width: mode.width, height: mode.height },
       colorScheme: mode.scheme,
