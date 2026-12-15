@@ -7,6 +7,7 @@ import {
   invoices,
   monthlyReports,
   payments,
+  qpayCharges,
   settings,
   timeEntries,
   visits,
@@ -237,6 +238,16 @@ describe('QPay', () => {
     const status = await ctx.as('reception').get(`/api/qpay-charges/${res.body.charge.id}`);
     expect(status.body.charge.status).toBe('paid');
     expect(status.body.balance).toBe(0);
+  });
+
+  it('нэг нэхэмжлэхэд зэрэг хоёр QR хүсвэл зөвхөн нэг нь хүчинтэй үлдэнэ; хуучин QR-ын төлбөр шалгах төлөвт орно', async () => {
+    await enable();
+    // Several at once (two tabs, a double tap): the requests overlap inside the database.
+    const all = await Promise.all(Array.from({ length: 8 }, () => charge()));
+    expect(all.map((r) => r.status)).toEqual(Array(8).fill(201));
+    const rows = await ctx.db.select().from(qpayCharges).where(eq(qpayCharges.invoiceId, invoiceId));
+    expect(rows.filter((r) => r.status === 'pending')).toHaveLength(1);
+    expect(rows.filter((r) => r.status === 'cancelled')).toHaveLength(7);
   });
 
   it('буруу түлхүүртэй callback-ийг татгалзаж, төлбөр бичихгүй', async () => {
