@@ -107,10 +107,11 @@ test('ресепшн: залгах сануулга, баталгаажуула�
   const errors = await openAs(page, 'reception');
   await expect(rail(page).getByRole('button')).toHaveText([/Нүүр/, /Захиалга/, /Өвчтөн/, /Төлбөр/, /Профайл/]);
 
-  const calls = page.getByTestId('call-reminders');
-  await expect(calls.getByTestId('call-item')).toContainText('Демо Оюунчимэг');
+  // Other specs' appointments may also be due when the suite runs, so work on this patient's row.
+  const call = page.getByTestId('call-reminders').getByTestId('call-item').filter({ hasText: 'Демо Оюунчимэг' });
+  await expect(call).toHaveCount(1);
   await toast(page, /минутын дараа: Демо Оюунчимэг руу холбогдоорой/);
-  await calls.getByRole('button', { name: '5 мин дараа' }).click();
+  await call.getByRole('button', { name: '5 мин дараа' }).click();
   await toast(page, '5 минутын дараа дахин сануулна');
 
   await page
