@@ -64,6 +64,9 @@ export async function createCharge(
     callbackUrl: `${origin}/api/public/qpay/callback/${id}?t=${secret}`,
   });
   const row = await db.transaction(async (tx) => {
+    // One QR at a time per invoice: the lock makes requests that arrive together take turns,
+    // so each one cancels the QR made before it and exactly one stays pending.
+    await repo.findInvoice(tx, invoiceId, { lock: true });
     // An older QR of the same invoice is no longer shown; a late payment on it goes to review.
     await tx
       .update(qpayCharges)
