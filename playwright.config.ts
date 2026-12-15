@@ -17,7 +17,8 @@ export default defineConfig({
     // The production build (npm run build + the real Express server): every route, link and button.
     { name: 'production', testMatch: 'crawl.spec.ts', use: { baseURL: PRODUCTION_URL } },
     // Staff tests change clinic settings on the shared database, so they run after the others.
-    { name: 'staff', testMatch: 'staff-*.spec.ts', dependencies: ['screens', 'production'] },
+    // Real server and database, many screens per test: 60 s, as CI machines are about twice as slow.
+    { name: 'staff', testMatch: 'staff-*.spec.ts', dependencies: ['screens', 'production'], timeout: 60_000 },
   ],
   webServer: [
     // Screens only: the API is faked per test.
