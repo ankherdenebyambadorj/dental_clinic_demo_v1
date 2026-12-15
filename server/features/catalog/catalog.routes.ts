@@ -26,7 +26,14 @@ const serviceFields = {
 };
 const serviceCreateSchema = z.object(serviceFields).strict();
 const servicePatchSchema = z
-  .object({ ...serviceFields, active: z.boolean() })
+  .object({
+    ...serviceFields,
+    active: z.boolean(),
+    noteTemplate: z
+      .string({ message: 'Тэмдэглэлийн загвараа бичнэ үү.' })
+      .trim()
+      .max(4000, { message: 'Загвар 4000 тэмдэгтээс хэтрэхгүй.' }),
+  })
   .partial()
   .strict();
 

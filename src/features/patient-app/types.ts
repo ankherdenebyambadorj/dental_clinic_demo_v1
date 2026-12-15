@@ -77,7 +77,7 @@ export interface Rules {
 
 export interface PatientFile {
   id: string;
-  mimeType: 'image/jpeg' | 'image/png' | 'application/pdf';
+  mimeType: 'image/jpeg' | 'image/png' | 'application/pdf' | 'application/dicom';
   sizeBytes: number;
   originalName: string;
   createdAt: string;

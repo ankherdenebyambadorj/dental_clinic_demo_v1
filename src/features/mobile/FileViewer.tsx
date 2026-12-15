@@ -2,6 +2,7 @@ import { Download, ExternalLink, Minus, Plus, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ApiError } from '../../lib/api';
+import { DicomView } from './DicomView';
 import { ErrorText } from './ui';
 
 export interface ViewableFile {
@@ -32,7 +33,8 @@ export function FileViewer(props: {
   const [url, setUrl] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
   const [error, setError] = useState<string | null>(null);
-  const isImage = file.mimeType.startsWith('image/');
+  const isDicom = file.mimeType === 'application/dicom';
+  const isImage = file.mimeType.startsWith('image/') || isDicom;
 
   useEffect(() => {
     let alive = true;
@@ -105,7 +107,8 @@ export function FileViewer(props: {
         onWheel={(e) => isImage && zoomBy(e.deltaY < 0 ? 0.25 : -0.25)}
         onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
       >
-        {url && isImage && (
+        {url && isDicom && <DicomView url={url} zoom={zoom} />}
+        {url && isImage && !isDicom && (
           <img
             src={url}
             alt={file.originalName}

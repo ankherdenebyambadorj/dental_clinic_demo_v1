@@ -4,6 +4,8 @@ import { money } from '../../lib/format';
 import { Button, ErrorText, Sheet } from '../mobile/ui';
 import { AllergyNote } from './AllergyNote';
 import { useDoctor } from './context';
+import { NoteTemplateButtons } from './NoteTemplateButtons';
+import { PrescriptionPanel } from './PrescriptionPanel';
 import type { VisitDetail } from './types';
 
 const textArea =
@@ -93,6 +95,16 @@ export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () 
                 }}
               />
             </label>
+            <NoteTemplateButtons
+              serviceId={detail.serviceId}
+              template={detail.noteTemplate}
+              note={note}
+              onInsert={(text) => {
+                setNote(text);
+                setSaved(false);
+              }}
+              onTemplateSaved={(noteTemplate) => setDetail({ ...detail, noteTemplate })}
+            />
             <label className="flex flex-col gap-1 text-sm">
               Өвчтөнд өгөх зөвлөгөө (өвчтөний апп-д харагдана)
               <textarea
@@ -119,6 +131,7 @@ export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () 
                 Дуусгах
               </Button>
             )}
+            <PrescriptionPanel visitId={visitId} />
           </>
         )}
         {detail && confirming && (

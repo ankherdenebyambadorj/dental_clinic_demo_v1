@@ -2,6 +2,7 @@ import { Camera, FileUp } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';
 import { dateTime } from '../../lib/format';
+import { DICOM_ACCEPT } from '../mobile/dicom';
 import { FileViewer } from '../mobile/FileViewer';
 import { Button, Card, Empty, ErrorText, Sheet, Switch } from '../mobile/ui';
 import { BeforeAfterView, comparePair, KIND_OPTIONS } from '../patients/beforeAfter';
@@ -17,7 +18,7 @@ type Side = { url: string; createdAt: string };
  */
 export function PhotosPanel({ patientId }: { patientId: string }) {
   const { upload, change, read, canChange } = useDoctor();
-  const files = useLive<{ files: FileItem[] }>(`/patients/${patientId}/files`);
+  const files = useLive<{ files: FileItem[]; dicomEnabled?: boolean }>(`/patients/${patientId}/files`);
   const camera = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState<FileItem | null>(null);
@@ -92,7 +93,7 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
         <input
           ref={picker}
           type="file"
-          accept="image/jpeg,image/png,application/pdf"
+          accept={`image/jpeg,image/png,application/pdf${files.data?.dicomEnabled ? DICOM_ACCEPT : ''}`}
           className="hidden"
           aria-label="Файл сонгох"
           onChange={(e) => void send(e.currentTarget)}
@@ -126,7 +127,7 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
               <span className="block truncate font-bold">{f.originalName || 'Файл'}</span>
               <span className="text-xs text-ink-2">{dateTime(f.createdAt)}</span>
             </button>
-            {f.mimeType !== 'application/pdf' && (
+            {f.mimeType.startsWith('image/') && (
               <select
                 aria-label="Өмнө эсвэл дараа"
                 disabled={!canChange}

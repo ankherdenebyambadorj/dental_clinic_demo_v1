@@ -7,6 +7,7 @@ import { handle, paramId } from '../../lib/http';
 import { idField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
+import { getSettings } from '../settings/settings.repository';
 import { MAX_FILE_BYTES } from './file-type';
 import * as service from './files.service';
 import * as links from './upload-links.service';
@@ -54,7 +55,8 @@ export function fileRoutes(deps: AppDeps): Router {
     requireStaff('files.view'),
     handle(async (req, res) => {
       const rows = await service.listForStaff(deps.db, currentStaff(req), paramId(req));
-      res.json({ files: rows.map(service.toFileDto) });
+      const { dicomEnabled } = await getSettings(deps.db);
+      res.json({ files: rows.map(service.toFileDto), dicomEnabled });
     }),
   );
 

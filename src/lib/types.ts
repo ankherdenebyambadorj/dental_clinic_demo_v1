@@ -65,6 +65,8 @@ export interface Service {
   minutes: number;
   price: number;
   active: boolean;
+  /** Step 3D: the clinic's visit-note template; doctors may keep an own version. */
+  noteTemplate?: string;
 }
 
 export interface DirectoryStaff {

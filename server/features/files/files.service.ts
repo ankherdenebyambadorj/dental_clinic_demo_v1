@@ -6,6 +6,7 @@ import { writeAudit, type Actor } from '../../lib/audit';
 import { badRequest, notFound } from '../../lib/errors';
 import type { FileStorage } from '../../storage/storage';
 import type { StaffRow } from '../auth/auth.types';
+import { getSettings } from '../settings/settings.repository';
 import { assertCanSeePatient } from '../patients/patients.access';
 import { detectFileType, EXTENSIONS, MAX_FILE_BYTES, PATIENT_FILES_BUCKET, SIGNED_URL_SECONDS } from './file-type';
 import * as repo from './files.repository';
@@ -43,8 +44,14 @@ export async function upload(
     }
   }
   if (file.size > MAX_FILE_BYTES) throw badRequest('file_too_large', 'Файл 20MB-аас ихгүй байна.');
-  const mimeType = detectFileType(file.buffer);
-  if (!mimeType) throw badRequest('file_type', 'Зөвхөн JPG, PNG эсвэл PDF файл оруулна уу.');
+  const { dicomEnabled } = await getSettings(db);
+  const mimeType = detectFileType(file.buffer, { dicom: dicomEnabled });
+  if (!mimeType) {
+    throw badRequest(
+      'file_type',
+      dicomEnabled ? 'Зөвхөн JPG, PNG, PDF эсвэл DICOM файл оруулна уу.' : 'Зөвхөн JPG, PNG эсвэл PDF файл оруулна уу.',
+    );
+  }
 
   const storagePath = `patients/${patientId}/${randomUUID()}.${EXTENSIONS[mimeType]}`;
   await storage.upload(PATIENT_FILES_BUCKET, storagePath, file.buffer, mimeType);
@@ -92,7 +99,7 @@ export async function share(db: Db, actor: StaffRow, id: string, shared: boolean
 /** Marks an image as taken "before" or "after" treatment (null clears it), for the side-by-side view. */
 export async function setPhotoKind(db: Db, actor: StaffRow, id: string, kind: PhotoKind | null) {
   const file = await mustFindForStaff(db, actor, id);
-  if (kind && file.mimeType === 'application/pdf') {
+  if (kind && !file.mimeType.startsWith('image/')) {
     throw badRequest('not_a_photo', 'Зөвхөн зургийг "өмнө", "дараа" гэж тэмдэглэнэ.');
   }
   return db.transaction(async (tx) => {

@@ -5,7 +5,7 @@ const tz = (name: string) => timestamp(name, { withTimezone: true });
 /** QPay payments are recorded by the system after QPay confirms them; staff take the other three. */
 export type PaymentMethod = 'cash' | 'card' | 'transfer' | 'qpay';
 export type PhotoKind = 'before' | 'after';
-export type FileMimeType = 'image/jpeg' | 'image/png' | 'application/pdf';
+export type FileMimeType = 'image/jpeg' | 'image/png' | 'application/pdf' | 'application/dicom';
 
 export const invoices = pgTable('invoices', {
   id: uuid('id').primaryKey().defaultRandom(),
