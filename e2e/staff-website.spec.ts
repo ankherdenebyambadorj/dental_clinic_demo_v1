@@ -117,6 +117,8 @@ test('/book: "Хамгийн ойрын сул цаг" цаг сонгож, ил
 });
 
 test('админ галерей, аппын зураг оруулж, зөвшөөрөлтэй өвчтөний үр дүнг нийтэлнэ', async ({ page, browser }) => {
+  // Many screens in one test: CI machines are slower than the 30 s default allows.
+  test.slow();
   const errors = await openAs(page, 'admin');
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
   await page.getByRole('tab', { name: 'Эмнэлэг' }).click();
@@ -210,6 +212,8 @@ for (const mode of MODES) {
   test(`${mode.width}px, ${mode.scheme === 'dark' ? 'харанхуй' : 'цайвар'}: вэбсайтын шинэ хэсэг алдаагүй`, async ({
     browser,
   }) => {
+    // Many screens in one test: CI machines are slower than the 30 s default allows.
+    test.slow();
     const context = await browser.newContext({
       viewport: { width: mode.width, height: mode.height },
       colorScheme: mode.scheme,

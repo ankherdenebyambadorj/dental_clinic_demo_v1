@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { AppointmentCard } from './AppointmentCard';
 import { CallReceptionButton } from './CallReception';
+import { FamilyCard } from './FamilyCard';
+import { RatingCard } from './RatingCard';
 import { usePatient } from './context';
 import { formatMoney } from './format';
 import type { Appointment } from './types';
@@ -101,6 +103,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
           <p>Ирэх цаг алга.</p>
         </Card>
       )}
+      <RatingCard />
       <RuleNotice />
       <div className="grid grid-cols-2 gap-2">
         <RulesButton />
@@ -146,6 +149,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
           </ul>
         </Card>
       )}
+      <FamilyCard />
       <Button onClick={() => go('bookings', true)}>
         <CalendarPlus aria-hidden className="h-4 w-4" />
         Шинэ цаг захиалах

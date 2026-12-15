@@ -110,6 +110,7 @@ export const settings = pgTable('settings', {
   pushLeadMinutes: integer('push_lead_minutes').notNull().default(120),
   codeSignInEnabled: boolean('code_sign_in_enabled').notNull().default(false),
   dicomEnabled: boolean('dicom_enabled').notNull().default(false),
+  googleReviewUrl: text('google_review_url').notNull().default(''),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by'),
 });

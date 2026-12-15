@@ -6,6 +6,7 @@ import { useToast } from '../shell/toast';
 import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { DoctorPayCard } from './DoctorPayCard';
+import { RatingsCard } from './RatingsCard';
 import { lastMonth } from './month';
 
 /** Профайл → Тайлан, цалин (admin): exports, the automatic monthly reports and doctor pay. */
@@ -15,6 +16,7 @@ export function ReportsTab() {
       <ExportCard />
       <MonthlyReportsCard />
       <DoctorPayCard />
+      <RatingsCard />
     </div>
   );
 }

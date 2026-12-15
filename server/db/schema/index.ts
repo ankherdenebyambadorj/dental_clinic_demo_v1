@@ -7,3 +7,4 @@ export * from './team';
 export * from './money-ops';
 export * from './notify';
 export * from './clinical';
+export * from './family';
