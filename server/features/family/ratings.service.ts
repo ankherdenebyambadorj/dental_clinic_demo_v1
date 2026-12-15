@@ -84,6 +84,7 @@ export async function monthRatings(db: Db, month: string) {
         stars: visitRatings.stars,
         comment: visitRatings.comment,
         publishConsent: visitRatings.publishConsent,
+        approvedAt: visitRatings.approvedAt,
         createdAt: visitRatings.createdAt,
         patientName: patients.fullName,
         doctorName: staff.fullName,

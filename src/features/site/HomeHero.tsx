@@ -1,11 +1,15 @@
 import type { CSSProperties } from 'react';
 import type { Clinic } from '../clinic/useClinic';
+import { useT } from './i18n';
 import { IconTile, type IconName } from './Icons';
 import { BOOK_URL, cssVars, Section } from './SiteFrame';
 
-const HEADLINE = ['Инээмсэглэлдээ', 'итгэлтэй', 'байх', 'тань', 'эндээс', 'эхэлнэ'];
+const HEADLINE = 'Инээмсэглэлдээ итгэлтэй байх тань эндээс эхэлнэ';
 
 export function Hero({ clinic }: { clinic: Clinic }) {
+  const t = useT();
+  const headline = t(HEADLINE);
+  const words = headline.split(' ');
   return (
     <Section top={48} bottom={56}>
       <div
@@ -16,10 +20,10 @@ export function Hero({ clinic }: { clinic: Clinic }) {
           <h1
             className="gi-h1"
             style={{ fontSize: 62, lineHeight: 1.1, fontWeight: 800, letterSpacing: '-0.025em' }}
-            aria-label={HEADLINE.join(' ')}
+            aria-label={headline}
           >
-            {HEADLINE.map((w, i) => (
-              <span key={w} aria-hidden>
+            {words.map((w, i) => (
+              <span key={`${w}-${i}`} aria-hidden>
                 <span className="gi-wm">
                   <span className="gi-w" style={cssVars({ '--i': i })}>
                     {w}
@@ -32,17 +36,17 @@ export function Hero({ clinic }: { clinic: Clinic }) {
             className="gi-rise gi-mu gi-lead"
             style={{ ...cssVars({ '--d': '.7s' }), marginTop: 26, fontSize: 20, maxWidth: 500 }}
           >
-            Орчин үеийн тоног төхөөрөмж, туршлагатай эмч нар, цагийн дагуу тайван үйлчилгээ.
+            {t('Орчин үеийн тоног төхөөрөмж, туршлагатай эмч нар, цагийн дагуу тайван үйлчилгээ.')}
           </p>
           <div
             className="gi-rise"
             style={{ ...cssVars({ '--d': '.85s' }), marginTop: 36, display: 'flex', flexWrap: 'wrap', gap: 14 }}
           >
             <a className="gi-btn" href={BOOK_URL}>
-              Цаг захиалах
+              {t('Цаг захиалах')}
             </a>
             <a className="gi-ghost" href="/services">
-              Үйлчилгээ үзэх
+              {t('Үйлчилгээ үзэх')}
             </a>
           </div>
         </div>
@@ -53,6 +57,7 @@ export function Hero({ clinic }: { clinic: Clinic }) {
 }
 
 function ToothStage({ phone }: { phone: string | null }) {
+  const t = useT();
   return (
     <div
       className="gi-stage gi-up"
@@ -141,11 +146,13 @@ function ToothStage({ phone }: { phone: string | null }) {
         style={{ left: 0, top: 78 }}
         delay="-1s"
         icon="calendar"
-        title="Онлайн захиалга"
-        text="Цагаа өөрөө сонгоно"
+        title={t('Онлайн захиалга')}
+        text={t('Цагаа өөрөө сонгоно')}
       />
-      <FloatCard style={{ right: 0, top: 268 }} delay="-3s" icon="check" title="Баталгаажлаа" />
-      {phone && <FloatCard style={{ left: 10, bottom: 56 }} delay="-5s" icon="phone" title={phone} text="Ресепшн" />}
+      <FloatCard style={{ right: 0, top: 268 }} delay="-3s" icon="check" title={t('Баталгаажлаа')} />
+      {phone && (
+        <FloatCard style={{ left: 10, bottom: 56 }} delay="-5s" icon="phone" title={phone} text={t('Ресепшн')} />
+      )}
     </div>
   );
 }

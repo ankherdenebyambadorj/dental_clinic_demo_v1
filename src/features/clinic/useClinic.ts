@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { api } from '../../lib/api';
 
 export interface Clinic {
@@ -12,6 +12,14 @@ export interface Clinic {
   /** Clinic-wide opening hours from settings; empty means "use the branch hours". */
   hours: Record<string, [string, string]>;
   branches: { name: string; address: string; phone: string | null; hours: Record<string, [string, string]> }[];
+  /** Facebook Messenger link (https://m.me/…) for the chat button on the website. */
+  messengerUrl: string | null;
+  /** Map pin for the Contact page; null until the admin enters it. */
+  location: { lat: number; lng: number } | null;
+  /** The website's МН / EN switch; off by default. */
+  englishEnabled: boolean;
+  nameEn: string;
+  addressEn: string;
 }
 
 const FALLBACK: Clinic = {
@@ -24,6 +32,11 @@ const FALLBACK: Clinic = {
   instagramUrl: null,
   hours: {},
   branches: [],
+  messengerUrl: null,
+  location: null,
+  englishEnabled: false,
+  nameEn: '',
+  addressEn: '',
 };
 
 /** Clinic name, phone and logo always come from the server settings, never from code. */
@@ -39,7 +52,8 @@ export function useClinic(): { clinic: Clinic; reload: (fresh?: Partial<Clinic>)
       alive = false;
     };
   }, [version]);
-  useEffect(() => {
+  // A layout effect runs before the pages' own effects, so a page (a blog article) can set its own title.
+  useLayoutEffect(() => {
     document.title = clinic.name;
   }, [clinic.name]);
   /** Shows saved values at once, then asks the server again. */

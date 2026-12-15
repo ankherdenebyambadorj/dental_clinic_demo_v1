@@ -1,4 +1,5 @@
 import type { SessionRevoker } from './auth/sessions';
+import type { PlacesProvider } from './integrations/places';
 import express, { type Express } from 'express';
 import type { AuthVerifier } from './auth/verifier';
 import type { Db } from './db/client';
@@ -42,6 +43,7 @@ import type { PushGateway } from './integrations/webpush';
 import { notifyRoutes } from './features/notify/notify.routes';
 import { clinicalRoutes } from './features/clinical/clinical.routes';
 import { familyRoutes } from './features/family/family.routes';
+import { seoRoutes, websiteRoutes } from './features/website/website.routes';
 
 /** What the browser needs to start Google sign-in. Only the publishable key is exposed. */
 export type PublicAuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
@@ -62,6 +64,8 @@ export interface AppDeps {
   sms?: SmsGateway | null;
   /** Web push: the fake in development and tests; null in production without VAPID_* keys. */
   push?: PushGateway | null;
+  /** Google reviews on the website (Places API); null when the keys are missing. */
+  places?: PlacesProvider | null;
   /** How long to wait for Supabase Auth before answering 503. Default 10 s. */
   authTimeoutMs?: number;
   /** Database limit for the sign-in lookups and first-admin claim. Default 8 s. */
@@ -96,6 +100,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(notifyRoutes(deps));
   api.use(clinicalRoutes(deps));
   api.use(familyRoutes(deps));
+  api.use(websiteRoutes(deps));
   api.use('/public', publicRoutes(deps, clinic));
   api.use('/me', patientAppRoutes(deps));
   api.use('/me', meRoutes(deps));
@@ -125,6 +130,7 @@ export function createApp(deps: AppDeps): Express {
 
   // Installable apps (/app and /doctor): manifest, icons and service worker.
   app.use(pwaRoutes(deps, clinic));
+  app.use(seoRoutes(deps));
   app.use('/api', api);
   app.use('/api', errorHandler);
   return app;

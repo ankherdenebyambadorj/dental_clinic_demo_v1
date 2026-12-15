@@ -56,3 +56,18 @@ from (select date_trunc('week', now() at time zone 'Asia/Ulaanbaatar') + interva
         '60000000-0000-4000-8000-000000000002', '40000000-0000-4000-8000-000000000001', interval '11 hours', interval '15 minutes', 'requested')
      ) as v(id, room, doctor, patient, service, at, len, status)
 on conflict (id) do nothing;
+
+-- Step 3F: demo website content (the admin edits or hides these under Профайл → Вэбсайт).
+insert into public.faqs (id, question, answer, sort_order) values
+  ('a1000000-0000-4000-8000-000000000001', 'Өвдөх үү?',
+   'Эмч эхлэхийн өмнө тайлбарлаж, шаардлагатай үед мэдээгүйжүүлнэ. Өвдвөл гараа өргөж хэлэхэд хангалттай.', 1),
+  ('a1000000-0000-4000-8000-000000000002', 'Хэдэн удаа ирэх вэ?',
+   'Эмчилгээнээс хамаарна. Ломбо ихэвчлэн нэг удаа, суваг эмчилгээ 2-3 удаа. Эмч эхний үзлэгээр төлөвлөгөөг хэлнэ.', 2)
+on conflict (id) do nothing;
+
+insert into public.posts (id, slug, title, excerpt, body, published_at, created_by) values
+  ('a2000000-0000-4000-8000-000000000001', 'shud-ugaah-zov', 'Шүдээ зөв угаах 5 зөвлөгөө',
+   'Өдөрт хоёр удаа, хоёр минут: энгийн дадал шүдийг тань удаан эрүүл байлгана.',
+   E'Шүдээ өглөө, орой хоёр удаа, тус бүр хоёр минут угаана.\n\nЗөөлөн үстэй сойз сонгож, гурван сар тутам солино.\n\nШүдний завсрыг өдөрт нэг удаа утсаар цэвэрлэнэ.',
+   now(), '30000000-0000-4000-8000-000000000001')
+on conflict (id) do nothing;

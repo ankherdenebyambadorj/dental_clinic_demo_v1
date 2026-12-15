@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { clinicHours, hoursLines, pageOf, SITE_PAGES } from './pages';
+import { SITE_PATHS } from '../../../server/features/website/seo';
+import { clinicHours, hoursLines, isOpenAt, pageOf, routeOf, SITE_PAGES } from './pages';
 
 describe('Вэбсайтын хуудас', () => {
   it('хаяг бүр өөрийн хуудсыг нээнэ', () => {
@@ -14,7 +15,21 @@ describe('Вэбсайтын хуудас', () => {
       '/pricing',
       '/results',
       '/contact',
+      '/faq',
+      '/blog',
     ]);
+  });
+
+  it('sitemap.xml вэбсайтын бүх хуудсыг агуулна', () => {
+    expect([...SITE_PATHS].sort()).toEqual(SITE_PAGES.map((p) => p.path).sort());
+  });
+
+  it('/blog/<хаяг> нийтлэл нээнэ; буруу хаяг "олдсонгүй"', () => {
+    expect(routeOf('/blog/tish-ugaah-zov')).toEqual({ page: 'blog', slug: 'tish-ugaah-zov' });
+    expect(routeOf('/blog/')).toEqual({ page: 'blog' });
+    expect(routeOf('/blog/Буруу хаяг')).toEqual({ page: 'not-found' });
+    expect(routeOf('/blog/a/b')).toEqual({ page: 'not-found' });
+    expect(pageOf('/faq')).toBe('faq');
   });
 
   it('вэбсайтын хаяг /app, /doctor аппын service worker-ийн хүрээнд орохгүй', () => {
@@ -68,5 +83,28 @@ describe('Вэбсайтын ажиллах цаг', () => {
   it('эмнэлгийн цаг хоосон бол эхний салбарын цагийг авна', () => {
     expect(clinicHours({ hours: {}, branches: [branch] })).toEqual(branch.hours);
     expect(clinicHours({ hours: {}, branches: [] })).toEqual({});
+  });
+});
+
+describe('Одоо ажиллаж байна уу', () => {
+  const hours = { mon: ['09:00', '18:00'], sat: ['10:00', '14:00'] } as const;
+  it('ажлын цагт нээлттэй (Улаанбаатарын цагаар)', () => {
+    // 2026-12-14 is a Monday; 01:00 UTC is 09:00 in Ulaanbaatar.
+    expect(isOpenAt(hours, new Date('2026-12-14T01:00:00Z'))).toBe(true);
+    expect(isOpenAt(hours, new Date('2026-12-14T09:59:00Z'))).toBe(true);
+  });
+  it('ажлын бус цаг, амралтын өдөр хаалттай', () => {
+    expect(isOpenAt(hours, new Date('2026-12-14T00:59:00Z'))).toBe(false);
+    expect(isOpenAt(hours, new Date('2026-12-14T10:00:00Z'))).toBe(false);
+    // Tuesday has no hours.
+    expect(isOpenAt(hours, new Date('2026-12-15T03:00:00Z'))).toBe(false);
+    expect(isOpenAt({}, new Date('2026-12-14T03:00:00Z'))).toBe(false);
+  });
+});
+
+describe('Ажиллах цаг англиар', () => {
+  it('өдрийн нэр англиар, амралтын өдөр "closed"', () => {
+    const hours = { mon: ['09:00', '18:00'], tue: ['09:00', '18:00'] } as const;
+    expect(hoursLines(hours, 'en')).toEqual(['Mon–Tue 09:00–18:00', 'Wed, Thu, Fri, Sat, Sun: closed']);
   });
 });

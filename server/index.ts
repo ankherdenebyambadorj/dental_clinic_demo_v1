@@ -12,6 +12,9 @@ import { FakeSessionRevoker, SupabaseSessionRevoker } from './auth/sessions';
 import { FakeFileStorage, SupabaseFileStorage } from './storage/storage';
 import { qpayFromEnv } from './integrations/qpay';
 import { smsFromEnv } from './integrations/sms';
+import { readFileSync } from 'node:fs';
+import { placesFromEnv } from './integrations/places';
+import { injectMeta, pageMeta } from './features/website/seo';
 import { pushFromEnv } from './integrations/webpush';
 import { startReminders } from './features/notify/scheduler';
 import { startMonthlyReports } from './features/money-ops/scheduler';
@@ -51,6 +54,7 @@ async function main(): Promise<void> {
     qpay: qpayFromEnv(process.env, config.production),
     sms,
     push,
+    places: placesFromEnv(process.env),
   });
   startMonthlyReports(db, systemClock);
   startReminders(db, { sms, push }, systemClock);
@@ -62,9 +66,19 @@ async function main(): Promise<void> {
     app.use(express.static(clientDir, { index: false, maxAge: '1h' }));
     // Single-page app: the website pages, /book, /app, /doctor and /staff all load index.html.
     // no-cache: after a deploy every page (/ is now the website) loads the new build at once.
-    app.get(/^(?!\/api\/).*/, (req, res) => {
+    const indexHtml = readFileSync(path.join(clientDir, 'index.html'), 'utf8');
+    app.get(/^(?!\/api\/).*/, (req, res, next) => {
       if (!isPagePath(req.path)) return void res.status(404).json({ code: 'not_found', message: 'Файл олдсонгүй.' });
-      res.sendFile(path.join(clientDir, 'index.html'), { headers: { 'Cache-Control': 'no-cache' } });
+      // Each page gets its own title and description (a blog article its own), on the clinic's domain.
+      const url = `${req.protocol}://${req.get('host') ?? 'localhost'}${req.path}`;
+      // The tags are an extra: if the database cannot answer, the page still opens without them.
+      pageMeta(db, req.path)
+        .then((meta) => injectMeta(indexHtml, meta, url))
+        .catch((err: unknown) => {
+          console.error('[seo] page meta failed', err instanceof Error ? err.name : 'unknown');
+          return indexHtml;
+        })
+        .then((html) => res.set('Cache-Control', 'no-cache').type('html').send(html), next);
     });
   } else {
     const { createServer } = await import('vite');

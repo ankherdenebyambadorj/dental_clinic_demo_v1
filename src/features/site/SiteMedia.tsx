@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
+import { useT } from './i18n';
 import { CompareSlider } from './SiteCards';
 import { cssVars, H2, Section } from './SiteFrame';
 import type { SiteImage, SiteResult } from './useSiteMedia';
 
 /** The clinic's own photos, small first (thumbnail) and lazy; the sample pictures when there are none. */
 export function GalleryGrid({ images, fallback }: { images: SiteImage[]; fallback: ReactNode }) {
+  const t = useT();
   if (images.length === 0) return <>{fallback}</>;
   return (
     <div
@@ -20,7 +22,7 @@ export function GalleryGrid({ images, fallback }: { images: SiteImage[]; fallbac
             sizes="(max-width: 640px) 100vw, 33vw"
             width={img.width}
             height={img.height}
-            alt={img.caption || 'Эмнэлгийн зураг'}
+            alt={img.caption || t('Эмнэлгийн зураг')}
             loading="lazy"
             decoding="async"
           />
@@ -38,6 +40,7 @@ export function GalleryGrid({ images, fallback }: { images: SiteImage[]; fallbac
 
 /** "Өвчтөний апп": screenshots the admin uploaded, and a button that opens /app. */
 export function AppSection({ shots }: { shots: SiteImage[] }) {
+  const t = useT();
   return (
     <Section>
       <div
@@ -53,13 +56,14 @@ export function AppSection({ shots }: { shots: SiteImage[] }) {
         }}
       >
         <div style={{ gridColumn: shots.length > 0 ? 'span 5' : 'span 12' }}>
-          <H2>Өвчтөний апп</H2>
+          <H2>{t('Өвчтөний апп')}</H2>
           <p className="gi-mu" style={{ marginTop: 14, maxWidth: 460 }}>
-            Цагаа харах, цуцлах, эмчилгээ ба төлбөрөө шалгах, эмчийн зөвшөөрсөн рентген зургаа үзэх. Утсандаа суулгаж
-            болно.
+            {t(
+              'Цагаа харах, цуцлах, эмчилгээ ба төлбөрөө шалгах, эмчийн зөвшөөрсөн рентген зургаа үзэх. Утсандаа суулгаж болно.',
+            )}
           </p>
           <a href="/app" className="gi-btn" style={{ marginTop: 28 }}>
-            Аппаа нээх
+            {t('Аппаа нээх')}
           </a>
         </div>
         {shots.length > 0 && (
@@ -78,7 +82,7 @@ export function AppSection({ shots }: { shots: SiteImage[] }) {
                 src={s.thumbUrl}
                 width={s.width}
                 height={s.height}
-                alt={s.caption || 'Аппын дэлгэц'}
+                alt={s.caption || t('Аппын дэлгэц')}
                 loading="lazy"
                 decoding="async"
                 style={{

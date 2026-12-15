@@ -1,7 +1,9 @@
+import { useT } from './i18n';
 import { Icon, IconTile, type IconName } from './Icons';
 import { BOOK_URL, cssVars, H2, Orb, Section } from './SiteFrame';
 
 export function Stat({ value, label, first = false }: { value: number; label: string; first?: boolean }) {
+  const t = useT();
   return (
     <div
       className="gi-stat"
@@ -14,13 +16,14 @@ export function Stat({ value, label, first = false }: { value: number; label: st
         {value}
       </div>
       <div className="gi-mu" style={{ fontSize: 16, marginTop: 6 }}>
-        {label}
+        {t(label)}
       </div>
     </div>
   );
 }
 
 export function SectionHead(props: { title: string; text: string; link?: { href: string; label: string } }) {
+  const t = useT();
   return (
     <div
       className="gi-reveal"
@@ -34,9 +37,9 @@ export function SectionHead(props: { title: string; text: string; link?: { href:
       }}
     >
       <div>
-        <H2>{props.title}</H2>
+        <H2>{t(props.title)}</H2>
         <p className="gi-mu" style={{ marginTop: 12, maxWidth: 520 }}>
-          {props.text}
+          {t(props.text)}
         </p>
       </div>
       {props.link && (
@@ -44,7 +47,7 @@ export function SectionHead(props: { title: string; text: string; link?: { href:
           href={props.link.href}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 700, color: '#6A4CF0' }}
         >
-          {props.link.label}
+          {t(props.link.label)}
           <Icon name="right" />
         </a>
       )}
@@ -63,6 +66,7 @@ const REASONS: { icon: IconName; title: string; text: string }[] = [
 ];
 
 export function WhyUs() {
+  const t = useT();
   return (
     <section
       style={{
@@ -81,9 +85,9 @@ export function WhyUs() {
         style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: 'calc(88px*var(--sx)) 40px' }}
       >
         <div className="gi-reveal" style={{ maxWidth: 640 }}>
-          <H2 light>Яагаад бид гэж?</H2>
+          <H2 light>{t('Яагаад бид гэж?')}</H2>
           <p className="gi-mud" style={{ marginTop: 14 }}>
-            Цаг захиалгаас эхлээд төлбөр хүртэл бүх зүйл тань ил, ойлгомжтой байна.
+            {t('Цаг захиалгаас эхлээд төлбөр хүртэл бүх зүйл тань ил, ойлгомжтой байна.')}
           </p>
         </div>
         <div
@@ -103,9 +107,9 @@ export function WhyUs() {
               }}
             >
               <IconTile name={r.icon} />
-              <h3 style={{ fontSize: 22, fontWeight: 800 }}>{r.title}</h3>
+              <h3 style={{ fontSize: 22, fontWeight: 800 }}>{t(r.title)}</h3>
               <p className="gi-mud" style={{ fontSize: 16 }}>
-                {r.text}
+                {t(r.text)}
               </p>
             </div>
           ))}
@@ -116,6 +120,7 @@ export function WhyUs() {
 }
 
 export function BookSteps() {
+  const t = useT();
   return (
     <Section bottom={112}>
       <div
@@ -141,12 +146,12 @@ export function BookSteps() {
           }}
         >
           <div style={{ gridColumn: 'span 6' }}>
-            <H2 light>Цагаа нэг минутад захиал</H2>
+            <H2 light>{t('Цагаа нэг минутад захиал')}</H2>
             <p style={{ marginTop: 16, fontSize: 18, maxWidth: 460 }}>
-              Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай. Ресепшн утсаар баталгаажуулна.
+              {t('Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай. Ресепшн утсаар баталгаажуулна.')}
             </p>
             <a href={BOOK_URL} className="gi-btn gi-btn-w" style={{ marginTop: 32 }}>
-              Цаг захиалах
+              {t('Цаг захиалах')}
             </a>
           </div>
           <ol
@@ -188,7 +193,7 @@ export function BookSteps() {
                 >
                   {i + 1}
                 </span>
-                <span style={{ fontWeight: 700, fontSize: 18 }}>{label}</span>
+                <span style={{ fontWeight: 700, fontSize: 18 }}>{t(label)}</span>
               </li>
             ))}
           </ol>

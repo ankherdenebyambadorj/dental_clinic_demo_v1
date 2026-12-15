@@ -136,6 +136,8 @@ async function openRecord(page: Page): Promise<void> {
 async function openDay(page: Page): Promise<void> {
   await menu(page).getByRole('button', { name: 'Хуваарь' }).click();
   const tab = page.getByRole('tab', { name: DAY.replaceAll('-', '.') });
+  // Decide only once the week strip is drawn: checking earlier would skip a day of this week.
+  await expect(page.getByRole('tablist', { name: '7 хоног' }).getByRole('tab').first()).toBeVisible();
   if (!(await tab.isVisible())) await page.getByRole('button', { name: 'Дараагийн 7 хоног' }).click();
   await tab.click();
   await expect(page.getByTestId('day-view')).toBeVisible();

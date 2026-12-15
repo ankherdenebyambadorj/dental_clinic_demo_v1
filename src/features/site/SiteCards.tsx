@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { formatMoney } from '../booking/format';
 import type { BookingOptions, Doctor, Service } from '../booking/flow';
+import { useLang, useT } from './i18n';
 import { Icon, IconTile, serviceIcon } from './Icons';
 import { bookHref } from '../booking/prefill';
 import { fromPriceText, nearestText } from './nearest';
@@ -17,18 +18,20 @@ export const ROOM_PHOTOS = {
 } as const;
 
 export function Photo(props: { src: string; label: string; className?: string; style?: CSSProperties }) {
+  const t = useT();
   return (
     <div className={`gi-zoom gi-photo ${props.className ?? ''}`} style={{ borderRadius: 28, ...props.style }}>
-      <img src={props.src} alt={props.label} loading="lazy" />
+      <img src={props.src} alt={t(props.label)} loading="lazy" />
       <span className="gi-cap">
         <i />
-        {props.label}
+        {t(props.label)}
       </span>
     </div>
   );
 }
 
 export function Loading({ error }: { error: string | null }) {
+  const t = useT();
   if (error)
     return (
       <p role="alert" className="gi-glass" style={{ padding: '18px 24px', color: '#9a3412', fontWeight: 700 }}>
@@ -37,16 +40,19 @@ export function Loading({ error }: { error: string | null }) {
     );
   return (
     <p role="status" className="gi-mu" style={{ fontWeight: 700 }}>
-      Ачаалж байна…
+      {t('Ачаалж байна…')}
     </p>
   );
 }
 
-export function priceText(price: number): string {
-  return price > 0 ? formatMoney(price) : 'Үнэгүй';
+export function priceText(price: number, lang: 'mn' | 'en' = 'mn'): string {
+  if (price > 0) return formatMoney(price);
+  return lang === 'en' ? 'Free' : 'Үнэгүй';
 }
 
 export function ServiceCard({ service, index }: { service: Service; index: number }) {
+  const t = useT();
+  const { lang } = useLang();
   return (
     <div
       className="gi-glass gi-card gi-pop"
@@ -65,10 +71,10 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
       <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid rgba(17,45,78,.12)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
           <span style={{ fontWeight: 800, fontSize: 17, color: '#112D4E' }} data-testid="service-price">
-            {fromPriceText(service.price)}
+            {fromPriceText(service.price, lang)}
           </span>
           <span className="gi-mu" style={{ fontSize: 14 }}>
-            ~{service.minutes} мин
+            ~{service.minutes} {t('мин')}
           </span>
         </div>
         <a
@@ -83,7 +89,7 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
             color: '#6A4CF0',
           }}
         >
-          Цаг захиалах
+          {t('Цаг захиалах')}
           <Icon name="right" size={18} />
         </a>
       </div>
@@ -106,6 +112,8 @@ function initials(name: string): string {
 export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; index: number; nearest?: string }) {
   const { doctor } = props;
   const branch = props.options.branches.find((b) => b.id === doctor.branchId);
+  const t = useT();
+  const { lang } = useLang();
   return (
     <div
       className="gi-glass gi-card gi-pop"
@@ -114,7 +122,7 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
     >
       <div className="gi-zoom" style={{ aspectRatio: '4 / 5', borderRadius: 20 }}>
         {doctor.photoUrl ? (
-          <img src={doctor.photoUrl} alt={`${doctor.fullName} эмч`} style={{ objectPosition: '50% 14%' }} />
+          <img src={doctor.photoUrl} alt={`${doctor.fullName} ${t('эмч')}`} style={{ objectPosition: '50% 14%' }} />
         ) : (
           <div
             aria-hidden
@@ -142,12 +150,12 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
         )}
         {doctor.experienceYears !== null && doctor.experienceYears > 0 && (
           <p style={{ marginTop: 4, fontSize: 14, fontWeight: 700, color: '#3F72AF' }}>
-            {doctor.experienceYears} жилийн туршлагатай
+            {doctor.experienceYears} {t('жилийн туршлагатай')}
           </p>
         )}
         {props.nearest && (
           <p style={{ marginTop: 10, fontSize: 14.5, fontWeight: 700, color: '#0f766e' }} data-testid="doctor-nearest">
-            Ойрын сул цаг: {nearestText(props.nearest)}
+            {t('Ойрын сул цаг:')} {nearestText(props.nearest, undefined, lang)}
           </p>
         )}
         <div
@@ -175,7 +183,7 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
             </span>
           )}
           <a href={bookHref({ doctor: doctor.id })} style={{ fontWeight: 700, fontSize: 15, color: '#6A4CF0' }}>
-            Цаг авах
+            {t('Цаг авах')}
           </a>
         </div>
       </div>
@@ -187,6 +195,7 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
 export function CompareSlider(props: { before: string; after: string; label: string; example?: boolean }) {
   const { before, after, label, example = true } = props;
   const [pos, setPos] = useState(50);
+  const t = useT();
   const img = {
     position: 'absolute',
     inset: 0,
@@ -197,20 +206,20 @@ export function CompareSlider(props: { before: string; after: string; label: str
   } as const;
   return (
     <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 22, overflow: 'hidden' }}>
-      <img src={after} alt={`${label}: дараа`} style={img} loading="lazy" />
+      <img src={after} alt={`${label}: ${t('дараа')}`} style={img} loading="lazy" />
       <img
         src={before}
-        alt={`${label}: өмнө`}
+        alt={`${label}: ${t('өмнө')}`}
         style={{ ...img, clipPath: `inset(0 ${100 - pos}% 0 0)` }}
         loading="lazy"
       />
       <span className="gi-cap" style={{ pointerEvents: 'none' }}>
         <i style={{ background: '#B58A52', boxShadow: '0 0 0 4px rgba(181,138,82,.25)' }} />
-        Өмнө
+        {t('Өмнө')}
       </span>
       <span className="gi-cap" style={{ left: 'auto', right: 16, pointerEvents: 'none' }}>
         <i />
-        Дараа
+        {t('Дараа')}
       </span>
       {example && (
         <span
@@ -227,7 +236,7 @@ export function CompareSlider(props: { before: string; after: string; label: str
             pointerEvents: 'none',
           }}
         >
-          Жишээ зураг
+          {t('Жишээ зураг')}
         </span>
       )}
       <input
@@ -238,7 +247,7 @@ export function CompareSlider(props: { before: string; after: string; label: str
         step={1}
         value={pos}
         onChange={(e) => setPos(Number(e.target.value))}
-        aria-label="Өмнө ба дараах зургийг харьцуулах"
+        aria-label={t('Өмнө ба дараах зургийг харьцуулах')}
       />
       <div
         className="gi-handle"

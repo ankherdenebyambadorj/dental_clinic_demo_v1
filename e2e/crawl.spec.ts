@@ -183,3 +183,35 @@ test('/tv/<хүчингүй түлхүүр>: хуудас нээгдэж, "хү�
   expect(problems.list.filter((p) => p.startsWith('404 ')).every((p) => p.includes('/api/public/tv/'))).toBe(true);
   await context.close();
 });
+
+test('sitemap.xml, robots.txt: хаяг бүр нээгдэж, алдаагүй; нийтлэл бүр өөрийн гарчигтай', async ({
+  browser,
+  baseURL,
+}) => {
+  const origin = baseURL ?? '';
+  const context = await browser.newContext({ baseURL: origin, viewport: { width: 1440, height: 900 } });
+  const problems = watch(context, origin);
+  const page = await context.newPage();
+  const sitemap = await page.request.get('/sitemap.xml');
+  expect(sitemap.status()).toBe(200);
+  expect(sitemap.headers()['content-type']).toContain('application/xml');
+  const locs = [...(await sitemap.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  // Each clinic runs on its own domain: the addresses use the request's own origin.
+  expect(locs.every((l) => l.startsWith(origin))).toBe(true);
+  for (const path of SITE_PAGES.map((p) => p.path)) expect(locs).toContain(origin + path);
+  const articles = locs.filter((l) => new URL(l).pathname.startsWith('/blog/'));
+  expect(articles.length).toBeGreaterThan(0);
+  for (const loc of locs) {
+    await page.goto(loc);
+    await settle(page);
+    await expect(page.getByText(NOT_FOUND)).toHaveCount(0);
+  }
+  // A blog article gets its own title and description from the server (search engines read these).
+  const html = await (await page.request.get(new URL(articles[0]).pathname)).text();
+  expect(html).toMatch(/<title>[^<]+ · [^<]+<\/title>/);
+  expect(html).toContain(`<link rel="canonical" href="${articles[0]}"`);
+  const robots = await (await page.request.get('/robots.txt')).text();
+  expect(robots).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  expect(problems.list).toEqual([]);
+  await context.close();
+});

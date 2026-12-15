@@ -14,3 +14,13 @@ describe('Вэбсайтын үнэ ба ойрын цагийн бичиглэ�
     expect(nearestText('2026-12-17T06:00:00Z', now)).toBe('2026.12.17 14:00');
   });
 });
+
+describe('Англи хэлээр', () => {
+  it('үнэ ба ойрын цаг англиар', () => {
+    expect(fromPriceText(20000, 'en')).toBe('from 20,000₮');
+    expect(fromPriceText(0, 'en')).toBe('Free');
+    const now = new Date('2026-12-14T02:00:00Z');
+    expect(nearestText('2026-12-14T06:00:00Z', now, 'en')).toBe('Today 14:00');
+    expect(nearestText('2026-12-15T01:30:00Z', now, 'en')).toBe('Tomorrow 09:30');
+  });
+});

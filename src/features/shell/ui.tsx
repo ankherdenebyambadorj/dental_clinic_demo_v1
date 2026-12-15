@@ -66,7 +66,7 @@ export function TextInput(props: {
   onChange: (v: string) => void;
   placeholder?: string;
   type?: string;
-  inputMode?: 'numeric' | 'text' | 'tel' | 'url';
+  inputMode?: 'numeric' | 'decimal' | 'text' | 'tel' | 'url';
   maxLength?: number;
   ariaLabel?: string;
 }) {

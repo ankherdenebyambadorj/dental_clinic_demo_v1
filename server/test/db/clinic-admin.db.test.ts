@@ -130,12 +130,17 @@ describe('GET /api/public/clinic', () => {
     const text = JSON.stringify(res.body);
     expect(Object.keys(res.body).sort()).toEqual([
       'address',
+      'addressEn',
       'branches',
+      'englishEnabled',
       'facebookUrl',
       'hours',
       'instagramUrl',
+      'location',
       'logoUrl',
+      'messengerUrl',
       'name',
+      'nameEn',
       'phone',
       'siteUrl',
     ]);
