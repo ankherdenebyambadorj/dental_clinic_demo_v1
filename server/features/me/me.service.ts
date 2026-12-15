@@ -31,7 +31,8 @@ export async function describeMe(db: Db, p: Principal) {
         : null,
     };
   }
-  return { kind: 'none' as const, email: p.identity.email };
+  // `anonymous` only for a code-only device, so a Google user's answer stays as it was.
+  return { kind: 'none' as const, email: p.identity.email, ...(p.identity.anonymous ? { anonymous: true } : {}) };
 }
 
 /** `actions` tells the app which buttons to show; the server re-checks every change. */

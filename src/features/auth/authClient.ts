@@ -5,6 +5,8 @@ import { redirectUrl } from './frame';
 export interface AuthClient {
   getToken(): Promise<string | null>;
   signInWithGoogle(): Promise<void>;
+  /** A device without Google (Supabase anonymous sign-in), used with a 6-digit code from reception. */
+  signInAnonymously(): Promise<void>;
   signOut(): Promise<void>;
   onChange(listener: () => void): () => void;
   /** The Google account shown on profile screens. */
@@ -35,6 +37,11 @@ class SupabaseAuthClient implements AuthClient {
     if (error) throw error;
   }
 
+  async signInAnonymously(): Promise<void> {
+    const { error } = await this.client.auth.signInAnonymously();
+    if (error) throw error;
+  }
+
   async signOut(): Promise<void> {
     await this.client.auth.signOut();
   }
@@ -53,14 +60,22 @@ class SupabaseAuthClient implements AuthClient {
   }
 }
 
-/** Development without Supabase secrets: the server accepts "dev:<email>". */
+/** Development without Supabase secrets: the server accepts "dev:<email>" and "dev-anon:<uuid>". */
 class DevAuthClient implements AuthClient {
   private readonly key = 'dev-auth-email';
+  private readonly anonKey = 'dev-auth-anon';
   private readonly listeners = new Set<() => void>();
 
   async getToken(): Promise<string | null> {
     const email = localStorage.getItem(this.key);
-    return email ? `dev:${email}` : null;
+    if (email) return `dev:${email}`;
+    const anon = localStorage.getItem(this.anonKey);
+    return anon ? `dev-anon:${anon}` : null;
+  }
+
+  async signInAnonymously(): Promise<void> {
+    localStorage.setItem(this.anonKey, crypto.randomUUID());
+    this.listeners.forEach((l) => l());
   }
 
   async signInWithGoogle(): Promise<void> {
@@ -72,6 +87,7 @@ class DevAuthClient implements AuthClient {
 
   async signOut(): Promise<void> {
     localStorage.removeItem(this.key);
+    localStorage.removeItem(this.anonKey);
     this.listeners.forEach((l) => l());
   }
 

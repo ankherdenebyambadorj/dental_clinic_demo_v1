@@ -6,6 +6,7 @@ import { idField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import * as codes from './link-codes.service';
+import * as signIn from './sign-in-codes.service';
 import * as service from './patient-links.service';
 
 export function patientLinkRoutes(deps: AppDeps): Router {
@@ -26,6 +27,14 @@ export function patientLinkRoutes(deps: AppDeps): Router {
     guard,
     handle(async (req, res) => {
       res.status(201).json(await codes.createLinkCode(deps.db, deps.clock.now(), currentStaff(req), paramId(req)));
+    }),
+  );
+
+  r.post(
+    '/patients/:id/sign-in-code',
+    guard,
+    handle(async (req, res) => {
+      res.status(201).json(await signIn.createSignInCode(deps.db, deps.clock.now(), currentStaff(req), paramId(req)));
     }),
   );
 

@@ -140,5 +140,7 @@ export const patientLinkCodes = pgTable('patient_link_codes', {
   expiresAt: tz('expires_at').notNull(),
   usedAt: tz('used_at'),
   usedByAccount: uuid('used_by_account'),
+  /** 'link': 8 digits for a Google account. 'sign_in': 6 digits, signs in without Google. */
+  kind: text('kind').$type<'link' | 'sign_in'>().notNull().default('link'),
   createdAt: tz('created_at').notNull().defaultNow(),
 });

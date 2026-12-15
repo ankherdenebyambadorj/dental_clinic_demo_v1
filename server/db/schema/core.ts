@@ -108,6 +108,7 @@ export const settings = pgTable('settings', {
   smsPrice: integer('sms_price').notNull().default(0),
   pushEnabled: boolean('push_enabled').notNull().default(false),
   pushLeadMinutes: integer('push_lead_minutes').notNull().default(120),
+  codeSignInEnabled: boolean('code_sign_in_enabled').notNull().default(false),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by'),
 });

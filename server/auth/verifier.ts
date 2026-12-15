@@ -7,6 +7,8 @@ export interface VerifiedIdentity {
   userId: string;
   email: string;
   emailVerified: boolean;
+  /** Supabase anonymous sign-in: no email, used only with a 6-digit code from reception. */
+  anonymous?: boolean;
 }
 
 /** The auth provider could not be asked (network, timeout, 5xx). Not the user's fault: retry later. */
@@ -58,6 +60,7 @@ export class SupabaseAuthVerifier implements AuthVerifier {
       throw new AuthUnavailableError(`${error.name} status ${status || 'none'}`);
     }
     const user = data.user;
+    if (user?.is_anonymous) return { userId: user.id, email: '', emailVerified: false, anonymous: true };
     if (!user?.email) return null;
     const viaGoogle = user.app_metadata?.provider === 'google' || user.identities?.some((i) => i.provider === 'google');
     return {
@@ -83,10 +86,12 @@ export class FakeAuthVerifier implements AuthVerifier {
 
 /**
  * Development only, used when Supabase secrets are missing outside production.
- * The token "dev:<email>" signs in as that verified email.
+ * The token "dev:<email>" signs in as that verified email; "dev-anon:<uuid>" is an anonymous user.
  */
 export class DevAuthVerifier implements AuthVerifier {
   async verify(accessToken: string): Promise<VerifiedIdentity | null> {
+    const anon = /^dev-anon:([0-9a-f-]{36})$/.exec(accessToken);
+    if (anon) return { userId: anon[1], email: '', emailVerified: false, anonymous: true };
     const match = /^dev:(.+@.+)$/.exec(accessToken);
     if (!match) return null;
     const email = match[1].toLowerCase();
