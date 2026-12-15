@@ -5,7 +5,7 @@ import { useApi } from '../../lib/useApi';
 import { useDraft } from '../../lib/useDraft';
 import { STATUS_LABELS, type AppointmentStatus } from '../../lib/types';
 import { useToast } from '../shell/toast';
-import { Button, Card, Empty, ErrorText, Field, Tabs, TextInput } from '../shell/ui';
+import { Button, Card, Empty, ErrorText, Field, Switch, Tabs, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { SellBundleButton } from '../payments/SellBundleButton';
 import { FilesTab } from './FilesTab';
@@ -15,7 +15,14 @@ import { LinkCodeButton } from './LinkCodeButton';
 import { LinkRequests } from './LinkRequests';
 import { SummaryCard } from './SummaryCard';
 
-type Patient = { id: string; fullName: string; phone: string; birthDate: string | null; allergy: string };
+type Patient = {
+  id: string;
+  fullName: string;
+  phone: string;
+  birthDate: string | null;
+  allergy: string;
+  smsOptOut?: boolean;
+};
 type History = {
   appointments: {
     id: string;
@@ -53,6 +60,17 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
     try {
       await api(`/patients/${id}`, { token, method: 'PATCH', body });
       toast('Хадгаллаа');
+      data.reload();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
+  const setSms = async (enabled: boolean) => {
+    setError(null);
+    try {
+      await api(`/patients/${id}/sms`, { token, method: 'PATCH', body: { enabled } });
+      toast(enabled ? 'SMS сануулга асаалаа' : 'SMS сануулга унтраалаа');
       data.reload();
     } catch (err) {
       setError(errorMessage(err));
@@ -119,6 +137,11 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
             />
           </Field>
         </div>
+        {me.role !== 'doctor' && (
+          <div className="mt-3 max-w-sm">
+            <Switch label="SMS сануулга авна" checked={!p.smsOptOut} onChange={(v) => void setSms(v)} />
+          </div>
+        )}
         <ErrorText>{error}</ErrorText>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button onClick={() => void save()}>Хадгалах</Button>

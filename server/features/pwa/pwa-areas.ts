@@ -13,6 +13,8 @@ export interface PwaArea {
   description: string;
   themeColor: string;
   backgroundColor: string;
+  /** Shows appointment reminders sent by web push (patient app only). */
+  push?: boolean;
 }
 
 export const PATIENT_AREA: PwaArea = {
@@ -20,6 +22,7 @@ export const PATIENT_AREA: PwaArea = {
   description: 'Цаг захиалга, эмчилгээ, төлбөрөө харах',
   themeColor: '#0ea5e9',
   backgroundColor: '#0ea5e9',
+  push: true,
 };
 
 export const DOCTOR_AREA: PwaArea = {

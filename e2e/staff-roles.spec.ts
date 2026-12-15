@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import pg from 'pg';
+import { E2E_DATABASE_URL } from './global-setup';
 import { openAs, PNG, rail, toast, visitAllTabs } from './support/staff';
 
 // One database for the whole file: admin, then reception, then doctor.
@@ -82,14 +84,34 @@ test('админ: бүх хэсэг, үзлэг дуусгаж төлбөр ав
   expect(errors).toEqual([]);
 });
 
+/** Demo Oyunchimeg's appointment, made by global-setup 8 minutes after the run started. */
+const CALL_APPOINTMENT = '71000000-0000-4000-8000-000000000002';
+
 test('ресепшн: залгах сануулга, баталгаажуулах, ирсэн, шинэ захиалга', async ({ page }) => {
+  // The full suite runs longer than 8 minutes, so put the appointment 8 minutes from now again:
+  // the reminder only lists appointments that are still ahead.
+  const client = new pg.Client({ connectionString: E2E_DATABASE_URL });
+  await client.connect();
+  try {
+    const moved = await client.query(
+      `update public.appointments
+          set starts_at = date_trunc('minute', now()) + interval '8 minutes',
+              ends_at = date_trunc('minute', now()) + interval '23 minutes'
+        where id = $1 and status = 'confirmed'`,
+      [CALL_APPOINTMENT],
+    );
+    expect(moved.rowCount).toBe(1);
+  } finally {
+    await client.end();
+  }
   const errors = await openAs(page, 'reception');
   await expect(rail(page).getByRole('button')).toHaveText([/Нүүр/, /Захиалга/, /Өвчтөн/, /Төлбөр/, /Профайл/]);
 
-  const calls = page.getByTestId('call-reminders');
-  await expect(calls.getByTestId('call-item')).toContainText('Демо Оюунчимэг');
+  // Other specs' appointments may also be due when the suite runs, so work on this patient's row.
+  const call = page.getByTestId('call-reminders').getByTestId('call-item').filter({ hasText: 'Демо Оюунчимэг' });
+  await expect(call).toHaveCount(1);
   await toast(page, /минутын дараа: Демо Оюунчимэг руу холбогдоорой/);
-  await calls.getByRole('button', { name: '5 мин дараа' }).click();
+  await call.getByRole('button', { name: '5 мин дараа' }).click();
   await toast(page, '5 минутын дараа дахин сануулна');
 
   await page

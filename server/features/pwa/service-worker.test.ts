@@ -20,13 +20,22 @@ function loadWorker(online: boolean, area: PwaArea = PATIENT_AREA) {
     add: async (url: string) => void store.set(url, 'shell'),
   };
   const fetched: string[] = [];
+  const shown: { title: string; body: string }[] = [];
+  const opened: string[] = [];
   const sandbox = {
     URL,
     self: {
       location: { origin: 'https://clinic.example' },
       addEventListener: (type: string, fn: Listener) => (listeners[type] = fn),
       skipWaiting: async () => undefined,
-      clients: { claim: async () => undefined },
+      clients: {
+        claim: async () => undefined,
+        matchAll: async () => [],
+        openWindow: async (url: string) => void opened.push(url),
+      },
+      registration: {
+        showNotification: async (title: string, options: { body: string }) => void shown.push({ title, ...options }),
+      },
     },
     caches: {
       open: async () => cache,
@@ -51,7 +60,7 @@ function loadWorker(online: boolean, area: PwaArea = PATIENT_AREA) {
     });
     return responded as Promise<unknown> | null;
   };
-  return { onFetch, store, listeners };
+  return { onFetch, store, listeners, shown, opened };
 }
 
 describe('Service worker (сүлжээгүй горим)', () => {
@@ -112,5 +121,27 @@ describe('Service worker (сүлжээгүй горим)', () => {
     const patient = loadWorker(false);
     expect(patient.onFetch('https://clinic.example/application', { mode: 'navigate' })).toBeNull();
     expect(patient.onFetch('https://clinic.example/', { mode: 'navigate' })).toBeNull();
+  });
+
+  it('өвчтөний апп: push ирэхэд ерөнхий текст харуулж (эмнэлгийн мэдээлэлгүй), дарахад цагууд нээгдэнэ', async () => {
+    const { listeners, shown, opened } = loadWorker(true);
+    let done: Promise<unknown> = Promise.resolve();
+    listeners.push({ respondWith: () => undefined, waitUntil: (p) => (done = p) });
+    await done;
+    expect(shown).toHaveLength(1);
+    expect(shown[0].body).toBe('Таны эмнэлгийн цаг удахгүй. Дэлгэрэнгүйг аппаас харна уу.');
+    const click = {
+      notification: { close: () => undefined },
+      respondWith: () => undefined,
+      waitUntil: (p: Promise<unknown>) => (done = p),
+    };
+    listeners.notificationclick(click as unknown as FakeEvent);
+    await done;
+    expect(opened).toEqual(['/app/bookings']);
+  });
+
+  it('эмчийн апп push хүлээж авахгүй', () => {
+    const { listeners } = loadWorker(true, DOCTOR_AREA);
+    expect(listeners.push).toBeUndefined();
   });
 });

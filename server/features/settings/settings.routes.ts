@@ -52,6 +52,18 @@ const settingsSchema = z
     instagramUrl: httpsUrl('Instagram'),
     openingHours: weekHoursField,
     qpayEnabled: z.boolean({ message: 'QPay-г асаах эсвэл унтраана уу.' }),
+    smsEnabled: z.boolean({ message: 'SMS сануулгыг асаах эсвэл унтраана уу.' }),
+    smsTemplate: z
+      .string()
+      .trim()
+      .min(10, { message: 'SMS-ийн загвар 10-300 тэмдэгт байна.' })
+      .max(300, { message: 'SMS-ийн загвар 10-300 тэмдэгт байна.' }),
+    smsSendTime: z.string().regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, {
+      message: 'Илгээх цагийг ЦЦ:ММ хэлбэрээр бичнэ үү (жишээ нь 10:00).',
+    }),
+    smsPrice: int(0, 10_000, 'Нэг SMS-ийн үнэ'),
+    pushEnabled: z.boolean({ message: 'Аппын мэдэгдлийг асаах эсвэл унтраана уу.' }),
+    pushLeadMinutes: int(15, 1440, 'Мэдэгдэл илгээх хугацаа (минут)'),
     reminderLeadMinutes: z.union([z.literal(5), z.literal(10), z.literal(15), z.literal(30)], {
       message: 'Сануулах хугацаа 5, 10, 15 эсвэл 30 минут байна.',
     }),

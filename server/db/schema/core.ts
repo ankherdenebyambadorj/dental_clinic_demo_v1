@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { DEFAULT_SMS_TEMPLATE } from '../../features/notify/sms-text';
 import { boolean, date, integer, jsonb, pgTable, text, time, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
@@ -101,6 +102,12 @@ export const settings = pgTable('settings', {
     .notNull()
     .default(sql`'{}'::jsonb`),
   qpayEnabled: boolean('qpay_enabled').notNull().default(false),
+  smsEnabled: boolean('sms_enabled').notNull().default(false),
+  smsTemplate: text('sms_template').notNull().default(DEFAULT_SMS_TEMPLATE),
+  smsSendTime: text('sms_send_time').notNull().default('10:00'),
+  smsPrice: integer('sms_price').notNull().default(0),
+  pushEnabled: boolean('push_enabled').notNull().default(false),
+  pushLeadMinutes: integer('push_lead_minutes').notNull().default(120),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   updatedBy: uuid('updated_by'),
 });
