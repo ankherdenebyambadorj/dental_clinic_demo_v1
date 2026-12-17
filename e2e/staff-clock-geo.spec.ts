@@ -25,8 +25,11 @@ test('нэвтэрмэгц эмнэлэг дээр бол ирц автомат�
   const errors = await openWithEmail(page, DOCTOR_2);
   const clock = page.getByTestId('clock-card');
   await expect(clock).toContainText('Эмнэлэгт ирснийг автоматаар бүртгэлээ.');
-  await expect(clock).toContainText('Ажил дээр');
-  if (shots) await page.screenshot({ path: 'docs/screenshots/r2c/auto-clock-in-1440.jpg', quality: 80 });
+  await expect(clock.getByRole('button', { name: 'Явлаа' })).toBeVisible();
+  if (shots) {
+    await page.waitForTimeout(600); // screenshot only: let the button colour transition finish
+    await page.screenshot({ path: 'docs/screenshots/r2c/auto-clock-in-1440.jpg', quality: 80 });
+  }
 
   await page.getByTestId('user-chip').click();
   await page.getByRole('menuitem', { name: 'Гарах' }).click();
@@ -71,7 +74,11 @@ test('админ салбарын ирцийн байршил, радиусыг 
   const fields = page.getByTestId('branch-clock');
   await expect(fields.getByLabel('Ирцийн өргөрөг')).toHaveValue(String(CLINIC_POINT.latitude));
   await fields.getByLabel('Ирцийн радиус').fill('150');
-  if (shots) await page.screenshot({ path: 'docs/screenshots/r2c/branch-clock-1440.jpg', quality: 80 });
+  if (shots) {
+    await fields.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(600); // screenshot only: let the dialog's opening animation finish
+    await page.getByRole('dialog').screenshot({ path: 'docs/screenshots/r2c/branch-clock-1440.jpg', quality: 80 });
+  }
   await page.getByRole('dialog').getByRole('button', { name: 'Хадгалах' }).click();
   await expect(branches).toContainText('Ирц: 150 м радиус');
 
