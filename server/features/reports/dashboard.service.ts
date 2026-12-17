@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, isNull, lt, sql } from 'drizzle-orm';
 import type { Db } from '../../db/client';
-import { appointments, invoices, patientAccounts, patients, services, staff } from '../../db/schema';
+import { appointments, invoices, patientAccounts, patients, services } from '../../db/schema';
 import { clinicDayRange, zonedParts, zonedToUtc } from '../../lib/time';
 import type { StaffRow } from '../auth/auth.types';
 import { listReminders } from '../reminders/reminders.service';
@@ -68,19 +68,6 @@ export async function adminDashboard(db: Db, now: Date, period: Period) {
     .groupBy(services.name)
     .orderBy(desc(sql`count(*)`))
     .limit(5);
-  const doctorLoad = await db
-    .select({ id: staff.id, name: staff.fullName, count: sql<number>`count(*)::int` })
-    .from(appointments)
-    .innerJoin(staff, eq(staff.id, appointments.doctorId))
-    .where(
-      and(
-        gte(appointments.startsAt, start),
-        lt(appointments.startsAt, end),
-        sql`${appointments.status} <> 'cancelled'`,
-      ),
-    )
-    .groupBy(staff.id, staff.fullName)
-    .orderBy(desc(sql`count(*)`));
   return {
     period,
     from: start,
@@ -105,7 +92,6 @@ export async function adminDashboard(db: Db, now: Date, period: Period) {
     noShow: count((r) => r.noShow),
     newPatients: newPatients.n,
     topServices,
-    doctorLoad,
   };
 }
 

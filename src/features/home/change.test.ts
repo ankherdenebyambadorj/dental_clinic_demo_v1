@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeText, shiftMonthKey } from './change';
+import { changeText, monthArrows, shiftMonthKey } from './change';
 
 describe('өмнөх хугацаатай харьцуулах', () => {
   it('өсөлт, бууралтыг сумтай харуулна', () => {
@@ -16,5 +16,12 @@ describe('өмнөх хугацаатай харьцуулах', () => {
     expect(shiftMonthKey('2026-12', 1)).toBe('2027-01');
     expect(shiftMonthKey('2026-01', -1)).toBe('2025-12');
     expect(shiftMonthKey('2026-06', 0)).toBe('2026-06');
+  });
+});
+
+describe('Сарын товчны нэр', () => {
+  it('өмнөх, дараах сарыг сарын дугаараар нь харуулна', () => {
+    expect(monthArrows('2026-12')).toEqual({ prev: '< 11 сар', next: '1 сар >' });
+    expect(monthArrows('2027-01')).toEqual({ prev: '< 12 сар', next: '2 сар >' });
   });
 });

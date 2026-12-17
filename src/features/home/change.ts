@@ -15,3 +15,9 @@ export function shiftMonthKey(month: string, by: number): string {
   const total = y * 12 + (m - 1) + by;
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
 }
+
+/** Labels of the month arrows: "< 11 сар" and "1 сар >" around December. */
+export function monthArrows(month: string): { prev: string; next: string } {
+  const label = (key: string) => `${Number(key.slice(5, 7))} сар`;
+  return { prev: `< ${label(shiftMonthKey(month, -1))}`, next: `${label(shiftMonthKey(month, 1))} >` };
+}

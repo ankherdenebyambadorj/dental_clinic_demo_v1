@@ -38,11 +38,11 @@ describe('Бараа материал системд байхгүй', () => {
     expect(list.body.services.find((s: { id: string }) => s.id === b.filling)).not.toHaveProperty('materials');
   });
 
-  it('самбарт барааны үлдэгдэл байхгүй, орлого ба ачаалал үлдэнэ', async () => {
+  it('самбарт барааны үлдэгдэл, эмчийн ачаалал байхгүй, орлого үлдэнэ', async () => {
     const res = await ctx.as('admin').get('/api/reports/dashboard?period=today');
     expect(res.status).toBe(200);
     expect(res.body).not.toHaveProperty('lowStock');
     expect(res.body).toHaveProperty('revenue');
-    expect(res.body).toHaveProperty('doctorLoad');
+    expect(res.body).not.toHaveProperty('doctorLoad');
   });
 });
