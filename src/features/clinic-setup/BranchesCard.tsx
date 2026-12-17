@@ -4,9 +4,10 @@ import type { Branch, WeekHours } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, ErrorText, Field, Switch, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { BranchClockFields, clockBody, clockDraftOf, type ClockDraft } from './BranchClockFields';
 import { WEEKDAYS, WeekHoursEditor } from './WeekHoursEditor';
 
-type Draft = { id?: string; name: string; address: string; phone: string; openingHours: WeekHours };
+type Draft = { id?: string; name: string; address: string; phone: string; openingHours: WeekHours; clock: ClockDraft };
 const BLANK: Draft = {
   name: '',
   address: '',
@@ -18,6 +19,7 @@ const BLANK: Draft = {
     thu: ['09:00', '18:00'],
     fri: ['09:00', '18:00'],
   },
+  clock: clockDraftOf(),
 };
 
 const hoursText = (h: WeekHours) =>
@@ -57,6 +59,10 @@ export function BranchesCard() {
               <b>{b.name}</b> · {b.phone ?? `${clinic.phone ?? ''} (эмнэлгийн)`}
               <br />
               <span className="text-xs text-ink-2">{hoursText(b.openingHours)}</span>
+              <br />
+              <span className="text-xs text-ink-2">
+                {b.clockLatitude === null ? 'Ирцийн байршил тохируулаагүй' : `Ирц: ${b.clockRadiusM} м радиус`}
+              </span>
             </span>
             <Switch label="Идэвхтэй" checked={b.active} onChange={() => void toggle(b)} />
             <Button
@@ -69,6 +75,7 @@ export function BranchesCard() {
                   address: b.address,
                   phone: b.phone ?? '',
                   openingHours: b.openingHours,
+                  clock: clockDraftOf(b),
                 })
               }
             >
@@ -88,7 +95,13 @@ function BranchDialog(props: { draft: Draft; onClose: () => void; onSaved: () =>
   const [d, setD] = useState(props.draft);
   const [error, setError] = useState<string | null>(null);
   const save = async () => {
-    const body = { name: d.name, address: d.address, phone: d.phone || null, openingHours: d.openingHours };
+    const body = {
+      name: d.name,
+      address: d.address,
+      phone: d.phone || null,
+      openingHours: d.openingHours,
+      ...clockBody(d.clock),
+    };
     try {
       if (d.id) await api(`/branches/${d.id}`, { token, method: 'PATCH', body });
       else await api('/branches', { token, body });
@@ -118,6 +131,7 @@ function BranchDialog(props: { draft: Draft; onClose: () => void; onSaved: () =>
           />
         </Field>
         <WeekHoursEditor value={d.openingHours} onChange={(openingHours) => setD({ ...d, openingHours })} />
+        <BranchClockFields value={d.clock} onChange={(clock) => setD({ ...d, clock })} />
         <ErrorText>{error}</ErrorText>
         <Button onClick={() => void save()}>Хадгалах</Button>
       </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { date, isoDay } from '../../lib/format';
 import { minutesText, useAction, useTeamData, type TeamClient } from './client';
 import { REQUEST_KIND, REQUEST_STATUS, statusPill } from './labels';
+import { TimeEntries } from './TimeEntries';
 
 type Request = {
   id: string;
@@ -100,6 +101,7 @@ export function Timesheet({ client }: { client: TeamClient }) {
           ))}
         </tbody>
       </table>
+      <TimeEntries client={client} month={month} onChanged={data.reload} />
     </div>
   );
 }

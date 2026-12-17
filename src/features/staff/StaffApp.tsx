@@ -12,6 +12,8 @@ import { StaffContext, type SectionId, type StaffCtx } from './context';
 import { sectionsFor, tabsFor } from './sections';
 import { StaffShell } from './StaffShell';
 import { useRequestAlert } from './useRequestAlert';
+import { tokenClient } from '../team-desk/client';
+import { useClockedSignOut } from '../team-desk/ClockedSignOut';
 import { usePrefs } from '../shell/prefs';
 
 type Route = { section: SectionId; tab: string; detail: string };
@@ -35,6 +37,7 @@ export function StaffApp(props: {
   const services = useApi<{ services: Service[] }>('/services', token);
   const staff = useApi<{ staff: DirectoryStaff[] }>('/staff-directory', token);
   const badges = useApi<Badges>('/badges', token);
+  const clockClient = useMemo(() => tokenClient(token), [token]);
   const { prefs } = usePrefs();
   const watchesRequests = me.role !== 'doctor';
   // New online requests arrive without anyone clicking: ask again every 30 seconds.
@@ -101,6 +104,8 @@ export function StaffApp(props: {
     go,
   };
 
+  const clockedSignOut = useClockedSignOut(clockClient, props.onSignOut);
+
   const section = {
     home: <HomeSection tab={route.tab} />,
     booking: <BookingSection tab={route.tab} detail={route.detail} />,
@@ -112,6 +117,7 @@ export function StaffApp(props: {
 
   return (
     <StaffContext.Provider value={ctx}>
+      {clockedSignOut.dialog}
       <StaffShell
         section={route.section}
         tabs={tabsFor(route.section, me.role, roomTabs).map((t) =>
@@ -120,7 +126,7 @@ export function StaffApp(props: {
         tab={route.tab}
         onTab={(id) => go(route.section, id)}
         badges={badges.data}
-        onSignOut={props.onSignOut}
+        onSignOut={() => void clockedSignOut.start()}
       >
         {section}
       </StaffShell>

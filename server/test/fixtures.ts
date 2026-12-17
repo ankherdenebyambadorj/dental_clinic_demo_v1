@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { eq } from 'drizzle-orm';
 import type { Db } from '../db/client';
 import { branches, patientAccounts, patients, rooms, services, staff, type StaffRole } from '../db/schema';
 import type { TestContext } from './harness';
@@ -112,4 +113,16 @@ export async function book(
     });
   if (res.status !== 201) throw new Error(`book failed: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body.appointment.id as string;
+}
+
+/** A fake clinic point (not a real address) and fixes inside and outside its 100 m radius. */
+export const CLINIC_POINT = { latitude: 47.9, longitude: 106.9 };
+export const AT_CLINIC = { latitude: 47.9003, longitude: 106.9, accuracy: 25 };
+export const AWAY = { latitude: 47.903, longitude: 106.9, accuracy: 15 };
+
+export async function setClockPoint(ctx: TestContext, branchId: string, radiusM = 100): Promise<void> {
+  await ctx.db
+    .update(branches)
+    .set({ clockLatitude: CLINIC_POINT.latitude, clockLongitude: CLINIC_POINT.longitude, clockRadiusM: radiusM })
+    .where(eq(branches.id, branchId));
 }

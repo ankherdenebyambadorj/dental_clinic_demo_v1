@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { auditLog, doctorSchedules } from '../../db/schema';
-import { book, seedBasics, type Basics } from '../fixtures';
+import { AT_CLINIC, book, seedBasics, setClockPoint, type Basics } from '../fixtures';
 import { createTestContext, localIso, resetDb } from '../harness';
 
 const ctx = createTestContext();
@@ -170,9 +170,11 @@ describe('Чөлөө ба ээлж солих', () => {
 
 describe('Ирц: ирсэн, явсан', () => {
   it('нэг товчоор ирж, явж, админ сарын нийт цагийг харна', async () => {
-    expect((await ctx.as('doctor').post('/api/clock/in').send({})).status).toBe(200);
+    // Round 2: clocking needs a location at the clinic (see clock-geo-r2.db.test.ts).
+    await setClockPoint(ctx, b.branchId);
+    expect((await ctx.as('doctor').post('/api/clock/in').send(AT_CLINIC)).status).toBe(200);
     ctx.clock.current = new Date(localIso('2026-12-14', '17:30'));
-    const out = await ctx.as('doctor').post('/api/clock/out').send({});
+    const out = await ctx.as('doctor').post('/api/clock/out').send(AT_CLINIC);
     expect(out.status).toBe(200);
     expect((await ctx.as('doctor').get('/api/clock')).body).toMatchObject({ open: null, todayMinutes: 570 });
     const summary = await ctx.as('admin').get('/api/time-entries/summary?month=2026-12');
@@ -180,9 +182,10 @@ describe('Ирц: ирсэн, явсан', () => {
   });
 
   it('давхар ирэх, ирээгүй байж явахыг, ресепшн сарын тайлан харахыг татгалзана', async () => {
-    await ctx.as('reception').post('/api/clock/in').send({});
-    expect((await ctx.as('reception').post('/api/clock/in').send({})).status).toBe(409);
-    expect((await ctx.as('doctor').post('/api/clock/out').send({})).status).toBe(409);
+    await setClockPoint(ctx, b.branchId);
+    await ctx.as('reception').post('/api/clock/in').send(AT_CLINIC);
+    expect((await ctx.as('reception').post('/api/clock/in').send(AT_CLINIC)).status).toBe(409);
+    expect((await ctx.as('doctor').post('/api/clock/out').send(AT_CLINIC)).status).toBe(409);
     expect((await ctx.as('reception').get('/api/time-entries/summary?month=2026-12')).status).toBe(403);
   });
 });

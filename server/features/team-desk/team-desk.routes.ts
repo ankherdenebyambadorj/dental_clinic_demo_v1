@@ -6,7 +6,6 @@ import { dateField, idField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import * as ann from './announcements.service';
-import * as clock from './clock.service';
 import * as notes from './notes.service';
 import * as requests from './requests.service';
 import * as tv from './tv.service';
@@ -36,9 +35,6 @@ const requestSchema = z.object({
   reason: text('Шалтгаанаа', 2, 300),
 });
 const decideSchema = z.object({ approve: z.boolean(), note: z.string().trim().max(300).default('') });
-const monthSchema = z.object({
-  month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, { message: 'Сараа YYYY-MM хэлбэрээр сонгоно уу.' }),
-});
 const tvSchema = z.object({
   branchId: idField('Салбар'),
   label: z.string().trim().max(60, { message: 'Нэр 60 тэмдэгтээс хэтрэхгүй.' }).default(''),
@@ -159,31 +155,6 @@ export function teamDeskRoutes(deps: AppDeps): Router {
       res.json({
         request: await requests.decideRequest(deps.db, now(), currentStaff(req), paramId(req), approve, note),
       });
-    }),
-  );
-
-  // Clock in and out
-  r.get(
-    '/clock',
-    anyStaff,
-    handle(async (req, res) => void res.json(await clock.clockState(deps.db, now(), currentStaff(req)))),
-  );
-  r.post(
-    '/clock/in',
-    anyStaff,
-    handle(async (req, res) => void res.json(await clock.clockIn(deps.db, now(), currentStaff(req)))),
-  );
-  r.post(
-    '/clock/out',
-    anyStaff,
-    handle(async (req, res) => void res.json(await clock.clockOut(deps.db, now(), currentStaff(req)))),
-  );
-  r.get(
-    '/time-entries/summary',
-    requireStaff('timesheets.view'),
-    handle(async (req, res) => {
-      const { month } = parseInput(monthSchema, req.query);
-      res.json({ month, rows: await clock.monthMinutes(deps.db, month) });
     }),
   );
 

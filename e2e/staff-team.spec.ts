@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import pg from 'pg';
-import { E2E_DATABASE_URL } from './global-setup';
+import { CLINIC_POINT, E2E_DATABASE_URL } from './global-setup';
 import { EMAILS, openAs, rail } from './support/staff';
 
 // Step 3A team desk on the real server and a local database, all fake data.
@@ -195,16 +195,19 @@ test('эмч чөлөө хүснэ, админ зөвшөөрнө, тэр өдө
 });
 
 test('ресепшн нэг товчоор ирсэн, явсан бүртгэнэ; админ сарын ирцэд харна', async ({ browser }) => {
-  const page = await (await browser.newContext()).newPage();
+  // Round 2: clocking needs the browser location at the clinic (the fake point from global-setup).
+  const at = { ...CLINIC_POINT, accuracy: 20 };
+  const page = await (await browser.newContext({ geolocation: at, permissions: ['geolocation'] })).newPage();
   const errors = await openAs(page, 'reception');
   const clock = page.getByTestId('clock-card');
-  if (await clock.getByRole('button', { name: 'Явлаа' }).isVisible()) {
-    await clock.getByRole('button', { name: 'Явлаа' }).click();
-  }
+  // Signing in at the clinic clocks in automatically (or the shift is already open).
+  await expect(clock).toContainText('Ажил дээр');
+  await clock.getByRole('button', { name: 'Явлаа' }).click();
+  await expect(clock).toContainText('Ирц бүртгээгүй');
   await clock.getByRole('button', { name: 'Ирлээ' }).click();
   await expect(clock).toContainText('Ажил дээр');
   // Twice in a row is refused by the server.
-  const again = await page.request.post(`${REAL}/api/clock/in`, { headers: as(EMAILS.reception), data: {} });
+  const again = await page.request.post(`${REAL}/api/clock/in`, { headers: as(EMAILS.reception), data: at });
   expect(again.status()).toBe(409);
   await clock.getByRole('button', { name: 'Явлаа' }).click();
   await expect(clock).toContainText('Ирц бүртгээгүй');
