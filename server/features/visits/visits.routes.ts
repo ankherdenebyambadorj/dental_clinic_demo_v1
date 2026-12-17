@@ -18,7 +18,7 @@ export function visitRoutes(deps: AppDeps): Router {
 
   r.post(
     '/visits',
-    guard,
+    requireStaff('visits.run'),
     handle(async (req, res) => {
       const { appointmentId } = parseInput(z.object({ appointmentId: idField('Цаг захиалга') }), req.body);
       const visit = await service.startVisit(deps.db, deps.clock.now(), currentStaff(req), appointmentId);
@@ -36,7 +36,7 @@ export function visitRoutes(deps: AppDeps): Router {
 
   r.post(
     '/visits/:id/finish',
-    guard,
+    requireStaff('visits.run'),
     handle(async (req, res) => {
       const notes = parseInput(notesSchema, req.body ?? {});
       res.json(await service.finishVisit(deps.db, deps.clock.now(), currentStaff(req), paramId(req), notes));

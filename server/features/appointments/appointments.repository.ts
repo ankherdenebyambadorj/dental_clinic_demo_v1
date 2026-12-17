@@ -235,6 +235,8 @@ export async function listDayDetails(db: Executor, from: Date, to: Date, doctorI
       doctorName: staff.fullName,
       roomName: rooms.name,
       visitId: visits.id,
+      visitStartedAt: visits.startedAt,
+      visitFinishedAt: visits.finishedAt,
       invoiceId: invoices.id,
     })
     .from(appointments)

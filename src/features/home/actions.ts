@@ -37,3 +37,6 @@ export function mainAction(status: AppointmentStatus, role: Role): MainAction {
   if (role === 'reception' && kind === 'finish') action.disabledReason = 'Эмч дуусгана';
   return action;
 }
+
+/** The admin watches the day (read only); reception and doctors run it. The server enforces the same. */
+export const runsTheDay = (role: Role): boolean => role !== 'admin';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mainAction } from './actions';
+import { mainAction, runsTheDay } from './actions';
 
 describe('Төлөв бүрийн үндсэн үйлдэл', () => {
   it('ресепшн: төлөв бүрт нэг үйлдэл', () => {
@@ -17,5 +17,13 @@ describe('Төлөв бүрийн үндсэн үйлдэл', () => {
     expect(mainAction('requested', 'doctor').disabledReason).toBeDefined();
     expect(mainAction('done', 'doctor').disabledReason).toBeDefined();
     expect(mainAction('arrived', 'doctor').disabledReason).toBeUndefined();
+  });
+});
+
+describe('Админ өдрийг зөвхөн харна', () => {
+  it('админд жагсаалтын үйлдэл байхгүй; ресепшн, эмчид байна', () => {
+    expect(runsTheDay('admin')).toBe(false);
+    expect(runsTheDay('reception')).toBe(true);
+    expect(runsTheDay('doctor')).toBe(true);
   });
 });

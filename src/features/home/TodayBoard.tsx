@@ -6,7 +6,8 @@ import { STATUS_LABELS, type DayAppointment, type Room } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
-import { mainAction } from './actions';
+import { mainAction, runsTheDay } from './actions';
+import { AdminToday } from './AdminToday';
 import { HourlyChart } from './HourlyChart';
 import { lateness } from './lateness';
 import { useNow } from '../../lib/useNow';
@@ -30,6 +31,8 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
   const appts = useMemo(() => list.data?.appointments ?? [], [list.data]);
   const room = rooms.find((r) => r.id === roomTab) ?? null;
   const now = useNow();
+  // The admin watches the day: no action buttons here, and the server refuses them too.
+  const watch = !runsTheDay(me.role);
   const shown = appts.filter(
     (a) => (hour === null || hourOf(a.startsAt) === hour) && (roomTab !== 'waiting' || a.status === 'arrived'),
   );
@@ -38,13 +41,17 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="flex flex-col gap-4 lg:col-span-2">
         {room && <RoomPanel room={room} appts={appts} onChanged={list.reload} />}
+        {watch && !room && roomTab !== 'waiting' && <AdminToday appts={appts} />}
         <Card
           title={roomTab === 'waiting' ? 'Хүлээлгийн өрөө' : 'Өнөөдрийн жагсаалт'}
           testId="today-list"
           actions={
-            <Button size="sm" variant="ghost" onClick={list.reload}>
-              Шинэчлэх
-            </Button>
+            <>
+              {watch && <span className="pill">Зөвхөн харах</span>}
+              <Button size="sm" variant="ghost" onClick={list.reload}>
+                Шинэчлэх
+              </Button>
+            </>
           }
         >
           <ErrorText>{list.error}</ErrorText>
@@ -78,15 +85,17 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
                     <span className="pill">{a.callResult === 'coming' ? 'Утсаар: ирнэ' : 'Утас аваагүй'}</span>
                   )}
                   <StatusPill status={a.status} />
-                  <Button
-                    size="sm"
-                    disabled={Boolean(action.disabledReason) || actions.busy}
-                    title={action.disabledReason}
-                    onClick={() => void actions.run(a)}
-                  >
-                    {action.label}
-                    {action.disabledReason && <span className="text-xs">({action.disabledReason})</span>}
-                  </Button>
+                  {!watch && (
+                    <Button
+                      size="sm"
+                      disabled={Boolean(action.disabledReason) || actions.busy}
+                      title={action.disabledReason}
+                      onClick={() => void actions.run(a)}
+                    >
+                      {action.label}
+                      {action.disabledReason && <span className="text-xs">({action.disabledReason})</span>}
+                    </Button>
+                  )}
                 </li>
               );
             })}
@@ -128,19 +137,21 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
             {time(current.startsAt)}–{time(current.endsAt)} · {STATUS_LABELS[current.status]}
           </p>
           <div className="flex flex-wrap gap-2 sm:col-span-2">
-            <Button
-              disabled={current.status !== 'in_treatment' || me.role === 'reception'}
-              title={
-                me.role === 'reception'
-                  ? 'Эмч дуусгана'
-                  : current.status !== 'in_treatment'
-                    ? 'Үзлэг эхлээгүй'
-                    : undefined
-              }
-              onClick={() => void actions.run(current, 'finish')}
-            >
-              Үзлэг дуусгах
-            </Button>
+            {runsTheDay(me.role) && (
+              <Button
+                disabled={current.status !== 'in_treatment' || me.role === 'reception'}
+                title={
+                  me.role === 'reception'
+                    ? 'Эмч дуусгана'
+                    : current.status !== 'in_treatment'
+                      ? 'Үзлэг эхлээгүй'
+                      : undefined
+                }
+                onClick={() => void actions.run(current, 'finish')}
+              >
+                Үзлэг дуусгах
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => go('patients', 'all', current.patientId)}>
               Өвчтөний карт
             </Button>
@@ -183,7 +194,7 @@ function RoomStatus({ rooms, onChanged }: { rooms: Room[]; onChanged: () => void
             <span className="font-extrabold">{r.name}</span>
             <span className="flex items-center gap-2 text-sm">
               {ROOM_STATUS[r.status]}
-              {r.status === 'cleaning' && me.role !== 'doctor' && (
+              {r.status === 'cleaning' && me.role === 'reception' && (
                 <Button size="sm" onClick={() => void ready(r)}>
                   Бэлэн болгох
                 </Button>

@@ -6,6 +6,8 @@ const expected: Record<StaffRole, Permission[]> = {
   reception: [
     'appointments.view',
     'appointments.manage',
+    'appointments.flow',
+    'visits.seat',
     'reminders.calls',
     'patients.view',
     'patients.manage',
@@ -14,7 +16,7 @@ const expected: Record<StaffRole, Permission[]> = {
     'payments.create',
     'files.upload',
     'files.view',
-    'rooms.manage',
+    'rooms.ready',
     'catalog.view',
     'plans.view',
     'transfers.decide',
@@ -22,6 +24,8 @@ const expected: Record<StaffRole, Permission[]> = {
   ],
   doctor: [
     'appointments.view',
+    'visits.seat',
+    'visits.run',
     'patients.view',
     'files.upload',
     'files.view',
@@ -36,8 +40,18 @@ const expected: Record<StaffRole, Permission[]> = {
   ],
   // The doctor app (/doctor) is for doctors only: it shows the signed-in doctor's own day.
   // Only the treating doctor asks for a transfer; the admin decides.
+  // The admin watches the day but does not run it: no confirm, arrive, seat, finish or room ready.
   admin: (Object.keys(PERMISSIONS) as Permission[]).filter(
-    (p) => p !== 'reminders.calls' && p !== 'doctorApp.use' && p !== 'transfers.request',
+    (p) =>
+      ![
+        'reminders.calls',
+        'doctorApp.use',
+        'transfers.request',
+        'appointments.flow',
+        'visits.seat',
+        'visits.run',
+        'rooms.ready',
+      ].includes(p),
   ),
 };
 
@@ -55,6 +69,13 @@ describe('Эрхийн хүснэгт', () => {
     expect(can('reception', 'refunds.create')).toBe(false);
     expect(can('reception', 'prices.manage')).toBe(false);
     expect(can('reception', 'files.share')).toBe(false);
+  });
+
+  it('админ өнөөдрийн урсгалыг зөвхөн харна', () => {
+    expect(can('admin', 'appointments.view')).toBe(true);
+    for (const p of ['appointments.flow', 'visits.seat', 'visits.run', 'rooms.ready'] as const) {
+      expect(can('admin', p)).toBe(false);
+    }
   });
 
   it('админ дуудлагын сануулга авахгүй', () => {
