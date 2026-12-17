@@ -1,7 +1,7 @@
 import { time } from '../../lib/format';
 import type { DayAppointment } from '../../lib/types';
 import { Card, Empty } from '../shell/ui';
-import { rightNow, seenToday } from './adminDay';
+import { rightNow, roomLabel, seenToday } from './adminDay';
 
 /** Admin only, read only: who is being seen right now, and who saw whom today, when and where. */
 export function AdminToday({ appts }: { appts: DayAppointment[] }) {
@@ -17,7 +17,7 @@ export function AdminToday({ appts }: { appts: DayAppointment[] }) {
               <span className="font-extrabold">{a.doctorName}</span>
               <span>{a.patientName}</span>
               <span className="text-sm text-ink-2">
-                {a.serviceName} · {a.roomName} өрөө · эхэлсэн {time(a.visitStartedAt ?? a.startsAt)}
+                {a.serviceName} · {roomLabel(a.roomName)} · эхэлсэн {time(a.visitStartedAt ?? a.startsAt)}
               </span>
             </li>
           ))}
@@ -34,7 +34,7 @@ export function AdminToday({ appts }: { appts: DayAppointment[] }) {
               <span className="min-w-40 flex-1">
                 <span className="block font-bold">{a.patientName}</span>
                 <span className="block text-sm text-ink-2">
-                  {a.doctorName} · {a.roomName} өрөө · {a.serviceName}
+                  {a.doctorName} · {roomLabel(a.roomName)} · {a.serviceName}
                 </span>
               </span>
             </li>

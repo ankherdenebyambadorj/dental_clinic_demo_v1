@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DayAppointment } from '../../lib/types';
-import { rightNow, seenToday } from './adminDay';
+import { rightNow, roomLabel, seenToday } from './adminDay';
 
 const base: DayAppointment = {
   id: 'a1',
@@ -59,5 +59,13 @@ describe('Админы өдрийн тойм', () => {
       { ...base, id: 'c', status: 'arrived' },
     ]);
     expect(now.map((r) => r.id)).toEqual(['a']);
+  });
+});
+
+describe('Өрөөний нэр', () => {
+  it('"101" бол "101 өрөө", нэрэнд өрөө үг байвал давтахгүй', () => {
+    expect(roomLabel('101')).toBe('101 өрөө');
+    expect(roomLabel('E2E эмчийн өрөө')).toBe('E2E эмчийн өрөө');
+    expect(roomLabel('Хүүхдийн Өрөө')).toBe('Хүүхдийн Өрөө');
   });
 });

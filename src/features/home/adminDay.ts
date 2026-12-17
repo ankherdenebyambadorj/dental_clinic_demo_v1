@@ -12,3 +12,6 @@ export function seenToday(appts: DayAppointment[]): DayAppointment[] {
 export function rightNow(appts: DayAppointment[]): DayAppointment[] {
   return appts.filter((a) => a.status === 'in_treatment' && a.visitStartedAt && !a.visitFinishedAt).sort(byStart);
 }
+
+/** "101" -> "101 өрөө"; a name that already says өрөө is kept as is. */
+export const roomLabel = (name: string) => (/өрөө$/i.test(name.trim()) ? name : `${name} өрөө`);
