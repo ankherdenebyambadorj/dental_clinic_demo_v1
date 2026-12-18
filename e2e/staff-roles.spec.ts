@@ -118,6 +118,9 @@ test('ресепшн: залгах сануулга, баталгаажуула�
   const flagged = page.getByTestId('today-item').filter({ hasText: 'Демо Ганзориг' });
   await expect(flagged.getByTestId('review-mark')).toHaveText('⚠️ Шалгах');
   await expect(flagged.getByRole('button', { name: 'Баталгаажуулах' })).toHaveCount(0);
+  if (process.env.SCREENSHOTS) {
+    await page.getByTestId('today-list').screenshot({ path: 'docs/screenshots/r2e/review-mark-1440.jpg', quality: 70 });
+  }
   await page
     .getByTestId('today-item')
     .filter({ hasText: 'Демо Оюунчимэг' })
