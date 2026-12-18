@@ -55,31 +55,34 @@ async function wrapped(page: Page): Promise<string[]> {
 }
 
 for (const size of WIDTHS) {
-  for (const role of ROLES) {
-    test(`${size.width}px, ${role}: нүүрний бүх карт хэвтээ чиглэлд халихгүй`, async ({ browser }) => {
-      const page = await (await browser.newContext({ viewport: size })).newPage();
-      const errors = await openAs(page, role);
-      await rail(page).getByRole('button', { name: 'Нүүр' }).click();
-      const tabs = page.getByRole('tablist', { name: 'Нүүр хэсгүүд' }).getByRole('tab');
-      await expect(tabs.first()).toBeVisible();
-      await expect(page.locator('section.glass-card').first()).toBeVisible();
-      const count = await tabs.count();
-      for (let i = 0; i < count; i += 1) {
-        await tabs.nth(i).click();
-        await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
-        // Lists load after the tab opens; wait until the network is quiet before measuring.
-        await page.waitForLoadState('networkidle');
-        const label = await tabs.nth(i).textContent();
-        expect([...(await overflowing(page)), ...(await wrapped(page))], `${role} · ${label}`).toEqual([]);
-        if (process.env.SCREENSHOTS && i === 0) {
-          await page.screenshot({
-            path: `docs/screenshots/r2/home-${role}-${size.width}.jpg`,
-            quality: 70,
-            fullPage: true,
-          });
+  test.describe(`${size.width}px`, () => {
+    // The built-in page closes after each test: an open page keeps animating the background.
+    test.use({ viewport: size });
+    for (const role of ROLES) {
+      test(`${size.width}px, ${role}: нүүрний бүх карт хэвтээ чиглэлд халихгүй`, async ({ page }) => {
+        const errors = await openAs(page, role);
+        await rail(page).getByRole('button', { name: 'Нүүр' }).click();
+        const tabs = page.getByRole('tablist', { name: 'Нүүр хэсгүүд' }).getByRole('tab');
+        await expect(tabs.first()).toBeVisible();
+        await expect(page.locator('section.glass-card').first()).toBeVisible();
+        const count = await tabs.count();
+        for (let i = 0; i < count; i += 1) {
+          await tabs.nth(i).click();
+          await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
+          // Lists load after the tab opens; wait until the network is quiet before measuring.
+          await page.waitForLoadState('networkidle');
+          const label = await tabs.nth(i).textContent();
+          expect([...(await overflowing(page)), ...(await wrapped(page))], `${role} · ${label}`).toEqual([]);
+          if (process.env.SCREENSHOTS && i === 0) {
+            await page.screenshot({
+              path: `docs/screenshots/r2/home-${role}-${size.width}.jpg`,
+              quality: 70,
+              fullPage: true,
+            });
+          }
         }
-      }
-      expect(errors).toEqual([]);
-    });
-  }
+        expect(errors).toEqual([]);
+      });
+    }
+  });
 }
