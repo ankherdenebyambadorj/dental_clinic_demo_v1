@@ -183,11 +183,13 @@ function RoomStatus({ rooms, appts }: { rooms: Room[]; appts: DayAppointment[] }
           return (
             <li
               key={r.id}
-              className="glass-item flex min-h-12 items-center justify-between gap-2 px-3.5 py-2"
+              className="glass-item flex min-h-12 flex-wrap items-center justify-between gap-2 px-3.5 py-2"
               data-testid="room-status-item"
             >
-              <span className="font-extrabold">{roomTitle(r, staff)}</span>
-              <span className={`pill ${busy ? 'pill-warn' : 'pill-ok'}`}>{roomState(busy)}</span>
+              <span className="min-w-0 font-extrabold break-words">{roomTitle(r, staff)}</span>
+              <span className={`pill shrink-0 whitespace-nowrap ${busy ? 'pill-warn' : 'pill-ok'}`}>
+                {roomState(busy)}
+              </span>
             </li>
           );
         })}
