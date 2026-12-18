@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { branches, rooms } from '../../db/schema';
 import { writeAudit } from '../../lib/audit';
-import { notFound } from '../../lib/errors';
+import { badRequest, notFound } from '../../lib/errors';
 import { handle, paramId } from '../../lib/http';
 import { idField, optionalPhoneField, weekHoursField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
@@ -16,15 +16,53 @@ const nameField = z
   .min(1, { message: 'Нэрээ оруулна уу.' })
   .max(80, { message: 'Нэр 80 тэмдэгтээс хэтрэхгүй.' });
 
-const branchSchema = z
+/** Branch fields without defaults, so a partial edit never resets the fields it leaves out. */
+const branchFields = {
+  name: nameField,
+  address: z.string().trim().max(300),
+  phone: optionalPhoneField,
+  openingHours: weekHoursField,
+  active: z.boolean(),
+  // Attendance point and radius: staff clock in and out only within it.
+  clockLatitude: z
+    .number({ message: 'Өргөрөгийг тоогоор оруулна уу.' })
+    .min(-90, { message: 'Өргөрөг -90-ээс 90 хооронд байна.' })
+    .max(90, { message: 'Өргөрөг -90-ээс 90 хооронд байна.' })
+    .nullable(),
+  clockLongitude: z
+    .number({ message: 'Уртрагийг тоогоор оруулна уу.' })
+    .min(-180, { message: 'Уртраг -180-аас 180 хооронд байна.' })
+    .max(180, { message: 'Уртраг -180-аас 180 хооронд байна.' })
+    .nullable(),
+  clockRadiusM: z
+    .number({ message: 'Радиусыг метрээр оруулна уу.' })
+    .int({ message: 'Радиусыг бүхэл метрээр оруулна уу.' })
+    .min(20, { message: 'Радиус 20-2000 метр байна.' })
+    .max(2000, { message: 'Радиус 20-2000 метр байна.' }),
+};
+
+const branchCreateSchema = z
   .object({
-    name: nameField,
-    address: z.string().trim().max(300).default(''),
-    phone: optionalPhoneField.default(null),
-    openingHours: weekHoursField,
-    active: z.boolean().default(true),
+    ...branchFields,
+    address: branchFields.address.default(''),
+    phone: branchFields.phone.default(null),
+    active: branchFields.active.default(true),
+    clockLatitude: branchFields.clockLatitude.default(null),
+    clockLongitude: branchFields.clockLongitude.default(null),
+    clockRadiusM: branchFields.clockRadiusM.default(100),
   })
   .strict();
+const branchPatchSchema = z.object(branchFields).partial().strict();
+
+/** Latitude and longitude are set or cleared together. */
+function checkClockPair(input: { clockLatitude?: number | null; clockLongitude?: number | null }) {
+  if ((input.clockLatitude === undefined) !== (input.clockLongitude === undefined)) {
+    throw badRequest('clock_location_pair', 'Ирцийн байршлын өргөрөг, уртрагийг хамт оруулна уу.');
+  }
+  if ((input.clockLatitude === null) !== (input.clockLongitude === null)) {
+    throw badRequest('clock_location_pair', 'Ирцийн байршлын өргөрөг, уртрагийг хамт оруулна уу.');
+  }
+}
 
 const roomCreateSchema = z.object({ branchId: idField('Салбар'), name: nameField }).strict();
 const roomPatchSchema = z.object({ name: nameField.optional(), active: z.boolean().optional() }).strict();
@@ -48,7 +86,8 @@ export function locationRoutes(deps: AppDeps, onChange: () => void): Router {
     '/branches',
     admin,
     handle(async (req, res) => {
-      const input = parseInput(branchSchema, req.body);
+      const input = parseInput(branchCreateSchema, req.body);
+      checkClockPair(input);
       const [branch] = await deps.db.insert(branches).values(input).returning();
       await audit(currentStaff(req).id, 'branch.create', 'branch', branch.id, {});
       onChange();
@@ -60,7 +99,8 @@ export function locationRoutes(deps: AppDeps, onChange: () => void): Router {
     '/branches/:id',
     admin,
     handle(async (req, res) => {
-      const input = parseInput(branchSchema.partial(), req.body);
+      const input = parseInput(branchPatchSchema, req.body);
+      checkClockPair(input);
       const [branch] = await deps.db
         .update(branches)
         .set(input)

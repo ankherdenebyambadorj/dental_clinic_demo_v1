@@ -1,4 +1,4 @@
-import { boolean, date, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, integer, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -57,4 +57,11 @@ export const timeEntries = pgTable('time_entries', {
   staffId: uuid('staff_id').notNull(),
   clockIn: tz('clock_in').notNull(),
   clockOut: tz('clock_out'),
+  branchId: uuid('branch_id'),
+  inAccuracyM: integer('in_accuracy_m'),
+  outAccuracyM: integer('out_accuracy_m'),
+  autoClosed: boolean('auto_closed').notNull().default(false),
+  correctedBy: uuid('corrected_by'),
+  correctedAt: tz('corrected_at'),
+  correctionReason: text('correction_reason'),
 });
