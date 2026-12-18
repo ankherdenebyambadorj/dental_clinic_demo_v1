@@ -172,7 +172,9 @@ test('шинэ ресепшн анх нэвтрэхэд ажлын цагаа о
      on conflict (id) do update set work_hours = '{}'::jsonb`,
     [email],
   );
-  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  // Closed at the end: an open page keeps animating the background and slows the other worker.
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
   const errors = await openWithEmail(page, email, { keepWorkHoursDialog: true });
   const ask = workHoursDialog(page);
   await expect(ask).toBeVisible();
@@ -203,6 +205,7 @@ test('шинэ ресепшн анх нэвтрэхэд ажлын цагаа о
   await profileTab(page, 'Хуваарь, чөлөө');
   await expect(days.filter({ hasText: 'ажиллана' })).toHaveCount(10);
   expect(errors).toEqual([]);
+  await context.close();
 });
 
 test('ресепшн нэг товчоор ирсэн, явсан бүртгэнэ; админ сарын ирцэд харна', async ({ browser }) => {
