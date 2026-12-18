@@ -104,7 +104,6 @@ const TABLES = [
   'cash_closings',
   'pay_runs',
   'monthly_reports',
-  'tv_links',
   'time_entries',
   'staff_requests',
   'staff_notes',

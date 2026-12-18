@@ -26,7 +26,6 @@ export const ENTITY: Record<string, string> = {
   staff_request: 'Чөлөө, ээлжийн хүсэлт',
   stock: 'Агуулах',
   tooth: 'Шүд',
-  tv_link: 'Хүлээлгийн ТВ',
   visit: 'Үзлэг',
 };
 

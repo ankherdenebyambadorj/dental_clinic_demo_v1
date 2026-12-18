@@ -58,14 +58,3 @@ export const timeEntries = pgTable('time_entries', {
   clockIn: tz('clock_in').notNull(),
   clockOut: tz('clock_out'),
 });
-
-export const tvLinks = pgTable('tv_links', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  tokenHash: text('token_hash').notNull(),
-  branchId: uuid('branch_id').notNull(),
-  label: text('label').notNull().default(''),
-  createdBy: uuid('created_by').notNull(),
-  createdAt: tz('created_at').notNull().defaultNow(),
-  revokedAt: tz('revoked_at'),
-  revokedBy: uuid('revoked_by'),
-});

@@ -165,22 +165,13 @@ test('PWA: /app, /doctor service worker вэбсайт, /book, /staff-ийг э�
   await context.close();
 });
 
-test('/tv/<хүчингүй түлхүүр>: хуудас нээгдэж, "хүчингүй" гэж ойлгомжтой хэлнэ; өөр алдаагүй', async ({
-  browser,
-  baseURL,
-}) => {
+test('/tv/<түлхүүр>: хүлээлгийн ТВ хасагдсан тул "Хуудас олдсонгүй", API 404', async ({ browser, baseURL }) => {
   const origin = baseURL ?? '';
   const context = await browser.newContext({ baseURL: origin, viewport: { width: 1920, height: 1080 } });
-  const problems = watch(context, origin);
   const page = await context.newPage();
   await page.goto('/tv/not-a-real-screen-token');
-  await expect(page.getByRole('alert')).toContainText('хүчингүй');
-  await page.reload();
-  await expect(page.getByRole('alert')).toContainText('хүчингүй');
-  // The only refusals are the expected 404 of the queue and its console line.
-  const unexpected = problems.list.filter((p) => !p.startsWith('404 ') && !p.includes('status of 404'));
-  expect(unexpected).toEqual([]);
-  expect(problems.list.filter((p) => p.startsWith('404 ')).every((p) => p.includes('/api/public/tv/'))).toBe(true);
+  await expect(page.getByText('Хуудас олдсонгүй')).toBeVisible();
+  expect((await page.request.get('/api/public/tv/not-a-real-screen-token')).status()).toBe(404);
   await context.close();
 });
 
