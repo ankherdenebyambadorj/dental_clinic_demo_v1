@@ -13,6 +13,7 @@ import { sectionsFor, tabsFor } from './sections';
 import { StaffShell } from './StaffShell';
 import { useRequestAlert } from './useRequestAlert';
 import { usePrefs } from '../shell/prefs';
+import { FirstWorkHoursDialog } from '../team-desk/WorkHours';
 
 type Route = { section: SectionId; tab: string; detail: string };
 
@@ -124,6 +125,7 @@ export function StaffApp(props: {
       >
         {section}
       </StaffShell>
+      <FirstWorkHoursDialog />
     </StaffContext.Provider>
   );
 }

@@ -37,7 +37,7 @@ export function MySchedule(props: { client: TeamClient; me: TeamMe }) {
             <b>
               {weekdayShort(d.date)} {d.date.slice(5).replace('-', '.')}
             </b>
-            <span className="block">{d.hours ? `${d.hours[0]}–${d.hours[1]}` : 'Амралт'}</span>
+            <span className="block">{d.hours ? `${d.hours[0]}–${d.hours[1]} ажиллана` : 'Амралт'}</span>
             {d.request && (
               <span className={`${statusPill(d.request.status)} mt-1 text-[11px]`}>
                 {REQUEST_KIND[d.request.kind]}: {REQUEST_STATUS[d.request.status]}

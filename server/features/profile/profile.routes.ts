@@ -4,9 +4,9 @@ import { z } from 'zod';
 import type { AppDeps } from '../../app';
 import { staff } from '../../db/schema';
 import { writeAudit } from '../../lib/audit';
-import { notFound } from '../../lib/errors';
+import { forbidden, notFound } from '../../lib/errors';
 import { handle, paramId } from '../../lib/http';
-import { optionalPhoneField } from '../../lib/schemas';
+import { optionalPhoneField, weekHoursField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
 import { BRANDING_BUCKET, type FileStorage } from '../../storage/storage';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
@@ -26,6 +26,14 @@ const profileSchema = z
       .nullable(),
   })
   .partial()
+  .strict();
+
+const workHoursSchema = z
+  .object({
+    workHours: weekHoursField.refine((hours) => Object.keys(hours).length > 0, {
+      message: 'Ажилладаг дор хаяж нэг өдрөө сонгоно уу.',
+    }),
+  })
   .strict();
 
 export const photoUrl = (storage: FileStorage, path: string | null) =>
@@ -76,6 +84,25 @@ export function profileRoutes(deps: AppDeps): Router {
           experienceYears: row.experienceYears,
         },
       });
+    }),
+  );
+
+  // Own weekly work days and hours (admin, reception). Doctors' hours change online booking,
+  // so only the admin sets them (Тохиргоо → Эмчийн хуваарь).
+  r.put(
+    '/me/work-hours',
+    requireStaff(),
+    handle(async (req, res) => {
+      const me = currentStaff(req);
+      if (me.role === 'doctor') {
+        throw forbidden('doctor_hours_by_admin', 'Эмчийн ажлын цагийг админ тохируулна. Админд хандана уу.');
+      }
+      const { workHours } = parseInput(workHoursSchema, req.body);
+      await deps.db.update(staff).set({ workHours, updatedAt: new Date() }).where(eq(staff.id, me.id));
+      await writeAudit(deps.db, { kind: 'staff', id: me.id }, 'staff.work_hours_set', 'staff', me.id, {
+        days: Object.keys(workHours),
+      });
+      res.json({ workHours });
     }),
   );
 

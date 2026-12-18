@@ -13,6 +13,10 @@ export interface StaffMe {
   /** Doctors: shown on the website doctor card. */
   qualifications: string;
   experienceYears: number | null;
+  /** Own weekly work days and hours; empty until set. */
+  workHours?: WeekHours;
+  /** Admin and reception without hours yet: ask on sign-in. */
+  needsWorkHours?: boolean;
 }
 
 export interface DayAppointment {

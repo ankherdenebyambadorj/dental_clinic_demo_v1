@@ -4,15 +4,19 @@ import { MySchedule } from './MySchedule';
 import { RequestsAdmin, Timesheet } from './RequestsAdmin';
 import { useStaffClient } from './staffClient';
 import { TvLinks } from './TvLinks';
+import { WorkHoursCard } from './WorkHours';
 
 /** Профайл → Хуваарь, чөлөө: everyone's own two weeks and requests. */
 export function ScheduleTab() {
   const { me } = useStaff();
   const client = useStaffClient();
   return (
-    <Card title="Миний хуваарь, чөлөө" testId="schedule-card">
-      <MySchedule client={client} me={me} />
-    </Card>
+    <div className="flex flex-col gap-4">
+      <Card title="Миний хуваарь, чөлөө" testId="schedule-card">
+        <MySchedule client={client} me={me} />
+      </Card>
+      <WorkHoursCard />
+    </div>
   );
 }
 

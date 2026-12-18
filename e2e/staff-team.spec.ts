@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import pg from 'pg';
 import { E2E_DATABASE_URL } from './global-setup';
-import { EMAILS, openAs, rail } from './support/staff';
+import { EMAILS, openAs, openWithEmail, rail, workHoursDialog } from './support/staff';
 
 // Step 3A team desk on the real server and a local database, all fake data.
 test.describe.configure({ mode: 'serial' });
@@ -194,6 +194,49 @@ test('эмч чөлөө хүснэ, админ зөвшөөрнө, тэр өдө
   ]);
 });
 
+test('шинэ ресепшн анх нэвтрэхэд ажлын цагаа оруулна; хуваарьт «ажиллана», бусад өдөр «Амралт»', async ({
+  browser,
+}) => {
+  const email = 'e2e.reception.hours@example.com';
+  await sql(
+    `insert into public.staff (id, email, full_name, role, branch_id)
+     values ('30000000-0000-4000-8000-0000000002a1', $1, 'Туршилт Ресепшн Цаг', 'reception', '10000000-0000-4000-8000-000000000001')
+     on conflict (id) do update set work_hours = '{}'::jsonb`,
+    [email],
+  );
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  const errors = await openWithEmail(page, email, { keepWorkHoursDialog: true });
+  const ask = workHoursDialog(page);
+  await expect(ask).toBeVisible();
+  await expect(ask.getByRole('checkbox', { name: 'Даваа' })).toBeChecked();
+  await ask.getByRole('checkbox', { name: 'Баасан' }).uncheck();
+  await ask.getByLabel('Даваа дуусах').fill('17:00');
+  await shotHours(page, 'first-sign-in');
+  await ask.getByRole('button', { name: 'Хадгалах' }).click();
+  await expect(ask).toBeHidden();
+
+  await profileTab(page, 'Хуваарь, чөлөө');
+  const days = page.getByTestId('schedule-day');
+  await expect(days.filter({ hasText: 'ажиллана' }).first()).toBeVisible();
+  // Two weeks: Monday–Thursday work (8 days), Friday to Sunday off (6 days).
+  await expect(days.filter({ hasText: 'ажиллана' })).toHaveCount(8);
+  await expect(days.filter({ hasText: 'Амралт' })).toHaveCount(6);
+  await expect(days.filter({ hasText: '09:00–17:00 ажиллана' })).toHaveCount(2);
+  await shotHours(page, 'my-schedule');
+
+  // Editable later in the profile; the dialog is not asked again.
+  const card = page.getByTestId('work-hours-card');
+  await card.getByRole('checkbox', { name: 'Бямба' }).check();
+  await card.getByRole('button', { name: 'Хадгалах' }).click();
+  await expect(page.getByTestId('toast').filter({ hasText: 'Ажлын цагийг хадгаллаа' }).first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('navigation', { name: 'Үндсэн цэс' })).toBeVisible();
+  await expect(ask).toHaveCount(0);
+  await profileTab(page, 'Хуваарь, чөлөө');
+  await expect(days.filter({ hasText: 'ажиллана' })).toHaveCount(10);
+  expect(errors).toEqual([]);
+});
+
 test('ресепшн нэг товчоор ирсэн, явсан бүртгэнэ; админ сарын ирцэд харна', async ({ browser }) => {
   const page = await (await browser.newContext()).newPage();
   const errors = await openAs(page, 'reception');
@@ -285,6 +328,10 @@ async function openDoctorApp(browser: Browser): Promise<{ page: Page; errors: st
 
 async function shotStaff(page: Page, name: string): Promise<void> {
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/3a/${name}-1440.jpg`, quality: 70 });
+}
+async function shotHours(page: Page, name: string): Promise<void> {
+  if (process.env.SCREENSHOTS)
+    await page.screenshot({ path: `docs/screenshots/r2/hours-${name}-1440.jpg`, quality: 70 });
 }
 async function shotDoctor(page: Page, name: string): Promise<void> {
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/3a/${name}-390.jpg`, quality: 70 });
