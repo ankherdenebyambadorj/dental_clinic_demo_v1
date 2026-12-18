@@ -287,7 +287,7 @@ test('сошиал хаяг, ажлын цаг вэб сайтад; амралт
   await expect(audit.getByTestId('audit-row').first()).toBeVisible();
   await audit.getByRole('button', { name: 'Чухал' }).click();
   await expect(audit.getByTestId('audit-row').first()).toHaveAttribute('data-important', '1');
-  await expect(audit).toContainText('Тохиргоо: өөрчилсөн');
+  await expect(audit).toContainText('Тохиргоо өөрчилсөн');
   expect(errors).toEqual([]);
 
   // A visitor's browser (nothing cached) sees the saved link in the website footer.

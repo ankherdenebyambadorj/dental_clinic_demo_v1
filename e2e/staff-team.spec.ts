@@ -223,12 +223,14 @@ test('аудит: хэн, үйлдэл, огноогоор шүүнэ', async ({
   const filters = page.getByTestId('audit-filters');
   await filters.getByLabel('Үйлдэл').selectOption({ label: 'Мэдэгдэл' });
   const rows = page.getByTestId('audit-row');
-  await expect(rows.first()).toContainText('Мэдэгдэл:');
-  for (const text of await rows.allTextContents()) expect(text).toContain('Мэдэгдэл:');
+  await expect(rows.first()).toContainText('Мэдэгдэл');
+  for (const text of await rows.allTextContents()) expect(text).toContain('Мэдэгдэл');
+  // Every line says who did it: never a blank name before «·».
+  for (const who of await rows.getByTestId('audit-who').allTextContents()) expect(who).not.toMatch(/^\s*·/);
   await filters.getByLabel('Хэн').selectOption({ label: 'Демо Ресепшн Номин' });
   await expect(page.getByText('Бичлэг алга.')).toBeVisible();
   await filters.getByLabel('Үйлдэл').selectOption({ label: 'Ирц' });
-  await expect(rows.first()).toContainText('Ирц:');
+  await expect(rows.first()).toContainText(/Ажилдаа ирсэн|Ажлаасаа явсан/);
   await filters.getByLabel('Дуусах өдөр').fill('2020-01-01');
   await expect(page.getByText('Бичлэг алга.')).toBeVisible();
   expect(errors).toEqual([]);

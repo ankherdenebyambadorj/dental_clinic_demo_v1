@@ -1,5 +1,6 @@
 import { auditLog, type AuditActorKind } from '../db/schema';
 import type { Executor } from '../db/client';
+import type { AuditAction } from './audit-actions';
 
 export interface Actor {
   kind: AuditActorKind;
@@ -13,7 +14,7 @@ export const SYSTEM_ACTOR: Actor = { kind: 'system', id: null };
 export async function writeAudit(
   db: Executor,
   actor: Actor,
-  action: string,
+  action: AuditAction,
   entity: string,
   entityId: string | null,
   details: Record<string, unknown> = {},
