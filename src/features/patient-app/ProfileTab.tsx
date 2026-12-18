@@ -45,7 +45,7 @@ export function ProfileTab() {
         <p className="font-bold">{email ?? '—'}</p>
         {!email && (
           <p className="text-xs text-ink-2" data-testid="code-session-note">
-            Та кодоор нэвтэрсэн. Гарсны дараа дахин орохдоо ресепшнээс шинэ код авна.
+            Та кодоор нэвтэрсэн. Гарсны дараа дахин орохдоо утсандаа шинэ код авна.
           </p>
         )}
       </Card>

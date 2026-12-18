@@ -23,7 +23,7 @@ function CodeInput(props: { code: string; onChange: (code: string) => void }) {
   );
 }
 
-/** On the sign-in screen: "Google-гүй бол" a 6-digit code from reception. */
+/** On the sign-in screen: the fallback 6-digit code from reception. */
 export function CodeSignInForm({ auth }: { auth: AuthClient }) {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +34,7 @@ export function CodeSignInForm({ auth }: { auth: AuthClient }) {
     setBusy(true);
     try {
       sessionStorage.setItem(PENDING_KEY, code);
+      sessionStorage.removeItem('app-sign-in-phone');
       await auth.signInAnonymously();
     } catch {
       sessionStorage.removeItem(PENDING_KEY);
@@ -47,7 +48,7 @@ export function CodeSignInForm({ auth }: { auth: AuthClient }) {
       onSubmit={(e) => void submit(e)}
       data-testid="code-sign-in"
     >
-      <p className="muted text-center text-sm">Google бүртгэлгүй бол ресепшнээс 6 оронтой код аваад энд оруулна уу.</p>
+      <p className="muted text-center text-sm">Эсвэл ресепшнээс 6 оронтой код аваад энд оруулна уу.</p>
       <CodeInput code={code} onChange={setCode} />
       {error && (
         <p role="alert" className="note-bad text-center text-sm">

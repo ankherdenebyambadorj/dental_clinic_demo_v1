@@ -92,7 +92,7 @@ test('Supabase сешнтэй үйлчлүүлэгчийн апп /api/me-г д�
   expect(calls.me).toBeLessThanOrEqual(2);
   // Sign-out comes back through onAuthStateChange (SIGNED_OUT).
   await page.getByRole('button', { name: 'Гарах' }).click();
-  await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toBeVisible();
+  await expect(page.getByTestId('sms-off-note')).toBeVisible();
 });
 
 test('/api/me хариу өгөхгүй бол хоосон карт биш алдааны карт ба "Дахин оролдох" товч харна', async ({ page }) => {

@@ -27,15 +27,15 @@ export function CodeSignInCard() {
       {settings.data && (
         <div className="flex flex-col gap-2">
           <Switch
-            label="Google-гүй, 6 оронтой кодоор нэвтрэх"
+            label="Ресепшний 6 оронтой кодоор нэвтрэх"
             checked={settings.data.settings.codeSignInEnabled}
             onChange={(v) => void set(v)}
           />
           <p className="muted text-xs">
-            Ресепшн өвчтөний карт дээрээс "Нэвтрэх код (Google-гүй)" гаргана. Код 15 минут хүчинтэй, нэг удаа ажиллана.
-            Google-ээр нэвтрэх, 8 оронтой холбох код хэвээр ажиллана. Асаахаас өмнө Supabase дээр Authentication → Sign
-            In / Providers → "Allow anonymous sign-ins"-ийг асаасан байх ёстой. Унтраавал кодоор нэвтэрсэн хүмүүс аппаас
-            гарна.
+            Өвчтөн үндсэндээ утасны дугаар, SMS кодоор нэвтэрнэ (SMS асаалттай үед). Энэ нь нөөц арга: ресепшн өвчтөний
+            карт дээрээс "Нэвтрэх код (6 орон)" гаргана. Код 15 минут хүчинтэй, нэг удаа ажиллана. Аль ч аргыг асаахаас
+            өмнө Supabase дээр Authentication → Sign In / Providers → "Allow anonymous sign-ins"-ийг асаасан байх ёстой.
+            SMS болон энэ хоёулаа унтраалттай бол кодоор нэвтэрсэн хүмүүс аппаас гарна.
           </p>
         </div>
       )}

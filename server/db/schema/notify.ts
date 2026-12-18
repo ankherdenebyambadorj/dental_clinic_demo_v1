@@ -5,9 +5,10 @@ const tz = (name: string) => timestamp(name, { withTimezone: true });
 /** One row per SMS reminder. The message text is not stored (it holds the patient's name). */
 export const smsLog = pgTable('sms_log', {
   id: uuid('id').primaryKey().defaultRandom(),
-  appointmentId: uuid('appointment_id').notNull(),
+  /** Set for reminders; null for a sign-in code. */
+  appointmentId: uuid('appointment_id'),
   patientId: uuid('patient_id').notNull(),
-  kind: text('kind').$type<'reminder_1d'>().notNull().default('reminder_1d'),
+  kind: text('kind').$type<'reminder_1d' | 'sign_in_code'>().notNull().default('reminder_1d'),
   segments: integer('segments').notNull(),
   price: integer('price').notNull(),
   status: text('status').$type<'sending' | 'sent' | 'failed'>().notNull().default('sending'),

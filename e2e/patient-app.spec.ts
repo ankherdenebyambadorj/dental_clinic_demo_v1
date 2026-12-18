@@ -307,7 +307,9 @@ test('Профайл: нэр, утас, Google бүртгэл, гарах', asyn
   await expect(page.getByText('99110011')).toBeVisible();
   await expect(page.getByText('patient@example.com')).toBeVisible();
   await page.getByRole('button', { name: 'Гарах' }).click();
-  await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toBeVisible();
+  // Patients sign in by phone; with SMS off the clinic is asked to turn it on. No Google button.
+  await expect(page.getByTestId('sms-off-note')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toHaveCount(0);
 });
 
 test('Интернэт тасарвал "Интернэт алга", бүх өөрчлөлт хаагдана, файл харуулахгүй', async ({ page, context }) => {
