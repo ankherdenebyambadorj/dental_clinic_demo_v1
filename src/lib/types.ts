@@ -29,7 +29,8 @@ export interface DayAppointment {
   noShow: boolean;
   cancelReason: string | null;
   informNeeded: boolean;
-  needsReview: boolean;
+  /** ⚠️ repeated no-shows or late cancels; the server always sends it, older fixtures may not. */
+  needsReview?: boolean;
   arrivedAt: string | null;
   callResult: 'no_answer' | 'coming' | 'cancel' | null;
   patientName: string;
