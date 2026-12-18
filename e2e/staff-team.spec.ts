@@ -330,6 +330,8 @@ async function shotStaff(page: Page, name: string): Promise<void> {
   if (process.env.SCREENSHOTS) await page.screenshot({ path: `docs/screenshots/3a/${name}-1440.jpg`, quality: 70 });
 }
 async function shotHours(page: Page, name: string): Promise<void> {
+  if (!process.env.SCREENSHOTS) return;
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.finish()));
   if (process.env.SCREENSHOTS)
     await page.screenshot({ path: `docs/screenshots/r2/hours-${name}-1440.jpg`, quality: 70 });
 }
