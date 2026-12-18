@@ -66,6 +66,10 @@ export function ExternalServicesCard() {
           <div className="flex flex-col gap-1">
             <Switch label="SMS сануулга" checked={s.smsEnabled} onChange={(v) => void save({ smsEnabled: v })} />
             {note('sms')}
+            <p className="muted text-xs" data-testid="sms-sign-in-note">
+              SMS асаалттай үед өвчтөн аппад утасны дугаар, нэг удаагийн SMS кодоор нэвтэрнэ (код бүр SMS зардалд
+              тооцогдоно).
+            </p>
           </div>
           <div className="flex flex-col gap-1">
             <Switch

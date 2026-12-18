@@ -1,21 +1,21 @@
 import { useState, type FormEvent } from 'react';
 import { api, ApiError } from '../../lib/api';
-import { SignInScreen } from '../auth/SignInScreen';
+import { usePatientSignInOptions } from '../auth/useCodeSignIn';
 import type { Session } from '../auth/useSession';
 import type { Clinic } from '../clinic/useClinic';
 import { useInstallableArea } from '../pwa/installable';
 import { ClinicHeader, ClinicPhone, GlassButton, GlassPage, LoadingCard, SessionErrorCard } from '../shell/Glass';
-import { CodeLinkScreen, CodeSignInForm, useCodeSignIn } from './CodeSignIn';
-import { LinkCodeForm } from './LinkCodeForm';
+import { CodeLinkScreen } from './CodeSignIn';
 import { PatientApp } from './PatientApp';
+import { PatientSignIn, PhoneCodeScreen, pendingPhone } from './PhoneSignIn';
 import { patientSnapshot } from './usePatientData';
 
 export const LINK_PENDING_TEXT = 'Бүртгэл холбогдохыг хүлээж байна';
 
-/** Patient app (/app): Google sign-in, link to the patient record, then the tabs. Installable. */
+/** Patient app (/app): phone + SMS code (or reception's code) sign-in, then the tabs. Installable. */
 export function PatientArea({ clinic, session }: { clinic: Clinic; session: Session }) {
   useInstallableArea('/app');
-  const codeSignIn = useCodeSignIn();
+  const signInOptions = usePatientSignInOptions();
   if (session.state === 'loading') return <LoadingCard />;
   if (session.state === 'error') {
     // No server at start-up (usually offline): show the saved copy read-only if there is one.
@@ -26,9 +26,8 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
     return <SessionErrorCard clinic={clinic} message={session.message} code={session.code} onRetry={session.retry} />;
   }
   if (session.state === 'signed_out') {
-    return (
-      <SignInScreen clinic={clinic} auth={session.auth} extra={codeSignIn && <CodeSignInForm auth={session.auth} />} />
-    );
+    if (!signInOptions) return <LoadingCard />;
+    return <PatientSignIn clinic={clinic} auth={session.auth} options={signInOptions} />;
   }
 
   const signOut = () => {
@@ -39,9 +38,20 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
   if (me.kind === 'staff') {
     return <Card clinic={clinic} text="Ажилтны бүртгэлээр үйлчлүүлэгчийн апп ашиглах боломжгүй." onSignOut={signOut} />;
   }
-  if (me.kind === 'patient' && me.status === 'pending')
-    return <PendingCard clinic={clinic} token={session.token} onLinked={session.refresh} onSignOut={signOut} />;
+  if (me.kind === 'patient' && me.status === 'pending') return <PendingCard clinic={clinic} onSignOut={signOut} />;
   if (me.kind === 'none' && me.anonymous) {
+    const phone = pendingPhone();
+    if (phone) {
+      return (
+        <PhoneCodeScreen
+          clinic={clinic}
+          token={session.token}
+          phone={phone}
+          onDone={session.refresh}
+          onSignOut={signOut}
+        />
+      );
+    }
     return <CodeLinkScreen clinic={clinic} token={session.token} onDone={session.refresh} onSignOut={signOut} />;
   }
   if (me.kind === 'patient' && me.status === 'linked' && me.patient) {
@@ -59,8 +69,7 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
 }
 
 /** Until reception links the account: no patient data, only the booking page. */
-function PendingCard(props: { clinic: Clinic; token: string; onLinked: () => void; onSignOut: () => void }) {
-  const { clinic, onSignOut } = props;
+function PendingCard({ clinic, onSignOut }: { clinic: Clinic; onSignOut: () => void }) {
   return (
     <GlassPage>
       <div className="flex flex-col gap-6">
@@ -72,7 +81,6 @@ function PendingCard(props: { clinic: Clinic; token: string; onLinked: () => voi
           Цаг захиалах
         </a>
         <ClinicPhone clinic={clinic} />
-        <LinkCodeForm token={props.token} onDone={props.onLinked} />
         <GlassButton variant="ghost" onClick={onSignOut}>
           Гарах
         </GlassButton>
@@ -137,7 +145,6 @@ function LinkForm(props: {
         </GlassButton>
       </form>
       <div className="mt-6 flex flex-col gap-4 border-t border-white/50 pt-6">
-        <LinkCodeForm token={props.token} onDone={props.onDone} />
         <GlassButton variant="ghost" onClick={props.onSignOut}>
           Гарах
         </GlassButton>

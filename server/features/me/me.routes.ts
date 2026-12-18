@@ -14,6 +14,7 @@ import * as files from '../files/files.service';
 import { listPatientFiles } from '../files/files.repository';
 import { redeemLinkCode } from '../patients/link-codes.service';
 import { redeemSignInCode } from '../patients/sign-in-codes.service';
+import { requestPhoneCode, verifyPhoneCode } from '../patients/phone-sign-in.service';
 import { requestLink } from '../patients/patient-links.service';
 import * as service from './me.service';
 
@@ -56,6 +57,35 @@ export function meRoutes(deps: AppDeps): Router {
         req.body,
       );
       const account = await redeemSignInCode(deps.db, now(), req.principal!, code);
+      res.json({ account: { id: account.id, status: account.status } });
+    }),
+  );
+
+  // Round 2, change 8: sign in with the registered phone and a one-time SMS code.
+  r.post(
+    '/phone-code',
+    requireSignedIn,
+    handle(async (req, res) => {
+      const { phone } = parseInput(z.object({ phone: phoneField }), req.body);
+      res.json(await requestPhoneCode(deps.db, deps.sms, now(), req.principal!, phone));
+    }),
+  );
+
+  r.post(
+    '/phone-code/verify',
+    requireSignedIn,
+    handle(async (req, res) => {
+      const { phone, code } = parseInput(
+        z.object({
+          phone: phoneField,
+          code: z
+            .string()
+            .trim()
+            .regex(/^\d{6}$/, { message: 'Код 6 оронтой тоо байна.' }),
+        }),
+        req.body,
+      );
+      const account = await verifyPhoneCode(deps.db, now(), req.principal!, phone, code);
       res.json({ account: { id: account.id, status: account.status } });
     }),
   );
