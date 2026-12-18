@@ -44,8 +44,10 @@ describe('цэс ба таб эрхээр', () => {
     expect(ids(tabsFor('profile', 'reception', []))).not.toContain('reports');
     expect(ids(tabsFor('profile', 'reception', []))).not.toContain('requests');
     expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('requests');
-    expect(ids(tabsFor('profile', 'reception', []))).toContain('tv');
-    expect(ids(tabsFor('profile', 'doctor', []))).not.toContain('tv');
+    // The waiting room TV was removed in round 2 (change 11).
+    for (const role of ['admin', 'reception', 'doctor'] as const) {
+      expect(ids(tabsFor('profile', role, []))).not.toContain('tv');
+    }
   });
 
   it('вэбсайтын таб (FAQ, урамшуулал, блог) зөвхөн админд', () => {

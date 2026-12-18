@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import pg from 'pg';
-import { E2E_DATABASE_URL } from './global-setup';
+import { CLINIC_POINT, E2E_DATABASE_URL } from './global-setup';
 import { EMAILS, openAs, openWithEmail, rail, workHoursDialog } from './support/staff';
 
 // Step 3A team desk on the real server and a local database, all fake data.
@@ -8,8 +8,6 @@ test.describe.configure({ mode: 'serial' });
 
 const REAL = 'http://localhost:5175';
 const PATIENT = { id: '60000000-0000-4000-8000-0000000003a1', name: 'Туршилт Цэцэг', phone: '99003101' };
-const TV_PATIENT = { id: '60000000-0000-4000-8000-0000000003a2', name: 'Туршилт Ганболд Дорж', phone: '99003102' };
-const TV_APPOINTMENT = '70000000-0000-4000-8000-0000000003a1';
 const DOCTOR = { id: '30000000-0000-4000-8000-000000000001', name: 'Демо Эмч Болд' };
 const as = (email: string) => ({ Authorization: `Bearer dev:${email}` });
 const TITLE = 'Даваа гаригт ариутгалын шалгалт';
@@ -26,36 +24,11 @@ async function sql<T extends pg.QueryResultRow>(text: string, values: unknown[] 
 }
 
 test.beforeAll(async () => {
-  await sql(
-    `insert into public.patients (id, full_name, phone) values ($1, $2, $3), ($4, $5, $6) on conflict (id) do nothing`,
-    [PATIENT.id, PATIENT.name, PATIENT.phone, TV_PATIENT.id, TV_PATIENT.name, TV_PATIENT.phone],
-  );
-  // The TV shows today's queue: one patient waiting in a free early-morning slot (before opening hours),
-  // kept at least an hour away from "now" because other specs book this doctor around the current time.
-  const queued = await sql(
-    `with slot as (
-       select (date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') + n * interval '15 minutes') at time zone 'Asia/Ulaanbaatar' as starts_at
-         from generate_series(0, 31) n
-     )
-     insert into public.appointments (id, branch_id, room_id, doctor_id, patient_id, service_id, starts_at, ends_at, status, source)
-     select $1, '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000002',
-            '30000000-0000-4000-8000-000000000003', $2, '40000000-0000-4000-8000-000000000001',
-            slot.starts_at, slot.starts_at + interval '15 minutes', 'arrived', 'staff'
-       from slot
-      where (slot.starts_at + interval '15 minutes' <= now() - interval '1 hour'
-             or slot.starts_at >= now() + interval '1 hour')
-        and not exists (select 1 from public.appointments a
-                         where a.status <> 'cancelled'
-                           and (a.doctor_id = '30000000-0000-4000-8000-000000000003'
-                                or a.room_id = '20000000-0000-4000-8000-000000000002')
-                           and tstzrange(a.starts_at, a.ends_at) && tstzrange(slot.starts_at, slot.starts_at + interval '15 minutes'))
-      order by abs(extract(epoch from slot.starts_at - (date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') + interval '6 hours') at time zone 'Asia/Ulaanbaatar'))
-      limit 1
-     on conflict (id) do nothing
-     returning id`,
-    [TV_APPOINTMENT, TV_PATIENT.id],
-  );
-  expect(queued).toHaveLength(1);
+  await sql(`insert into public.patients (id, full_name, phone) values ($1, $2, $3) on conflict (id) do nothing`, [
+    PATIENT.id,
+    PATIENT.name,
+    PATIENT.phone,
+  ]);
   // A free weekday 5-13 days ahead for the doctor's leave.
   const [row] = await sql<{ day: string }>(
     `select to_char(d, 'YYYY-MM-DD') as day
@@ -69,11 +42,6 @@ test.beforeAll(async () => {
     [DOCTOR.id],
   );
   leaveDay = row.day;
-});
-
-test.afterAll(async () => {
-  // Test fixture only: the fake queue row would otherwise sit on other tests' "today".
-  await sql(`delete from public.appointments where id = $1`, [TV_APPOINTMENT]);
 });
 
 const profileTab = async (page: Page, name: string) => {
@@ -238,16 +206,19 @@ test('шинэ ресепшн анх нэвтрэхэд ажлын цагаа о
 });
 
 test('ресепшн нэг товчоор ирсэн, явсан бүртгэнэ; админ сарын ирцэд харна', async ({ browser }) => {
-  const page = await (await browser.newContext()).newPage();
+  // Round 2: clocking needs the browser location at the clinic (the fake point from global-setup).
+  const at = { ...CLINIC_POINT, accuracy: 20 };
+  const page = await (await browser.newContext({ geolocation: at, permissions: ['geolocation'] })).newPage();
   const errors = await openAs(page, 'reception');
   const clock = page.getByTestId('clock-card');
-  if (await clock.getByRole('button', { name: 'Явлаа' }).isVisible()) {
-    await clock.getByRole('button', { name: 'Явлаа' }).click();
-  }
+  // Signing in at the clinic clocks in automatically (or the shift is already open).
+  await expect(clock).toContainText('Ажил дээр');
+  await clock.getByRole('button', { name: 'Явлаа' }).click();
+  await expect(clock).toContainText('Ирц бүртгээгүй');
   await clock.getByRole('button', { name: 'Ирлээ' }).click();
   await expect(clock).toContainText('Ажил дээр');
   // Twice in a row is refused by the server.
-  const again = await page.request.post(`${REAL}/api/clock/in`, { headers: as(EMAILS.reception), data: {} });
+  const again = await page.request.post(`${REAL}/api/clock/in`, { headers: as(EMAILS.reception), data: at });
   expect(again.status()).toBe(409);
   await clock.getByRole('button', { name: 'Явлаа' }).click();
   await expect(clock).toContainText('Ирц бүртгээгүй');
@@ -275,43 +246,6 @@ test('аудит: хэн, үйлдэл, огноогоор шүүнэ', async ({
   await filters.getByLabel('Дуусах өдөр').fill('2020-01-01');
   await expect(page.getByText('Бичлэг алга.')).toBeVisible();
   expect(errors).toEqual([]);
-});
-
-test('ресепшн ТВ холбоос үүсгэнэ: дэлгэцэнд зөвхөн нэрийн эхний үсэг; хүчингүй болговол зогсоно', async ({
-  browser,
-}) => {
-  const page = await (await browser.newContext()).newPage();
-  const errors = await openAs(page, 'reception');
-  await profileTab(page, 'Хүлээлгийн ТВ');
-  await page.getByLabel('Салбар').selectOption({ label: 'Төв салбар' });
-  await page.getByLabel('Дэлгэцийн нэр').fill('Хүлээлгийн танхим');
-  await page.getByRole('button', { name: 'Холбоос үүсгэх' }).click();
-  const url = (await page.getByTestId('tv-created').locator('code').textContent()) ?? '';
-  expect(url).toMatch(/\/tv\/[A-Za-z0-9_-]{20,}$/);
-  expect(errors).toEqual([]);
-
-  const tv = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
-  const tvErrors: string[] = [];
-  tv.on('console', (m) => m.type() === 'error' && tvErrors.push(m.text()));
-  tv.on('pageerror', (e) => tvErrors.push(e.message));
-  await tv.goto(url);
-  const waiting = tv.getByTestId('tv-arrived');
-  await expect(waiting).toContainText('Т.Г');
-  await expect(tv.getByTestId('tv-screen')).not.toContainText(TV_PATIENT.name);
-  await expect(tv.getByTestId('tv-screen')).not.toContainText('Ганболд');
-  if (process.env.SCREENSHOTS) {
-    await tv.screenshot({ path: 'docs/screenshots/3a/tv-screen-1920.jpg', quality: 70 });
-  }
-  expect(tvErrors).toEqual([]);
-
-  await page
-    .getByTestId('tv-link')
-    .filter({ hasText: 'Хүлээлгийн танхим' })
-    .first()
-    .getByRole('button', { name: 'Хүчингүй болгох' })
-    .click();
-  await tv.reload();
-  await expect(tv.getByRole('alert')).toContainText('хүчингүй');
 });
 
 async function openDoctorApp(browser: Browser): Promise<{ page: Page; errors: string[] }> {
@@ -362,7 +296,6 @@ for (const mode of MODES) {
       ['home-admin', async () => void (await expect(page.getByTestId('announcements-card')).toBeVisible())],
       ['requests', () => profileTab(page, 'Хүсэлт, ирц')],
       ['schedule', () => profileTab(page, 'Хуваарь, чөлөө')],
-      ['tv-links', () => profileTab(page, 'Хүлээлгийн ТВ')],
       ['audit', () => profileTab(page, 'Аудит')],
     ];
     for (const [name, open] of screens) {

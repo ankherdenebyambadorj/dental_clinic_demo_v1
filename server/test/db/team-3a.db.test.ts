@@ -1,6 +1,7 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { auditLog, doctorSchedules } from '../../db/schema';
-import { book, seedBasics, type Basics } from '../fixtures';
+import { AT_CLINIC, book, seedBasics, setClockPoint, type Basics } from '../fixtures';
 import { createTestContext, localIso, resetDb } from '../harness';
 
 const ctx = createTestContext();
@@ -170,9 +171,11 @@ describe('Чөлөө ба ээлж солих', () => {
 
 describe('Ирц: ирсэн, явсан', () => {
   it('нэг товчоор ирж, явж, админ сарын нийт цагийг харна', async () => {
-    expect((await ctx.as('doctor').post('/api/clock/in').send({})).status).toBe(200);
+    // Round 2: clocking needs a location at the clinic (see clock-geo-r2.db.test.ts).
+    await setClockPoint(ctx, b.branchId);
+    expect((await ctx.as('doctor').post('/api/clock/in').send(AT_CLINIC)).status).toBe(200);
     ctx.clock.current = new Date(localIso('2026-12-14', '17:30'));
-    const out = await ctx.as('doctor').post('/api/clock/out').send({});
+    const out = await ctx.as('doctor').post('/api/clock/out').send(AT_CLINIC);
     expect(out.status).toBe(200);
     expect((await ctx.as('doctor').get('/api/clock')).body).toMatchObject({ open: null, todayMinutes: 570 });
     const summary = await ctx.as('admin').get('/api/time-entries/summary?month=2026-12');
@@ -180,9 +183,10 @@ describe('Ирц: ирсэн, явсан', () => {
   });
 
   it('давхар ирэх, ирээгүй байж явахыг, ресепшн сарын тайлан харахыг татгалзана', async () => {
-    await ctx.as('reception').post('/api/clock/in').send({});
-    expect((await ctx.as('reception').post('/api/clock/in').send({})).status).toBe(409);
-    expect((await ctx.as('doctor').post('/api/clock/out').send({})).status).toBe(409);
+    await setClockPoint(ctx, b.branchId);
+    await ctx.as('reception').post('/api/clock/in').send(AT_CLINIC);
+    expect((await ctx.as('reception').post('/api/clock/in').send(AT_CLINIC)).status).toBe(409);
+    expect((await ctx.as('doctor').post('/api/clock/out').send(AT_CLINIC)).status).toBe(409);
     expect((await ctx.as('reception').get('/api/time-entries/summary?month=2026-12')).status).toBe(403);
   });
 });
@@ -207,26 +211,12 @@ describe('Аудитын шүүлтүүр', () => {
   });
 });
 
-describe('Хүлээлгийн ТВ', () => {
-  it('холбоосоор зөвхөн нэрийн эхний үсэг харуулж, цуцалсны дараа хаагдана', async () => {
-    await book(ctx, b, localIso('2026-12-14', '10:00'));
-    const res = await ctx.as('reception').post('/api/tv-links').send({ branchId: b.branchId, label: 'Хүлээлэг' });
-    expect(res.status).toBe(201);
-    const url: string = res.body.url;
-    expect(url).toMatch(/^\/tv\/[A-Za-z0-9_-]{20,}$/);
-    const token = url.split('/').pop();
-    const queue = await ctx.api.get(`/api/public/tv/${token}`);
-    expect(queue.status).toBe(200);
-    expect(queue.body.items).toEqual([expect.objectContaining({ initials: 'Т.Б', time: '10:00' })]);
-    expect(JSON.stringify(queue.body)).not.toContain('Туршилт Бат');
-    expect(JSON.stringify(queue.body)).not.toContain('99110011');
-
-    expect((await ctx.as('reception').post(`/api/tv-links/${res.body.link.id}/revoke`).send({})).status).toBe(200);
-    expect((await ctx.api.get(`/api/public/tv/${token}`)).status).toBe(404);
-  });
-
-  it('эмч холбоос үүсгэхийг, буруу токеныг татгалзана', async () => {
-    expect((await ctx.as('doctor').post('/api/tv-links').send({ branchId: b.branchId })).status).toBe(403);
+describe('Хүлээлгийн ТВ хасагдсан (R2.11)', () => {
+  it('ТВ холбоосын болон дэлгэцийн хаяг байхгүй, хүснэгт нь устсан', async () => {
+    expect((await ctx.as('reception').get('/api/tv-links')).status).toBe(404);
+    expect((await ctx.as('admin').post('/api/tv-links').send({ branchId: b.branchId })).status).toBe(404);
     expect((await ctx.api.get('/api/public/tv/not-a-real-token-123456')).status).toBe(404);
+    const table = await ctx.db.execute(sql`select to_regclass('public.tv_links') as t`);
+    expect(table.rows[0].t).toBeNull();
   });
 });

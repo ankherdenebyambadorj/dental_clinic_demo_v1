@@ -1,4 +1,4 @@
-import { boolean, date, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { boolean, date, integer, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 const tz = (name: string) => timestamp(name, { withTimezone: true });
 
@@ -57,15 +57,11 @@ export const timeEntries = pgTable('time_entries', {
   staffId: uuid('staff_id').notNull(),
   clockIn: tz('clock_in').notNull(),
   clockOut: tz('clock_out'),
-});
-
-export const tvLinks = pgTable('tv_links', {
-  id: uuid('id').primaryKey().defaultRandom(),
-  tokenHash: text('token_hash').notNull(),
-  branchId: uuid('branch_id').notNull(),
-  label: text('label').notNull().default(''),
-  createdBy: uuid('created_by').notNull(),
-  createdAt: tz('created_at').notNull().defaultNow(),
-  revokedAt: tz('revoked_at'),
-  revokedBy: uuid('revoked_by'),
+  branchId: uuid('branch_id'),
+  inAccuracyM: integer('in_accuracy_m'),
+  outAccuracyM: integer('out_accuracy_m'),
+  autoClosed: boolean('auto_closed').notNull().default(false),
+  correctedBy: uuid('corrected_by'),
+  correctedAt: tz('corrected_at'),
+  correctionReason: text('correction_reason'),
 });

@@ -8,6 +8,8 @@ import { Button, Card } from '../mobile/ui';
 import { useTabRoute } from '../mobile/useTabRoute';
 import { OfflineBanner } from '../pwa/OfflineBanner';
 import { OFFLINE_MESSAGE } from '../pwa/useOnline';
+import { tokenClient } from '../team-desk/client';
+import { useClockedSignOut } from '../team-desk/ClockedSignOut';
 import { DoctorContext, type DoctorCtx } from './context';
 import { PatientsTab } from './PatientsTab';
 import { ProfileTab } from './ProfileTab';
@@ -54,6 +56,16 @@ export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorI
     [setTab],
   );
 
+  // Signing out records «Явлаа» at the clinic first (see useClockedSignOut).
+  const clockClient = useMemo(() => (token ? tokenClient(token) : null), [token]);
+  const plainSignOut = useCallback(() => {
+    doctorSnapshot.clear();
+    if (auth) void auth.signOut();
+    else window.location.reload();
+  }, [auth]);
+  const clocked = useClockedSignOut(clockClient, plainSignOut);
+  const startSignOut = clocked.start;
+
   const savedAt = state.kind === 'ready' ? state.savedAt : null;
   const canChange = Boolean(token) && online && !savedAt;
 
@@ -87,16 +99,13 @@ export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorI
         if (on) doctorSnapshot.save(doctorId, { clinic, data: state.data });
         setCopyEnabled(on);
       },
-      signOut: () => {
-        doctorSnapshot.clear();
-        if (auth) void auth.signOut();
-        else window.location.reload();
-      },
+      signOut: () => void startSignOut(),
     };
-  }, [state, token, clinic, canChange, savedAt, reload, offlineCopyEnabled, doctorId, auth, setTab]);
+  }, [state, token, clinic, canChange, savedAt, reload, offlineCopyEnabled, doctorId, startSignOut, setTab]);
 
   return (
     <MobileFrame clinic={clinic} badge="Эмч" tabs={TABS} current={tab} onTab={go}>
+      {clocked.dialog}
       {(!online || savedAt) && state.kind === 'ready' && <OfflineBanner savedAt={savedAt} />}
       {state.kind === 'loading' && <p className="text-center text-ink-2">Ачаалж байна…</p>}
       {state.kind === 'error' && (

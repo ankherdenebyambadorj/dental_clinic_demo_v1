@@ -3,7 +3,6 @@ import { useStaff } from '../staff/context';
 import { MySchedule } from './MySchedule';
 import { RequestsAdmin, Timesheet } from './RequestsAdmin';
 import { useStaffClient } from './staffClient';
-import { TvLinks } from './TvLinks';
 import { WorkHoursCard } from './WorkHours';
 
 /** Профайл → Хуваарь, чөлөө: everyone's own two weeks and requests. */
@@ -32,16 +31,5 @@ export function RequestsTab() {
         <Timesheet client={client} />
       </Card>
     </div>
-  );
-}
-
-/** Профайл → Хүлээлгийн ТВ (admin, reception). */
-export function TvTab() {
-  const { me } = useStaff();
-  const client = useStaffClient();
-  return (
-    <Card title="Хүлээлгийн ТВ" testId="tv-card">
-      <TvLinks client={client} myBranchId={me.branchId} />
-    </Card>
   );
 }
