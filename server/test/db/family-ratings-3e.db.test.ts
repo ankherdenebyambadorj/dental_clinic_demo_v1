@@ -36,7 +36,7 @@ async function finishedVisit(patientId: string): Promise<string> {
   await ctx.as('reception').post(`/api/appointments/${appointmentId}/arrive`);
   const visitId = (await ctx.as('doctor').post('/api/visits').send({ appointmentId })).body.visit.id as string;
   ctx.clock.current = new Date(localIso('2026-12-14', '10:40'));
-  expect((await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(200);
+  expect((await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(200);
   return visitId;
 }
 

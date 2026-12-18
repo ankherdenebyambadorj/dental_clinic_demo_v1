@@ -11,6 +11,20 @@ const noteField = z.string({ message: 'Тэмдэглэл буруу байна.
 const adviceField = z.string({ message: 'Зөвлөгөө буруу байна.' }).max(10_000, { message: 'Зөвлөгөө хэт урт байна.' });
 /** The internal note (staff only) and the advice (shown to the patient) are saved apart. */
 const notesSchema = z.object({ note: noteField.optional(), advice: adviceField.optional() });
+/** Reception finishes a treatment and may take a payment at once: cash, card or bank transfer, partial allowed. */
+const finishSchema = notesSchema.extend({
+  payment: z
+    .object({
+      method: z.enum(['cash', 'card', 'transfer'], {
+        message: 'Төлбөрийн хэлбэрээ сонгоно уу: бэлэн, карт эсвэл данс.',
+      }),
+      amount: z
+        .number({ message: 'Төлбөрийн дүнгээ тоогоор оруулна уу.' })
+        .int({ message: 'Төлбөрийн дүн бүхэл төгрөг байна.' })
+        .min(1, { message: 'Төлбөрийн дүн 1₮-өөс их байна. «Дараа төлнө» бол төлбөргүй дуусгана уу.' }),
+    })
+    .nullish(),
+});
 
 export function visitRoutes(deps: AppDeps): Router {
   const r = Router();
@@ -18,7 +32,7 @@ export function visitRoutes(deps: AppDeps): Router {
 
   r.post(
     '/visits',
-    requireStaff('visits.run'),
+    requireStaff('visits.start'),
     handle(async (req, res) => {
       const { appointmentId } = parseInput(z.object({ appointmentId: idField('Цаг захиалга') }), req.body);
       const visit = await service.startVisit(deps.db, deps.clock.now(), currentStaff(req), appointmentId);
@@ -36,10 +50,12 @@ export function visitRoutes(deps: AppDeps): Router {
 
   r.post(
     '/visits/:id/finish',
-    requireStaff('visits.run'),
+    requireStaff('visits.finish'),
     handle(async (req, res) => {
-      const notes = parseInput(notesSchema, req.body ?? {});
-      res.json(await service.finishVisit(deps.db, deps.clock.now(), currentStaff(req), paramId(req), notes));
+      const { payment, ...notes } = parseInput(finishSchema, req.body ?? {});
+      res.json(
+        await service.finishVisit(deps.db, deps.clock.now(), currentStaff(req), paramId(req), notes, payment ?? null),
+      );
     }),
   );
 

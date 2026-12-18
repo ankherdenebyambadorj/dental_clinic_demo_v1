@@ -40,8 +40,8 @@ describe('Админы эрх: үнэ, нөөц, тайлан, тохиргоо'
     ).toBe(403);
   });
 
-  it('ресепшн өрөөг цэвэрлэсэн гэж тэмдэглэнэ, эмч чадахгүй', async () => {
-    expect((await ctx.as('reception').post(`/api/rooms/${b.room1}/ready`)).status).toBe(200);
-    expect((await ctx.as('doctor').post(`/api/rooms/${b.room1}/ready`)).status).toBe(403);
+  // Round 2: room status comes from the appointments, so the "cleaned" step is gone.
+  it('өрөөг "цэвэрлэсэн" гэж тэмдэглэх алхам байхгүй болсон', async () => {
+    expect((await ctx.as('reception').post(`/api/rooms/${b.room1}/ready`)).status).toBe(404);
   });
 });

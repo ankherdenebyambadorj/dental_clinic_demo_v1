@@ -63,6 +63,7 @@ describe('Эмчийн апп: өөр эмчийн үзлэг', () => {
     expect(row).toMatchObject({ internalNote: '', patientAdvice: '' });
   });
 
+  // Round 2: reception finishes every treatment, so no doctor may finish one.
   it('эмч өөр эмчийн үзлэгийг дуусгаж чадахгүй, нэхэмжлэх үүсэхгүй', async () => {
     const { visitId } = await startedVisit();
     const res = await ctx.as('doctor2').post(`/api/visits/${visitId}/finish`).send({ advice: 'y' });
@@ -74,8 +75,8 @@ describe('Эмчийн апп: өөр эмчийн үзлэг', () => {
 describe('Эмчийн апп: үзлэгийг хоёр удаа дуусгах', () => {
   it('дараалан хоёр удаа дуусгахад нэг л нэхэмжлэх үүснэ', async () => {
     const { visitId } = await startedVisit();
-    const first = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({ advice: 'Зөвлөгөө' });
-    const second = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({ advice: 'Зөвлөгөө' });
+    const first = await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
+    const second = await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
     expect(first.status).toBe(200);
     expect(second.status).toBe(409);
     expect(second.body.code).toBe('already_done');
@@ -85,8 +86,8 @@ describe('Эмчийн апп: үзлэгийг хоёр удаа дуусгах
   it('зэрэг хоёр хүсэлт ирэхэд нэг л нэхэмжлэх үүснэ', async () => {
     const { visitId } = await startedVisit();
     const results = await Promise.all([
-      ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({}),
-      ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({}),
+      ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({}),
+      ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({}),
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
     const rows = await ctx.db.select().from(invoices).where(eq(invoices.visitId, visitId));
@@ -99,10 +100,12 @@ describe('Эмчийн апп: зөвлөгөө өвчтөнд, дотоод т�
   it('өвчтөн зөвлөгөөг харна, дотоод тэмдэглэлийг хэзээ ч харахгүй', async () => {
     await linkedPatient(ctx, 'patientA', b.patient1);
     const { visitId } = await startedVisit();
+    // The doctor writes both; reception finishes the treatment (round 2).
     await ctx
       .as('doctor')
-      .post(`/api/visits/${visitId}/finish`)
+      .patch(`/api/visits/${visitId}/note`)
       .send({ note: 'НУУЦ ДОТООД', advice: 'Өдөрт 2 удаа угаана' });
+    await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
     const res = await ctx.as('patientA').get('/api/me/treatment');
     expect(res.status).toBe(200);
     expect(res.body.history[0].advice).toBe('Өдөрт 2 удаа угаана');

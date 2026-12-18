@@ -75,7 +75,7 @@ describe('Өвчтөний шүүлтүүр', () => {
     const id = await book(ctx, b, localIso('2026-12-15', '10:00'));
     await ctx.as('reception').post(`/api/appointments/${id}/arrive`);
     const seat = await ctx.as('reception').post(`/api/appointments/${id}/seat`).send({});
-    await ctx.as('doctor').post(`/api/visits/${seat.body.visit.id}/finish`).send({});
+    await ctx.as('reception').post(`/api/visits/${seat.body.visit.id}/finish`).send({});
     const res = await ctx.as('reception').get('/api/patients?filter=balance');
     expect(res.body.patients).toHaveLength(1);
     expect(res.body.patients[0]).toMatchObject({ id: b.patient1, balance: 50_000 });

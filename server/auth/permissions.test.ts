@@ -8,6 +8,7 @@ const expected: Record<StaffRole, Permission[]> = {
     'appointments.manage',
     'appointments.flow',
     'visits.seat',
+    'visits.finish',
     'reminders.calls',
     'patients.view',
     'patients.manage',
@@ -16,7 +17,6 @@ const expected: Record<StaffRole, Permission[]> = {
     'payments.create',
     'files.upload',
     'files.view',
-    'rooms.ready',
     'catalog.view',
     'plans.view',
     'transfers.decide',
@@ -25,7 +25,7 @@ const expected: Record<StaffRole, Permission[]> = {
   doctor: [
     'appointments.view',
     'visits.seat',
-    'visits.run',
+    'visits.start',
     'patients.view',
     'files.upload',
     'files.view',
@@ -40,7 +40,7 @@ const expected: Record<StaffRole, Permission[]> = {
   ],
   // The doctor app (/doctor) is for doctors only: it shows the signed-in doctor's own day.
   // Only the treating doctor asks for a transfer; the admin decides.
-  // The admin watches the day but does not run it: no confirm, arrive, seat, finish or room ready.
+  // The admin watches the day but does not run it: no confirm, arrive, seat, start or finish.
   admin: (Object.keys(PERMISSIONS) as Permission[]).filter(
     (p) =>
       ![
@@ -49,8 +49,8 @@ const expected: Record<StaffRole, Permission[]> = {
         'transfers.request',
         'appointments.flow',
         'visits.seat',
-        'visits.run',
-        'rooms.ready',
+        'visits.start',
+        'visits.finish',
       ].includes(p),
   ),
 };
@@ -73,9 +73,16 @@ describe('Эрхийн хүснэгт', () => {
 
   it('админ өнөөдрийн урсгалыг зөвхөн харна', () => {
     expect(can('admin', 'appointments.view')).toBe(true);
-    for (const p of ['appointments.flow', 'visits.seat', 'visits.run', 'rooms.ready'] as const) {
+    for (const p of ['appointments.flow', 'visits.seat', 'visits.start', 'visits.finish'] as const) {
       expect(can('admin', p)).toBe(false);
     }
+  });
+
+  it('эмчилгээг эмч эхлүүлж, ресепшн дуусгана', () => {
+    expect(can('doctor', 'visits.start')).toBe(true);
+    expect(can('doctor', 'visits.finish')).toBe(false);
+    expect(can('reception', 'visits.finish')).toBe(true);
+    expect(can('reception', 'visits.start')).toBe(false);
   });
 
   it('админ дуудлагын сануулга авахгүй', () => {

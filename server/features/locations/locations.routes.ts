@@ -2,9 +2,9 @@ import { asc, eq } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
-import { branches, rooms } from '../../db/schema';
+import { branches, rooms, staff } from '../../db/schema';
 import { writeAudit } from '../../lib/audit';
-import { notFound } from '../../lib/errors';
+import { badRequest, notFound } from '../../lib/errors';
 import { handle, paramId } from '../../lib/http';
 import { idField, optionalPhoneField, weekHoursField } from '../../lib/schemas';
 import { parseInput } from '../../lib/validate';
@@ -27,7 +27,21 @@ const branchSchema = z
   .strict();
 
 const roomCreateSchema = z.object({ branchId: idField('Салбар'), name: nameField }).strict();
-const roomPatchSchema = z.object({ name: nameField.optional(), active: z.boolean().optional() }).strict();
+const roomPatchSchema = z
+  .object({
+    name: nameField.optional(),
+    active: z.boolean().optional(),
+    doctorId: idField('Эмч').nullable().optional(),
+  })
+  .strict();
+
+/** A room is named after an active doctor only. */
+async function checkRoomDoctor(db: AppDeps['db'], doctorId: string) {
+  const [row] = await db.select().from(staff).where(eq(staff.id, doctorId));
+  if (!row || row.role !== 'doctor' || !row.active) {
+    throw badRequest('not_a_doctor', 'Өрөөнд зөвхөн идэвхтэй эмч оноох боломжтой. Эмчээ дахин сонгоно уу.');
+  }
+}
 
 /** Branches and rooms. Staff read them; only the admin adds, edits or switches them off (never deletes). */
 export function locationRoutes(deps: AppDeps, onChange: () => void): Router {
@@ -91,6 +105,7 @@ export function locationRoutes(deps: AppDeps, onChange: () => void): Router {
     admin,
     handle(async (req, res) => {
       const input = parseInput(roomPatchSchema, req.body);
+      if (input.doctorId) await checkRoomDoctor(deps.db, input.doctorId);
       const [room] = await deps.db
         .update(rooms)
         .set(input)

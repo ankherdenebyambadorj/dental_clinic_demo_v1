@@ -1,20 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { api, errorMessage } from '../../lib/api';
 import { hourOf, isoDay, money, time } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import { STATUS_LABELS, type DayAppointment, type Room } from '../../lib/types';
-import { useToast } from '../shell/toast';
 import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { mainAction, runsTheDay } from './actions';
 import { AdminToday } from './AdminToday';
+import { roomBusy, roomTitle } from './roomName';
 import { HourlyChart } from './HourlyChart';
 import { lateness } from './lateness';
 import { useNow } from '../../lib/useNow';
 import { useAppointmentActions } from './useAppointmentActions';
 import { StatusPill } from '../shell/StatusPill';
 
-const ROOM_STATUS = { ready: 'Бэлэн', cleaning: 'Цэвэрлэж байна', out_of_service: 'Ажиллахгүй' } as const;
+const roomState = (busy: boolean) => (busy ? 'Эмчилгээ явж байна' : 'Сул');
 
 /** Today: the room tile and current visit, the list with one action per status, hourly load and room status. */
 export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null; refreshKey?: number }) {
@@ -104,7 +103,7 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
       </div>
       <div className="flex flex-col gap-4">
         <HourlyChart appointments={appts} hour={hour} onHour={setHour} />
-        <RoomStatus rooms={rooms} onChanged={list.reload} />
+        {me.role === 'admin' && <RoomStatus rooms={rooms} appts={appts} />}
       </div>
       {actions.dialog}
     </div>
@@ -123,7 +122,7 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
     <Card
       title={`${room.name} өрөө`}
       testId="room-panel"
-      actions={<span className="pill">{ROOM_STATUS[room.status]}</span>}
+      actions={<span className="pill">{roomState(roomBusy(room, appts))}</span>}
     >
       {!current && <Empty>Энэ өрөөнд одоогоор үйлчлүүлэгч алга.</Empty>}
       {current && (
@@ -139,10 +138,10 @@ function RoomPanel({ room, appts, onChanged }: { room: Room; appts: DayAppointme
           <div className="flex flex-wrap gap-2 sm:col-span-2">
             {runsTheDay(me.role) && (
               <Button
-                disabled={current.status !== 'in_treatment' || me.role === 'reception'}
+                disabled={current.status !== 'in_treatment' || me.role !== 'reception'}
                 title={
-                  me.role === 'reception'
-                    ? 'Эмч дуусгана'
+                  me.role !== 'reception'
+                    ? 'Ресепшн дуусгана'
                     : current.status !== 'in_treatment'
                       ? 'Үзлэг эхлээгүй'
                       : undefined
@@ -172,36 +171,26 @@ function Info({ label, value, warn }: { label: string; value: string; warn?: boo
   );
 }
 
-function RoomStatus({ rooms, onChanged }: { rooms: Room[]; onChanged: () => void }) {
-  const { token, me, reloadLists } = useStaff();
-  const toast = useToast();
-  const ready = async (room: Room) => {
-    try {
-      await api(`/rooms/${room.id}/ready`, { token, body: {} });
-      toast(`${room.name} өрөө бэлэн боллоо`);
-      reloadLists();
-      onChanged();
-    } catch (err) {
-      toast(errorMessage(err), 'error');
-    }
-  };
-  const visible = rooms.filter((r) => r.active && (!me.branchId || r.branchId === me.branchId));
+/** Admin only: each room by its doctor's name, and whether a treatment is running there right now. */
+function RoomStatus({ rooms, appts }: { rooms: Room[]; appts: DayAppointment[] }) {
+  const { staff } = useStaff();
+  const visible = rooms.filter((r) => r.active);
   return (
     <Card title="Өрөөний төлөв" testId="room-status">
       <ul className="flex flex-col gap-2">
-        {visible.map((r) => (
-          <li key={r.id} className="glass-item flex min-h-12 items-center justify-between gap-2 px-3.5 py-2">
-            <span className="font-extrabold">{r.name}</span>
-            <span className="flex items-center gap-2 text-sm">
-              {ROOM_STATUS[r.status]}
-              {r.status === 'cleaning' && me.role === 'reception' && (
-                <Button size="sm" onClick={() => void ready(r)}>
-                  Бэлэн болгох
-                </Button>
-              )}
-            </span>
-          </li>
-        ))}
+        {visible.map((r) => {
+          const busy = roomBusy(r, appts);
+          return (
+            <li
+              key={r.id}
+              className="glass-item flex min-h-12 items-center justify-between gap-2 px-3.5 py-2"
+              data-testid="room-status-item"
+            >
+              <span className="font-extrabold">{roomTitle(r, staff)}</span>
+              <span className={`pill ${busy ? 'pill-warn' : 'pill-ok'}`}>{roomState(busy)}</span>
+            </li>
+          );
+        })}
       </ul>
     </Card>
   );

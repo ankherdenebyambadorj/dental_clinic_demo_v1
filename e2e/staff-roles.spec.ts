@@ -49,19 +49,23 @@ test('админ: бүх хэсэг, өнөөдрийг зөвхөн харах,
   const now = page.getByTestId('right-now-item').filter({ hasText: 'Демо Бат-Эрдэнэ' });
   await expect(now).toContainText('Демо Эмч Болд');
   await expect(now).toContainText('101 өрөө');
+  // Room status (admin only): a running treatment, otherwise free.
+  await expect(page.getByTestId('room-status-item').filter({ hasText: /^101/ })).toContainText('Эмчилгээ явж байна');
   if (process.env.SCREENSHOTS)
     await page.screenshot({ path: 'docs/screenshots/r2b/admin-today-1440.jpg', quality: 70 });
 
-  const doctor = await (await browser.newContext()).newPage();
-  const doctorErrors = await openAs(doctor, 'doctor');
-  await doctor
+  // Round 2: reception finishes the treatment; «Дараа төлнө» leaves the whole bill for the steps below.
+  const desk = await (await browser.newContext()).newPage();
+  const deskErrors = await openAs(desk, 'reception');
+  await desk
     .getByTestId('today-item')
     .filter({ hasText: 'Демо Бат-Эрдэнэ' })
     .getByRole('button', { name: 'Дуусгах' })
     .click();
-  await toast(doctor, /Үзлэг дууслаа/);
-  expect(doctorErrors).toEqual([]);
-  await doctor.context().close();
+  await desk.getByTestId('finish-dialog').getByRole('button', { name: 'Дараа төлнө' }).click();
+  await toast(desk, 'Эмчилгээ дууслаа. 80,000₮ үлдэгдэлтэй.');
+  expect(deskErrors).toEqual([]);
+  await desk.context().close();
 
   await refresh();
   await expect(page.getByTestId('right-now-item')).toHaveCount(0);
@@ -69,6 +73,7 @@ test('админ: бүх хэсэг, өнөөдрийг зөвхөн харах,
   await expect(seen).toContainText('Демо Эмч Болд');
   await expect(seen).toContainText('101 өрөө');
   await expect(seen).not.toContainText('…');
+  await expect(page.getByTestId('room-status-item').filter({ hasText: /^101/ })).toContainText('Сул');
 
   // Bill → partial payment → refund, from the payments section.
   await rail(page).getByRole('button', { name: 'Төлбөр' }).click();

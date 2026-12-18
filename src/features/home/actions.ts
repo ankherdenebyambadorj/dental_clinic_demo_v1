@@ -34,7 +34,8 @@ export function mainAction(status: AppointmentStatus, role: Role): MainAction {
   if (role === 'doctor' && ['confirm', 'arrive', 'bill', 'rebook'].includes(kind)) {
     action.disabledReason = 'Ресепшн хийнэ';
   }
-  if (role === 'reception' && kind === 'finish') action.disabledReason = 'Эмч дуусгана';
+  // Round 2: the doctor starts the treatment; reception finishes it and takes the payment.
+  if (role === 'doctor' && kind === 'finish') action.disabledReason = 'Ресепшн дуусгана';
   return action;
 }
 

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ApiError, errorMessage } from '../../lib/api';
-import { money } from '../../lib/format';
+import { errorMessage } from '../../lib/api';
 import { Button, ErrorText, Sheet } from '../mobile/ui';
 import { AllergyNote } from './AllergyNote';
 import { useDoctor } from './context';
@@ -13,14 +12,13 @@ const textArea =
 
 /**
  * One visit: the internal note (staff only) and the advice for the patient, kept apart.
- * While the visit is open, "Дуусгах" shows what finishing will do and asks to confirm.
+ * Round 2: reception finishes the treatment and takes the payment, so there is no finish button here.
  */
 export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () => void }) {
-  const { read, change, canChange, reload } = useDoctor();
+  const { read, change, canChange } = useDoctor();
   const [detail, setDetail] = useState<VisitDetail | null>(null);
   const [note, setNote] = useState('');
   const [advice, setAdvice] = useState('');
-  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -53,29 +51,13 @@ export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () 
     }
   };
 
-  const finish = async () => {
-    setError(null);
-    setBusy(true);
-    try {
-      await change(`/visits/${visitId}/finish`, { note, advice });
-    } catch (err) {
-      // A repeated tap or a retry after a lost answer: the visit is already finished once.
-      if (!(err instanceof ApiError && err.code === 'already_done')) {
-        setBusy(false);
-        return setError(errorMessage(err));
-      }
-    }
-    await reload();
-    onClose();
-  };
-
   const open = detail?.visit.status === 'in_progress';
   return (
-    <Sheet title={confirming ? 'Үзлэг дуусгах' : 'Үзлэг'} onClose={onClose}>
+    <Sheet title="Үзлэг" onClose={onClose}>
       <div className="flex flex-col gap-3">
         <ErrorText text={error} />
         {!detail && !error && <p className="text-ink-2">Ачаалж байна…</p>}
-        {detail && !confirming && (
+        {detail && (
           <>
             <div>
               <p className="text-lg font-extrabold">{detail.patient.fullName}</p>
@@ -127,46 +109,14 @@ export function VisitSheet({ visitId, onClose }: { visitId: string; onClose: () 
               Хадгалах
             </Button>
             {open && (
-              <Button disabled={!canChange || busy} onClick={() => setConfirming(true)}>
-                Дуусгах
-              </Button>
+              <p className="text-center text-xs text-ink-2" data-testid="finish-by-reception">
+                Эмчилгээг ресепшн дуусгаж, төлбөр авна.
+              </p>
             )}
             <PrescriptionPanel visitId={visitId} />
           </>
         )}
-        {detail && confirming && (
-          <FinishConfirm
-            detail={detail}
-            busy={busy || !canChange}
-            onBack={() => setConfirming(false)}
-            onConfirm={() => void finish()}
-          />
-        )}
       </div>
     </Sheet>
-  );
-}
-
-/** What finishing does: the visit closes and this invoice is made. */
-function FinishConfirm(props: { detail: VisitDetail; busy: boolean; onBack: () => void; onConfirm: () => void }) {
-  const { invoiceTotal } = props.detail.finish;
-  return (
-    <div className="flex flex-col gap-3" data-testid="finish-confirm">
-      <p>
-        <span className="font-extrabold">{props.detail.patient.fullName}</span> · {props.detail.serviceName}
-      </p>
-      <div className="flex items-center justify-between rounded-2xl bg-white/45 px-4 py-3">
-        <span>Нэхэмжлэх</span>
-        <span className="text-lg font-extrabold" data-testid="invoice-total">
-          {invoiceTotal > 0 ? money(invoiceTotal) : 'Үүсэхгүй (үнэгүй)'}
-        </span>
-      </div>
-      <Button disabled={props.busy} onClick={props.onConfirm}>
-        Батлаад дуусгах
-      </Button>
-      <Button variant="ghost" disabled={props.busy} onClick={props.onBack}>
-        Буцах
-      </Button>
-    </div>
   );
 }

@@ -50,6 +50,8 @@ export interface Room {
   name: string;
   status: 'ready' | 'cleaning' | 'out_of_service';
   active: boolean;
+  /** The doctor the room is named after; null uses `name`. */
+  doctorId: string | null;
 }
 
 export interface Branch {

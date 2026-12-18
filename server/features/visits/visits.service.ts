@@ -1,10 +1,11 @@
 import type { Db } from '../../db/client';
 import { writeAudit, type Actor } from '../../lib/audit';
-import { conflict, notFound } from '../../lib/errors';
+import { badRequest, conflict, notFound } from '../../lib/errors';
 import type { StaffRow } from '../auth/auth.types';
 import * as apptRepo from '../appointments/appointments.repository';
 import { assertOwnAppointment, mustFind } from '../appointments/appointments.service';
 import { noteTemplate } from '../clinical/note-templates.service';
+import { writePayment } from '../payments/payments.service';
 import { findPatient } from '../patients/patients.repository';
 import * as repo from './visits.repository';
 
@@ -52,11 +53,24 @@ async function mustFindOwnVisit(
   return visit;
 }
 
+/** Taken by reception when finishing; any balance left stays on the invoice. */
+export interface FinishPayment {
+  method: 'cash' | 'card' | 'transfer';
+  amount: number;
+}
+
 /**
- * Rule 2, in one transaction: visit and appointment done, invoice when the
- * price is above 0, room set to cleaning, audit written.
+ * Rule 2, in one transaction: visit and appointment done, invoice when the price is above 0,
+ * the payment taken at the desk (whole or part), audit written. The room is free again at once.
  */
-export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: string, notes: VisitNotes = {}) {
+export async function finishVisit(
+  db: Db,
+  now: Date,
+  actor: StaffRow,
+  visitId: string,
+  notes: VisitNotes = {},
+  payment: FinishPayment | null = null,
+) {
   return db.transaction(async (tx) => {
     // The row lock makes a second, simultaneous finish wait and then see "done".
     const visit = await mustFindOwnVisit(tx, actor, visitId, { lock: true });
@@ -83,7 +97,13 @@ export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: s
           })
         : null;
 
-    await repo.setRoomStatus(tx, appt.roomId, 'cleaning');
+    if (payment && !invoice) {
+      throw badRequest(
+        'nothing_to_pay',
+        'Энэ үйлчилгээ үнэгүй тул төлбөр авах шаардлагагүй. «Дараа төлнө»-гүйгээр дуусгана уу.',
+      );
+    }
+    const paid = invoice && payment ? await writePayment(tx, actor, invoice, payment, now) : null;
     await writeAudit(tx, actorOf(actor), 'visit.finish', 'visit', visit.id, {
       appointmentId: appt.id,
       invoiceId: invoice?.id ?? null,
@@ -92,7 +112,12 @@ export async function finishVisit(db: Db, now: Date, actor: StaffRow, visitId: s
     if (invoice) {
       await writeAudit(tx, actorOf(actor), 'invoice.create', 'invoice', invoice.id, { total: invoice.total });
     }
-    return { visit: finished, invoice };
+    return {
+      visit: finished,
+      invoice,
+      payment: paid?.payment ?? null,
+      balance: invoice ? (paid?.balance ?? invoice.total) : 0,
+    };
   });
 }
 

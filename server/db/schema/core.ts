@@ -28,6 +28,8 @@ export const rooms = pgTable('rooms', {
   name: text('name').notNull(),
   status: text('status').$type<RoomStatus>().notNull().default('ready'),
   active: boolean('active').notNull().default(true),
+  /** The doctor the room is named after («Болд эмчийн өрөө»); null uses the room name. */
+  doctorId: uuid('doctor_id'),
   createdAt: createdAt(),
 });
 
