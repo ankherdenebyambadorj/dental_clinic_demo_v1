@@ -112,12 +112,14 @@ export async function adminDashboard(db: Db, now: Date, period: Period) {
 /** Numbers on the side rail. Call reminders count only for reception. */
 export async function badges(db: Db, now: Date, actor: StaffRow) {
   const { start, end } = clinicDayRange(now);
-  const [requested] = await db
+  // Upcoming bookings flagged ⚠️ (repeated no-shows): reception may want to call first.
+  const [flagged] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(appointments)
     .where(
       and(
-        eq(appointments.status, 'requested'),
+        eq(appointments.needsReview, true),
+        sql`${appointments.status} in ('requested', 'confirmed')`,
         gte(appointments.startsAt, now),
         actor.role === 'doctor' ? eq(appointments.doctorId, actor.id) : undefined,
       ),
@@ -148,7 +150,7 @@ export async function badges(db: Db, now: Date, actor: StaffRow) {
   const calls = actor.role === 'reception' ? await listReminders(db, now, undefined) : null;
   return {
     home: calls ? calls.calls.length + calls.inform.length : today.n,
-    bookings: requested.n,
+    flaggedBookings: flagged.n,
     patients: actor.role === 'doctor' ? 0 : links.n,
     payments: actor.role === 'doctor' ? 0 : (unpaid?.n ?? 0),
   };

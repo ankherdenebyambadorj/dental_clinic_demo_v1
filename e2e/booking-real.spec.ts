@@ -25,6 +25,6 @@ test('дууссан дэлгэц тохиргооны жинхэнэ утсыг
   await page.getByLabel('Утас (8 орон)').fill('80009911');
   await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
   await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
-  await expect(page.getByTestId('done-phone')).toHaveText(`Ресепшн ${SETTINGS_PHONE} дугаарт залгаж баталгаажуулна.`);
+  await expect(page.getByTestId('done-phone')).toHaveText(`Солих, цуцлах бол ${SETTINGS_PHONE} дугаарт залгана уу.`);
   await expect(page.locator('body')).not.toContainText(SEED_DEMO_PHONE);
 });

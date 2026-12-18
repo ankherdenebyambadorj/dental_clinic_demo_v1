@@ -31,11 +31,21 @@ async function requestAsPatient(startsAt: string) {
 }
 
 describe('Өвчтөн цуцлах (дүрэм 4)', () => {
-  it('баталгаажаагүй хүсэлтийг хэзээ ч цуцална', async () => {
+  it('хуучин баталгаажаагүй хүсэлтийг хэзээ ч цуцална', async () => {
     const id = await requestAsPatient(localIso('2026-12-14', '09:30'));
+    // Bookings are confirmed at once now; rows saved before R2.7 can still be "requested".
+    await ctx.db.update(appointments).set({ status: 'requested' }).where(eq(appointments.id, id));
     const res = await cancel(id);
     expect(res.status).toBe(200);
     expect((await getAppt(id)).status).toBe('cancelled');
+  });
+
+  it('аппаас авсан цаг шууд баталгаажих тул 2 цагаас бага үлдсэн бол ресепшн рүү залгана', async () => {
+    const id = await requestAsPatient(localIso('2026-12-14', '09:30'));
+    const res = await cancel(id);
+    expect(res.status).toBe(409);
+    expect(res.body.code).toBe('call_reception');
+    expect((await getAppt(id)).status).toBe('confirmed');
   });
 
   it('24 цагаас өмнө чөлөөтэй цуцална', async () => {
@@ -69,12 +79,12 @@ describe('Өвчтөн цуцлах (дүрэм 4)', () => {
 });
 
 describe('Өвчтөн шилжүүлэх (дүрэм 4)', () => {
-  it('24 цагаас өмнө шилжүүлж, шинэ цаг requested болж, 2 удаагаас илүүг татгалзана', async () => {
+  it('24 цагаас өмнө шилжүүлж, шинэ цаг баталгаажсан хэвээр, 2 удаагаас илүүг татгалзана', async () => {
     const id = await book(ctx, b, localIso('2026-12-16', '09:00'));
     const first = await move(id, localIso('2026-12-16', '11:00'));
     expect(first.status).toBe(200);
     let row = await getAppt(id);
-    expect(row).toMatchObject({ status: 'requested', moveCount: 1 });
+    expect(row).toMatchObject({ status: 'confirmed', moveCount: 1 });
     expect(row.startsAt.toISOString()).toBe(localIso('2026-12-16', '11:00'));
 
     expect((await move(id, localIso('2026-12-16', '12:00'))).status).toBe(200);

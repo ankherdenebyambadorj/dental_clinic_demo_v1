@@ -16,8 +16,8 @@ export interface RequestInput {
 }
 
 /**
- * A request from the patient app or the public booking page (status requested).
- * After repeated no-shows or late cancels the request is flagged for reception.
+ * A booking from the patient app or the public booking page. Only free slots are accepted, so it
+ * is confirmed at once. After repeated no-shows or late cancels it is flagged (⚠️) for reception.
  */
 export async function createRequest(
   tx: Executor,
@@ -32,7 +32,7 @@ export async function createRequest(
   const since = new Date(now.getTime() - settings.noShowWindowDays * 86_400_000);
   const needsReview = (await repo.countStrikes(tx, patientId, since)) >= settings.noShowLimit;
   const appointment = await withOverlapCheck(() =>
-    repo.insertAppointment(tx, { ...slot, patientId, status: 'requested', source, needsReview }),
+    repo.insertAppointment(tx, { ...slot, patientId, status: 'confirmed', source, needsReview }),
   );
   await writeAudit(tx, actor, 'appointment.create', 'appointment', appointment.id, {
     startsAt: slot.startsAt.toISOString(),
@@ -75,7 +75,7 @@ export async function cancelByPatient(
   });
 }
 
-/** Validates the new slot first, then swaps in one transaction. The new time is "requested". */
+/** Validates the new slot first, then swaps in one transaction. The new time stays confirmed. */
 export async function moveByPatient(db: Db, now: Date, actor: Actor, patientId: string, id: string, startsAt: Date) {
   return db.transaction(async (tx) => {
     const appt = await findOwn(tx, patientId, id);
@@ -99,7 +99,7 @@ export async function moveByPatient(db: Db, now: Date, actor: Actor, patientId: 
     const updated = await withOverlapCheck(() =>
       repo.updateAppointment(tx, id, {
         ...slot,
-        status: 'requested',
+        status: 'confirmed',
         moveCount: appt.moveCount + 1,
         calledAt: null,
         snoozedUntil: null,

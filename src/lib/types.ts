@@ -29,6 +29,7 @@ export interface DayAppointment {
   noShow: boolean;
   cancelReason: string | null;
   informNeeded: boolean;
+  needsReview: boolean;
   arrivedAt: string | null;
   callResult: 'no_answer' | 'coming' | 'cancel' | null;
   patientName: string;
@@ -102,7 +103,7 @@ export interface InvoiceRow {
 
 export interface Badges {
   home: number;
-  bookings: number;
+  flaggedBookings: number;
   patients: number;
   payments: number;
 }

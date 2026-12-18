@@ -35,8 +35,8 @@ export const EN: Record<string, string> = {
   'Цагаа одоо захиал': 'Book your visit now',
   'Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай.':
     'Choose a branch, a dentist and a time, then leave your name and phone. That is all.',
-  'Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай. Ресепшн утсаар баталгаажуулна.':
-    'Choose a branch, a dentist and a time, then leave your name and phone. The reception confirms by phone.',
+  'Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай. Сул цаг сонгосон тул захиалга шууд баталгаажна.':
+    'Choose a branch, a dentist and a time, then leave your name and phone. A free slot is confirmed at once.',
 
   // Home
   'Инээмсэглэлдээ итгэлтэй байх тань эндээс эхэлнэ': 'Confidence in your smile starts here',
@@ -128,8 +128,8 @@ export const EN: Record<string, string> = {
   'Захиалгын үеэр эмчээ сонгох, эсвэл «Аль ч эмч» гэж сонгож болно.':
     'When booking, choose a dentist or pick «Any dentist».',
   'Цагаа хэрхэн захиалах вэ?': 'How do I book?',
-  'Вэбсайтаас салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Ресепшн утсаар баталгаажуулна.':
-    'Choose a branch, a dentist and a time on the website and leave your name and phone. The reception confirms by phone.',
+  'Вэбсайтаас салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Сул цаг сонгосон тул захиалга шууд баталгаажна.':
+    'Choose a branch, a dentist and a time on the website and leave your name and phone. A free slot is confirmed at once.',
   'Цагаа цуцлах, солих боломжтой юу?': 'Can I cancel or change my appointment?',
   'Өвчтөний апп-аас эсвэл ресепшнд залгаж цуцлах, солих боломжтой. Цаг ойртсон бол ресепшнээр дамжуулна.':
     'Yes, in the patient app or by calling the reception. Close to the time, please call the reception.',
@@ -195,8 +195,8 @@ export const EN: Record<string, string> = {
   'Асуух зүйл байвал ресепшнд залгаарай, эсвэл цагаа онлайнаар захиалаарай.':
     'Questions? Call the reception, or book your visit online.',
   'Цагаа захиалах уу?': 'Ready to book?',
-  'Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Ресепшн тантай утсаар холбогдож баталгаажуулна.':
-    'Choose a branch, a dentist and a time, and leave your name and phone. The reception will call to confirm.',
+  'Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Сул цаг сонгосон тул захиалга шууд баталгаажна.':
+    'Choose a branch, a dentist and a time, and leave your name and phone. A free slot is confirmed at once.',
   Залгах: 'Call',
   'Өмнө нь манайд үзүүлсэн бол өвчтөний апп-аас цаг, төлбөр, эмчилгээгээ харж болно.':
     'Visited us before? See your appointments, payments and treatment in the patient app.',

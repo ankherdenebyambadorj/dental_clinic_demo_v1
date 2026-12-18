@@ -22,7 +22,7 @@ function chime(): void {
 }
 
 /**
- * New online requests: the browser tab title shows the count, and a chime plays when the count
+ * New ⚠️ online bookings (repeated no-shows): the browser tab title shows the count, and a chime plays when the count
  * goes up (not on the first load). The chime can be switched off in Тохиргоо.
  */
 export function useRequestAlert(count: number | undefined, title: string, sound: boolean): void {

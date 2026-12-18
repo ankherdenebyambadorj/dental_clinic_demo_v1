@@ -32,7 +32,7 @@ export function BookingDone(props: {
           <path d="M5 12.5l4.2 4.2L19 7" />
         </svg>
       </span>
-      <Question>Таны хүсэлт илгээгдлээ</Question>
+      <Question>Таны цаг баталгаажлаа</Question>
       {draft.date && draft.slot && (
         <p className="text-lg font-extrabold text-[#112D4E]">
           {formatDate(draft.date)}, {draft.slot.time}

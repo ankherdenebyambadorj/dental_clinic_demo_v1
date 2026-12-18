@@ -14,10 +14,11 @@ describe('цэс ба таб эрхээр', () => {
     expect(ids(tabsFor('profile', 'reception', []))).not.toContain('clinic');
   });
 
-  it('эмч Төлбөр болон хүсэлтийн табыг харахгүй', () => {
+  it('эмч Төлбөр харахгүй; баталгаажуулах хүсэлтийн таб хэнд ч байхгүй', () => {
     expect(sectionsFor('doctor')).not.toContain('payments');
     expect(ids(tabsFor('booking', 'doctor', []))).toEqual(['day']);
-    expect(ids(tabsFor('booking', 'reception', []))).toEqual(['day', 'requests']);
+    expect(ids(tabsFor('booking', 'reception', []))).toEqual(['day']);
+    expect(ids(tabsFor('booking', 'admin', []))).toEqual(['day']);
   });
 
   it('Нүүр таб өрөөний жагсаалтаас үүснэ, админд хугацааны таб', () => {

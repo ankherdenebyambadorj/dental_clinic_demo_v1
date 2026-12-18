@@ -114,12 +114,10 @@ test('ресепшн: залгах сануулга, баталгаажуула�
   await call.getByRole('button', { name: '5 мин дараа' }).click();
   await toast(page, '5 минутын дараа дахин сануулна');
 
-  await page
-    .getByTestId('today-item')
-    .filter({ hasText: 'Демо Ганзориг' })
-    .getByRole('button', { name: 'Баталгаажуулах' })
-    .click();
-  await toast(page, 'Баталгаажлаа');
+  // Online bookings are confirmed at once; a patient with repeated no-shows is marked ⚠️.
+  const flagged = page.getByTestId('today-item').filter({ hasText: 'Демо Ганзориг' });
+  await expect(flagged.getByTestId('review-mark')).toHaveText('⚠️ Шалгах');
+  await expect(flagged.getByRole('button', { name: 'Баталгаажуулах' })).toHaveCount(0);
   await page
     .getByTestId('today-item')
     .filter({ hasText: 'Демо Оюунчимэг' })

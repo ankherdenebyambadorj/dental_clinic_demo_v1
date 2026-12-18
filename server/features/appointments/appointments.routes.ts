@@ -46,14 +46,6 @@ export function appointmentRoutes(deps: AppDeps): Router {
   );
 
   r.get(
-    '/appointments/requests',
-    requireStaff('appointments.view'),
-    handle(async (req, res) => {
-      res.json({ appointments: await service.listRequests(deps.db, now(), currentStaff(req)) });
-    }),
-  );
-
-  r.get(
     '/appointments/availability',
     requireStaff('appointments.manage'),
     handle(async (req, res) => {

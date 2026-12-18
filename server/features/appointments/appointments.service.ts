@@ -60,17 +60,6 @@ export async function listForDay(db: Db, actor: StaffRow, date: string) {
   return repo.listDayDetails(db, from, end, actor.role === 'doctor' ? actor.id : undefined);
 }
 
-/** Upcoming online and app requests waiting for confirmation (60 days ahead). */
-export async function listRequests(db: Db, now: Date, actor: StaffRow) {
-  const rows = await repo.listDayDetails(
-    db,
-    now,
-    new Date(now.getTime() + 60 * 24 * 3_600_000),
-    actor.role === 'doctor' ? actor.id : undefined,
-  );
-  return rows.filter((a) => a.status === 'requested');
-}
-
 type Transition = { from: AppointmentStatus[]; message: string };
 
 const TRANSITIONS = {
@@ -78,20 +67,18 @@ const TRANSITIONS = {
   arrive: { from: ['requested', 'confirmed'], message: 'Энэ цагийг "ирсэн" болгох боломжгүй.' },
 } satisfies Record<string, Transition>;
 
-export async function changeStatus(
-  db: Db,
-  now: Date,
-  actor: StaffRow,
-  id: string,
-  action: keyof typeof TRANSITIONS,
-) {
+export async function changeStatus(db: Db, now: Date, actor: StaffRow, id: string, action: keyof typeof TRANSITIONS) {
   return db.transaction(async (tx) => {
     const appt = await mustFind(tx, id);
     const t: Transition = TRANSITIONS[action];
     if (!t.from.includes(appt.status)) throw conflict('invalid_status', t.message);
     const status: AppointmentStatus = action === 'confirm' ? 'confirmed' : 'arrived';
     // The arrival time drives the "waiting N min" label on the today list.
-    const updated = await repo.updateAppointment(tx, id, status === 'arrived' ? { status, arrivedAt: now } : { status });
+    const updated = await repo.updateAppointment(
+      tx,
+      id,
+      status === 'arrived' ? { status, arrivedAt: now } : { status },
+    );
     await writeAudit(tx, staffActor(actor), `appointment.${action}`, 'appointment', id, { from: appt.status });
     return updated;
   });

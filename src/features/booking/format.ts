@@ -50,5 +50,5 @@ export const formatMoney = (amount: number) => `${amount.toLocaleString('en-US')
 /** Done screen: the branch phone, else the clinic phone, else no number. */
 export function donePhoneText(branchPhone: string | null, clinicPhone: string | null): string {
   const phone = branchPhone || clinicPhone;
-  return phone ? `Ресепшн ${phone} дугаарт залгаж баталгаажуулна.` : 'Ресепшн тантай холбогдож баталгаажуулна.';
+  return phone ? `Солих, цуцлах бол ${phone} дугаарт залгана уу.` : 'Солих, цуцлах бол эмнэлэг рүү залгана уу.';
 }

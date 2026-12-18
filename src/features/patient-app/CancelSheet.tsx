@@ -95,7 +95,7 @@ function RebookSheet({ appointment: a, onClose }: { appointment: Appointment; on
     <Sheet title="Цаг цуцлагдлаа" onClose={onClose}>
       <div className="flex flex-col gap-4" data-testid="rebook">
         {booked ? (
-          <p role="status">Шинэ цагийн хүсэлт илгээгдлээ. Ресепшн баталгаажуулна.</p>
+          <p role="status">Шинэ цаг баталгаажлаа.</p>
         ) : slot === undefined ? (
           <p className="text-ink-2">Хамгийн ойрын сул цагийг хайж байна…</p>
         ) : slot ? (

@@ -38,7 +38,7 @@ export function SettingsTab() {
           )}
           {me.role !== 'doctor' && (
             <Switch
-              label="Шинэ хүсэлтийн дуут дохио"
+              label="⚠️ тэмдэгтэй шинэ захиалгын дуут дохио"
               checked={prefs.requestSound}
               onChange={(requestSound) => set({ requestSound })}
             />

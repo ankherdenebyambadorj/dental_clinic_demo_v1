@@ -1,3 +1,4 @@
+import { REVIEW_HINT } from './ReviewMark';
 import { useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { addDays, date, dayLabel, isoDay, money, time } from '../../lib/format';
@@ -56,6 +57,7 @@ export function AppointmentDialog({
             {appt.doctorName} · {appt.roomName} өрөө
           </p>
           {appt.allergy && <p className="note-bad">Харшил: {appt.allergy}</p>}
+          {appt.needsReview && <p className="note-bad">⚠️ {REVIEW_HINT}</p>}
           {appt.cancelReason && <p>Цуцалсан шалтгаан: {appt.cancelReason}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             {canManage && appt.status === 'requested' && (

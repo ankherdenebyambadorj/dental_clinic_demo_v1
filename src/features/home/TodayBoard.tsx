@@ -1,3 +1,4 @@
+import { ReviewMark } from '../booking/ReviewMark';
 import { useEffect, useMemo, useState } from 'react';
 import { api, errorMessage } from '../../lib/api';
 import { hourOf, isoDay, money, time } from '../../lib/format';
@@ -63,7 +64,8 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
                   <span className="w-12 font-extrabold tabular-nums">{time(a.startsAt)}</span>
                   <span className="min-w-40 flex-1">
                     <span className="block font-bold">
-                      {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}
+                      {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}{' '}
+                      {a.needsReview && <ReviewMark />}
                     </span>
                     <span className={`block text-sm ${wait?.kind === 'late' ? '' : 'text-ink-2'}`}>
                       {a.serviceName} · {a.doctorName} · {a.roomName}

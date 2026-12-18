@@ -33,8 +33,20 @@ test.beforeAll(async () => {
     }
     const day = `date_trunc('day', now() at time zone 'Asia/Ulaanbaatar') at time zone 'Asia/Ulaanbaatar'`;
     const rows: [string, string, string, string, string][] = [
-      ['74000000-0000-4000-8000-000000000001', people[0][0], `greatest(${day}, now() - interval '30 minutes')`, 'confirmed', 'null'],
-      ['74000000-0000-4000-8000-000000000002', people[1][0], `greatest(${day}, now() - interval '30 minutes') + interval '20 minutes'`, 'arrived', `now() - interval '12 minutes'`],
+      [
+        '74000000-0000-4000-8000-000000000001',
+        people[0][0],
+        `greatest(${day}, now() - interval '30 minutes')`,
+        'confirmed',
+        'null',
+      ],
+      [
+        '74000000-0000-4000-8000-000000000002',
+        people[1][0],
+        `greatest(${day}, now() - interval '30 minutes') + interval '20 minutes'`,
+        'arrived',
+        `now() - interval '12 minutes'`,
+      ],
       ['74000000-0000-4000-8000-000000000003', people[2][0], `now() + interval '20 minutes'`, 'confirmed', 'null'],
     ];
     for (const [id, patient, start, status, arrived] of rows) {
@@ -129,14 +141,16 @@ test('ижил нэртэй өвчтөнийг бүртгэхээс өмнө с�
   expect(errors).toEqual([]);
 });
 
-test('хүсэлтийн тоо таб болон хөтчийн гарчигт; дуут дохиог унтраана', async ({ page }) => {
+test('⚠️ захиалгын тоо цэс болон хөтчийн гарчигт; хүсэлтийн таб байхгүй; дуут дохиог унтраана', async ({ page }) => {
   const errors = await openAs(page, 'reception');
-  await rail(page).getByRole('button', { name: 'Захиалга' }).click();
-  await expect(page.getByRole('tab', { name: /Хүсэлтүүд\s*\d+/ })).toBeVisible();
+  await expect(rail(page).getByRole('button', { name: /Захиалга\s*\d+/ })).toBeVisible();
   await expect.poll(() => page.title()).toMatch(/^\(\d+\) /);
+  await rail(page).getByRole('button', { name: 'Захиалга' }).click();
+  await expect(page.getByRole('tab', { name: 'Өдрийн хуваарь' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Хүсэлтүүд/ })).toHaveCount(0);
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
   await page.getByRole('tab', { name: 'Тохиргоо' }).click();
-  const sound = page.getByRole('switch', { name: 'Шинэ хүсэлтийн дуут дохио' });
+  const sound = page.getByRole('switch', { name: '⚠️ тэмдэгтэй шинэ захиалгын дуут дохио' });
   await expect(sound).toBeChecked();
   await sound.click();
   await expect(sound).not.toBeChecked();
@@ -232,7 +246,10 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void>; close?: (pag
       await rail(page).getByRole('button', { name: 'Захиалга' }).click();
       await page.getByRole('button', { name: '+ Шинэ захиалга' }).click();
       await page.getByRole('dialog').getByRole('textbox', { name: 'Өвчтөн хайх' }).fill('Бат-Эрдэнэ');
-      await page.getByRole('dialog').getByRole('button', { name: /Демо Бат-Эрдэнэ/ }).click();
+      await page
+        .getByRole('dialog')
+        .getByRole('button', { name: /Демо Бат-Эрдэнэ/ })
+        .click();
       await expect(page.getByTestId('repeat-last')).toBeVisible();
     },
     close: closeDialog,
@@ -282,7 +299,7 @@ const SCREENS: { name: string; open: (page: Page) => Promise<void>; close?: (pag
     open: async (page) => {
       await rail(page).getByRole('button', { name: 'Профайл' }).click();
       await page.getByRole('tab', { name: 'Тохиргоо' }).click();
-      await expect(page.getByRole('switch', { name: 'Шинэ хүсэлтийн дуут дохио' })).toBeVisible();
+      await expect(page.getByRole('switch', { name: '⚠️ тэмдэгтэй шинэ захиалгын дуут дохио' })).toBeVisible();
     },
   },
 ];

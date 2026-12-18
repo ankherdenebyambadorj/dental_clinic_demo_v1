@@ -115,7 +115,7 @@ export interface OnlineBookingInput {
 }
 
 /**
- * Rule 7: no sign-in; at most 2 open requests per phone. Every choice is checked again.
+ * Rule 7: no sign-in; at most 2 upcoming online bookings per phone. Every choice is checked again.
  * Public requests of one branch are serialised, so "any doctor" picks the next free doctor
  * instead of failing; the database exclusion constraints still guard every save.
  */
@@ -126,7 +126,7 @@ export async function bookOnline(db: Db, now: Date, input: OnlineBookingInput) {
       if ((await appointmentsRepo.countOpenRequestsByPhone(tx, input.phone, now)) >= MAX_OPEN_REQUESTS_PER_PHONE) {
         throw conflict(
           'too_many_open_requests',
-          `Энэ дугаараас ${MAX_OPEN_REQUESTS_PER_PHONE} хүсэлт хүлээгдэж байна. Эмнэлэг баталгаажуулахыг хүлээнэ үү, эсвэл утсаар холбогдоно уу.`,
+          `Энэ дугаараар ${MAX_OPEN_REQUESTS_PER_PHONE} онлайн захиалга бүртгэлтэй байна. Нэмэлт цаг авах бол эмнэлэг рүү утсаар холбогдоно уу.`,
         );
       }
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'booking-branch:' + input.branchId}))`);

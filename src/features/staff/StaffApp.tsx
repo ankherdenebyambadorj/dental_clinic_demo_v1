@@ -37,13 +37,13 @@ export function StaffApp(props: {
   const badges = useApi<Badges>('/badges', token);
   const { prefs } = usePrefs();
   const watchesRequests = me.role !== 'doctor';
-  // New online requests arrive without anyone clicking: ask again every 30 seconds.
+  // New ⚠️ online bookings arrive without anyone clicking: ask again every 30 seconds.
   const reloadBadges = badges.reload;
   useEffect(() => {
     const timer = setInterval(reloadBadges, 30_000);
     return () => clearInterval(timer);
   }, [reloadBadges]);
-  useRequestAlert(watchesRequests ? badges.data?.bookings : undefined, props.clinic.name, prefs.requestSound);
+  useRequestAlert(watchesRequests ? badges.data?.flaggedBookings : undefined, props.clinic.name, prefs.requestSound);
   const allowed = sectionsFor(me.role);
 
   const roomTabs = useMemo(
@@ -114,9 +114,7 @@ export function StaffApp(props: {
     <StaffContext.Provider value={ctx}>
       <StaffShell
         section={route.section}
-        tabs={tabsFor(route.section, me.role, roomTabs).map((t) =>
-          route.section === 'booking' && t.id === 'requests' ? { ...t, count: badges.data?.bookings } : t,
-        )}
+        tabs={tabsFor(route.section, me.role, roomTabs)}
         tab={route.tab}
         onTab={(id) => go(route.section, id)}
         badges={badges.data}
