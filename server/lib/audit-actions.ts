@@ -120,6 +120,7 @@ export const AUDIT_LABELS = {
   'staff.pay_set': 'Цалингийн тохиргоо өөрчилсөн',
   'staff.photo_set': 'Ажилтны зураг солисон',
   'staff.profile_update': 'Профайлаа өөрчилсөн',
+  'staff.work_hours_set': 'Ажлын цагаа тохируулсан',
   'staff.update': 'Ажилтны мэдээлэл өөрчилсөн',
   'staff_note.create': 'Ажилтанд тэмдэглэл үлдээсэн',
   'staff_request.approve': 'Чөлөө, ээлжийн хүсэлт зөвшөөрсөн',
