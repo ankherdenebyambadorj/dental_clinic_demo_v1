@@ -3,6 +3,7 @@ import { and, count, eq, gt, isNull } from 'drizzle-orm';
 import type { Db } from '../../db/client';
 import { auditLog, patientAccounts, patientLinkCodes } from '../../db/schema';
 import { writeAudit } from '../../lib/audit';
+import type { AuditAction } from '../../lib/audit-actions';
 import { AppError, badRequest, conflict, notFound } from '../../lib/errors';
 import type { Principal, StaffRow } from '../auth/auth.types';
 import { getSettings } from '../settings/settings.repository';
@@ -124,7 +125,7 @@ export async function linkWithCode(
   principal: Principal,
   patient: { id: string; phone: string; fullName: string },
   code: { id: string; createdBy: string | null },
-  action: string,
+  action: AuditAction,
 ) {
   const linked = {
     phone: patient.phone,
