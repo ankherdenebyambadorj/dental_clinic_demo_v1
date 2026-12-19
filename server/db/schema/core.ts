@@ -19,6 +19,10 @@ export const branches = pgTable('branches', {
     .notNull()
     .default(sql`'{}'::jsonb`),
   active: boolean('active').notNull().default(true),
+  /** Attendance point: staff clock in and out only within clockRadiusM metres of it. */
+  clockLatitude: numeric('clock_latitude', { precision: 9, scale: 6, mode: 'number' }),
+  clockLongitude: numeric('clock_longitude', { precision: 9, scale: 6, mode: 'number' }),
+  clockRadiusM: integer('clock_radius_m').notNull().default(100),
   createdAt: createdAt(),
 });
 

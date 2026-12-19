@@ -61,6 +61,9 @@ export interface Branch {
   phone: string | null;
   openingHours: WeekHours;
   active: boolean;
+  clockLatitude: number | null;
+  clockLongitude: number | null;
+  clockRadiusM: number;
 }
 
 export interface Service {

@@ -41,6 +41,7 @@ export const PERMISSIONS = {
   'announcements.manage': ['admin'],
   'staffRequests.decide': ['admin'],
   'timesheets.view': ['admin'],
+  'timesheets.correct': ['admin'],
   'tv.manage': ['admin', 'reception'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
