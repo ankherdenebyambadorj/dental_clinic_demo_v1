@@ -63,12 +63,3 @@ export async function updateService(
     return row;
   });
 }
-
-export async function markRoomReady(db: Db, actor: StaffRow, id: string) {
-  return db.transaction(async (tx) => {
-    const [row] = await tx.update(rooms).set({ status: 'ready' }).where(eq(rooms.id, id)).returning();
-    if (!row) throw notFound('Өрөө олдсонгүй.');
-    await writeAudit(tx, actorOf(actor), 'room.ready', 'room', id);
-    return row;
-  });
-}

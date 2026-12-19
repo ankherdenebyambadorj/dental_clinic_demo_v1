@@ -18,7 +18,7 @@ import { Clock } from '../team-desk/Clock';
 import { NotesInbox } from '../team-desk/NotesInbox';
 import { useDoctorClient } from './teamClient';
 
-/** Өнөөдөр: the next patient with the allergy warning, start and finish, then today's list. */
+/** Өнөөдөр: the next patient with the allergy warning, start and notes (reception finishes), then today's list. */
 export function TodayTab() {
   const { data, openPatient } = useDoctor();
   const client = useDoctorClient();
@@ -104,7 +104,7 @@ function NextPatient({ appointment: a, onVisit }: { appointment: DoctorAppointme
         <ErrorText text={error} />
         {inVisit && a.visitId ? (
           <Button disabled={!canChange} onClick={() => onVisit(a.visitId as string)}>
-            Дуусгах
+            Тэмдэглэл бичих
           </Button>
         ) : (
           <>

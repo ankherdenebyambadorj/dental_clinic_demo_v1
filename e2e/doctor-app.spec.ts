@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
 import { E2E_DATABASE_URL } from './global-setup';
-import { PNG } from './support/staff';
+import { openAs, PNG } from './support/staff';
 
 /**
  * The doctor app (/doctor) on the real server with fake data. This file adds its own doctor,
@@ -13,7 +13,7 @@ const DOCTOR = '30000000-0000-4000-8000-0000000000d3';
 const PATIENT = '60000000-0000-4000-8000-0000000000d3';
 const PATIENT_NAME = 'Демо Эмчийн Өвчтөн';
 const BRANCH = '10000000-0000-4000-8000-000000000001';
-// Own room: finishing a visit sets its room to "cleaning", which must not block the staff tests.
+// Own room, so this file's treatment never takes a room the staff tests use.
 const ROOM = '20000000-0000-4000-8000-0000000000d3';
 const FILLING = '40000000-0000-4000-8000-000000000002';
 const CHECKUP = '40000000-0000-4000-8000-000000000001';
@@ -73,7 +73,10 @@ async function openDoctorApp(page: Page, email = DOCTOR_EMAIL): Promise<string[]
 
 const menu = (page: Page) => page.getByRole('navigation', { name: 'Цэс' });
 
-test('эмч: дараагийн өвчтөн харшилтай, үзлэг эхлүүлж, нэхэмжлэхийг шалгаад дуусгана', async ({ page }) => {
+test('эмч: дараагийн өвчтөн харшилтай, үзлэг эхлүүлж тэмдэглэл бичнэ; ресепшн төлбөр авч дуусгана', async ({
+  page,
+  browser,
+}) => {
   const errors = await openDoctorApp(page);
   await expect(menu(page).getByRole('button')).toHaveText(['Өнөөдөр', 'Хуваарь', 'Өвчтөн', 'Профайл']);
   await expect(page.getByTestId('clinic-name')).not.toHaveText('');
@@ -89,13 +92,33 @@ test('эмч: дараагийн өвчтөн харшилтай, үзлэг э�
   await visit.getByRole('textbox', { name: /Өвчтөнд өгөх зөвлөгөө/ }).fill('2 цаг юм идэхгүй');
   await visit.getByRole('button', { name: 'Хадгалах' }).click();
   await expect(visit.getByRole('status')).toHaveText('Хадгаллаа');
-  await visit.getByRole('button', { name: 'Дуусгах' }).click();
+  // Round 2: reception finishes the treatment and takes the payment; the doctor has no finish button.
+  await expect(visit.getByTestId('finish-by-reception')).toBeVisible();
+  await expect(visit.getByRole('button', { name: /Дуусгах/ })).toHaveCount(0);
+  await visit.getByRole('button', { name: 'Хаах' }).click();
 
-  const confirm = page.getByTestId('finish-confirm');
-  await expect(confirm).not.toContainText('материал');
-  await expect(confirm.getByTestId('invoice-total')).toHaveText(/^[\d,]+₮$/);
-  await confirm.getByRole('button', { name: 'Батлаад дуусгах' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const reception = await (await browser.newContext()).newPage();
+  const receptionErrors = await openAs(reception, 'reception');
+  await reception
+    .getByTestId('today-item')
+    .filter({ hasText: PATIENT_NAME })
+    .getByRole('button', { name: 'Дуусгах' })
+    .click();
+  const finish = reception.getByTestId('finish-dialog');
+  await expect(finish).toContainText(/Нэхэмжлэх: [\d,]+₮/);
+  await finish.getByRole('button', { name: 'Карт' }).click();
+  await finish.getByRole('textbox', { name: 'Авах дүн' }).fill('30000');
+  if (process.env.SCREENSHOTS) {
+    await reception
+      .getByRole('dialog')
+      .screenshot({ path: 'docs/screenshots/r2d/finish-dialog-1440.jpg', quality: 80 });
+  }
+  await finish.getByRole('button', { name: 'Төлбөр авч дуусгах' }).click();
+  await expect(reception.getByText(/Эмчилгээ дууслаа\. 30,000₮ төлбөр авлаа, үлдэгдэл [\d,]+₮/)).toBeVisible();
+  expect(receptionErrors).toEqual([]);
+  await reception.context().close();
+
+  await page.reload();
   await expect(page.getByTestId('today-list')).toContainText('Дууссан');
 
   // Хуваарь: week strip, day view and free gaps.

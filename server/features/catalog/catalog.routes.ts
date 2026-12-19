@@ -73,13 +73,5 @@ export function catalogRoutes(deps: AppDeps): Router {
     requireStaff('prices.manage'),
     handle(async (req, res) => void res.json({ history: await service.priceHistory(deps.db, paramId(req)) })),
   );
-
-  r.post(
-    '/rooms/:id/ready',
-    requireStaff('rooms.ready'),
-    handle(async (req, res) => {
-      res.json({ room: await service.markRoomReady(deps.db, currentStaff(req), paramId(req)) });
-    }),
-  );
   return r;
 }

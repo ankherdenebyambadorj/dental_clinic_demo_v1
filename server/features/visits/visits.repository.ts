@@ -1,6 +1,6 @@
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import type { Executor } from '../../db/client';
-import { invoices, rooms, visits } from '../../db/schema';
+import { invoices, visits } from '../../db/schema';
 
 /** With `lock`, the row stays locked until the transaction ends. */
 export async function findVisit(db: Executor, id: string, opts: { lock?: boolean } = {}) {
@@ -22,11 +22,4 @@ export async function updateVisit(db: Executor, id: string, values: Partial<type
 export async function insertInvoice(db: Executor, values: typeof invoices.$inferInsert) {
   const [row] = await db.insert(invoices).values(values).returning();
   return row;
-}
-
-export async function setRoomStatus(db: Executor, roomId: string, status: 'ready' | 'cleaning') {
-  await db
-    .update(rooms)
-    .set({ status })
-    .where(and(eq(rooms.id, roomId), eq(rooms.active, true)));
 }

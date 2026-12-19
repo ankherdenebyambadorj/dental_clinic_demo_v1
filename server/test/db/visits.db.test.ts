@@ -27,13 +27,14 @@ beforeEach(async () => {
 });
 
 describe('Үзлэг дуусгах (дүрэм 2)', () => {
-  it('эмч өөрийн үзлэгийг эхлүүлж, дуусгахад бүх зүйл нэг гүйлгээнд хийгдэнэ', async () => {
+  // Round 2: the doctor starts, reception finishes; the room is free again at once (no cleaning step).
+  it('эмч эхлүүлж, ресепшн дуусгахад бүх зүйл нэг гүйлгээнд хийгдэнэ', async () => {
     const apptId = await arrived();
     const started = await start(apptId);
     expect(started.status).toBe(201);
     const visitId = started.body.visit.id;
 
-    const res = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({ note: 'Дотоод тэмдэглэл' });
+    const res = await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
     expect(res.status).toBe(200);
 
     const [appt] = await ctx.db.select().from(appointments).where(eq(appointments.id, apptId));
@@ -47,7 +48,7 @@ describe('Үзлэг дуусгах (дүрэм 2)', () => {
     expect(res.body.invoice.total).toBe(50_000);
 
     const [room] = await ctx.db.select().from(rooms).where(eq(rooms.id, b.room1));
-    expect(room.status).toBe('cleaning');
+    expect(room.status).toBe('ready');
 
     const audits = await ctx.db.select().from(auditLog).where(eq(auditLog.action, 'visit.finish'));
     expect(audits).toHaveLength(1);
@@ -56,7 +57,7 @@ describe('Үзлэг дуусгах (дүрэм 2)', () => {
   it('үнэ 0 бол нэхэмжлэх үүсгэхгүй', async () => {
     const apptId = await arrived(b.consult);
     const visitId = (await start(apptId)).body.visit.id;
-    const res = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({});
+    const res = await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
     expect(res.status).toBe(200);
     expect(res.body.invoice).toBeNull();
     expect(await ctx.db.select().from(invoices)).toHaveLength(0);
@@ -69,7 +70,7 @@ describe('Үзлэг дуусгах (дүрэм 2)', () => {
     expect((await ctx.as('doctor2').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(403);
   });
 
-  it('ресепшн үзлэг эхлүүлэх, дуусгах эрхгүй', async () => {
+  it('ресепшн үзлэг эхлүүлэх эрхгүй', async () => {
     const apptId = await arrived();
     expect((await start(apptId, 'reception')).status).toBe(403);
   });
@@ -82,19 +83,19 @@ describe('Үзлэг дуусгах (дүрэм 2)', () => {
 
   it('дууссан үзлэгийг дахин дуусгахгүй', async () => {
     const visitId = (await start(await arrived())).body.visit.id;
-    await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({});
-    const again = await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({});
+    await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
+    const again = await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
     expect(again.status).toBe(409);
     expect(await ctx.db.select().from(invoices)).toHaveLength(1);
   });
 
   // Round 2: the admin watches the day but does not run it (this used to be allowed).
-  it('админ үзлэг эхлүүлэх, дуусгах эрхгүй; эмч дуусгана', async () => {
+  it('админ үзлэг эхлүүлэх, дуусгах эрхгүй; ресепшн дуусгана', async () => {
     const appointmentId = await arrived();
     expect((await start(appointmentId, 'admin')).status).toBe(403);
     const visitId = (await start(appointmentId)).body.visit.id;
     expect((await ctx.as('admin').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(403);
-    expect((await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(200);
+    expect((await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(200);
   });
 });
 

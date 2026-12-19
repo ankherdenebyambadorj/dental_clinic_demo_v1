@@ -38,20 +38,33 @@ export async function recordPayment(
   input: { amount: number; method: PaymentMethod },
   now: Date = new Date(),
 ) {
-  return db.transaction(async (tx) => {
-    const invoice = await lockOpenInvoice(tx, invoiceId);
-    const totals = await repo.invoiceTotals(tx, invoiceId);
-    const balance = invoiceBalance({ total: invoice.total, ...totals });
-    const refusal = checkPaymentAmount(input.amount, balance);
-    if (refusal) throw badRequest('invalid_amount', refusal);
-    const payment = await repo.insertPayment(tx, { invoiceId, ...input, receivedBy: actor.id, createdAt: now });
-    await writeAudit(tx, { kind: 'staff', id: actor.id }, 'payment.create', 'payment', payment.id, {
-      invoiceId,
-      amount: input.amount,
-      method: input.method,
-    });
-    return { payment, balance: balance - input.amount };
+  return db.transaction(async (tx) => writePayment(tx, actor, await lockOpenInvoice(tx, invoiceId), input, now));
+}
+
+/** Writes one payment inside the caller's transaction; `invoice` must already be locked or just created. */
+export async function writePayment(
+  tx: Executor,
+  actor: StaffRow,
+  invoice: { id: string; total: number },
+  input: { amount: number; method: PaymentMethod },
+  now: Date,
+) {
+  const totals = await repo.invoiceTotals(tx, invoice.id);
+  const balance = invoiceBalance({ total: invoice.total, ...totals });
+  const refusal = checkPaymentAmount(input.amount, balance);
+  if (refusal) throw badRequest('invalid_amount', refusal);
+  const payment = await repo.insertPayment(tx, {
+    invoiceId: invoice.id,
+    ...input,
+    receivedBy: actor.id,
+    createdAt: now,
   });
+  await writeAudit(tx, { kind: 'staff', id: actor.id }, 'payment.create', 'payment', payment.id, {
+    invoiceId: invoice.id,
+    amount: input.amount,
+    method: input.method,
+  });
+  return { payment, balance: balance - input.amount };
 }
 
 /** Checks the amount against the locked invoice and writes the refund. */

@@ -5,13 +5,15 @@ import { Button, Dialog, Empty, ErrorText } from '../shell/ui';
 import { useToast } from '../shell/toast';
 import { useStaff } from '../staff/context';
 import { mainAction, type ActionKind } from './actions';
+import { FinishDialog } from './FinishDialog';
 
-/** Runs the main action of an appointment; a busy or cleaning room opens a free-room choice. */
+/** Runs the main action of an appointment; a busy room opens a free-room choice, finishing opens the payment dialog. */
 export function useAppointmentActions(onDone: () => void) {
   const { token, me, go, refreshBadges, reloadLists } = useStaff();
   const toast = useToast();
   const [seating, setSeating] = useState<{ appt: DayAppointment; reason: string; rooms: Room[] } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [finishing, setFinishing] = useState<DayAppointment | null>(null);
 
   const after = (text: string) => {
     toast(text);
@@ -46,8 +48,7 @@ export function useAppointmentActions(onDone: () => void) {
         await seat(appt);
       } else if (kind === 'finish') {
         if (!appt.visitId) throw new ApiError(409, 'no_visit', 'Үзлэг эхлээгүй байна.');
-        await api(`/visits/${appt.visitId}/finish`, { token, body: {} });
-        after('Үзлэг дууслаа. Өрөөг цэвэрлэнэ үү.');
+        setFinishing(appt);
       } else if (kind === 'bill') {
         go('payments', 'unpaid', appt.invoiceId ?? `patient:${appt.patientId}`);
       } else {
@@ -60,13 +61,22 @@ export function useAppointmentActions(onDone: () => void) {
     }
   }
 
-  const dialog = seating && (
+  const finishDialog = finishing && (
+    <FinishDialog
+      appt={finishing}
+      onClose={() => setFinishing(null)}
+      onDone={(text) => {
+        setFinishing(null);
+        after(text);
+      }}
+    />
+  );
+
+  const seatDialog = seating && (
     <Dialog title="Сул өрөө сонгох" onClose={() => setSeating(null)}>
       <ErrorText>{seating.reason}</ErrorText>
       <div className="mt-4 flex flex-col gap-2">
-        {seating.rooms.length === 0 && (
-          <Empty>Одоогоор сул, бэлэн өрөө алга. Өрөө чөлөөлөгдөх эсвэл цэвэрлэгээ дуусахыг хүлээнэ үү.</Empty>
-        )}
+        {seating.rooms.length === 0 && <Empty>Одоогоор сул, бэлэн өрөө алга. Өрөө чөлөөлөгдөхийг хүлээнэ үү.</Empty>}
         {seating.rooms.map((r) => (
           <Button key={r.id} onClick={() => void seat(seating.appt, r.id)}>
             {r.name} өрөөнд оруулах
@@ -76,5 +86,11 @@ export function useAppointmentActions(onDone: () => void) {
     </Dialog>
   );
 
+  const dialog = (
+    <>
+      {seatDialog}
+      {finishDialog}
+    </>
+  );
   return { run, busy, dialog };
 }

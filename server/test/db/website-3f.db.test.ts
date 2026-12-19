@@ -30,7 +30,7 @@ async function rated(publish: boolean, stars = 5): Promise<string> {
   await ctx.as('reception').post(`/api/appointments/${appointmentId}/arrive`);
   const visitId = (await ctx.as('doctor').post('/api/visits').send({ appointmentId })).body.visit.id as string;
   ctx.clock.current = new Date(localIso('2026-12-14', '10:40'));
-  await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({});
+  await ctx.as('reception').post(`/api/visits/${visitId}/finish`).send({});
   await linkedPatient(ctx, 'p1', b.patient1);
   const res = await ctx.as('p1').post(`/api/me/visits/${visitId}/rating`).send({ stars, comment: 'Маш сайн', publish });
   expect(res.status).toBe(201);
@@ -109,15 +109,12 @@ describe('Түгээмэл асуулт', () => {
       .post('/api/admin/faqs')
       .send({ question: 'Өвдөх үү?', answer: 'Үгүй.', sortOrder: 2 });
     expect(a.status).toBe(201);
-    await ctx
-      .as('admin')
-      .post('/api/admin/faqs')
-      .send({
-        question: 'Хэдэн удаа ирэх вэ?',
-        answer: 'Эмчилгээнээс шалтгаална.',
-        questionEn: 'How many visits?',
-        sortOrder: 1,
-      });
+    await ctx.as('admin').post('/api/admin/faqs').send({
+      question: 'Хэдэн удаа ирэх вэ?',
+      answer: 'Эмчилгээнээс шалтгаална.',
+      questionEn: 'How many visits?',
+      sortOrder: 1,
+    });
     const list = (await ctx.api.get('/api/public/faqs')).body.faqs;
     expect(list.map((f: { question: string }) => f.question)).toEqual(['Хэдэн удаа ирэх вэ?', 'Өвдөх үү?']);
     expect(list[0].questionEn).toBe('How many visits?');

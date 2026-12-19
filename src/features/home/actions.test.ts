@@ -9,9 +9,10 @@ describe('Төлөв бүрийн үндсэн үйлдэл', () => {
     expect(mainAction('done', 'reception').label).toBe('Тооцоо');
     expect(mainAction('cancelled', 'reception').label).toBe('Дахин захиалах');
   });
-  it('ресепшн эмчилгээг дуусгахгүй, эмч дуусгана', () => {
-    expect(mainAction('in_treatment', 'reception').disabledReason).toBe('Эмч дуусгана');
-    expect(mainAction('in_treatment', 'doctor').disabledReason).toBeUndefined();
+  // Round 2: this used to be the other way round.
+  it('ресепшн эмчилгээг дуусгана, эмч дуусгахгүй', () => {
+    expect(mainAction('in_treatment', 'reception').disabledReason).toBeUndefined();
+    expect(mainAction('in_treatment', 'doctor').disabledReason).toBe('Ресепшн дуусгана');
   });
   it('эмч баталгаажуулах, тооцоо хийхгүй', () => {
     expect(mainAction('requested', 'doctor').disabledReason).toBeDefined();

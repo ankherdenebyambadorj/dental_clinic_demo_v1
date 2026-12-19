@@ -1,6 +1,4 @@
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { eq } from 'drizzle-orm';
-import { rooms } from '../../db/schema';
 import { book, seedBasics, type Basics } from '../fixtures';
 import { createTestContext, localIso, resetDb } from '../harness';
 
@@ -34,7 +32,7 @@ describe('Админы өнөөдрийн жагсаалт зөвхөн хара
       visitFinishedAt: null,
     });
     ctx.clock.current = new Date(localIso('2026-12-14', '10:31'));
-    expect((await ctx.as('doctor').post(`/api/visits/${seat.body.visit.id}/finish`).send({})).status).toBe(200);
+    expect((await ctx.as('reception').post(`/api/visits/${seat.body.visit.id}/finish`).send({})).status).toBe(200);
     expect((await dayList('admin')).find((a) => a.id === id)).toMatchObject({
       status: 'done',
       visitFinishedAt: localIso('2026-12-14', '10:31'),
@@ -52,8 +50,6 @@ describe('Админы өнөөдрийн жагсаалт зөвхөн хара
     expect((await ctx.as('admin').post(`/api/appointments/${id}/seat`).send({})).status).toBe(403);
     const seat = await ctx.as('reception').post(`/api/appointments/${id}/seat`).send({});
     expect((await ctx.as('admin').post(`/api/visits/${seat.body.visit.id}/finish`).send({})).status).toBe(403);
-    await ctx.db.update(rooms).set({ status: 'cleaning' }).where(eq(rooms.id, b.room2));
-    expect((await ctx.as('admin').post(`/api/rooms/${b.room2}/ready`)).status).toBe(403);
-    expect((await ctx.as('reception').post(`/api/rooms/${b.room2}/ready`)).status).toBe(200);
+    expect((await ctx.as('reception').post(`/api/visits/${seat.body.visit.id}/finish`).send({})).status).toBe(200);
   });
 });

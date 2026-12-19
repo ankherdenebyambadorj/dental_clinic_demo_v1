@@ -18,7 +18,7 @@ async function finishedFilling(): Promise<string> {
   const id = await book(ctx, b, localIso('2026-12-15', '10:00'));
   await ctx.as('reception').post(`/api/appointments/${id}/arrive`);
   const seat = await ctx.as('reception').post(`/api/appointments/${id}/seat`).send({});
-  const done = await ctx.as('doctor').post(`/api/visits/${seat.body.visit.id}/finish`).send({});
+  const done = await ctx.as('reception').post(`/api/visits/${seat.body.visit.id}/finish`).send({});
   return done.body.invoice.id as string;
 }
 
