@@ -14,8 +14,16 @@ export async function openAs(page: Page, role: keyof typeof EMAILS): Promise<str
   return openWithEmail(page, EMAILS[role]);
 }
 
-/** Same as openAs, for any fake e-mail (for example someone invited during the test). */
-export async function openWithEmail(page: Page, email: string): Promise<string[]> {
+/**
+ * Same as openAs, for any fake e-mail (for example someone invited during the test).
+ * Admin and reception are asked their work hours on first sign-in; the default answer is saved
+ * unless the test wants to see that dialog itself.
+ */
+export async function openWithEmail(
+  page: Page,
+  email: string,
+  options: { keepWorkHoursDialog?: boolean } = {},
+): Promise<string[]> {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -23,8 +31,16 @@ export async function openWithEmail(page: Page, email: string): Promise<string[]
   await page.addInitScript((value) => localStorage.setItem('dev-auth-email', value), email);
   await page.goto(REAL_SERVER);
   await expect(page.getByRole('navigation', { name: 'Үндсэн цэс' })).toBeVisible();
+  // The dialog renders together with the menu, so it is either there now or not at all.
+  const ask = workHoursDialog(page);
+  if (!options.keepWorkHoursDialog && (await ask.isVisible())) {
+    await ask.getByRole('button', { name: 'Хадгалах' }).click();
+    await expect(ask).toBeHidden();
+  }
   return errors;
 }
+
+export const workHoursDialog = (page: Page) => page.getByRole('dialog', { name: 'Ажлын цагаа оруулна уу' });
 
 export const rail = (page: Page) => page.getByRole('navigation', { name: 'Үндсэн цэс' });
 

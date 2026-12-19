@@ -13,10 +13,15 @@ import { getSettingsAt } from '../settings/rule-changes.service';
 /** What the signed-in user is. Patients never get internal notes. */
 export async function describeMe(db: Db, p: Principal) {
   if (p.kind === 'staff') {
-    const { id, email, fullName, role, branchId, photoPath, phone, qualifications, experienceYears } = p.staff;
+    const { id, email, fullName, role, branchId, photoPath, phone, qualifications, experienceYears, workHours } =
+      p.staff;
     return {
       kind: 'staff' as const,
-      staff: { id, email, fullName, role, branchId, photoPath, phone, qualifications, experienceYears },
+      staff: {
+        ...{ id, email, fullName, role, branchId, photoPath, phone, qualifications, experienceYears, workHours },
+        // Doctors' hours are set by the admin; everyone else is asked once, on first sign-in.
+        needsWorkHours: role !== 'doctor' && Object.keys(workHours).length === 0,
+      },
     };
   }
   if (p.kind === 'patient') {

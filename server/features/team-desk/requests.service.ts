@@ -211,8 +211,7 @@ export async function mySchedule(db: Db, now: Date, actor: StaffRow) {
   const requests = await myRequests(db, actor);
   const days = [];
   for (const date of dates) {
-    const hours =
-      actor.role === 'doctor' ? await doctorHours(db, actor, date) : await branchHours(db, actor.branchId, date);
+    const hours = actor.role === 'doctor' ? await doctorHours(db, actor, date) : await ownHours(db, actor, date);
     const request = requests.find((r) => r.workDate === date && r.status !== 'cancelled') ?? null;
     const onLeave = request?.status === 'approved' && request.kind === 'leave';
     days.push({
@@ -223,6 +222,12 @@ export async function mySchedule(db: Db, now: Date, actor: StaffRow) {
     });
   }
   return days;
+}
+
+/** Admin and reception: their own weekly hours once set (a missing weekday is a day off), else the branch hours. */
+async function ownHours(db: Executor, actor: StaffRow, date: string): Promise<[string, string] | null> {
+  if (Object.keys(actor.workHours).length === 0) return branchHours(db, actor.branchId, date);
+  return actor.workHours[zonedParts(zonedToUtc(date, 12 * 60)).weekday] ?? null;
 }
 
 async function branchHours(db: Executor, branchId: string | null, date: string): Promise<[string, string] | null> {

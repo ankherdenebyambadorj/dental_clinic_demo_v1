@@ -15,6 +15,7 @@ import { useRequestAlert } from './useRequestAlert';
 import { tokenClient } from '../team-desk/client';
 import { useClockedSignOut } from '../team-desk/ClockedSignOut';
 import { usePrefs } from '../shell/prefs';
+import { FirstWorkHoursDialog } from '../team-desk/WorkHours';
 
 type Route = { section: SectionId; tab: string; detail: string };
 
@@ -130,6 +131,7 @@ export function StaffApp(props: {
       >
         {section}
       </StaffShell>
+      <FirstWorkHoursDialog />
     </StaffContext.Provider>
   );
 }
