@@ -88,9 +88,13 @@ describe('Үзлэг дуусгах (дүрэм 2)', () => {
     expect(await ctx.db.select().from(invoices)).toHaveLength(1);
   });
 
-  it('админ үзлэг дуусгаж болно', async () => {
-    const visitId = (await start(await arrived(), 'admin')).body.visit.id;
-    expect((await ctx.as('admin').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(200);
+  // Round 2: the admin watches the day but does not run it (this used to be allowed).
+  it('админ үзлэг эхлүүлэх, дуусгах эрхгүй; эмч дуусгана', async () => {
+    const appointmentId = await arrived();
+    expect((await start(appointmentId, 'admin')).status).toBe(403);
+    const visitId = (await start(appointmentId)).body.visit.id;
+    expect((await ctx.as('admin').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(403);
+    expect((await ctx.as('doctor').post(`/api/visits/${visitId}/finish`).send({})).status).toBe(200);
   });
 });
 

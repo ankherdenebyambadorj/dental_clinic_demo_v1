@@ -39,6 +39,8 @@ export interface DayAppointment {
   doctorName: string;
   roomName: string;
   visitId: string | null;
+  visitStartedAt: string | null;
+  visitFinishedAt: string | null;
   invoiceId: string | null;
 }
 

@@ -8,7 +8,7 @@ test.describe.configure({ mode: 'serial' });
 
 const SLOT_REASON = /Өнгөрсөн|Багтахгүй|Эмч завгүй|Давхцана|Өрөөгүй/;
 
-test('админ: бүх хэсэг, үзлэг дуусгаж төлбөр авах, эмнэлгийн мэдээлэл солих', async ({ page }) => {
+test('админ: бүх хэсэг, өнөөдрийг зөвхөн харах, төлбөр авах, эмнэлгийн мэдээлэл солих', async ({ page, browser }) => {
   const errors = await openAs(page, 'admin');
   await expect(rail(page).getByRole('button')).toHaveText([
     /Нүүр/,
@@ -25,13 +25,54 @@ test('админ: бүх хэсэг, үзлэг дуусгаж төлбөр ав
   await page.getByRole('tab', { name: 'Өнөөдөр' }).click();
   await expect(page.getByTestId('call-reminders')).toHaveCount(0);
 
-  // Arrived → room → finish → bill → partial payment → refund.
+  // Өнөөдөр is read only for the admin: no action buttons. Reception seats, the doctor finishes,
+  // and the admin sees who is with whom right now and who saw whom today.
   const item = page.getByTestId('today-item').filter({ hasText: 'Демо Бат-Эрдэнэ' });
-  await item.getByRole('button', { name: 'Өрөөнд оруулах' }).click();
-  await toast(page, 'Демо Бат-Эрдэнэ өрөөнд орлоо');
-  await item.getByRole('button', { name: 'Дуусгах' }).click();
-  await toast(page, /Үзлэг дууслаа/);
-  await item.getByRole('button', { name: 'Тооцоо' }).click();
+  await expect(item).toBeVisible();
+  await expect(item.getByRole('button')).toHaveCount(0);
+  await expect(page.getByTestId('today-list')).toContainText('Зөвхөн харах');
+  await expect(page.getByTestId('right-now')).toContainText('Одоо үзлэг явагдаагүй');
+  const refresh = () => page.getByTestId('today-list').getByRole('button', { name: 'Шинэчлэх' }).click();
+
+  const reception = await (await browser.newContext()).newPage();
+  const receptionErrors = await openAs(reception, 'reception');
+  await reception
+    .getByTestId('today-item')
+    .filter({ hasText: 'Демо Бат-Эрдэнэ' })
+    .getByRole('button', { name: 'Өрөөнд оруулах' })
+    .click();
+  await toast(reception, 'Демо Бат-Эрдэнэ өрөөнд орлоо');
+  expect(receptionErrors).toEqual([]);
+  await reception.context().close();
+
+  await refresh();
+  const now = page.getByTestId('right-now-item').filter({ hasText: 'Демо Бат-Эрдэнэ' });
+  await expect(now).toContainText('Демо Эмч Болд');
+  await expect(now).toContainText('101 өрөө');
+  if (process.env.SCREENSHOTS)
+    await page.screenshot({ path: 'docs/screenshots/r2b/admin-today-1440.jpg', quality: 70 });
+
+  const doctor = await (await browser.newContext()).newPage();
+  const doctorErrors = await openAs(doctor, 'doctor');
+  await doctor
+    .getByTestId('today-item')
+    .filter({ hasText: 'Демо Бат-Эрдэнэ' })
+    .getByRole('button', { name: 'Дуусгах' })
+    .click();
+  await toast(doctor, /Үзлэг дууслаа/);
+  expect(doctorErrors).toEqual([]);
+  await doctor.context().close();
+
+  await refresh();
+  await expect(page.getByTestId('right-now-item')).toHaveCount(0);
+  const seen = page.getByTestId('seen-item').filter({ hasText: 'Демо Бат-Эрдэнэ' });
+  await expect(seen).toContainText('Демо Эмч Болд');
+  await expect(seen).toContainText('101 өрөө');
+  await expect(seen).not.toContainText('…');
+
+  // Bill → partial payment → refund, from the payments section.
+  await rail(page).getByRole('button', { name: 'Төлбөр' }).click();
+  await page.getByTestId('invoice-row').filter({ hasText: 'Демо Бат-Эрдэнэ' }).first().click();
   await expect(page.getByTestId('invoice-detail')).toContainText('80,000₮');
   await page.getByRole('textbox', { name: 'Төлөх дүн' }).fill('30000');
   await page.getByRole('button', { name: 'Карт', exact: true }).click();

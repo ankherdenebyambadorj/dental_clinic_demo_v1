@@ -76,7 +76,7 @@ export function catalogRoutes(deps: AppDeps): Router {
 
   r.post(
     '/rooms/:id/ready',
-    requireStaff('rooms.manage'),
+    requireStaff('rooms.ready'),
     handle(async (req, res) => {
       res.json({ room: await service.markRoomReady(deps.db, currentStaff(req), paramId(req)) });
     }),

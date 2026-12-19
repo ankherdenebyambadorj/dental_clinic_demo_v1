@@ -71,7 +71,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
 
   r.post(
     '/appointments/:id/seat',
-    requireStaff('appointments.view'),
+    requireStaff('visits.seat'),
     handle(async (req, res) => {
       const { roomId } = parseInput(z.object({ roomId: idField('Өрөө').optional() }), req.body ?? {});
       const visit = await seatPatient(deps.db, now(), currentStaff(req), paramId(req), roomId);
@@ -92,7 +92,7 @@ export function appointmentRoutes(deps: AppDeps): Router {
   for (const action of ['confirm', 'arrive'] as const) {
     r.post(
       `/appointments/:id/${action}`,
-      requireStaff('appointments.manage'),
+      requireStaff('appointments.flow'),
       handle(async (req, res) => {
         const appointment = await service.changeStatus(deps.db, now(), currentStaff(req), paramId(req), action);
         res.json({ appointment });

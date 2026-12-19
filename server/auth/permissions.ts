@@ -7,6 +7,11 @@ import type { StaffRole } from '../db/schema';
 export const PERMISSIONS = {
   'appointments.view': ['admin', 'reception', 'doctor'],
   'appointments.manage': ['admin', 'reception'],
+  // Running the day (confirm, arrive, seat, finish, room ready): the admin only watches it.
+  'appointments.flow': ['reception'],
+  'visits.seat': ['reception', 'doctor'],
+  // Starting and finishing a visit: the treating doctor.
+  'visits.run': ['doctor'],
   'reminders.calls': ['reception'],
   'patients.view': ['admin', 'reception', 'doctor'],
   'patients.manage': ['admin', 'reception'],
@@ -19,7 +24,7 @@ export const PERMISSIONS = {
   'files.share': ['admin', 'doctor'],
   'visits.work': ['admin', 'doctor'],
   'teeth.write': ['admin', 'doctor'],
-  'rooms.manage': ['admin', 'reception'],
+  'rooms.ready': ['reception'],
   'catalog.view': ['admin', 'reception', 'doctor'],
   'prices.manage': ['admin'],
   'team.manage': ['admin'],
