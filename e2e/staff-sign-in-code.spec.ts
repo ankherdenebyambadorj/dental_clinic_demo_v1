@@ -3,7 +3,7 @@ import pg from 'pg';
 import { E2E_DATABASE_URL } from './global-setup';
 import { openAs, rail } from './support/staff';
 
-// Step 2D.1 option A: a patient without Google signs in to /app with a 6-digit code (fake data).
+// Step 2D.1 option A, kept by round 2 change 8 as the fallback: a 6-digit code from reception (fake data).
 test.describe.configure({ mode: 'serial' });
 
 const REAL = 'http://localhost:5175';
@@ -45,22 +45,27 @@ async function appPage(browser: Browser, colorScheme: 'light' | 'dark' = 'light'
 
 async function codeFor(page: Page): Promise<string> {
   await page.goto(`${REAL}/staff#/patients/all/${PATIENT.id}`);
-  await page.getByRole('button', { name: 'Нэвтрэх код (Google-гүй)' }).click();
+  await page.getByRole('button', { name: 'Нэвтрэх код (6 орон)' }).click();
   const code = ((await page.getByTestId('link-code').textContent()) ?? '').replace(/\D/g, '');
   expect(code).toMatch(/^\d{6}$/);
   return code;
 }
 
-test('унтраалттай үед /app-д кодоор нэвтрэх хэсэг, ресепшнд код гаргах товч байхгүй', async ({ browser, page }) => {
+test('унтраалттай үед /app-д кодоор нэвтрэх хэсэг, Google товч, ресепшнд код гаргах товч байхгүй', async ({
+  browser,
+  page,
+}) => {
   const { page: app, errors } = await appPage(browser);
   await app.goto(`${REAL}/app`);
-  await expect(app.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toBeVisible();
+  await expect(app.getByTestId('clinic-name')).toBeVisible();
+  await expect(app.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toHaveCount(0);
   await expect(app.getByTestId('code-sign-in')).toHaveCount(0);
   expect(errors).toEqual([]);
   const staffErrors = await openAs(page, 'reception');
   await page.goto(`${REAL}/staff#/patients/all/${PATIENT.id}`);
-  await expect(page.getByRole('button', { name: 'Апп холбох код' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Нэвтрэх код (Google-гүй)' })).toHaveCount(0);
+  await expect(page.getByTestId('patient-record')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Апп холбох код' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Нэвтрэх код (6 орон)' })).toHaveCount(0);
   expect(staffErrors).toEqual([]);
 });
 
@@ -69,7 +74,7 @@ test('админ асаана', async ({ page }) => {
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
   await page.getByRole('tablist', { name: 'Профайл хэсгүүд' }).getByRole('tab', { name: 'Эмнэлэг' }).click();
   const card = page.getByTestId('code-sign-in-card');
-  await card.getByRole('switch', { name: 'Google-гүй, 6 оронтой кодоор нэвтрэх' }).click();
+  await card.getByRole('switch', { name: 'Ресепшний 6 оронтой кодоор нэвтрэх' }).click();
   await expect(page.getByTestId('toast').first()).toContainText('Хадгаллаа');
   await expect(card).toContainText('Allow anonymous sign-ins');
   if (process.env.SCREENSHOTS)

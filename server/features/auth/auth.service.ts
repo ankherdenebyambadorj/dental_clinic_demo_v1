@@ -30,8 +30,10 @@ export async function resolvePrincipal(
 ): Promise<Principal> {
   const step = options.onStep ?? (() => undefined);
   if (identity.anonymous) {
-    // A code-only device is never staff. While the clinic has code sign-in off it is signed out.
-    if (!(await getSettings(db)).codeSignInEnabled) throw unauthorized();
+    // A code-only device is never staff. While the clinic has neither the reception code nor
+    // SMS on, it is signed out.
+    const settings = await getSettings(db);
+    if (!settings.codeSignInEnabled && !settings.smsEnabled) throw unauthorized();
     step('patient_lookup');
     const account = await repo.findPatientAccount(db, identity.userId);
     return account ? { kind: 'patient', identity, account } : { kind: 'none', identity };

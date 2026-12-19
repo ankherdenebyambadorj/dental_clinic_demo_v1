@@ -136,11 +136,12 @@ export const patientLinkCodes = pgTable('patient_link_codes', {
   id: uuid('id').primaryKey().defaultRandom(),
   codeHash: text('code_hash').notNull(),
   patientId: uuid('patient_id').notNull(),
-  createdBy: uuid('created_by').notNull(),
+  /** The staff member who made the code; null for an SMS code the patient asked for. */
+  createdBy: uuid('created_by'),
   expiresAt: tz('expires_at').notNull(),
   usedAt: tz('used_at'),
   usedByAccount: uuid('used_by_account'),
-  /** 'link': 8 digits for a Google account. 'sign_in': 6 digits, signs in without Google. */
-  kind: text('kind').$type<'link' | 'sign_in'>().notNull().default('link'),
+  /** 'link': 8 digits for a Google account. 'sign_in': 6 digits from reception. 'sms': 6 digits by SMS. */
+  kind: text('kind').$type<'link' | 'sign_in' | 'sms'>().notNull().default('link'),
   createdAt: tz('created_at').notNull().defaultNow(),
 });

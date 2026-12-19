@@ -39,13 +39,13 @@ test('frame дотор товч дарахад шинэ таб нээнэ', asyn
   await fakeApi(page);
   await context.route('**/api/public/clinic', (r) => r.fulfill({ json: CLINIC }));
   await context.route('**/api/public/auth-config', (r) => r.fulfill({ json: { mode: 'dev' } }));
-  await page.setContent('<iframe src="http://localhost:5174/app" style="width:600px;height:700px"></iframe>');
+  await page.setContent('<iframe src="http://localhost:5174/staff" style="width:600px;height:700px"></iframe>');
   const frame = page.frameLocator('iframe');
   const popupPromise = context.waitForEvent('page');
   await frame.getByRole('button', { name: 'Google-ээр нэвтрэх' }).click();
   const popup = await popupPromise;
   await popup.waitForLoadState();
-  expect(new URL(popup.url()).pathname).toBe('/app');
+  expect(new URL(popup.url()).pathname).toBe('/staff');
 });
 
 test('утас хоосон бол утасны мөрийг нууна', async ({ page }) => {

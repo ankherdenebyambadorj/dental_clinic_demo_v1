@@ -108,18 +108,32 @@ async function openPatientRecord(page: Page): Promise<void> {
   await expect(page.getByTestId('patient-record')).toBeVisible();
 }
 
-test('ресепшний нэг удаагийн кодоор өвчтөн шууд холбогдож, суулгах заавар гарна', async ({ page, browser }) => {
+test('ресепшнд «Апп холбох код» товч байхгүй; холбогдсон өвчтөнд суулгах заавар гарна', async ({ page, browser }) => {
   const errors = await openAs(page, 'reception');
   await openPatientRecord(page);
-  await page.getByRole('button', { name: 'Апп холбох код' }).click();
-  const code = ((await page.getByTestId('link-code').textContent()) ?? '').replace(/\D/g, '');
-  expect(code).toMatch(/^\d{8}$/);
+  // Round 2, change 8: patients sign in by phone and SMS code, so the 8-digit link button is gone.
+  await expect(page.getByRole('button', { name: 'Апп холбох код' })).toHaveCount(0);
   expect(errors).toEqual([]);
 
+  // Setup for the next tests: link the fake Google account of the earlier flow through the API.
+  const api = (path: string, email: string) =>
+    fetch(`${REAL}/api${path}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer dev:${email}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+  const made = await api(`/patients/${PATIENT.id}/link-code`, 'demo.reception@example.com');
+  expect(made.status).toBe(201);
+  const { code } = (await made.json()) as { code: string };
   const app = await browser.newPage();
   const appErrors = await openPatientApp(app, '/app', true);
-  await app.getByRole('textbox', { name: 'Холбох код' }).fill(code);
-  await app.getByRole('button', { name: 'Кодоор холбох' }).click();
+  const linked = await fetch(`${REAL}/api/me/link-code`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer dev:${EMAIL}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code }),
+  });
+  expect(linked.status).toBe(200);
+  await app.reload();
   const guide = app.getByTestId('install-guide');
   await expect(guide).toBeVisible();
   await expect(guide.getByRole('img')).toHaveCount(0);
@@ -260,7 +274,7 @@ for (const mode of MODES) {
     linkPage.on('pageerror', (e) => linkErrors.push(e.message));
     await linkPage.addInitScript(() => localStorage.setItem('dev-auth-email', 'e2e.newcomer2d@example.com'));
     await linkPage.goto(`${REAL}/app`);
-    await expect(linkPage.getByTestId('link-code-form')).toBeVisible();
+    await expect(linkPage.getByPlaceholder('Утасны дугаар (8 орон)')).toBeVisible();
     await shot(linkPage, 'link-code', mode);
     expect(linkErrors).toEqual([]);
 
@@ -270,9 +284,7 @@ for (const mode of MODES) {
     await expect(staff.getByTestId('instalments')).toBeVisible();
     await shot(staff, 'staff-instalments', mode);
     await openPatientRecord(staff);
-    await staff.getByRole('button', { name: 'Апп холбох код' }).click();
-    await expect(staff.getByTestId('link-code')).toBeVisible();
-    await shot(staff, 'staff-link-code', mode);
+    await expect(staff.getByRole('button', { name: 'Апп холбох код' })).toHaveCount(0);
     expect(staffErrors).toEqual([]);
     await context.close();
   });

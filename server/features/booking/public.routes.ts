@@ -1,3 +1,4 @@
+import { phoneSignInAvailable } from '../patients/phone-sign-in.service';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
@@ -49,8 +50,13 @@ export function publicRoutes(deps: AppDeps, clinic: ReturnType<typeof createClin
   r.get(
     '/auth-config',
     handle(async (_req, res) => {
-      // codeSignIn: the /app sign-in screen offers the 6-digit code from reception (no Google).
-      res.json({ ...deps.publicAuth, codeSignIn: (await getSettings(deps.db)).codeSignInEnabled });
+      // phoneSignIn: /app sends a one-time SMS code to the registered phone (SMS on and set up).
+      // codeSignIn: the 6-digit code from reception, the fallback without SMS.
+      res.json({
+        ...deps.publicAuth,
+        codeSignIn: (await getSettings(deps.db)).codeSignInEnabled,
+        phoneSignIn: await phoneSignInAvailable(deps.db, deps.sms),
+      });
     }),
   );
 

@@ -10,6 +10,8 @@ test.describe.configure({ mode: 'serial' });
 const REAL = 'http://localhost:5175';
 const PATIENT = { id: '60000000-0000-4000-8000-0000000003c1', name: 'Туршилт Мэдэгдэл', phone: '99003301' };
 const PATIENT_EMAIL = 'e2e.push.patient@example.com';
+/** Round 2, change 8: signs in to /app by phone and SMS code. */
+const PHONE_PATIENT = { id: '60000000-0000-4000-8000-0000000003c2', name: 'Туршилт Утас', phone: '99003302' };
 const ENDPOINT = 'https://push.example.com/e2e-3c';
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -35,6 +37,11 @@ test.beforeAll(async () => {
     PATIENT.id,
     PATIENT.name,
     PATIENT.phone,
+  ]);
+  await sql(`insert into public.patients (id, full_name, phone) values ($1, $2, $3) on conflict (id) do nothing`, [
+    PHONE_PATIENT.id,
+    PHONE_PATIENT.name,
+    PHONE_PATIENT.phone,
   ]);
   await sql(
     `insert into public.patient_accounts (auth_user_id, email, phone, full_name, status, patient_id)
@@ -69,6 +76,7 @@ test('админ SMS, аппын мэдэгдлийг асааж, загвар, 
   const card = page.getByTestId('external-services');
   await card.getByRole('switch', { name: 'SMS сануулга' }).click();
   await expect(page.getByTestId('toast').first()).toContainText('Хадгаллаа');
+  await expect(card.getByTestId('sms-sign-in-note')).toContainText('SMS кодоор нэвтэрнэ');
   await card.getByRole('switch', { name: 'Аппын мэдэгдэл (/app)' }).click();
   const setup = card.getByTestId('reminders-setup');
   await expect(setup.getByLabel('Мэдэгдлийн хугацаа (минут)')).toBeVisible();
@@ -224,3 +232,41 @@ function fakePushApi(endpoint: string) {
   navigator.serviceWorker.register = async () => registration;
   Object.defineProperty(navigator.serviceWorker, 'ready', { get: () => Promise.resolve(registration) });
 }
+
+test('SMS асаалттай үед өвчтөн бүртгэлтэй утас, SMS кодоор /app-д нэвтэрнэ', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${new URL(r.url()).pathname}`));
+  await page.addInitScript(() => localStorage.setItem('app-install-guide-seen', '1'));
+  await page.goto(`${REAL}/app`);
+  const form = page.getByTestId('phone-sign-in');
+  await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toHaveCount(0);
+  await form.getByRole('textbox', { name: 'Утасны дугаар' }).fill(PHONE_PATIENT.phone);
+  if (process.env.SCREENSHOTS)
+    await page.screenshot({ path: 'docs/screenshots/r2f/phone-sign-in-390.jpg', quality: 70 });
+  await form.getByRole('button', { name: 'Код авах' }).click();
+  const screen = page.getByTestId('phone-code');
+  await expect(screen.getByRole('status')).toContainText('SMS код илгээлээ');
+  // The fake SMS gateway keeps the code on the server: give the sent code a known value instead.
+  const code = '246810';
+  const hash = createHash('sha256').update(`sms:${PHONE_PATIENT.id}:${code}`).digest('hex');
+  const updated = await sql(
+    `update public.patient_link_codes set code_hash = $1
+      where patient_id = $2 and kind = 'sms' and used_at is null and expires_at > now() returning id`,
+    [hash, PHONE_PATIENT.id],
+  );
+  expect(updated).toHaveLength(1);
+  await screen.getByRole('textbox', { name: 'SMS код' }).fill(code);
+  if (process.env.SCREENSHOTS) await page.screenshot({ path: 'docs/screenshots/r2f/phone-code-390.jpg', quality: 70 });
+  await screen.getByRole('button', { name: 'Нэвтрэх' }).click();
+  await expect(page.getByRole('heading', { name: `Сайн байна уу, ${PHONE_PATIENT.name}` })).toBeVisible();
+  const [log] = await sql<{ kind: string; appointment_id: string | null }>(
+    'select kind, appointment_id from public.sms_log where patient_id = $1',
+    [PHONE_PATIENT.id],
+  );
+  expect(log).toEqual({ kind: 'sign_in_code', appointment_id: null });
+  expect(errors).toEqual([]);
+  await context.close();
+});

@@ -71,8 +71,8 @@ async function failures(db: Db, now: Date, authUserId?: string) {
   return row.n;
 }
 
-/** The anonymous device enters the code: a patient account is made and linked at once. */
-export async function redeemSignInCode(db: Db, now: Date, principal: Principal, code: string) {
+/** Only a device signed in without Google, and not linked yet, may use a sign-in code. */
+export function assertCodeSession(principal: Principal): void {
   if (!principal.identity.anonymous || principal.kind === 'staff') {
     throw conflict(
       'not_code_session',
@@ -82,8 +82,10 @@ export async function redeemSignInCode(db: Db, now: Date, principal: Principal, 
   if (principal.kind === 'patient' && principal.account.status === 'linked') {
     throw conflict('already_linked', 'Таны бүртгэл аль хэдийн холбогдсон байна.');
   }
-  await assertOn(db);
-  const authUserId = principal.identity.userId;
+}
+
+/** 5 wrong codes per device an hour; every code sign-in pauses after 20 wrong codes an hour. */
+export async function assertAttemptsLeft(db: Db, now: Date, authUserId: string): Promise<void> {
   if ((await failures(db, now, authUserId)) >= MAX_FAILURES_PER_USER) {
     throw new AppError(429, 'too_many_attempts', 'Олон удаа буруу код оруулсан тул 1 цагийн дараа дахин оролдоно уу.');
   }
@@ -91,9 +93,68 @@ export async function redeemSignInCode(db: Db, now: Date, principal: Principal, 
     throw new AppError(
       429,
       'code_sign_in_paused',
-      'Кодоор нэвтрэх түр зогссон байна. Түр хүлээгээд дахин оролдох эсвэл Google-ээр нэвтэрнэ үү.',
+      'Кодоор нэвтрэх түр зогссон байна. Түр хүлээгээд дахин оролдох эсвэл ресепшн рүү залгана уу.',
     );
   }
+}
+
+/**
+ * Outside any transaction, so the failure is kept when the request is refused. The time is
+ * the server clock's, which the limits count from.
+ */
+export async function recordFailure(db: Db, now: Date, authUserId: string): Promise<never> {
+  await db.insert(auditLog).values({
+    actorKind: 'public',
+    actorId: null,
+    action: FAILED,
+    entity: 'auth_user',
+    entityId: authUserId,
+    details: {},
+    createdAt: now,
+  });
+  throw badRequest('invalid_code', 'Код буруу эсвэл хугацаа нь дууссан байна. Шинэ код аваад дахин оролдоно уу.');
+}
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+/** Marks the code used and links this device to the patient: a new account or the pending one. */
+export async function linkWithCode(
+  tx: Tx,
+  now: Date,
+  principal: Principal,
+  patient: { id: string; phone: string; fullName: string },
+  code: { id: string; createdBy: string | null },
+  action: string,
+) {
+  const linked = {
+    phone: patient.phone,
+    fullName: patient.fullName,
+    status: 'linked' as const,
+    patientId: patient.id,
+    reviewedBy: code.createdBy,
+    reviewedAt: now,
+  };
+  const [account] =
+    principal.kind === 'patient'
+      ? await tx.update(patientAccounts).set(linked).where(eq(patientAccounts.id, principal.account.id)).returning()
+      : await tx
+          .insert(patientAccounts)
+          .values({ ...linked, authUserId: principal.identity.userId, email: '' })
+          .returning();
+  await tx
+    .update(patientLinkCodes)
+    .set({ usedAt: now, usedByAccount: account.id })
+    .where(eq(patientLinkCodes.id, code.id));
+  await writeAudit(tx, { kind: 'patient', id: account.id }, action, 'patient_account', account.id, { codeId: code.id });
+  return account;
+}
+
+/** The anonymous device enters the code: a patient account is made and linked at once. */
+export async function redeemSignInCode(db: Db, now: Date, principal: Principal, code: string) {
+  assertCodeSession(principal);
+  await assertOn(db);
+  const authUserId = principal.identity.userId;
+  await assertAttemptsLeft(db, now, authUserId);
   return db.transaction(async (tx) => {
     const [row] = await tx
       .select()
@@ -108,51 +169,7 @@ export async function redeemSignInCode(db: Db, now: Date, principal: Principal, 
       )
       .for('update');
     const patient = row && (await findPatient(tx, row.patientId));
-    if (!row || !patient) {
-      // Outside the transaction, so the failure is kept when this request is refused. The
-      // time is the server clock's, which the limits above count from.
-      await db
-        .insert(auditLog)
-        .values({
-          actorKind: 'public',
-          actorId: null,
-          action: FAILED,
-          entity: 'auth_user',
-          entityId: authUserId,
-          details: {},
-          createdAt: now,
-        });
-      throw badRequest('invalid_code', 'Код буруу эсвэл хугацаа нь дууссан байна. Ресепшнээс шинэ код аваарай.');
-    }
-    const linked = {
-      phone: patient.phone,
-      fullName: patient.fullName,
-      status: 'linked' as const,
-      patientId: patient.id,
-      reviewedBy: row.createdBy,
-      reviewedAt: now,
-    };
-    const [account] =
-      principal.kind === 'patient'
-        ? await tx.update(patientAccounts).set(linked).where(eq(patientAccounts.id, principal.account.id)).returning()
-        : await tx
-            .insert(patientAccounts)
-            .values({ ...linked, authUserId, email: '' })
-            .returning();
-    await tx
-      .update(patientLinkCodes)
-      .set({ usedAt: now, usedByAccount: account.id })
-      .where(eq(patientLinkCodes.id, row.id));
-    await writeAudit(
-      tx,
-      { kind: 'patient', id: account.id },
-      'patient_link.signin_code_redeem',
-      'patient_account',
-      account.id,
-      {
-        codeId: row.id,
-      },
-    );
-    return account;
+    if (!row || !patient) return recordFailure(db, now, authUserId);
+    return linkWithCode(tx, now, principal, patient, row, 'patient_link.signin_code_redeem');
   });
 }
