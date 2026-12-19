@@ -99,11 +99,20 @@ test('самбар: өмнөх хугацаатай харьцуулалт, эм
   await page.getByRole('tab', { name: 'Сар' }).click();
   await expect(page.getByTestId('stat-revenue')).toContainText('₮');
   await expect(page.getByTestId('revenue-by-doctor')).toContainText('Демо Эмч Болд');
+  await expect(page.getByText('Эмчийн ачаалал')).toHaveCount(0);
   const cancels = page.getByTestId('cancellation-card');
   await expect(cancels).toContainText('Туршилт');
-  await expect(cancels.getByRole('button', { name: 'Дараах сар' })).toBeDisabled();
-  await cancels.getByRole('button', { name: 'Өмнөх сар' }).click();
-  await cancels.getByRole('button', { name: 'Дараах сар' }).click();
+  // The arrows name the months: "< 11 сар" and "1 сар >" in December; next is off on the current month.
+  const [y, m] = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ulaanbaatar' }).split('-').map(Number);
+  const prevMonth = m === 1 ? 12 : m - 1;
+  const nextMonth = m === 12 ? 1 : m + 1;
+  await expect(cancels.getByRole('button', { name: `${nextMonth} сар >` })).toBeDisabled();
+  if (process.env.SCREENSHOTS)
+    await page.screenshot({ path: 'docs/screenshots/r2a/admin-home-month-1440.jpg', quality: 70 });
+  await cancels.getByRole('button', { name: `< ${prevMonth} сар` }).click();
+  await expect(cancels).toContainText(`${m === 1 ? y - 1 : y}.${String(prevMonth).padStart(2, '0')}`);
+  await expect(cancels.getByRole('button', { name: `${m} сар >` })).toBeEnabled();
+  await cancels.getByRole('button', { name: `${m} сар >` }).click();
   await expect(cancels).toContainText('Туршилт');
   expect(errors).toEqual([]);
 });

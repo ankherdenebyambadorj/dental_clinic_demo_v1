@@ -3,7 +3,7 @@ import { isoDay, money } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
-import { monthOf, shiftMonthKey } from './change';
+import { monthArrows, monthOf, shiftMonthKey } from './change';
 
 type DoctorRevenue = { id: string | null; name: string | null; revenue: number };
 
@@ -40,6 +40,7 @@ export function CancellationCard() {
   const [month, setMonth] = useState(current);
   const data = useApi<Summary>(`/reports/cancellations?month=${month}`, token);
   const d = data.data;
+  const arrows = monthArrows(month);
   return (
     <Card
       title={`Цуцлалтын шалтгаан · ${month.replace('-', '.')}`}
@@ -47,7 +48,7 @@ export function CancellationCard() {
       actions={
         <>
           <Button size="sm" variant="ghost" onClick={() => setMonth(shiftMonthKey(month, -1))}>
-            Өмнөх сар
+            {arrows.prev}
           </Button>
           <Button
             size="sm"
@@ -55,7 +56,7 @@ export function CancellationCard() {
             disabled={month >= current}
             onClick={() => setMonth(shiftMonthKey(month, 1))}
           >
-            Дараах сар
+            {arrows.next}
           </Button>
         </>
       }

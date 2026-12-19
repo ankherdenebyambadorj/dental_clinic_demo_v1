@@ -15,7 +15,6 @@ type Dashboard = {
   noShow: number;
   newPatients: number;
   topServices: { name: string; count: number; revenue: number }[];
-  doctorLoad: { id: string; name: string; count: number }[];
   change: { revenue: number | null; visits: number | null };
   revenueByDoctor: { id: string | null; name: string | null; revenue: number }[];
 };
@@ -57,32 +56,19 @@ export function AdminCards({ period }: { period: string }) {
         <RevenueByDoctorCard rows={d?.revenueByDoctor ?? null} />
         <CancellationCard />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Түгээмэл үйлчилгээ">
-          {d && d.topServices.length === 0 && <Empty>Дууссан үзлэг алга.</Empty>}
-          <ul className="flex flex-col gap-2">
-            {d?.topServices.map((s) => (
-              <li key={s.name} className="flex justify-between gap-2">
-                <span>{s.name}</span>
-                <span className="text-ink-2">
-                  {s.count} · {money(s.revenue)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card title="Эмчийн ачаалал">
-          {d && d.doctorLoad.length === 0 && <Empty>Захиалга алга.</Empty>}
-          <ul className="flex flex-col gap-2">
-            {d?.doctorLoad.map((x) => (
-              <li key={x.id} className="flex justify-between gap-2">
-                <span>{x.name || 'Нэргүй эмч'}</span>
-                <span>{x.count}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      </div>
+      <Card title="Түгээмэл үйлчилгээ">
+        {d && d.topServices.length === 0 && <Empty>Дууссан үзлэг алга.</Empty>}
+        <ul className="flex flex-col gap-2">
+          {d?.topServices.map((s) => (
+            <li key={s.name} className="flex justify-between gap-2">
+              <span>{s.name}</span>
+              <span className="text-ink-2">
+                {s.count} · {money(s.revenue)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   );
 }
