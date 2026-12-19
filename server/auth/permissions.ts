@@ -42,7 +42,6 @@ export const PERMISSIONS = {
   'staffRequests.decide': ['admin'],
   'timesheets.view': ['admin'],
   'timesheets.correct': ['admin'],
-  'tv.manage': ['admin', 'reception'],
 } as const satisfies Record<string, readonly StaffRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
