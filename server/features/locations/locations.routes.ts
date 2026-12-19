@@ -1,3 +1,4 @@
+import type { AuditAction } from '../../lib/audit-actions';
 import { asc, eq } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -85,7 +86,7 @@ async function checkRoomDoctor(db: AppDeps['db'], doctorId: string) {
 export function locationRoutes(deps: AppDeps, onChange: () => void): Router {
   const r = Router();
   const admin = requireStaff('settings.manage');
-  const audit = (actorId: string, action: string, entity: string, id: string, details: Record<string, unknown>) =>
+  const audit = (actorId: string, action: AuditAction, entity: string, id: string, details: Record<string, unknown>) =>
     writeAudit(deps.db, { kind: 'staff', id: actorId }, action, entity, id, details);
 
   r.get(

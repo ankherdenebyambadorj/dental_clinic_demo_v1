@@ -2,7 +2,8 @@ import { and, asc, desc, eq, gte, like, lt, sql } from 'drizzle-orm';
 import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../app';
-import { auditLog, staff } from '../../db/schema';
+import { auditLog, patientAccounts, patients, staff } from '../../db/schema';
+import { auditActionLabel } from '../../lib/audit-actions';
 import { handle } from '../../lib/http';
 import { dateField, idField } from '../../lib/schemas';
 import { addMinutes, zonedToUtc } from '../../lib/time';
@@ -25,6 +26,23 @@ const querySchema = z.object({
   to: dateField.optional(),
 });
 
+const ROLE: Record<string, string> = { admin: 'Админ', reception: 'Ресепшн', doctor: 'Эмч' };
+
+/** Never blank: a staff member without a name shows the role and e-mail. */
+function actorName(
+  kind: string,
+  who: { staffName: string | null; staffEmail: string | null; staffRole: string | null; patientName: string | null },
+): string {
+  if (kind === 'staff') {
+    if (who.staffName?.trim()) return who.staffName;
+    const role = (who.staffRole && ROLE[who.staffRole]) || 'Ажилтан';
+    return who.staffEmail ? `${role} (${who.staffEmail})` : role;
+  }
+  if (kind === 'patient') return who.patientName ? `Өвчтөн: ${who.patientName}` : 'Өвчтөн';
+  if (kind === 'system') return 'Систем';
+  return 'Вэбсайт (нэвтрээгүй)';
+}
+
 /** Admin only: the newest audit entries, with who did it and whether the action is important. */
 export function auditRoutes(deps: AppDeps): Router {
   const r = Router();
@@ -41,12 +59,19 @@ export function auditRoutes(deps: AppDeps): Router {
           entityId: auditLog.entityId,
           actorKind: auditLog.actorKind,
           actorId: auditLog.actorId,
-          actorName: sql<string | null>`${staff.fullName}`,
+          staffName: staff.fullName,
+          staffEmail: staff.email,
+          staffRole: staff.role,
+          patientName: sql<
+            string | null
+          >`coalesce(nullif(${patients.fullName}, ''), nullif(${patientAccounts.fullName}, ''))`,
           details: auditLog.details,
           createdAt: auditLog.createdAt,
         })
         .from(auditLog)
-        .leftJoin(staff, eq(staff.id, auditLog.actorId))
+        .leftJoin(staff, and(eq(auditLog.actorKind, 'staff'), eq(staff.id, auditLog.actorId)))
+        .leftJoin(patientAccounts, and(eq(auditLog.actorKind, 'patient'), eq(patientAccounts.id, auditLog.actorId)))
+        .leftJoin(patients, eq(patients.id, patientAccounts.patientId))
         .where(
           and(
             q.actorId ? eq(auditLog.actorId, q.actorId) : undefined,
@@ -57,7 +82,12 @@ export function auditRoutes(deps: AppDeps): Router {
         )
         .orderBy(desc(auditLog.id))
         .limit(q.limit);
-      const entries = rows.map((row) => ({ ...row, important: isImportant(row.action) }));
+      const entries = rows.map(({ staffName, staffEmail, staffRole, patientName, ...row }) => ({
+        ...row,
+        label: auditActionLabel(row.action),
+        actorName: actorName(row.actorKind, { staffName, staffEmail, staffRole, patientName }),
+        important: isImportant(row.action),
+      }));
       res.json({ entries: q.important === '1' ? entries.filter((e) => e.important) : entries });
     }),
   );

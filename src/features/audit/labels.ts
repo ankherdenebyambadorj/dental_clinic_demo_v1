@@ -1,3 +1,4 @@
+/** Entity names for the audit filter. Action labels come from the server (server/lib/audit-actions.ts). */
 export const ENTITY: Record<string, string> = {
   announcement: 'Мэдэгдэл',
   appointment: 'Захиалга',
@@ -28,48 +29,3 @@ export const ENTITY: Record<string, string> = {
   tooth: 'Шүд',
   visit: 'Үзлэг',
 };
-
-const VERB: Record<string, string> = {
-  apply: 'хүчинтэй болсон',
-  approve: 'зөвшөөрсөн',
-  cancel: 'цуцалсан',
-  create: 'нэмсэн',
-  create_first_admin: 'анхны админ үүссэн',
-  create_from_invite: 'урилгаар нэвтэрсэн',
-  deactivate: 'ажлаас гарсан, эрх хаасан',
-  download: 'татсан',
-  export: 'экспорт хийсэн',
-  finish: 'дууссан',
-  in: 'ирсэн',
-  link_account: 'бүртгэл холбосон',
-  move: 'шилжүүлсэн',
-  no_show: 'ирээгүй гэж тэмдэглэсэн',
-  note: 'тэмдэглэл бичсэн',
-  out: 'явсан',
-  pin: 'тогтоосон',
-  ready: 'бэлэн болгосон',
-  receipt: 'орлого авсан',
-  reject: 'татгалзсан',
-  remove: 'хассан',
-  revoke: 'цуцалсан',
-  room_change: 'өрөө сольсон',
-  schedule: 'товлосон',
-  set: 'тохируулсан',
-  share: 'хуваалцсан',
-  start: 'эхэлсэн',
-  status: 'төлөв өөрчилсөн',
-  step_create: 'алхам нэмсэн',
-  step_status: 'алхмын төлөв өөрчилсөн',
-  update: 'өөрчилсөн',
-  view: 'үзсэн',
-  void: 'хүчингүй болгосон',
-};
-
-/** "refund.create" -> "Буцаалт: нэмсэн". Unknown codes stay readable as they are. */
-export function auditLabel(action: string): string {
-  const dot = action.indexOf('.');
-  if (dot < 0) return action;
-  const entity = ENTITY[action.slice(0, dot)];
-  const verb = VERB[action.slice(dot + 1)];
-  return entity && verb ? `${entity}: ${verb}` : action;
-}

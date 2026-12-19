@@ -3,20 +3,21 @@ import { dateTime } from '../../lib/format';
 import { useApi } from '../../lib/useApi';
 import { Card, Chip, Empty, ErrorText, Select } from '../shell/ui';
 import { useStaff } from '../staff/context';
-import { auditLabel, ENTITY } from './labels';
+import { ENTITY } from './labels';
 
 type Entry = {
   id: number;
   action: string;
+  /** Mongolian label from the server, e.g. «Тайлан татсан». */
+  label: string;
   entity: string;
   entityId: string | null;
   actorKind: string;
-  actorName: string | null;
+  /** Never blank: the staff name, role and e-mail, «Өвчтөн: …», «Систем» or «Вэбсайт (нэвтрээгүй)». */
+  actorName: string;
   createdAt: string;
   important: boolean;
 };
-
-const ACTOR_KIND: Record<string, string> = { patient: 'Өвчтөн', system: 'Систем' };
 
 /** Admin audit list. Money back, voids, file access and permission changes are highlighted. */
 export function AuditTab() {
@@ -104,9 +105,9 @@ export function AuditTab() {
             }`}
           >
             <span className="flex-1">
-              <span className={e.important ? 'font-extrabold' : 'font-bold'}>{auditLabel(e.action)}</span>
-              <span className="muted block text-xs">
-                {e.actorName ?? ACTOR_KIND[e.actorKind] ?? 'Ажилтан'} · {dateTime(e.createdAt)}
+              <span className={e.important ? 'font-extrabold' : 'font-bold'}>{e.label}</span>
+              <span className="muted block text-xs" data-testid="audit-who">
+                {e.actorName} · {dateTime(e.createdAt)}
               </span>
             </span>
             {e.important && <span className="pill pill-warn">Чухал</span>}
