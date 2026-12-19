@@ -23,7 +23,7 @@ const [P1, P2, P3] = ['1', '2', '3'].map((n) => `60000000-0000-4000-8000-0000000
 const TODAY: [string, string, string, string, string, number, number, string][] = [
   ['1', ROOM_101, DOCTOR_1, P1, FILLING, -60, 45, 'arrived'],
   ['2', ROOM_102, DOCTOR_1, P2, CHECKUP, 8, 15, 'confirmed'],
-  ['3', ROOM_102, DOCTOR_2, P3, CHECKUP, 60, 15, 'requested'],
+  ['3', ROOM_102, DOCTOR_2, P3, CHECKUP, 60, 15, 'confirmed'],
   ['4', ROOM_101, DOCTOR_2, P2, CHECKUP, 120, 15, 'cancelled'],
 ];
 
@@ -59,6 +59,11 @@ export default async function setup(): Promise<void> {
         [`71000000-0000-4000-8000-00000000000${n}`, BRANCH, room, doctor, patient, service, start, length, status],
       );
     }
+    // An online booking of a patient with repeated no-shows: confirmed at once, flagged ⚠️ for reception.
+    await client.query(
+      `update public.appointments set source = 'online', needs_review = true
+        where id = '71000000-0000-4000-8000-000000000003'`,
+    );
   } finally {
     await client.end();
   }

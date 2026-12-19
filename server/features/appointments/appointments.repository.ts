@@ -169,13 +169,20 @@ export async function countStrikes(db: Executor, patientId: string, since: Date)
   return row.n;
 }
 
-/** Open (requested, upcoming) requests of every patient with this phone (rule 7). */
+/** Upcoming open online and app bookings of every patient with this phone (rule 7). */
 export async function countOpenRequestsByPhone(db: Executor, phone: string, now: Date): Promise<number> {
   const [row] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(appointments)
     .innerJoin(patients, eq(patients.id, appointments.patientId))
-    .where(and(eq(patients.phone, phone), eq(appointments.status, 'requested'), gte(appointments.startsAt, now)));
+    .where(
+      and(
+        eq(patients.phone, phone),
+        inArray(appointments.status, ['requested', 'confirmed']),
+        ne(appointments.source, 'staff'),
+        gte(appointments.startsAt, now),
+      ),
+    );
   return row.n;
 }
 

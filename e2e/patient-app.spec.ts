@@ -271,7 +271,7 @@ test('Шинэ захиалга нэг асуултаар нэг удаа', asyn
   await box.getByTestId('time-option').first().click();
   await expect(box.getByRole('heading', { name: 'Захиалгаа шалгана уу' })).toBeVisible();
   await box.getByRole('button', { name: 'Захиалга илгээх' }).click();
-  await expect(box.getByRole('status')).toContainText('Хүсэлт илгээгдлээ');
+  await expect(box.getByRole('status')).toContainText('Цаг баталгаажлаа');
   expect(writes).toEqual(['POST /me/appointments']);
 });
 

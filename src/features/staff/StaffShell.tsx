@@ -10,7 +10,7 @@ import { SECTION_LABELS, sectionsFor, type Tab } from './sections';
 
 const BADGE_OF: Partial<Record<SectionId, keyof Badges>> = {
   home: 'home',
-  booking: 'bookings',
+  booking: 'flaggedBookings',
   patients: 'patients',
   payments: 'payments',
 };

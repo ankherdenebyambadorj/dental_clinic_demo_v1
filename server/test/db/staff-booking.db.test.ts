@@ -245,7 +245,7 @@ describe('Шидтэнгээс захиалах', () => {
     expect(res.body.code).toBe('no_free_room');
   });
 
-  it('хүсэлтүүдийн жагсаалт ирээдүйн хүсэлтийг гаргана; эмч зөвхөн өөрийнхийг', async () => {
+  it('онлайн захиалга өдрийн хуваарьт шууд гарна; эмч зөвхөн өөрийнхийг', async () => {
     await ctx.api.post('/api/public/bookings').send({
       branchId: b.branchId,
       serviceId: b.filling,
@@ -254,9 +254,10 @@ describe('Шидтэнгээс захиалах', () => {
       fullName: 'Онлайн Туршилт',
       phone: '88001100',
     });
-    const res = await ctx.as('reception').get('/api/appointments/requests');
+    const day = { date: '2026-12-16' };
+    const res = await ctx.as('reception').get('/api/appointments').query(day);
     expect(res.body.appointments).toHaveLength(1);
-    expect(res.body.appointments[0]).toMatchObject({ status: 'requested', patientName: 'Онлайн Туршилт' });
-    expect((await ctx.as('doctor').get('/api/appointments/requests')).body.appointments).toHaveLength(0);
+    expect(res.body.appointments[0]).toMatchObject({ status: 'confirmed', patientName: 'Онлайн Туршилт' });
+    expect((await ctx.as('doctor').get('/api/appointments').query(day)).body.appointments).toHaveLength(0);
   });
 });

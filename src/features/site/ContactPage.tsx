@@ -46,7 +46,7 @@ export function ContactPage({ clinic }: { clinic: Clinic }) {
           >
             <h2 style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.01em' }}>{t('Цагаа захиалах уу?')}</h2>
             <p className="gi-mu" style={{ fontSize: 18 }}>
-              {t('Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Ресепшн тантай утсаар холбогдож баталгаажуулна.')}
+              {t('Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Сул цаг сонгосон тул захиалга шууд баталгаажна.')}
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
               <a href={BOOK_URL} className="gi-btn">

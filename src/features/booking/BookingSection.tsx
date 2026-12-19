@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { addDays, date, dayLabel, isoDay, time, weekdayShort } from '../../lib/format';
+import { addDays, dayLabel, isoDay, time, weekdayShort } from '../../lib/format';
 import { api } from '../../lib/api';
 import { useApi } from '../../lib/useApi';
 import { STATUS_LABELS, type DayAppointment } from '../../lib/types';
@@ -7,6 +7,7 @@ import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { AppointmentDialog } from './AppointmentDialog';
 import { BookingWizard, type WizardStart } from './BookingWizard';
+import { ReviewMark } from './ReviewMark';
 
 const START_MIN = 8 * 60;
 const END_MIN = 20 * 60;
@@ -32,10 +33,6 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
   const [selected, setSelected] = useState<DayAppointment | null>(null);
   const [wizard, setWizard] = useState<WizardStart | null>(null);
   const list = useApi<{ appointments: DayAppointment[] }>(tab === 'day' ? `/appointments?date=${day}` : null, token);
-  const requests = useApi<{ appointments: DayAppointment[] }>(
-    tab === 'requests' ? '/appointments/requests' : null,
-    token,
-  );
   const canBook = me.role !== 'doctor';
 
   // "Дахин захиалах" from Нүүр arrives as rebook:<patient>:<service>:<doctor>.
@@ -50,7 +47,7 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
 
   const doctors = staff.filter((s) => s.role === 'doctor' && (me.role !== 'doctor' || s.id === me.id));
   const appts = list.data?.appointments ?? [];
-  const reload = () => (tab === 'day' ? list.reload() : requests.reload());
+  const reload = () => list.reload();
 
   return (
     <>
@@ -108,7 +105,8 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
                           className={`absolute inset-x-1 overflow-hidden rounded-xl px-2 py-1 text-left text-xs shadow ${STATUS_COLORS[a.status]}`}
                           style={{ top, height }}
                         >
-                          <b>{time(a.startsAt)}</b> {a.patientName} · {a.serviceName} · {STATUS_LABELS[a.status]}
+                          <b>{time(a.startsAt)}</b> {a.needsReview && <ReviewMark compact />} {a.patientName} ·{' '}
+                          {a.serviceName} · {STATUS_LABELS[a.status]}
                         </button>
                       );
                     })}
@@ -116,28 +114,6 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
               </div>
             ))}
           </div>
-        </Card>
-      )}
-
-      {tab === 'requests' && (
-        <Card title="Баталгаажуулах хүсэлтүүд" testId="requests">
-          <ErrorText>{requests.error}</ErrorText>
-          {requests.data?.appointments.length === 0 && <Empty>Хүлээгдэж буй хүсэлт алга.</Empty>}
-          <ul className="flex flex-col gap-2">
-            {requests.data?.appointments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
-                <span className="flex-1">
-                  <b>
-                    {date(a.startsAt)} {time(a.startsAt)}
-                  </b>{' '}
-                  {a.patientName} · {a.patientPhone} · {a.serviceName} · {a.doctorName}
-                </span>
-                <Button size="sm" onClick={() => setSelected(a)}>
-                  Нээх
-                </Button>
-              </li>
-            ))}
-          </ul>
         </Card>
       )}
 

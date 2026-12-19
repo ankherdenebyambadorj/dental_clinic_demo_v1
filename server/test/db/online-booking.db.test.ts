@@ -22,16 +22,16 @@ function bookOnline(startsAt: string, phone = '88001100', ip = `10.0.0.${++ipCou
 }
 
 describe('Онлайн захиалга (дүрэм 7)', () => {
-  it('нэвтрэлгүйгээр хүсэлт үүсгэж, эмч өрөөг автоматаар сонгоно', async () => {
+  it('нэвтрэлгүйгээр баталгаажсан цаг үүсгэж, эмч өрөөг автоматаар сонгоно', async () => {
     const res = await bookOnline(localIso('2026-12-15', '10:00'));
     expect(res.status).toBe(201);
-    expect(res.body.appointment.status).toBe('requested');
+    expect(res.body.appointment.status).toBe('confirmed');
     const [row] = await ctx.db.select().from(appointments);
     expect(row.source).toBe('online');
     expect([b.doctor, b.doctor2]).toContain(row.doctorId);
   });
 
-  it('нэг утсанд 2-оос олон нээлттэй хүсэлт өгөхгүй', async () => {
+  it('нэг утсанд 2-оос олон ирэх онлайн захиалга өгөхгүй', async () => {
     expect((await bookOnline(localIso('2026-12-15', '10:00'))).status).toBe(201);
     expect((await bookOnline(localIso('2026-12-16', '10:00'))).status).toBe(201);
     const third = await bookOnline(localIso('2026-12-17', '10:00'));

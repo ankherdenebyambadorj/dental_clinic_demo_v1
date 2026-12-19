@@ -109,12 +109,12 @@ describe('Нийтийн захиалга: илгээх', () => {
     expect(Object.keys(unknown.body.appointment).sort()).toEqual(['id', 'startsAt', 'status']);
   });
 
-  it('ресепшн шинэ хүсэлтийг тэр даруй харна', async () => {
+  it('ресепшн шинэ захиалгыг баталгаажсан төлөвтэй тэр даруй харна', async () => {
     const res = await book({ startsAt: localIso('2026-12-15', '10:00') });
     const list = await ctx.as('reception').get('/api/appointments').query({ date: '2026-12-15' });
     expect(list.status).toBe(200);
     const found = list.body.appointments.find((a: { id: string }) => a.id === res.body.appointment.id);
-    expect(found.status).toBe('requested');
+    expect(found.status).toBe('confirmed');
   });
 });
 

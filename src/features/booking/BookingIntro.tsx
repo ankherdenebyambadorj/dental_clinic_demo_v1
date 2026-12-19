@@ -19,7 +19,7 @@ export function BookingIntro({ index, done }: { index: number; done: boolean }) 
       <h1 className="gi-h2" style={{ fontSize: 40, lineHeight: 1.12, fontWeight: 800, letterSpacing: '-0.02em' }}>
         Цагаа нэг минутад захиал
       </h1>
-      <p style={{ marginTop: 14, fontSize: 17 }}>Нэвтрэх шаардлагагүй. Ресепшн утсаар баталгаажуулна.</p>
+      <p style={{ marginTop: 14, fontSize: 17 }}>Нэвтрэх шаардлагагүй. Сул цагаа сонгоход захиалга шууд баталгаажна.</p>
       <ol style={{ marginTop: 32, display: 'flex', flexDirection: 'column', gap: 12, listStyle: 'none', padding: 0 }}>
         {INTRO_STEPS.map((label, i) => (
           <li

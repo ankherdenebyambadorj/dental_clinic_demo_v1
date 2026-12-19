@@ -121,9 +121,7 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       )}
       {options && step === 'doctor' && (
         <Question text="Аль эмчид үзүүлэх вэ?">
-          {doctors
-            .filter((d) => d.fullName === previous)
-            .map((d) => doctorChoice(d, 'Өмнө үзүүлсэн эмч'))}
+          {doctors.filter((d) => d.fullName === previous).map((d) => doctorChoice(d, 'Өмнө үзүүлсэн эмч'))}
           {choice('any', 'Аль ч эмч', 'Сул эмчийг эмнэлэг сонгоно', () => {
             setDoctorId(ANY_DOCTOR);
             go('time');
@@ -160,7 +158,7 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       )}
       {step === 'sent' && (
         <div className="flex flex-col gap-4" role="status">
-          <p>Хүсэлт илгээгдлээ. Ресепшн баталгаажуулсны дараа "Баталгаажсан" болно.</p>
+          <p>Цаг баталгаажлаа. "Захиалга" хэсгээс харна уу.</p>
           <Button onClick={onDone}>Захиалга руу буцах</Button>
         </div>
       )}

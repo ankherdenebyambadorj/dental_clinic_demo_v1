@@ -24,7 +24,7 @@ import { formatDate, validateName, validatePhone } from './format';
 import { NearestSlotButton } from './NearestSlotButton';
 import { prefillFromQuery } from './prefill';
 
-const CONFIRM_NOTE = 'Ресепшн утсаар баталгаажуулна. Солих, цуцлах бол 24 цагийн өмнө залгана.';
+const CONFIRM_NOTE = 'Сул цаг сонгосон тул захиалга шууд баталгаажна. Солих, цуцлах бол 24 цагийн өмнө залгана.';
 const STEP_LABELS: Record<Exclude<Step, 'confirm' | 'done'>, string> = {
   branch: 'Салбар',
   service: 'Үйлчилгээ',

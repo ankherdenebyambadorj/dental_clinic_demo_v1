@@ -30,8 +30,22 @@ const OPTIONS = {
     { id: 's2', name: 'Зөвлөгөө', minutes: 15, price: 0 },
   ],
   doctors: [
-    { id: 'd1', fullName: 'Туршилт Эмч Болд', branchId: 'b1', photoUrl: null, qualifications: '', experienceYears: null },
-    { id: 'd2', fullName: 'Туршилт Эмч Сарнай', branchId: 'b2', photoUrl: null, qualifications: '', experienceYears: null },
+    {
+      id: 'd1',
+      fullName: 'Туршилт Эмч Болд',
+      branchId: 'b1',
+      photoUrl: null,
+      qualifications: '',
+      experienceYears: null,
+    },
+    {
+      id: 'd2',
+      fullName: 'Туршилт Эмч Сарнай',
+      branchId: 'b2',
+      photoUrl: null,
+      qualifications: '',
+      experienceYears: null,
+    },
   ],
 };
 const SLOTS = [
@@ -52,7 +66,7 @@ async function fakeApi(page: Page, opts: FakeOpts = {}) {
   await page.route('**/api/public/bookings', (r) => {
     const body = r.request().postDataJSON() as Record<string, unknown>;
     bodies.push(body);
-    const reply = opts.booking?.(body) ?? { status: 201, json: { appointment: { id: 'x', status: 'requested' } } };
+    const reply = opts.booking?.(body) ?? { status: 201, json: { appointment: { id: 'x', status: 'confirmed' } } };
     return r.fulfill({ status: reply.status, json: reply.json });
   });
   return bodies;
@@ -86,11 +100,11 @@ test('бүх алхмыг дуусгаж, сонгосон салбарын ут
   await page.goto('/book');
   await fillUntilConfirm(page);
   await expect(
-    page.getByText('Ресепшн утсаар баталгаажуулна. Солих, цуцлах бол 24 цагийн өмнө залгана.'),
+    page.getByText('Сул цаг сонгосон тул захиалга шууд баталгаажна. Солих, цуцлах бол 24 цагийн өмнө залгана.'),
   ).toBeVisible();
   await expect(page.getByTestId('step-counter')).toHaveText('Алхам 8/8');
   await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
-  await expect(page.getByTestId('done-phone')).toHaveText('Ресепшн 70110033 дугаарт залгаж баталгаажуулна.');
+  await expect(page.getByTestId('done-phone')).toHaveText('Солих, цуцлах бол 70110033 дугаарт залгана уу.');
   expect(bodies[0]).toMatchObject({
     branchId: 'b1',
     serviceId: 's1',
@@ -105,14 +119,14 @@ test('салбарт утас байхгүй бол эмнэлгийн утсы�
   await page.goto('/book');
   await fillUntilConfirm(page, 'Зүүн салбар');
   await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
-  await expect(page.getByTestId('done-phone')).toHaveText('Ресепшн 70110022 дугаарт залгаж баталгаажуулна.');
+  await expect(page.getByTestId('done-phone')).toHaveText('Солих, цуцлах бол 70110022 дугаарт залгана уу.');
 
   const other = await page.context().newPage();
   await fakeApi(other, { clinic: { ...CLINIC, phone: null } });
   await other.goto('/book');
   await fillUntilConfirm(other, 'Зүүн салбар');
   await other.getByRole('button', { name: 'Захиалга илгээх' }).click();
-  await expect(other.getByTestId('done-phone')).toHaveText('Ресепшн тантай холбогдож баталгаажуулна.');
+  await expect(other.getByTestId('done-phone')).toHaveText('Солих, цуцлах бол эмнэлэг рүү залгана уу.');
 });
 
 test('нэр, утас буруу бол талбарын доор алдаа гаргана', async ({ page }) => {

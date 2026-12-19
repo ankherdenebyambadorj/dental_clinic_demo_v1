@@ -31,13 +31,8 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
           ]
         : [...roomTabs, { id: 'waiting', label: 'Хүлээлгэ' }];
     case 'booking':
-      // Doctors see their own day; confirming requests is reception's job.
-      return role === 'doctor'
-        ? [{ id: 'day', label: 'Өдрийн хуваарь' }]
-        : [
-            { id: 'day', label: 'Өдрийн хуваарь' },
-            { id: 'requests', label: 'Хүсэлтүүд' },
-          ];
+      // Online bookings are confirmed at once, so there is no requests tab.
+      return [{ id: 'day', label: 'Өдрийн хуваарь' }];
     case 'treatment':
       return [
         { id: 'plans', label: 'Идэвхтэй төлөвлөгөө' },
