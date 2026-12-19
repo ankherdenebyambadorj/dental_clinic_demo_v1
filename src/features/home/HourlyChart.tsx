@@ -14,7 +14,7 @@ export function HourlyChart(props: {
   const max = Math.max(1, ...counts);
   return (
     <Card title="Цагийн ачаалал" testId="hourly-chart">
-      <div className="flex h-44 items-end gap-1.5">
+      <div className="flex h-44 items-end gap-1">
         {hours.map((h, i) => (
           <button
             key={h}
@@ -22,14 +22,14 @@ export function HourlyChart(props: {
             aria-label={`${h}:00 цагт ${counts[i]} захиалга`}
             aria-pressed={props.hour === h}
             onClick={() => props.onHour(props.hour === h ? null : h)}
-            className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+            className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1"
           >
             <span className="text-xs font-extrabold">{counts[i] || ''}</span>
             <span
               className={`w-full rounded-t-lg transition ${props.hour === h ? 'bg-accent' : 'bg-accent/45 hover:bg-accent/70'}`}
               style={{ height: `${(counts[i] / max) * 80 + 4}%` }}
             />
-            <span className="text-[11px] font-bold text-ink-2">{h}</span>
+            <span className="text-[10px] leading-none font-bold text-ink-2 tabular-nums">{h}</span>
           </button>
         ))}
       </div>

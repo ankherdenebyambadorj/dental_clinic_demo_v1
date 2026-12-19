@@ -181,7 +181,8 @@ test('ресепшн: залгах сануулга, баталгаажуула�
   const wizard = page.getByRole('dialog');
   await wizard.getByRole('textbox', { name: 'Өвчтөн хайх' }).fill('Ганзориг');
   await wizard.getByRole('button', { name: /Демо Ганзориг/ }).click();
-  await wizard.getByRole('button', { name: /Үзлэг, зөвлөгөө/ }).click();
+  // The service list entry ("· 15 мин"), not the "repeat last visit" shortcut that may also appear.
+  await wizard.getByRole('button', { name: /Үзлэг, зөвлөгөө · 15 мин/ }).click();
   await wizard.getByRole('button', { name: 'Демо Эмч Сарнай' }).click();
   let booked = false;
   for (let day = 1; day < 6 && !booked; day += 1) {

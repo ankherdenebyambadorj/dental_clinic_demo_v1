@@ -175,15 +175,18 @@ export function Chip(props: {
   children: ReactNode;
   disabled?: boolean;
   title?: string;
+  className?: string;
+  ariaLabel?: string;
 }) {
   return (
     <button
       type="button"
+      aria-label={props.ariaLabel}
       aria-pressed={props.active}
       disabled={props.disabled}
       title={props.title}
       onClick={props.onClick}
-      className={`min-h-11 rounded-full px-3.5 text-[12.5px] font-extrabold transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+      className={`min-h-11 rounded-full text-[12.5px] font-extrabold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${props.className ?? 'px-3.5'} ${
         props.active ? 'bg-ink text-white' : 'border border-white/90 bg-white/60 text-ink hover:bg-white/90'
       }`}
     >

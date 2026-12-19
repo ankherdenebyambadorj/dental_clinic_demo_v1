@@ -79,13 +79,27 @@ export function CallReminders({ onChanged }: { onChanged: () => void }) {
   return (
     <Card title="Залгах сануулга" testId="call-reminders">
       <Switch label="Сануулга асаах" checked={prefs.callReminders} onChange={(v) => set({ callReminders: v })} />
-      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
-        <span>Хэдэн минутын өмнө:</span>
-        {LEADS.map((m) => (
-          <Chip key={m} active={lead === m} disabled={!prefs.callReminders} onClick={() => set({ leadMinutes: m })}>
-            {m} мин
-          </Chip>
-        ))}
+      <div className="mt-3 text-sm">
+        <span className="mb-1.5 block">Хэдэн минутын өмнө:</span>
+        {/* One even row of four, whatever the card width. */}
+        <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Хэдэн минутын өмнө" data-testid="call-leads">
+          {LEADS.map((m) => (
+            <Chip
+              key={m}
+              className="px-0"
+              ariaLabel={`${m} мин`}
+              active={lead === m}
+              disabled={!prefs.callReminders}
+              onClick={() => set({ leadMinutes: m })}
+            >
+              {/* Number over unit, so four fit side by side even in the narrow reception column. */}
+              <span className="flex flex-col items-center leading-tight">
+                <span>{m}</span>
+                <span className="text-[10px] opacity-75">мин</span>
+              </span>
+            </Chip>
+          ))}
+        </div>
       </div>
       {prefs.callReminders && (
         <div className="mt-4 flex flex-col gap-3">
