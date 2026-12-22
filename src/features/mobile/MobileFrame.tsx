@@ -19,6 +19,8 @@ export function MobileFrame<T extends string>(props: {
   tabs: FrameTab<T>[];
   current: T;
   onTab: (tab: T) => void;
+  /** At the right of the top bar, e.g. the patient app's sun/moon switch. */
+  headerEnd?: ReactNode;
   children: ReactNode;
 }) {
   const { clinic } = props;
@@ -35,6 +37,7 @@ export function MobileFrame<T extends string>(props: {
               <span className="muted truncate text-xs">{props.tabs.find((t) => t.tab === props.current)?.label}</span>
             </div>
             {props.badge && <span className="pill pill-info shrink-0 text-accent-2">{props.badge}</span>}
+            {props.headerEnd}
           </div>
         </header>
         <main className="glass-pane rise mx-2.5 mb-[92px] flex flex-1 flex-col gap-3 pt-1">{props.children}</main>
@@ -49,7 +52,7 @@ export function MobileFrame<T extends string>(props: {
               type="button"
               aria-current={props.current === t.tab ? 'page' : undefined}
               onClick={() => props.onTab(t.tab)}
-              className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10.5px] font-extrabold transition-colors ${props.current === t.tab ? 'bg-[#e3eefd] text-accent-2' : 'text-ink-2 hover:bg-tint'}`}
+              className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10.5px] font-extrabold transition-colors ${props.current === t.tab ? 'nav-on bg-[#e3eefd] text-accent-2' : 'text-ink-2 hover:bg-tint'}`}
             >
               {t.icon}
               {t.label}

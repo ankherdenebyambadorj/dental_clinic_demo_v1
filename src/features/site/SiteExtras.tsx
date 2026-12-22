@@ -40,7 +40,9 @@ export function ReviewsSection() {
           >
             <Stars n={r.stars} label={starsLabel(r.stars)} />
             {r.comment && (
-              <blockquote style={{ margin: '12px 0 0', fontSize: 17, color: '#112D4E' }}>“{r.comment}”</blockquote>
+              <blockquote style={{ margin: '12px 0 0', fontSize: 17, color: 'var(--gi-ink)' }}>
+                “{r.comment}”
+              </blockquote>
             )}
             <figcaption className="gi-mu" style={{ marginTop: 12, fontSize: 14 }}>
               {t('Үйлчлүүлэгч')} · {r.month.replace('-', '.')}
@@ -50,7 +52,7 @@ export function ReviewsSection() {
       </div>
       {google && (
         <div style={{ marginTop: 32 }} data-testid="google-reviews">
-          <p style={{ fontWeight: 800, color: '#112D4E', fontSize: 18 }}>
+          <p style={{ fontWeight: 800, color: 'var(--gi-ink)', fontSize: 18 }}>
             Google: {google.rating.toFixed(1)} ★ · {google.total} {t('сэтгэгдэл')}
           </p>
           <div
@@ -96,13 +98,13 @@ export function PromotionsSection() {
             style={{
               ...cssVars({ '--i': i % 2 }),
               padding: 'calc(30px*var(--cs))',
-              borderLeft: '6px solid #6A4CF0',
+              borderLeft: '6px solid var(--gi-accent)',
             }}
           >
             <span className="gi-mu" style={{ fontSize: 13, fontWeight: 800, letterSpacing: '0.06em' }}>
               {t('УРАМШУУЛАЛ')}
             </span>
-            <h3 style={{ marginTop: 6, fontSize: 24, fontWeight: 800, color: '#112D4E' }}>
+            <h3 style={{ marginTop: 6, fontSize: 24, fontWeight: 800, color: 'var(--gi-ink)' }}>
               {pick(lang, p.title, p.titleEn)}
             </h3>
             {p.body && (
@@ -110,7 +112,7 @@ export function PromotionsSection() {
                 {pick(lang, p.body, p.bodyEn)}
               </p>
             )}
-            <p style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: '#6A4CF0' }}>
+            <p style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: 'var(--gi-accent-text)' }}>
               {t('Дуусах өдөр:')} {p.endsOn.replaceAll('-', '.')}
             </p>
           </article>

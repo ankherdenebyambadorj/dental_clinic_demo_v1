@@ -116,7 +116,7 @@ export function HomePage({ clinic, data }: { clinic: Clinic; data: SiteData }) {
           <div style={{ gridColumn: 'span 7' }}>
             <div
               className="gi-wipe gi-photo"
-              style={{ position: 'relative', aspectRatio: '4 / 3', overflow: 'hidden', background: '#fff' }}
+              style={{ position: 'relative', aspectRatio: '4 / 3', overflow: 'hidden', background: 'var(--gi-card)' }}
             >
               <img src="/media/site/smile-before.jpg" alt={t('Эмчилгээний өмнөх шүд (жишээ)')} style={WIPE_IMG} />
               <img

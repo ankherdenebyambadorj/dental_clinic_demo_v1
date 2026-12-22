@@ -88,7 +88,7 @@ export function AboutPage({ clinic }: { clinic: Clinic }) {
                 }}
               >
                 <IconTile name="pin" size={44} />
-                <span style={{ lineHeight: 1.3, fontWeight: 800, fontSize: 16, color: '#112D4E' }}>
+                <span style={{ lineHeight: 1.3, fontWeight: 800, fontSize: 16, color: 'var(--gi-ink)' }}>
                   {branchNames.map((n) => (
                     <span key={n} style={{ display: 'block' }}>
                       {n}
@@ -110,14 +110,14 @@ export function AboutPage({ clinic }: { clinic: Clinic }) {
         style={{
           position: 'relative',
           marginTop: 'calc(120px*var(--sx))',
-          background: '#0B1020',
+          background: 'var(--gi-deep)',
           color: '#fff',
           borderRadius: 'calc(56px*var(--rs))',
           overflow: 'hidden',
         }}
       >
-        <Orb size={540} color="#6A4CF0" opacity={0.48} style={{ right: -160, top: -180 }} />
-        <Orb size={480} color="#3F72AF" opacity={0.48} style={{ left: -140, bottom: -200 }} delay="-8s" />
+        <Orb size={540} color="var(--gi-orb-2)" opacity={0.48} style={{ right: -160, top: -180 }} />
+        <Orb size={480} color="var(--gi-orb-1)" opacity={0.48} style={{ left: -140, bottom: -200 }} delay="-8s" />
         <div
           className="gi-pad"
           style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: 'calc(96px*var(--sx)) 40px' }}
@@ -280,14 +280,14 @@ export function ResultsPage() {
         style={{
           position: 'relative',
           marginTop: 'calc(120px*var(--sx))',
-          background: '#0B1020',
+          background: 'var(--gi-deep)',
           color: '#fff',
           borderRadius: 'calc(56px*var(--rs))',
           overflow: 'hidden',
         }}
       >
-        <Orb size={520} color="#6A4CF0" opacity={0.5} style={{ right: -140, top: -200 }} />
-        <Orb size={460} color="#3F72AF" opacity={0.45} style={{ left: -160, bottom: -220 }} delay="-6s" />
+        <Orb size={520} color="var(--gi-orb-2)" opacity={0.5} style={{ right: -140, top: -200 }} />
+        <Orb size={460} color="var(--gi-orb-1)" opacity={0.45} style={{ left: -160, bottom: -220 }} delay="-6s" />
         <div
           className="gi-pad gi-reveal"
           style={{ position: 'relative', maxWidth: 1080, margin: '0 auto', padding: 'calc(110px*var(--sx)) 40px' }}

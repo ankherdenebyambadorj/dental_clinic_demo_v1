@@ -4,6 +4,7 @@ import { usePatientSignInOptions } from '../auth/useCodeSignIn';
 import type { Session } from '../auth/useSession';
 import type { Clinic } from '../clinic/useClinic';
 import { useInstallableArea } from '../pwa/installable';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { ClinicHeader, ClinicPhone, GlassButton, GlassPage, LoadingCard, SessionErrorCard } from '../shell/Glass';
 import { CodeLinkScreen } from './CodeSignIn';
 import { PatientApp } from './PatientApp';
@@ -71,7 +72,7 @@ export function PatientArea({ clinic, session }: { clinic: Clinic; session: Sess
 /** Until reception links the account: no patient data, only the booking page. */
 function PendingCard({ clinic, onSignOut }: { clinic: Clinic; onSignOut: () => void }) {
   return (
-    <GlassPage>
+    <GlassPage corner={<ThemeSwitch />}>
       <div className="flex flex-col gap-6">
         <ClinicHeader clinic={clinic} />
         <p className="text-center" role="status">
@@ -113,7 +114,7 @@ function LinkForm(props: {
 
   const input = 'field min-h-12 text-[15px]';
   return (
-    <GlassPage>
+    <GlassPage corner={<ThemeSwitch />}>
       <form className="flex flex-col gap-4" onSubmit={submit}>
         <ClinicHeader clinic={props.clinic} />
         <p className="muted text-center text-sm">
@@ -155,7 +156,7 @@ function LinkForm(props: {
 
 function Card(props: { clinic: Clinic; text: string; onSignOut?: () => void }) {
   return (
-    <GlassPage>
+    <GlassPage corner={<ThemeSwitch />}>
       <div className="flex flex-col gap-6">
         <ClinicHeader clinic={props.clinic} />
         <p className="text-center" role="status">

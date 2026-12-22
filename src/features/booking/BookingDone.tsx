@@ -34,7 +34,7 @@ export function BookingDone(props: {
       </span>
       <Question>Таны цаг баталгаажлаа</Question>
       {draft.date && draft.slot && (
-        <p className="text-lg font-extrabold text-[#112D4E]">
+        <p className="text-lg font-extrabold text-[var(--gi-ink)]">
           {formatDate(draft.date)}, {draft.slot.time}
           {branch ? ` · ${branch.name}` : ''}
         </p>

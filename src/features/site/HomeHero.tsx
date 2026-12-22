@@ -98,7 +98,7 @@ function ToothStage({ phone }: { phone: string | null }) {
           width: 340,
           height: 340,
           borderRadius: '50%',
-          background: '#6A4CF0',
+          background: 'var(--gi-accent)',
           filter: 'blur(90px)',
           opacity: 0.5,
         }}
@@ -174,8 +174,8 @@ function FloatCard(props: { style: CSSProperties; delay: string; icon: IconName;
     >
       <IconTile name={props.icon} size={44} />
       <span style={{ lineHeight: 1.3 }}>
-        {props.text && <span style={{ display: 'block', fontSize: 13, color: '#4a5873' }}>{props.text}</span>}
-        <span style={{ display: 'block', fontWeight: 800, fontSize: 17, color: '#112D4E' }}>{props.title}</span>
+        {props.text && <span style={{ display: 'block', fontSize: 13, color: 'var(--gi-mu)' }}>{props.text}</span>}
+        <span style={{ display: 'block', fontWeight: 800, fontSize: 17, color: 'var(--gi-ink)' }}>{props.title}</span>
       </span>
     </div>
   );
@@ -194,11 +194,11 @@ export function Marquee({ items }: { items: string[] }) {
         borderRadius: 999,
         fontWeight: 700,
         fontSize: 17,
-        color: '#112D4E',
+        color: 'var(--gi-ink)',
         whiteSpace: 'nowrap',
       }}
     >
-      <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#6A4CF0' }} />
+      <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--gi-accent)' }} />
       {m}
     </span>
   );

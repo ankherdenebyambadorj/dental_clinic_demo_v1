@@ -3,7 +3,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 /** Small building blocks of the booking screens, in the website style (site.css). */
 export function Question({ children }: { children: ReactNode }) {
   return (
-    <h2 className="text-[26px] leading-[1.18] font-extrabold tracking-tight text-[#112D4E] sm:text-[30px]">
+    <h2 className="text-[26px] leading-[1.18] font-extrabold tracking-tight text-[var(--gi-ink)] sm:text-[30px]">
       {children}
     </h2>
   );
@@ -14,7 +14,7 @@ export function Choice(props: { onClick: () => void; selected?: boolean; chevron
     <button type="button" onClick={props.onClick} aria-pressed={props.selected ?? false} className="gi-choice">
       {props.children}
       {props.chevron !== false && (
-        <svg className="gi-i ml-auto text-[#6A4CF0]" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="gi-i ml-auto text-[var(--gi-accent-text)]" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9 6l6 6-6 6" />
         </svg>
       )}
@@ -79,7 +79,7 @@ export function FieldStep(props: {
         />
       </label>
       {error && (
-        <p id="field-error" className="text-sm font-bold text-[#9a3412]">
+        <p id="field-error" className="text-sm font-bold text-[var(--gi-alert-text)]">
           {error}
         </p>
       )}

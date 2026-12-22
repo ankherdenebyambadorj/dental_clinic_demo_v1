@@ -34,7 +34,11 @@ export function Loading({ error }: { error: string | null }) {
   const t = useT();
   if (error)
     return (
-      <p role="alert" className="gi-glass" style={{ padding: '18px 24px', color: '#9a3412', fontWeight: 700 }}>
+      <p
+        role="alert"
+        className="gi-glass"
+        style={{ padding: '18px 24px', color: 'var(--gi-alert-text)', fontWeight: 700 }}
+      >
         {error}
       </p>
     );
@@ -68,9 +72,9 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
     >
       <IconTile name={serviceIcon(service.name, index)} />
       <h3 style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.25 }}>{service.name}</h3>
-      <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid rgba(17,45,78,.12)' }}>
+      <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--gi-rule)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-          <span style={{ fontWeight: 800, fontSize: 17, color: '#112D4E' }} data-testid="service-price">
+          <span style={{ fontWeight: 800, fontSize: 17, color: 'var(--gi-ink)' }} data-testid="service-price">
             {fromPriceText(service.price, lang)}
           </span>
           <span className="gi-mu" style={{ fontSize: 14 }}>
@@ -86,7 +90,7 @@ export function ServiceCard({ service, index }: { service: Service; index: numbe
             marginTop: 12,
             fontWeight: 700,
             fontSize: 15,
-            color: '#6A4CF0',
+            color: 'var(--gi-accent-text)',
           }}
         >
           {t('Цаг захиалах')}
@@ -131,8 +135,8 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
               height: '100%',
               display: 'grid',
               placeItems: 'center',
-              background: 'linear-gradient(150deg,#E6E0FF,#BBE1FA)',
-              color: '#3F2FB0',
+              background: 'var(--gi-soft)',
+              color: 'var(--gi-accent-text)',
               fontSize: 72,
               fontWeight: 800,
             }}
@@ -149,12 +153,15 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
           </p>
         )}
         {doctor.experienceYears !== null && doctor.experienceYears > 0 && (
-          <p style={{ marginTop: 4, fontSize: 14, fontWeight: 700, color: '#3F72AF' }}>
+          <p style={{ marginTop: 4, fontSize: 14, fontWeight: 700, color: 'var(--gi-accent-text)' }}>
             {doctor.experienceYears} {t('жилийн туршлагатай')}
           </p>
         )}
         {props.nearest && (
-          <p style={{ marginTop: 10, fontSize: 14.5, fontWeight: 700, color: '#0f766e' }} data-testid="doctor-nearest">
+          <p
+            style={{ marginTop: 10, fontSize: 14.5, fontWeight: 700, color: 'var(--gi-ok-text)' }}
+            data-testid="doctor-nearest"
+          >
             {t('Ойрын сул цаг:')} {nearestText(props.nearest, undefined, lang)}
           </p>
         )}
@@ -174,7 +181,7 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
                 padding: '6px 14px',
                 borderRadius: 999,
                 background: 'rgba(63,114,175,.12)',
-                color: '#112D4E',
+                color: 'var(--gi-ink)',
                 fontWeight: 600,
                 fontSize: 14,
               }}
@@ -182,7 +189,10 @@ export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; ind
               {branch.name}
             </span>
           )}
-          <a href={bookHref({ doctor: doctor.id })} style={{ fontWeight: 700, fontSize: 15, color: '#6A4CF0' }}>
+          <a
+            href={bookHref({ doctor: doctor.id })}
+            style={{ fontWeight: 700, fontSize: 15, color: 'var(--gi-accent-text)' }}
+          >
             {t('Цаг авах')}
           </a>
         </div>
@@ -232,7 +242,7 @@ export function CompareSlider(props: { before: string; after: string; label: str
             borderRadius: 999,
             fontWeight: 700,
             fontSize: 14,
-            color: '#112D4E',
+            color: 'var(--gi-ink)',
             pointerEvents: 'none',
           }}
         >
@@ -258,8 +268,8 @@ export function CompareSlider(props: { before: string; after: string; label: str
           left: `${pos}%`,
           width: 3,
           marginLeft: -1.5,
-          background: '#fff',
-          boxShadow: '0 0 24px rgba(106,76,240,.6)',
+          background: 'var(--gi-card)',
+          boxShadow: '0 0 24px rgba(37,99,235,.6)',
           pointerEvents: 'none',
         }}
       >
@@ -272,10 +282,10 @@ export function CompareSlider(props: { before: string; after: string; label: str
             height: 52,
             margin: '-26px 0 0 -26px',
             borderRadius: '50%',
-            background: '#fff',
+            background: 'var(--gi-card)',
             display: 'grid',
             placeItems: 'center',
-            color: '#6A4CF0',
+            color: 'var(--gi-accent-text)',
             boxShadow: '0 14px 30px -10px rgba(17,45,78,.5)',
           }}
         >

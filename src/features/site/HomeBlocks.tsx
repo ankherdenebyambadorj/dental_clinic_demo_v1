@@ -7,11 +7,11 @@ export function Stat({ value, label, first = false }: { value: number; label: st
   return (
     <div
       className="gi-stat"
-      style={{ textAlign: 'center', padding: '0 16px', borderLeft: first ? undefined : '1px solid rgba(17,45,78,.12)' }}
+      style={{ textAlign: 'center', padding: '0 16px', borderLeft: first ? undefined : '1px solid var(--gi-rule)' }}
     >
       <div
         className="gi-stat-n"
-        style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1, color: '#112D4E' }}
+        style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.1, color: 'var(--gi-ink)' }}
       >
         {value}
       </div>
@@ -45,7 +45,13 @@ export function SectionHead(props: { title: string; text: string; link?: { href:
       {props.link && (
         <a
           href={props.link.href}
-          style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 700, color: '#6A4CF0' }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            fontWeight: 700,
+            color: 'var(--gi-accent-text)',
+          }}
         >
           {t(props.link.label)}
           <Icon name="right" />
@@ -72,14 +78,14 @@ export function WhyUs() {
       style={{
         position: 'relative',
         marginTop: 'calc(100px*var(--sx))',
-        background: '#0B1020',
+        background: 'var(--gi-deep)',
         color: '#fff',
         borderRadius: 'calc(56px*var(--rs))',
         overflow: 'hidden',
       }}
     >
-      <Orb size={560} color="#3F72AF" opacity={0.5} style={{ left: -160, top: -180 }} />
-      <Orb size={520} color="#6A4CF0" opacity={0.5} style={{ right: -140, bottom: -200 }} delay="-9s" />
+      <Orb size={560} color="var(--gi-orb-1)" opacity={0.5} style={{ left: -160, top: -180 }} />
+      <Orb size={520} color="var(--gi-orb-2)" opacity={0.5} style={{ right: -140, bottom: -200 }} delay="-9s" />
       <div
         className="gi-pad"
         style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: 'calc(88px*var(--sx)) 40px' }}
@@ -131,7 +137,7 @@ export function BookSteps() {
           borderRadius: 'calc(48px*var(--rs))',
           padding: 'calc(72px*var(--bs))',
           color: '#fff',
-          background: 'linear-gradient(135deg,#112D4E 0%,#3F72AF 55%,#6A4CF0 100%)',
+          background: 'var(--gi-banner)',
         }}
       >
         <Orb size={420} color="#fff" opacity={0.3} style={{ right: -100, top: -160 }} />
@@ -186,8 +192,8 @@ export function BookSteps() {
                     width: 40,
                     height: 40,
                     borderRadius: '50%',
-                    background: '#fff',
-                    color: '#112D4E',
+                    background: 'var(--gi-card)',
+                    color: 'var(--gi-ink)',
                     display: 'grid',
                     placeItems: 'center',
                     fontWeight: 800,
