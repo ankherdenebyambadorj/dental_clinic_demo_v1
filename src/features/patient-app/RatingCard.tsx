@@ -85,7 +85,7 @@ export function RatingCard() {
         placeholder="Сэтгэгдэл (заавал биш)"
         value={comment}
         onChange={(e) => setComment(e.target.value)}
-        className="w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white"
+        className="w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-accent"
       />
       <div className="my-2">
         <Switch label="Нэргүйгээр вэбсайтад нийтлэхийг зөвшөөрнө" checked={publish} onChange={setPublish} />

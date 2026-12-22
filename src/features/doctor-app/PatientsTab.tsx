@@ -39,7 +39,7 @@ export function PatientsTab({ patientId, onOpen }: { patientId: string | null; o
   const list = canChange && query.trim() && found && !error ? found : filterPatients(data.patients, query);
   return (
     <>
-      <label className="flex items-center gap-2 rounded-2xl border border-white/80 bg-white/50 px-3 py-2">
+      <label className="flex items-center gap-2 rounded-2xl border border-ink/10 bg-tint px-3 py-2">
         <Search aria-hidden className="h-4 w-4" />
         <input
           type="search"
@@ -61,7 +61,7 @@ export function PatientsTab({ patientId, onOpen }: { patientId: string | null; o
                 <button
                   type="button"
                   onClick={() => onOpen(p.id)}
-                  className="flex w-full items-center justify-between gap-2 rounded-2xl bg-white/40 px-3 py-2 text-left hover:bg-white/50"
+                  className="flex w-full items-center justify-between gap-2 rounded-2xl bg-tint px-3 py-2 text-left hover:bg-tint-2"
                 >
                   <span className="min-w-0">
                     <span className="block truncate font-bold">{p.fullName}</span>

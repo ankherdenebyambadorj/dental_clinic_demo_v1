@@ -38,7 +38,12 @@ function PhoneFigure({ figure }: { figure: Figure }) {
         <>
           <rect x="10" y="118" width="60" height="12" rx="6" className="fill-ink/10" />
           <circle cx="40" cy="124" r="9" className={mark} opacity="0.35" />
-          <path d="M36 126 v-6 h8 v6 M40 117 v7 M37 120 l3 -3 l3 3" className="stroke-ink" strokeWidth="1.5" fill="none" />
+          <path
+            d="M36 126 v-6 h8 v6 M40 117 v7 M37 120 l3 -3 l3 3"
+            className="stroke-ink"
+            strokeWidth="1.5"
+            fill="none"
+          />
         </>
       )}
       {figure === 'list' && (
@@ -95,7 +100,7 @@ export function InstallGuideSheet({ onClose }: { onClose: () => void }) {
         />
         <ol className="flex flex-col gap-3">
           {STEPS[platform].map((s, i) => (
-            <li key={s.text} className="flex items-center gap-3 rounded-2xl bg-white/45 p-3">
+            <li key={s.text} className="flex items-center gap-3 rounded-2xl bg-tint p-3">
               <PhoneFigure figure={s.figure} />
               <p>
                 <b>{i + 1}.</b> {s.text}

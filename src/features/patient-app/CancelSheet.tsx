@@ -44,7 +44,7 @@ export function CancelSheet({ appointment: a, onClose }: { appointment: Appointm
                 value={reason}
                 maxLength={500}
                 onChange={(e) => setReason(e.target.value)}
-                className="min-h-24 rounded-2xl border border-white/80 bg-white/50 p-3 text-ink placeholder-ink-3 outline-none focus:border-white"
+                className="min-h-24 rounded-2xl border border-ink/10 bg-tint p-3 text-ink placeholder-ink-3 outline-none focus:border-accent"
                 placeholder="Жишээ нь: ажил гарсан"
               />
             </label>

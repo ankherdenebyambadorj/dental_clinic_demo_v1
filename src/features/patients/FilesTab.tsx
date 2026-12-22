@@ -146,7 +146,7 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
           void upload(Array.from(e.dataTransfer.files));
         }}
         className={`mb-3 rounded-2xl border-2 border-dashed p-4 text-center text-sm transition-colors ${
-          dragging ? 'border-accent bg-white/60' : 'border-ink/20'
+          dragging ? 'border-accent bg-tint' : 'border-ink/20'
         }`}
       >
         Файлаа энд чирч оруулна уу ({kinds}, 20MB хүртэл)
@@ -156,11 +156,7 @@ export function FilesTab({ patientId, visits }: { patientId: string; visits: Vis
       {files.data?.files.length === 0 && <Empty>Файл алга. {kinds} (20MB хүртэл) нэмнэ үү.</Empty>}
       <ul className="flex flex-col gap-2">
         {files.data?.files.map((f) => (
-          <li
-            key={f.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
-            data-testid="file-row"
-          >
+          <li key={f.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3" data-testid="file-row">
             <span className="flex-1 text-sm">
               {f.mimeType === 'application/pdf' ? '📄' : f.mimeType === 'application/dicom' ? '🩻' : '🖼️'}{' '}
               {f.originalName || 'Файл'} · {dateTime(f.createdAt)}
@@ -245,7 +241,7 @@ function VisitGroups(props: { files: FileItem[]; visits: VisitOption[]; onOpenAl
   return (
     <ul className="mb-3 flex flex-wrap gap-2">
       {groups.map(({ visit, count }) => (
-        <li key={visit.id} className="flex items-center gap-2 rounded-2xl bg-white/40 px-3 py-2 text-sm">
+        <li key={visit.id} className="flex items-center gap-2 rounded-2xl bg-tint px-3 py-2 text-sm">
           <span>
             {visit.label} · {count} файл
           </span>

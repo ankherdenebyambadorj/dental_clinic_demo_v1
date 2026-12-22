@@ -174,7 +174,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
           {history.data?.appointments.length === 0 && <Empty>Түүх алга.</Empty>}
           <ul className="flex flex-col gap-2">
             {history.data?.appointments.map((a) => (
-              <li key={a.id} className="rounded-2xl bg-white/40 p-3 text-sm">
+              <li key={a.id} className="rounded-2xl bg-tint p-3 text-sm">
                 <b>{dateTime(a.startsAt)}</b> · {a.serviceName} · {a.doctorName} · {STATUS_LABELS[a.status]}
                 {a.cancelReason && <span> · {a.cancelReason}</span>}
                 {a.visitNote && <p className="mt-1 text-ink-2">{a.visitNote}</p>}
@@ -184,7 +184,7 @@ export function PatientRecord({ id, onBack }: { id: string; onBack: () => void }
           {(history.data?.invoices.length ?? 0) > 0 && <h3 className="mt-4 mb-2 font-extrabold">Нэхэмжлэх</h3>}
           <ul className="flex flex-col gap-2">
             {history.data?.invoices.map((i) => (
-              <li key={i.id} className="flex items-center justify-between rounded-2xl bg-white/40 p-3 text-sm">
+              <li key={i.id} className="flex items-center justify-between rounded-2xl bg-tint p-3 text-sm">
                 <span>
                   {date(i.createdAt)} · {money(i.total)} · төлсөн {money(i.paid)}
                 </span>

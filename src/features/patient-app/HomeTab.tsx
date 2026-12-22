@@ -116,7 +116,7 @@ export function HomeTab({ go }: { go: (tab: Tab, newBooking?: boolean) => void }
         <h3 className="mb-2 font-extrabold">Эмчилгээний явц</h3>
         {total > 0 ? (
           <>
-            <div className="h-3 overflow-hidden rounded-full bg-white/50" aria-hidden>
+            <div className="h-3 overflow-hidden rounded-full bg-tint" aria-hidden>
               <div
                 className="h-full rounded-full bg-accent"
                 style={{ width: `${Math.round((done / total) * 100)}%` }}

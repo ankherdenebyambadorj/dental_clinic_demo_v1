@@ -28,13 +28,13 @@ export function ToothMark({ size = 23 }: { size?: number }) {
   );
 }
 
-/** Clinic logo from settings, or the navy tooth disc. */
+/** Clinic logo from settings, or the blue tooth tile of the 2-A design. */
 export function ClinicLogo({ clinic, size = 44 }: { clinic: Clinic; size?: number }) {
-  const style = { width: size, height: size, borderRadius: size / 2 };
+  const style = { width: size, height: size, borderRadius: Math.round(size * 0.3) };
   if (clinic.logoUrl)
     return <img src={clinic.logoUrl} alt="" style={style} className="shrink-0 bg-white object-contain p-0.5" />;
   return (
-    <span aria-hidden style={style} className="flex shrink-0 items-center justify-center bg-ink text-white">
+    <span aria-hidden style={style} className="flex shrink-0 items-center justify-center bg-accent text-white">
       <ToothMark size={Math.round(size * 0.52)} />
     </span>
   );

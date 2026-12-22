@@ -19,7 +19,7 @@ export function ProfileTab() {
         ) : (
           <div
             aria-hidden
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-white/60 text-3xl font-extrabold"
+            className="flex h-20 w-20 items-center justify-center rounded-full bg-tint text-3xl font-extrabold"
           >
             {initials}
           </div>

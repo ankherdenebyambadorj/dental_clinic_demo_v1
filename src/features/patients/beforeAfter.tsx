@@ -27,7 +27,7 @@ export function BeforeAfterView(props: {
 }) {
   const side = (label: string, p: { url: string; createdAt: string }) => (
     <figure className="flex flex-col gap-1">
-      <img src={p.url} alt={label} className="aspect-square w-full rounded-2xl bg-white/40 object-cover" />
+      <img src={p.url} alt={label} className="aspect-square w-full rounded-2xl bg-tint object-cover" />
       <figcaption className="text-center text-sm">
         <b>{label}</b> · {date(p.createdAt)}
       </figcaption>

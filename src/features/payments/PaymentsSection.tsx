@@ -42,7 +42,7 @@ export function PaymentsSection({ tab, detail }: { tab: string; detail: string }
               type="button"
               data-testid="invoice-row"
               onClick={() => go('payments', tab, i.id)}
-              className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3 text-left hover:bg-white/50"
+              className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-tint p-3 text-left hover:bg-tint-2"
             >
               <span className="flex-1 font-bold">{i.patientName}</span>
               <span className="text-sm">{date(i.createdAt)}</span>

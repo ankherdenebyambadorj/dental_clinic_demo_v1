@@ -106,7 +106,7 @@ export function CallReminders({ onChanged }: { onChanged: () => void }) {
           <ErrorText>{data.error}</ErrorText>
           {data.data && data.data.calls.length === 0 && <Empty>Одоогоор залгах хүн алга.</Empty>}
           {data.data?.calls.map((c) => (
-            <div key={c.id} className="rounded-2xl bg-white/40 p-3" data-testid="call-item">
+            <div key={c.id} className="rounded-2xl bg-tint p-3" data-testid="call-item">
               <div className="font-bold">
                 {time(c.startsAt)} · {c.patientName}
               </div>

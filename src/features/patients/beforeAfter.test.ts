@@ -22,7 +22,10 @@ describe('Өмнө, дараах зураг', () => {
   it('нэг тал дутуу эсвэл PDF бол харьцуулахгүй', () => {
     expect(comparePair([photo('b1', 'before', '2026-12-01T01:00:00Z')])).toBeNull();
     expect(
-      comparePair([photo('b1', 'before', '2026-12-01T01:00:00Z'), photo('a1', 'after', '2026-12-02T01:00:00Z', 'application/pdf')]),
+      comparePair([
+        photo('b1', 'before', '2026-12-01T01:00:00Z'),
+        photo('a1', 'after', '2026-12-02T01:00:00Z', 'application/pdf'),
+      ]),
     ).toBeNull();
   });
 });

@@ -15,10 +15,10 @@ const PX = 1.2;
 
 const STATUS_COLORS: Record<DayAppointment['status'], string> = {
   requested: 'bg-warn-bg text-warn-fg',
-  confirmed: 'bg-white/85 text-ink',
+  confirmed: 'bg-white text-ink',
   arrived: 'bg-ok-bg text-ok-fg',
   in_treatment: 'bg-ink text-white',
-  done: 'bg-white/60',
+  done: 'bg-tint',
   cancelled: 'bg-bad-bg text-bad-fg line-through',
 };
 
@@ -90,7 +90,7 @@ export function BookingSection({ tab, detail }: { tab: string; detail: string })
             {doctors.map((d) => (
               <div key={d.id} className="min-w-40 flex-1">
                 <div className="h-8 truncate text-center text-sm font-bold">{d.fullName || 'Нэргүй эмч'}</div>
-                <div className="relative rounded-2xl bg-white/40" style={{ height: (END_MIN - START_MIN) * PX }}>
+                <div className="relative rounded-2xl bg-tint" style={{ height: (END_MIN - START_MIN) * PX }}>
                   {appts
                     .filter((a) => a.doctorId === d.id)
                     .map((a) => {

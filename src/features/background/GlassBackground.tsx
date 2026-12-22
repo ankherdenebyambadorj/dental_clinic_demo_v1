@@ -1,20 +1,11 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef } from 'react';
+import { useMedia } from '../../lib/useMedia';
 import { backgroundMode, NARROW_QUERY, REDUCED_MOTION_QUERY } from './mode';
 
-function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
-      const list = window.matchMedia(query);
-      list.addEventListener('change', onChange);
-      return () => list.removeEventListener('change', onChange);
-    },
-    () => window.matchMedia(query).matches,
-  );
-}
-
 /**
- * Full-screen fixed background behind every app: the looping video, or the poster image
- * when motion is reduced or the "moving background" setting is off. Paused while the tab is hidden.
+ * Full-screen fixed background behind every signed-in app: the looping video, or the poster image
+ * when motion is reduced or the "moving background" setting is off, under the 2-A page wash.
+ * Paused while the tab is hidden.
  */
 export function GlassBackground({ moving }: { moving: boolean }) {
   const reducedMotion = useMedia(REDUCED_MOTION_QUERY);
@@ -56,7 +47,8 @@ export function GlassBackground({ moving }: { moving: boolean }) {
       ) : (
         <img src={mode.poster} alt="" data-testid="bg-poster" className="h-full w-full object-cover" />
       )}
-      <div className="absolute inset-0 bg-[radial-gradient(120%_105%_at_50%_45%,transparent_66%,rgb(17_45_78/0.12))]" />
+      {/* 2-A: a pale blue wash with large faint circles; the video only shows through softly. */}
+      <div className="page-wash absolute inset-0" data-testid="page-wash" />
     </div>
   );
 }

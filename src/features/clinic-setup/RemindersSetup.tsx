@@ -35,7 +35,7 @@ export function RemindersSetup(props: {
   const preview = smsPreview(template, s.clinicName, s.clinicPhone ?? '');
 
   return (
-    <div className="flex flex-col gap-4 border-t border-white/60 pt-4" data-testid="reminders-setup">
+    <div className="flex flex-col gap-4 border-t border-ink/10 pt-4" data-testid="reminders-setup">
       {s.smsEnabled && (
         <>
           <Field label="SMS-ийн загвар" hint="Орлуулагч: {нэр} {огноо} {цаг} {эмнэлэг} {утас}">

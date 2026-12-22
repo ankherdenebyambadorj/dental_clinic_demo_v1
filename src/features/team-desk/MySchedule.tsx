@@ -32,7 +32,7 @@ export function MySchedule(props: { client: TeamClient; me: TeamMe }) {
             key={d.date}
             data-testid="schedule-day"
             data-off={d.off ? '1' : undefined}
-            className={`rounded-2xl p-2 text-center text-sm ${d.off ? 'bg-white/25' : 'bg-white/55'}`}
+            className={`rounded-2xl p-2 text-center text-sm ${d.off ? 'bg-tint' : 'bg-tint'}`}
           >
             <b>
               {weekdayShort(d.date)} {d.date.slice(5).replace('-', '.')}
@@ -57,7 +57,7 @@ export function MySchedule(props: { client: TeamClient; me: TeamMe }) {
             <li
               key={r.id}
               data-testid="my-request"
-              className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/40 p-3 text-sm"
+              className="flex flex-wrap items-center gap-2 rounded-2xl bg-tint p-3 text-sm"
             >
               <span className="flex-1">
                 <b>
@@ -111,7 +111,7 @@ function RequestForm(props: { client: TeamClient; me: TeamMe; onDone: () => void
   return (
     <form
       data-testid="request-form"
-      className="flex flex-col gap-2 rounded-2xl bg-white/30 p-3"
+      className="flex flex-col gap-2 rounded-2xl bg-tint p-3"
       onSubmit={(e) => {
         e.preventDefault();
         void send();

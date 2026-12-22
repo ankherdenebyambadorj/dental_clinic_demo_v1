@@ -58,7 +58,7 @@ export function RatingsCard() {
       {data.data?.count === 0 && <Empty>Энэ сард үнэлгээ алга.</Empty>}
       <ul className="flex flex-col gap-2">
         {data.data?.ratings.map((r) => (
-          <li key={r.visitId} className="rounded-2xl bg-white/40 p-3 text-sm" data-testid="rating-row">
+          <li key={r.visitId} className="rounded-2xl bg-tint p-3 text-sm" data-testid="rating-row">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-amber-500" aria-label={`${r.stars} од`}>
                 {stars(r.stars)}

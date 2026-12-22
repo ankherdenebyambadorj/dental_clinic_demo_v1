@@ -37,7 +37,7 @@ export function ScheduleTab() {
           aria-label="Өмнөх 7 хоног"
           disabled={week === 0}
           onClick={() => setWeek((w) => w - 1)}
-          className="rounded-full p-1 hover:bg-white/45 disabled:opacity-40"
+          className="rounded-full p-1 hover:bg-tint-2 disabled:opacity-40"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
@@ -53,7 +53,7 @@ export function ScheduleTab() {
                 aria-selected={active}
                 aria-label={dayLabel(d.date)}
                 onClick={() => setSelected(index)}
-                className={`flex flex-1 flex-col items-center rounded-2xl py-1.5 text-xs transition ${active ? 'bg-ink text-white shadow' : 'bg-white/45'} ${d.hours ? '' : 'opacity-60'}`}
+                className={`flex flex-1 flex-col items-center rounded-2xl py-1.5 text-xs transition ${active ? 'bg-ink text-white shadow' : 'bg-tint'} ${d.hours ? '' : 'opacity-60'}`}
               >
                 <span>{weekdayShort(d.date)}</span>
                 <span className="text-base font-extrabold">{Number(d.date.slice(8))}</span>
@@ -69,7 +69,7 @@ export function ScheduleTab() {
           aria-label="Дараагийн 7 хоног"
           disabled={week >= weeks - 1}
           onClick={() => setWeek((w) => w + 1)}
-          className="rounded-full p-1 hover:bg-white/45 disabled:opacity-40"
+          className="rounded-full p-1 hover:bg-tint-2 disabled:opacity-40"
         >
           <ChevronRight className="h-5 w-5" />
         </button>
@@ -138,7 +138,7 @@ function GapRow({ day, gap }: { day: string; gap: Gap }) {
     }
   };
   return (
-    <li data-testid="free-gap" className="rounded-2xl border border-dashed border-white/80 px-3 py-2 text-sm">
+    <li data-testid="free-gap" className="rounded-2xl border border-dashed border-ink/10 px-3 py-2 text-sm">
       <div className="flex items-center justify-between gap-2">
         <span>
           Сул: {gap.start}–{gap.end} ({minutesLabel(gap.minutes)})

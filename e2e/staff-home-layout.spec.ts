@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { overflowing } from './support/layout';
 import { openAs, rail } from './support/staff';
 
 // R2.9: every home card for every role, at a laptop, a wide screen and a phone, without horizontal overflow.
@@ -8,35 +9,6 @@ const WIDTHS = [
   { width: 390, height: 844 },
 ] as const;
 const ROLES = ['admin', 'reception', 'doctor'] as const;
-
-/**
- * Elements whose content is wider than their own box (a button sticking out of a card, a word that does
- * not wrap) and a page that scrolls sideways. Boxes that clip or scroll on purpose (tables, truncated
- * names) are skipped, as is everything inside them.
- */
-async function overflowing(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
-    for (const a of document.getAnimations()) a.finish();
-    const bad: string[] = [];
-    const doc = document.documentElement;
-    if (doc.scrollWidth > doc.clientWidth + 1) bad.push(`page: ${doc.scrollWidth}px > ${doc.clientWidth}px`);
-    const clipped = (el: Element) => getComputedStyle(el).overflowX !== 'visible';
-    for (const card of document.querySelectorAll<HTMLElement>('section.glass-card')) {
-      const name = card.dataset.testid ?? card.querySelector('h2')?.textContent ?? 'card';
-      const walk = (el: Element) => {
-        const style = getComputedStyle(el);
-        if (style.display === 'none') return;
-        if (el instanceof HTMLElement && style.display !== 'inline' && el.scrollWidth > el.clientWidth + 1) {
-          bad.push(`${name}: <${el.tagName.toLowerCase()}> «${(el.textContent ?? '').trim().slice(0, 40)}»`);
-        }
-        if (el !== card && clipped(el)) return;
-        for (const child of el.children) walk(child);
-      };
-      walk(card);
-    }
-    return bad;
-  });
-}
 
 /** Chips and pills that should stay on one line. */
 async function wrapped(page: Page): Promise<string[]> {

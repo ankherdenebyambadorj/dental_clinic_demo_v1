@@ -74,7 +74,7 @@ export function PromotionsCard() {
       {list.data?.promotions.length === 0 && <Empty>Урамшуулал алга.</Empty>}
       <ul className="flex flex-col gap-2">
         {list.data?.promotions.map((p) => (
-          <li key={p.id} className="rounded-2xl bg-white/40 p-3 text-sm" data-testid="promotion-row">
+          <li key={p.id} className="rounded-2xl bg-tint p-3 text-sm" data-testid="promotion-row">
             <div className="flex flex-wrap items-center gap-2">
               <b className="flex-1">{p.title}</b>
               <span className={p.expired ? 'note-bad rounded-full px-2 text-xs' : 'muted text-xs'}>

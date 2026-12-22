@@ -65,7 +65,7 @@ export function RoomsCard() {
             {rooms
               .filter((r) => r.branchId === b.id)
               .map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
+                <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3">
                   <span className="flex-1">{r.name}</span>
                   <span className="w-52">
                     <Select

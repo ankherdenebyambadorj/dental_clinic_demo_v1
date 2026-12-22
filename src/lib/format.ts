@@ -65,6 +65,13 @@ export function weekdayShort(day: string): string {
   return WEEKDAYS_MN[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
 }
 
+const WEEKDAYS_LONG_MN = ['Ням', 'Даваа', 'Мягмар', 'Лхагва', 'Пүрэв', 'Баасан', 'Бямба'];
+/** "2026-12-21" -> "2026.12.21, Даваа" (page headings). */
+export function dayWithWeekday(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return `${dayLabel(day)}, ${WEEKDAYS_LONG_MN[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}`;
+}
+
 /** Clinic-local day "YYYY-MM-DD" and time "HH:MM" as an instant. Ulaanbaatar is UTC+8 all year. */
 export function clinicInstant(day: string, hhmm: string): Date {
   const [y, m, d] = day.split('-').map(Number);

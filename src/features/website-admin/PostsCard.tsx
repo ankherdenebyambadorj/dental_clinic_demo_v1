@@ -72,7 +72,7 @@ export function PostsCard() {
       {list.data?.posts.length === 0 && <Empty>Нийтлэл алга.</Empty>}
       <ul className="flex flex-col gap-2">
         {list.data?.posts.map((p) => (
-          <li key={p.id} className="rounded-2xl bg-white/40 p-3 text-sm" data-testid="post-row">
+          <li key={p.id} className="rounded-2xl bg-tint p-3 text-sm" data-testid="post-row">
             <div className="flex flex-wrap items-center gap-2">
               <b className="flex-1">{p.title}</b>
               <span className="muted text-xs">{p.publishedAt ? `Нийтэлсэн · ${date(p.publishedAt)}` : 'Ноорог'}</span>

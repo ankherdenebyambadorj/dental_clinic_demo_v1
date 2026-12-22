@@ -46,7 +46,7 @@ function SellBundleDialog(props: { patientId: string; onClose: () => void; onDon
       {list.data && rows.length === 0 && <Empty>Идэвхтэй багц алга.</Empty>}
       <ul className="flex flex-col gap-2">
         {rows.map((b) => (
-          <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
+          <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-tint p-3">
             <span className="flex-1">
               <span className="font-bold">{b.name}</span>
               <span className="muted block text-xs">{b.services.map((s) => s.name).join(', ')}</span>

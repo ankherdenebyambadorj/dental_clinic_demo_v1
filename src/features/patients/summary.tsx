@@ -23,7 +23,7 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
           </dd>
         </div>
       )}
-      <div className="rounded-2xl bg-white/40 px-3 py-2">
+      <div className="rounded-2xl bg-tint px-3 py-2">
         <dt className="font-bold">Сүүлийн үзлэг</dt>
         {lastVisit ? (
           <>
@@ -36,7 +36,7 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
           <dd className="text-ink-2">Анх удаа ирж байна.</dd>
         )}
       </div>
-      <div className="rounded-2xl bg-white/40 px-3 py-2">
+      <div className="rounded-2xl bg-tint px-3 py-2">
         <dt className="font-bold">Дараагийн алхам</dt>
         {nextStep ? (
           <dd>

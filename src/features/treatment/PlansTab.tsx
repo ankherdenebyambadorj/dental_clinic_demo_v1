@@ -77,7 +77,7 @@ export function PlansTab() {
                 {p.steps.map((s) => (
                   <li
                     key={s.id}
-                    className={`flex flex-wrap items-center gap-2 rounded-2xl bg-white/40 px-3 py-2 ${s.status === 'cancelled' ? 'opacity-50' : ''}`}
+                    className={`flex flex-wrap items-center gap-2 rounded-2xl bg-tint px-3 py-2 ${s.status === 'cancelled' ? 'opacity-50' : ''}`}
                   >
                     <span className="flex-1">
                       {s.tooth ? `${s.tooth}: ` : ''}
@@ -127,11 +127,11 @@ export function PlansTab() {
                     <Button size="sm" onClick={() => setStepFor(p)}>
                       + Алхам
                     </Button>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => void act(`/treatment-plans/${p.id}/finish`, {}, 'Төлөвлөгөө дууслаа')}
-                  >
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => void act(`/treatment-plans/${p.id}/finish`, {}, 'Төлөвлөгөө дууслаа')}
+                    >
                       Төлөвлөгөө дуусгах
                     </Button>
                   </>

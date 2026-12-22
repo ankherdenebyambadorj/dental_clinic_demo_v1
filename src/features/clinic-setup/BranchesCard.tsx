@@ -54,7 +54,7 @@ export function BranchesCard() {
     >
       <ul className="flex flex-col gap-2">
         {branches.map((b) => (
-          <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3">
+          <li key={b.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3">
             <span className="flex-1">
               <b>{b.name}</b> · {b.phone ?? `${clinic.phone ?? ''} (эмнэлгийн)`}
               <br />

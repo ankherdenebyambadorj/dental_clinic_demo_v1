@@ -70,7 +70,7 @@ export function RefundRequests() {
             <li
               key={r.id}
               data-testid="refund-request"
-              className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
+              className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3"
             >
               <span className="flex-1">
                 <span className="font-bold">{r.patientName}</span> · {money(r.amount)}

@@ -8,7 +8,7 @@ import { PrescriptionPanel } from './PrescriptionPanel';
 import type { VisitDetail } from './types';
 
 const textArea =
-  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white disabled:opacity-60';
+  'w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-accent disabled:opacity-60';
 
 /**
  * One visit: the internal note (staff only) and the advice for the patient, kept apart.

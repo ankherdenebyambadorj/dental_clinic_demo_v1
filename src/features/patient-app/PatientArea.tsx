@@ -144,7 +144,7 @@ function LinkForm(props: {
           Илгээх
         </GlassButton>
       </form>
-      <div className="mt-6 flex flex-col gap-4 border-t border-white/50 pt-6">
+      <div className="mt-6 flex flex-col gap-4 border-t border-ink/10 pt-6">
         <GlassButton variant="ghost" onClick={props.onSignOut}>
           Гарах
         </GlassButton>

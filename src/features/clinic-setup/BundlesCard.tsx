@@ -44,7 +44,7 @@ export function BundlesCard() {
           <li
             key={b.id}
             data-testid="bundle-row"
-            className={`flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3 ${b.active ? '' : 'opacity-60'}`}
+            className={`flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3 ${b.active ? '' : 'opacity-60'}`}
           >
             <span className="flex-1">
               <span className="font-bold">{b.name}</span>

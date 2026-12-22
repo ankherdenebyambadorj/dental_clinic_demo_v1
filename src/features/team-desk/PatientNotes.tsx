@@ -46,7 +46,7 @@ export function PatientNotes(props: {
   return (
     <div className="flex flex-col gap-3" data-testid="patient-notes">
       <form
-        className="flex flex-col gap-2 rounded-2xl bg-white/30 p-3"
+        className="flex flex-col gap-2 rounded-2xl bg-tint p-3"
         onSubmit={(e) => {
           e.preventDefault();
           void send();
@@ -100,7 +100,7 @@ export function PatientNotes(props: {
       {list.data && list.data.notes.length === 0 && <p className="muted text-sm">Тэмдэглэл алга.</p>}
       <ul className="flex flex-col gap-2">
         {(list.data?.notes ?? []).map((n) => (
-          <li key={n.id} data-testid="patient-note" className="rounded-2xl bg-white/40 p-3 text-sm">
+          <li key={n.id} data-testid="patient-note" className="rounded-2xl bg-tint p-3 text-sm">
             <p>
               <b>{n.fromName}</b> → <b>{n.toName}</b>
             </p>

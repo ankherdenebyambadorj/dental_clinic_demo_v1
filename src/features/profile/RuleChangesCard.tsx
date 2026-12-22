@@ -82,7 +82,7 @@ export function RuleChangesCard() {
     >
       <ErrorText>{data.error}</ErrorText>
       {draft && (
-        <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-white/40 p-3">
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-tint p-3">
           <Field label="Хэзээнээс хүчинтэй">
             <TextInput
               type="date"
@@ -118,7 +118,7 @@ export function RuleChangesCard() {
           <li
             key={c.id}
             data-testid="rule-change"
-            className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
+            className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3"
           >
             <span className="flex-1 text-sm">
               <span className="font-bold">{dayLabel(c.effectiveFrom)}-аас</span> · цуцлах {c.freeHours} цаг, түгжих{' '}

@@ -17,7 +17,7 @@ export function PriceHistoryDialog({ service, onClose }: { service: Service; onC
       {data.data && rows.length === 0 && <Empty>Үнэ өөрчлөгдөөгүй.</Empty>}
       <ul className="flex flex-col gap-2" data-testid="price-history">
         {rows.map((c) => (
-          <li key={c.changedAt} className="rounded-2xl bg-white/40 p-3 text-sm">
+          <li key={c.changedAt} className="rounded-2xl bg-tint p-3 text-sm">
             <span className="font-bold tabular-nums">
               {money(c.oldPrice)} → {money(c.newPrice)}
             </span>

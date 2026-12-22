@@ -70,7 +70,7 @@ export function FaqCard() {
       {list.data?.faqs.length === 0 && <Empty>Асуулт алга. Жишээ нь: "Өвдөх үү?", "Хэдэн удаа ирэх вэ?"</Empty>}
       <ul className="flex flex-col gap-2">
         {list.data?.faqs.map((f) => (
-          <li key={f.id} className="rounded-2xl bg-white/40 p-3 text-sm" data-testid="faq-row">
+          <li key={f.id} className="rounded-2xl bg-tint p-3 text-sm" data-testid="faq-row">
             <div className="flex flex-wrap items-center gap-2">
               <b className={`flex-1 ${f.active ? '' : 'muted line-through'}`}>{f.question}</b>
               <Switch label="Харуулах" checked={f.active} onChange={(v) => void setActive(f, v)} />

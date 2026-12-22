@@ -31,7 +31,7 @@ export function Announcements({ client, isAdmin }: { client: TeamClient; isAdmin
             key={a.id}
             data-testid="announcement"
             data-read={a.readByMe ? '1' : undefined}
-            className={`rounded-2xl p-3 ${a.readByMe ? 'bg-white/35' : 'border-l-4 border-ink bg-white/60'}`}
+            className={`rounded-2xl p-3 ${a.readByMe ? 'bg-tint' : 'border-l-4 border-ink bg-tint'}`}
           >
             <div className="flex items-start gap-2">
               {a.pinned && <Pin aria-label="Тогтоосон" className="mt-0.5 h-4 w-4 shrink-0" />}
@@ -109,7 +109,7 @@ function NewAnnouncement({ client, onDone }: { client: TeamClient; onDone: () =>
   };
   return (
     <form
-      className="flex flex-col gap-2 rounded-2xl bg-white/30 p-3"
+      className="flex flex-col gap-2 rounded-2xl bg-tint p-3"
       onSubmit={(e) => {
         e.preventDefault();
         void send();

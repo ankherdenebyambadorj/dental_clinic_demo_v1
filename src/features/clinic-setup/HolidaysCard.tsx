@@ -63,7 +63,7 @@ export function HolidaysCard() {
       {list.data && rows.length === 0 && <Empty>Амралтын өдөр алга.</Empty>}
       <ul className="mt-3 flex flex-col gap-2">
         {rows.map((h) => (
-          <li key={h.day} data-testid="holiday-row" className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
+          <li key={h.day} data-testid="holiday-row" className="flex items-center gap-3 rounded-2xl bg-tint p-3">
             <span className="flex-1">
               <span className="font-bold">{dayLabel(h.day)}</span> · {h.name}
             </span>
