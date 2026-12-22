@@ -52,6 +52,8 @@ async function prepare(page: Page, theme: 'light' | 'dark'): Promise<string[]> {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(
     ([t, email]) => {
+      // The top page only: embedded frames (the contact map) have no storage of this origin.
+      if (window !== window.top) return;
       localStorage.setItem('site-theme', t);
       localStorage.setItem('dev-auth-email', email);
       localStorage.setItem('app-install-guide-seen', '1');
@@ -194,7 +196,7 @@ test('нар/сар товч: анхдагч цайвар, сонголтыг с
 });
 
 test('харанхуй сонгосон ч ажилтны самбар ба эмчийн апп цайвар хэвээр', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('site-theme', 'dark'));
+  await page.addInitScript(() => window === window.top && localStorage.setItem('site-theme', 'dark'));
   const errors = await openAs(page, 'admin');
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /./);
   await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(232, 242, 254)');
