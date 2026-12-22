@@ -29,7 +29,15 @@ export function applyTheme(root: HTMLElement, area: Area, theme: SiteTheme): voi
 }
 
 const listeners = new Set<() => void>();
-const storage = () => (typeof localStorage === 'undefined' ? null : localStorage);
+/** localStorage, or null where the browser blocks it (some embedded frames, strict privacy modes). */
+export function siteStorage(): Storage | null {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+}
+const storage = siteStorage;
 
 export function setSiteTheme(theme: SiteTheme): void {
   try {
