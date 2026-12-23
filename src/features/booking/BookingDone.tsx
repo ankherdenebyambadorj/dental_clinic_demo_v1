@@ -1,55 +1,84 @@
 import type { Clinic } from '../clinic/useClinic';
-import { Question } from './BookingUi';
-import type { Branch, Draft, Service } from './flow';
-import { donePhoneText, formatDate } from './format';
+import { Icon, IconBox } from '../site/Icons';
+import type { BookingOptions, Draft } from './flow';
+import { donePhoneText, formatDate, weekdayName } from './format';
 import { downloadIcs, icsEvent } from './ics';
+import { doctorName } from './InfoSteps';
 
-/** After sending: what was asked for, who calls back, and an "add to my calendar" file. */
+/** Design page 12 (26, 41): "Таны цаг баталгаажлаа!" with the details and three ways on. */
 export function BookingDone(props: {
   clinic: Clinic;
   draft: Draft;
-  branch: Branch | undefined;
-  service: Service | undefined;
+  options: BookingOptions;
   appointmentId: string | null;
 }) {
-  const { draft, branch, service, clinic } = props;
+  const { draft, clinic, options } = props;
+  const branch = options.branches.find((b) => b.id === draft.branchId);
+  const service = options.services.find((s) => s.id === draft.serviceId);
   const addToCalendar = () => {
     if (!draft.slot || !service) return;
-    const text = icsEvent({
-      uid: `${props.appointmentId ?? draft.slot.startsAt}@${window.location.host}`,
-      startsAt: draft.slot.startsAt,
-      minutes: service.minutes,
-      title: `${clinic.name}: ${service.name}`,
-      location: branch?.address || clinic.address,
-      now: new Date(),
-    });
-    downloadIcs(text);
+    downloadIcs(
+      icsEvent({
+        uid: `${props.appointmentId ?? draft.slot.startsAt}@${window.location.host}`,
+        startsAt: draft.slot.startsAt,
+        minutes: service.minutes,
+        title: `${clinic.name}: ${service.name}`,
+        location: branch?.address || clinic.address,
+        now: new Date(),
+      }),
+    );
   };
+  const address = branch?.address || clinic.address;
   return (
-    <div className="flex flex-col items-center gap-4 py-6 text-center" data-testid="booking-done">
-      <span className="gi-ico" style={{ width: 68, height: 68, borderRadius: 24 }} aria-hidden>
-        <svg className="gi-i" viewBox="0 0 24 24">
-          <path d="M5 12.5l4.2 4.2L19 7" />
-        </svg>
-      </span>
-      <Question>Таны цаг баталгаажлаа</Question>
-      {draft.date && draft.slot && (
-        <p className="text-lg font-extrabold text-[var(--gi-ink)]">
-          {formatDate(draft.date)}, {draft.slot.time}
-          {branch ? ` · ${branch.name}` : ''}
+    <section className="s-wrap s-hero" style={{ display: 'grid', placeItems: 'center' }}>
+      <div className="s-card s-pad-lg s-done-card" data-testid="booking-done">
+        <span className="s-done-mark" aria-hidden>
+          <Icon name="check" size={40} />
+        </span>
+        <h1 className="s-h2" style={{ marginTop: 18, textAlign: 'center' }}>
+          Таны цаг баталгаажлаа!
+        </h1>
+        <p data-testid="done-phone" className="s-small s-mu" style={{ textAlign: 'center' }}>
+          {donePhoneText(branch?.phone ?? null, clinic.phone)}
         </p>
-      )}
-      <p data-testid="done-phone" className="gi-mu">
-        {donePhoneText(branch?.phone ?? null, clinic.phone)}
-      </p>
-      {draft.slot && service && (
-        <button type="button" className="gi-btn" onClick={addToCalendar}>
-          Календарьт нэмэх
-        </button>
-      )}
-      <a href={clinic.siteUrl ?? '/'} className="gi-ghost">
-        Нүүр хуудас руу буцах
-      </a>
-    </div>
+        <div className="s-soft" style={{ display: 'grid', gap: 12, padding: 18, marginTop: 20 }}>
+          {draft.date && draft.slot && (
+            <span className="s-row s-small s-b">
+              <IconBox name="calendar" size="sm" />
+              {formatDate(draft.date)}, {weekdayName(draft.date)} · {draft.slot.time}
+            </span>
+          )}
+          {service && (
+            <span className="s-row s-small">
+              <IconBox name="tooth" size="sm" />
+              {service.name} · {service.minutes} мин
+            </span>
+          )}
+          <span className="s-row s-small">
+            <IconBox name="user" size="sm" />
+            {doctorName(draft, options)}
+          </span>
+          {(branch || address) && (
+            <span className="s-row s-small">
+              <IconBox name="pin" size="sm" />
+              {[options.branches.length > 1 ? branch?.name : null, address].filter(Boolean).join(' · ')}
+            </span>
+          )}
+        </div>
+        <div className="s-grid s-g2" style={{ marginTop: 20 }}>
+          {draft.slot && service && (
+            <button type="button" className="s-btn2" onClick={addToCalendar}>
+              Хуанлид нэмэх
+            </button>
+          )}
+          <a href="/app" className="s-btn">
+            Миний цагууд <Icon name="right" size={18} />
+          </a>
+        </div>
+        <a href={clinic.siteUrl ?? '/'} className="s-link s-small" style={{ marginTop: 16, justifyContent: 'center' }}>
+          Нүүр хуудас руу буцах
+        </a>
+      </div>
+    </section>
   );
 }
