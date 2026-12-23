@@ -3,7 +3,7 @@ import { api, ApiError } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
 import type { Clinic } from '../clinic/useClinic';
 export { useCodeSignIn } from '../auth/useCodeSignIn';
-import { ClinicHeader, ClinicPhone, GlassButton, GlassPage } from '../shell/Glass';
+import { AuthButton, AuthPage, AuthPhone } from './AuthPage';
 
 /** The code typed before the anonymous session exists; the next screen sends it once. */
 const PENDING_KEY = 'app-sign-in-code';
@@ -11,7 +11,7 @@ const PENDING_KEY = 'app-sign-in-code';
 function CodeInput(props: { code: string; onChange: (code: string) => void }) {
   return (
     <input
-      className="field min-h-12 text-center text-[24px] tracking-[0.4em]"
+      className="s-field s-code-field"
       aria-label="Нэвтрэх код"
       placeholder="000000"
       inputMode="numeric"
@@ -44,20 +44,22 @@ export function CodeSignInForm({ auth }: { auth: AuthClient }) {
   };
   return (
     <form
-      className="flex flex-col gap-3 border-t border-ink/10 pt-6"
+      className="flex flex-col gap-3 border-t border-[var(--s-line)] pt-6"
       onSubmit={(e) => void submit(e)}
       data-testid="code-sign-in"
     >
-      <p className="muted text-center text-sm">Эсвэл ресепшнээс 6 оронтой код аваад энд оруулна уу.</p>
+      <p className="s-small s-mu" style={{ textAlign: 'center' }}>
+        Эсвэл ресепшнээс 6 оронтой код аваад энд оруулна уу.
+      </p>
       <CodeInput code={code} onChange={setCode} />
       {error && (
-        <p role="alert" className="note-bad text-center text-sm">
+        <p role="alert" className="s-alert">
           {error}
         </p>
       )}
-      <GlassButton type="submit" disabled={code.length !== 6 || busy} onClick={() => undefined}>
+      <AuthButton type="submit" disabled={code.length !== 6 || busy} onClick={() => undefined}>
         Кодоор нэвтрэх
-      </GlassButton>
+      </AuthButton>
     </form>
   );
 }
@@ -96,7 +98,7 @@ export function CodeLinkScreen(props: { clinic: Clinic; token: string; onDone: (
   }, []);
 
   return (
-    <GlassPage>
+    <AuthPage clinic={props.clinic}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -105,22 +107,23 @@ export function CodeLinkScreen(props: { clinic: Clinic; token: string; onDone: (
         }}
         data-testid="code-link"
       >
-        <ClinicHeader clinic={props.clinic} />
-        <p className="muted text-center text-sm">Ресепшнээс авсан 6 оронтой кодоо оруулна уу. Код 15 минут хүчинтэй.</p>
+        <p className="s-small s-mu" style={{ textAlign: 'center' }}>
+          Ресепшнээс авсан 6 оронтой кодоо оруулна уу. Код 15 минут хүчинтэй.
+        </p>
         <CodeInput code={code} onChange={setCode} />
         {error && (
-          <p role="alert" className="note-bad text-center text-sm">
+          <p role="alert" className="s-alert">
             {error}
           </p>
         )}
-        <GlassButton type="submit" disabled={code.length !== 6 || busy} onClick={() => undefined}>
+        <AuthButton type="submit" disabled={code.length !== 6 || busy} onClick={() => undefined}>
           Нэвтрэх
-        </GlassButton>
-        <ClinicPhone clinic={props.clinic} />
-        <GlassButton variant="ghost" onClick={props.onSignOut}>
+        </AuthButton>
+        <AuthPhone clinic={props.clinic} />
+        <AuthButton variant="ghost" onClick={props.onSignOut}>
           Буцах
-        </GlassButton>
+        </AuthButton>
       </form>
-    </GlassPage>
+    </AuthPage>
   );
 }

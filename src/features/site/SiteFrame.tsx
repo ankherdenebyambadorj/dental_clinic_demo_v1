@@ -62,7 +62,7 @@ export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandH
       <nav aria-label={t('Вэбсайтын цэс')} className="s-nav">
         <a href={props.brandHref ?? '/'} className="s-brand">
           <BrandMark clinic={props.clinic} />
-          <span>{props.clinic.name}</span>
+          <span data-testid="clinic-name">{props.clinic.name}</span>
         </a>
         <div className="s-links">
           {links.map((p) => (

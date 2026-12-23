@@ -2,7 +2,7 @@ import { ChevronRight, FileText, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
 import { FileViewer } from '../mobile/FileViewer';
-import { Card, Empty, ErrorText, Sheet } from '../mobile/ui';
+import { Card, Empty, ErrorText, Sheet } from './ui';
 import { usePatient } from './context';
 import { formatDate, formatDateTime, formatMoney } from './format';
 import { isUpcoming, totalBalance } from './HomeTab';

@@ -3,7 +3,7 @@ import { api, ApiError } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
 import type { PatientSignInOptions } from '../auth/useCodeSignIn';
 import type { Clinic } from '../clinic/useClinic';
-import { ClinicHeader, ClinicPhone, GlassButton, GlassPage } from '../shell/Glass';
+import { AuthButton, AuthPage, AuthPhone } from './AuthPage';
 import { CodeSignInForm } from './CodeSignIn';
 
 /** The phone typed before the anonymous session exists; kept until the code is accepted. */
@@ -34,16 +34,15 @@ export function PatientSignIn(props: { clinic: Clinic; auth: AuthClient; options
     }
   };
   return (
-    <GlassPage>
+    <AuthPage clinic={clinic}>
       <div className="flex flex-col gap-6">
-        <ClinicHeader clinic={clinic} />
         {options.phoneSignIn ? (
           <form className="flex flex-col gap-3" onSubmit={(e) => void submit(e)} data-testid="phone-sign-in">
-            <p className="muted text-center text-sm">
+            <p className="s-small s-mu" style={{ textAlign: 'center' }}>
               Эмнэлэгт бүртгүүлсэн утасны дугаараа оруулна уу. SMS-ээр нэг удаагийн код ирнэ.
             </p>
             <input
-              className="field min-h-12 text-center text-[20px] tracking-[0.2em]"
+              className="s-field s-code-field"
               aria-label="Утасны дугаар"
               placeholder="99112233"
               inputMode="numeric"
@@ -53,22 +52,22 @@ export function PatientSignIn(props: { clinic: Clinic; auth: AuthClient; options
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
             />
             {error && (
-              <p role="alert" className="note-bad text-center text-sm">
+              <p role="alert" className="s-alert">
                 {error}
               </p>
             )}
-            <GlassButton type="submit" disabled={phone.length !== 8 || busy} onClick={() => undefined}>
+            <AuthButton type="submit" disabled={phone.length !== 8 || busy} onClick={() => undefined}>
               Код авах
-            </GlassButton>
+            </AuthButton>
           </form>
         ) : (
-          <p className="note-bad text-center text-sm" role="status" data-testid="sms-off-note">
+          <p className="s-alert" role="status" data-testid="sms-off-note">
             {SMS_OFF_TEXT}
           </p>
         )}
-        {options.codeSignIn ? <CodeSignInForm auth={auth} /> : !options.phoneSignIn && <ClinicPhone clinic={clinic} />}
+        {options.codeSignIn ? <CodeSignInForm auth={auth} /> : !options.phoneSignIn && <AuthPhone clinic={clinic} />}
       </div>
-    </GlassPage>
+    </AuthPage>
   );
 }
 
@@ -128,17 +127,18 @@ export function PhoneCodeScreen(props: {
   };
 
   return (
-    <GlassPage>
+    <AuthPage clinic={props.clinic}>
       <form className="flex flex-col gap-4" onSubmit={(e) => void verify(e)} data-testid="phone-code">
-        <ClinicHeader clinic={props.clinic} />
-        <p className="text-center font-bold">{phone}</p>
+        <p className="s-b" style={{ textAlign: 'center' }}>
+          {phone}
+        </p>
         {note && (
-          <p className="muted text-center text-sm" role="status">
+          <p className="s-small s-mu" style={{ textAlign: 'center' }} role="status">
             {note}
           </p>
         )}
         <input
-          className="field min-h-12 text-center text-[24px] tracking-[0.4em]"
+          className="s-field s-code-field"
           aria-label="SMS код"
           placeholder="000000"
           inputMode="numeric"
@@ -148,21 +148,21 @@ export function PhoneCodeScreen(props: {
           onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
         />
         {error && (
-          <p role="alert" className="note-bad text-center text-sm">
+          <p role="alert" className="s-alert">
             {error}
           </p>
         )}
-        <GlassButton type="submit" disabled={code.length !== 6 || busy} onClick={() => undefined}>
+        <AuthButton type="submit" disabled={code.length !== 6 || busy} onClick={() => undefined}>
           Нэвтрэх
-        </GlassButton>
-        <GlassButton variant="ghost" onClick={() => void ask()}>
+        </AuthButton>
+        <AuthButton variant="ghost" onClick={() => void ask()}>
           Код дахин авах
-        </GlassButton>
-        <ClinicPhone clinic={props.clinic} />
-        <GlassButton variant="ghost" onClick={back}>
+        </AuthButton>
+        <AuthPhone clinic={props.clinic} />
+        <AuthButton variant="ghost" onClick={back}>
           Буцах
-        </GlassButton>
+        </AuthButton>
       </form>
-    </GlassPage>
+    </AuthPage>
   );
 }

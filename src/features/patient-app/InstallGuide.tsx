@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Segments, Sheet } from '../mobile/ui';
+import { Button, Segments, Sheet } from './ui';
 
 type Platform = 'android' | 'ios';
 const SEEN_KEY = 'app-install-guide-seen';

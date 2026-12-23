@@ -3,22 +3,28 @@ import { ApiError } from '../../lib/api';
 import { usePatient } from './context';
 import { formatDateTime } from './format';
 import { LATE_CANCEL_LABEL, type Appointment } from './types';
-import { Button, ErrorText, Sheet } from '../mobile/ui';
+import { Button, ErrorText, Sheet } from './ui';
 
+const REASONS = ['Завгүй болсон', 'Өвдөлт арилсан', 'Өөр цаг сонгоно'];
+const OTHER = 'Бусад';
+
+/** Design pages 14 and 43: "Цагаа цуцлах уу?" with reason chips; a late cancel needs a reason. */
 export function CancelSheet({ appointment: a, onClose }: { appointment: Appointment; onClose: () => void }) {
   const { change, reload, canChange } = usePatient();
   const late = a.actions.cancel === 'with_reason';
-  const [reason, setReason] = useState('');
+  const [chip, setChip] = useState<string | null>(null);
+  const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [cancelled, setCancelled] = useState(false);
+  const reason = chip === OTHER ? text.trim() : (chip ?? '');
 
   const submit = async () => {
     setError(null);
-    if (late && !reason.trim()) return setError('Цуцлах шалтгаанаа бичнэ үү.');
+    if (late && !reason) return setError('Цуцлах шалтгаанаа сонгох эсвэл бичнэ үү.');
     setBusy(true);
     try {
-      await change(`/me/appointments/${a.id}/cancel`, late ? { reason: reason.trim() } : {});
+      await change(`/me/appointments/${a.id}/cancel`, reason ? { reason } : {});
       // Reload only when the rebook sheet closes: the reload removes this card and the sheet with it.
       setCancelled(true);
     } catch (err) {
@@ -30,30 +36,46 @@ export function CancelSheet({ appointment: a, onClose }: { appointment: Appointm
 
   if (cancelled) return <RebookSheet appointment={a} onClose={() => void reload().then(onClose)} />;
   return (
-    <Sheet title="Цаг цуцлах" onClose={onClose}>
-      <div className="flex flex-col gap-4">
-        <p>
-          {formatDateTime(a.startsAt)} · {a.serviceName}
+    <Sheet title="Цагаа цуцлах уу?" onClose={onClose}>
+      <div style={{ display: 'grid', gap: 14 }}>
+        <p className="s-small s-mu">
+          {a.serviceName} · {formatDateTime(a.startsAt)}
         </p>
-        {late && (
-          <>
-            <p className="note-warn text-sm">Цаг ойртсон тул энэ цуцлалт "{LATE_CANCEL_LABEL}" гэж тэмдэглэгдэнэ.</p>
-            <label className="flex flex-col gap-2 text-sm">
-              Шалтгаан
-              <textarea
-                value={reason}
-                maxLength={500}
-                onChange={(e) => setReason(e.target.value)}
-                className="min-h-24 rounded-2xl border border-ink/10 bg-tint p-3 text-ink placeholder-ink-3 outline-none focus:border-accent"
-                placeholder="Жишээ нь: ажил гарсан"
-              />
-            </label>
-          </>
+        {late && <p className="s-alert">Цаг ойртсон тул энэ цуцлалт "{LATE_CANCEL_LABEL}" гэж тэмдэглэгдэнэ.</p>}
+        <p className="s-b s-small">{late ? 'Шалтгаан' : 'Шалтгаан (заавал биш)'}</p>
+        <div className="s-reasons" role="group" aria-label="Шалтгаан">
+          {[...REASONS, OTHER].map((r) => (
+            <button
+              key={r}
+              type="button"
+              className="s-chip"
+              aria-pressed={chip === r}
+              onClick={() => setChip(chip === r ? null : r)}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+        {chip === OTHER && (
+          <textarea
+            className="s-field"
+            aria-label="Шалтгаан"
+            value={text}
+            maxLength={500}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Жишээ нь: ажил гарсан"
+            style={{ minHeight: 90 }}
+          />
         )}
         <ErrorText text={error} />
-        <Button variant="danger" disabled={busy || !canChange} onClick={submit}>
-          Цуцлахыг баталгаажуулах
-        </Button>
+        <div className="s-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <Button variant="ghost" onClick={onClose}>
+            Үгүй
+          </Button>
+          <button type="button" className="s-btn-bad" disabled={busy || !canChange} onClick={() => void submit()}>
+            Тийм, цуцлах
+          </button>
+        </div>
       </div>
     </Sheet>
   );
@@ -93,18 +115,18 @@ function RebookSheet({ appointment: a, onClose }: { appointment: Appointment; on
   };
   return (
     <Sheet title="Цаг цуцлагдлаа" onClose={onClose}>
-      <div className="flex flex-col gap-4" data-testid="rebook">
+      <div style={{ display: 'grid', gap: 14 }} data-testid="rebook">
         {booked ? (
           <p role="status">Шинэ цаг баталгаажлаа.</p>
         ) : slot === undefined ? (
-          <p className="text-ink-2">Хамгийн ойрын сул цагийг хайж байна…</p>
+          <p className="s-mu">Хамгийн ойрын сул цагийг хайж байна…</p>
         ) : slot ? (
           <>
             <p>Дахин цаг авах уу? {a.doctorName} эмчийн хамгийн ойрын сул цаг:</p>
-            <p className="text-2xl font-extrabold" data-testid="nearest-slot">
+            <p className="s-h3" data-testid="nearest-slot">
               {formatDateTime(slot.startsAt)}
             </p>
-            <p className="text-sm text-ink-2">{a.serviceName}</p>
+            <p className="s-small s-mu">{a.serviceName}</p>
             <ErrorText text={error} />
             <Button disabled={busy || !canChange} onClick={() => void book(slot)}>
               Энэ цагийг авах

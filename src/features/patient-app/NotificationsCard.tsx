@@ -4,7 +4,7 @@ import { ApiError } from '../../lib/api';
 import { usePatient } from './context';
 import { InstallGuideSheet } from './InstallGuide';
 import { currentSubscription, isInstalled, isIos, pushSupported, subscribe } from './push';
-import { Button, Card, ErrorText, Switch } from '../mobile/ui';
+import { Button, Card, ErrorText, Switch } from './ui';
 
 type PushConfig = { enabled: boolean; publicKey: string | null };
 type SmsPref = { enabled: boolean; available: boolean };

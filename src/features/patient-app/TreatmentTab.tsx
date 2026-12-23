@@ -6,7 +6,7 @@ import { FileViewer } from '../mobile/FileViewer';
 import { formatDate, formatMoney } from './format';
 import { LetterButton } from './LetterButton';
 import type { PatientFile } from './types';
-import { Button, Card, Empty, ErrorText, Segments } from '../mobile/ui';
+import { Button, Card, Empty, ErrorText, Segments } from './ui';
 
 type Segment = 'progress' | 'files' | 'history';
 const STEP_LABELS = { planned: 'Төлөвлөсөн', done: 'Хийгдсэн', cancelled: 'Цуцалсан' } as const;
@@ -75,7 +75,7 @@ function Progress() {
   return (
     <>
       <Card>
-        <p className="text-lg font-extrabold">
+        <p className="text-lg font-extrabold" data-testid="progress">
           {progress.done}/{progress.total} алхам хийгдсэн
         </p>
         {next && (

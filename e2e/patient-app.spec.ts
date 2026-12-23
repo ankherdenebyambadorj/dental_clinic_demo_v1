@@ -147,27 +147,33 @@ test('холбогдоогүй бол хүлээх текст ба зөвхөн 
   await fakeApi(page, { me: pending });
   await page.goto('/app');
   await expect(page.getByRole('status')).toHaveText('Бүртгэл холбогдохыг хүлээж байна');
-  await expect(page.getByRole('link', { name: 'Цаг захиалах' })).toHaveAttribute('href', '/book');
-  await expect(page.getByRole('navigation', { name: 'Цэс' })).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Цаг захиалах' })).toHaveAttribute('href', '/book');
+  await expect(page.getByRole('navigation', { name: 'Өвчтөний цэс' })).toHaveCount(0);
 });
 
-test('Нүүр: эмнэлгийн нэр, дараагийн цаг, товчнууд, дүрэм, явц, үлдэгдэл, эмч', async ({ page }) => {
+test('Миний цагууд: эмнэлгийн нэр, цэс, дараагийн цаг, товчнууд, дүрэм, явц, үлдэгдэл, эмч', async ({ page }) => {
   await fakeApi(page);
   await page.goto('/app');
   await expect(page.getByTestId('clinic-name')).toHaveText(CLINIC.name);
-  for (const tab of ['Нүүр', 'Захиалга', 'Эмчилгээ', 'Төлбөр', 'Профайл']) {
-    await expect(page.getByRole('navigation').getByRole('button', { name: tab })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  const menu = page.getByRole('navigation', { name: 'Өвчтөний цэс' });
+  for (const tab of ['Миний цагууд', 'Эмчилгээ', 'Төлбөр', 'Миний профайл', 'Мэдэгдэл', 'Гарах']) {
+    await expect(menu.getByRole('button', { name: tab })).toBeVisible();
   }
   const card = page.getByTestId('appointment-card');
-  await expect(card.getByRole('button', { name: 'Цаг солих' })).toBeVisible();
+  await expect(card).toContainText('Эмч Болд');
+  await expect(card.getByRole('button', { name: 'Шилжүүлэх' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Цуцлах' })).toBeVisible();
   await expect(card).toContainText('хүртэл чөлөөтэй цуцалж, сольж болно.');
   await page.getByRole('button', { name: 'Дүрэм' }).click();
   await expect(page.getByRole('dialog', { name: 'Дүрэм' })).toContainText(RULES.texts[0]);
   await page.getByRole('button', { name: 'Хаах' }).click();
+  // The old home tab's cards moved to the page each belongs to (Canva has no home tab).
+  await menu.getByRole('button', { name: 'Эмчилгээ' }).click();
   await expect(page.getByTestId('progress')).toHaveText('1/2 алхам хийгдсэн');
-  await expect(page.getByTestId('balance')).toHaveText('100,000₮');
-  await expect(page.getByText('Эмч Болд').last()).toBeVisible();
+  await menu.getByRole('button', { name: 'Төлбөр' }).click();
+  await expect(page.getByTestId('total-balance')).toHaveText('100,000₮');
+  await menu.getByRole('button', { name: 'Мэдэгдэл' }).click();
   await expect(page.getByRole('switch', { name: 'Цаг сануулах дуудлага' })).toHaveAttribute('aria-checked', 'true');
 });
 
@@ -188,7 +194,7 @@ test('шинэ дүрэм товлогдсон бол хүчинтэй боло�
 test('товлосон дүрэм байхгүй бол мэдэгдэл харагдахгүй', async ({ page }) => {
   await fakeApi(page, { rules: { ...RULES, notice: null } });
   await page.goto('/app');
-  await expect(page.getByTestId('balance')).toBeVisible();
+  await expect(page.getByTestId('appointment-card')).toBeVisible();
   await expect(page.getByTestId('rule-notice')).toHaveCount(0);
 });
 
@@ -242,16 +248,17 @@ test('Захиалга: оройтсон цуцлалт, шалтгаантай 
   const writes: string[] = [];
   await fakeApi(page, { appointments: [past, late], writes });
   await page.goto('/app/bookings');
-  await page.getByRole('tab', { name: 'Өнгөрсөн' }).click();
+  await page.getByRole('tab', { name: 'Өнгөрсөн (1)' }).click();
   await expect(page.getByTestId('appointment-card')).toContainText('Оройтсон цуцлалт');
-  await page.getByRole('tab', { name: 'Ирэх' }).click();
+  await page.getByRole('tab', { name: 'Удахгүй (1)' }).click();
   await page.getByRole('button', { name: 'Цуцлах' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Цаг цуцлах' });
+  const sheet = page.getByRole('dialog', { name: 'Цагаа цуцлах уу?' });
   await expect(sheet).toContainText('Оройтсон цуцлалт');
-  await sheet.getByRole('button', { name: 'Цуцлахыг баталгаажуулах' }).click();
-  await expect(sheet.getByRole('alert')).toHaveText('Цуцлах шалтгаанаа бичнэ үү.');
+  await sheet.getByRole('button', { name: 'Тийм, цуцлах' }).click();
+  await expect(sheet.getByRole('alert')).toHaveText('Цуцлах шалтгаанаа сонгох эсвэл бичнэ үү.');
+  await sheet.getByRole('button', { name: 'Бусад' }).click();
   await sheet.getByRole('textbox').fill('Ажил гарсан');
-  await sheet.getByRole('button', { name: 'Цуцлахыг баталгаажуулах' }).click();
+  await sheet.getByRole('button', { name: 'Тийм, цуцлах' }).click();
   await expect(sheet).toHaveCount(0);
   expect(writes).toEqual(['POST /me/appointments/a1/cancel']);
 });
@@ -304,9 +311,10 @@ test('Төлбөр: үлдэгдэл, нэхэмжлэх, "Хэрхэн төлө
 test('Профайл: нэр, утас, Google бүртгэл, гарах', async ({ page }) => {
   await fakeApi(page);
   await page.goto('/app/profile');
-  await expect(page.getByText('99110011')).toBeVisible();
-  await expect(page.getByText('patient@example.com')).toBeVisible();
-  await page.getByRole('button', { name: 'Гарах' }).click();
+  await expect(page.getByRole('heading', { name: 'Миний профайл' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Утасны дугаар' })).toHaveValue('99110011');
+  await expect(page.getByRole('textbox', { name: 'Google бүртгэл' })).toHaveValue('patient@example.com');
+  await page.getByRole('button', { name: 'Гарах' }).last().click();
   // Patients sign in by phone; with SMS off the clinic is asked to turn it on. No Google button.
   await expect(page.getByTestId('sms-off-note')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toHaveCount(0);
@@ -318,10 +326,12 @@ test('Интернэт тасарвал "Интернэт алга", бүх өө
   await expect(page.getByTestId('appointment-card')).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByTestId('offline-banner')).toContainText('Интернэт алга');
-  await expect(page.getByRole('button', { name: 'Цаг солих' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Шилжүүлэх' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Цуцлах' })).toBeDisabled();
+  const menu = page.getByRole('navigation', { name: 'Өвчтөний цэс' });
+  await menu.getByRole('button', { name: 'Мэдэгдэл' }).click();
   await expect(page.getByRole('switch', { name: 'Цаг сануулах дуудлага' })).toBeDisabled();
-  await page.getByRole('navigation').getByRole('button', { name: 'Эмчилгээ' }).click();
+  await menu.getByRole('button', { name: 'Эмчилгээ' }).click();
   await page.getByRole('tab', { name: 'Зураг, баримт' }).click();
   await expect(page.getByText('Интернэт алга. Зураг, баримтыг зөвхөн интернэттэй үед харна.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Бүх мэдээллээ татах' })).toBeDisabled();
