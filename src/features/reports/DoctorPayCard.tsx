@@ -87,7 +87,7 @@ export function DoctorPayCard() {
             {rows.map((r) => {
               const f = field(r);
               return (
-                <tr key={r.staffId} data-testid="pay-row" className="border-t border-white/50">
+                <tr key={r.staffId} data-testid="pay-row" className="border-t border-ink/10">
                   <td className="py-2 font-bold">{r.name}</td>
                   <td>
                     <input

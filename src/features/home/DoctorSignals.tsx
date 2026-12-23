@@ -112,7 +112,12 @@ function Transfers({ onChanged }: { onChanged?: () => void }) {
             </span>
             {rejecting === t.id ? (
               <div className="flex flex-wrap gap-2">
-                <TextInput value={note} onChange={setNote} placeholder="Татгалзах шалтгаан" ariaLabel="Татгалзах шалтгаан" />
+                <TextInput
+                  value={note}
+                  onChange={setNote}
+                  placeholder="Татгалзах шалтгаан"
+                  ariaLabel="Татгалзах шалтгаан"
+                />
                 <Button
                   size="sm"
                   variant="ghost"

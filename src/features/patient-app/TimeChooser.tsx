@@ -49,7 +49,7 @@ export function TimeChooser(props: {
               onClick={() => pickDate(d)}
               aria-pressed={d === date}
               data-testid="date-option"
-              className={`flex min-w-20 flex-col items-center rounded-2xl px-3 py-2 text-sm ${d === date ? 'bg-ink text-white' : 'bg-white/45'}`}
+              className={`flex min-w-20 flex-col items-center rounded-2xl px-3 py-2 text-sm ${d === date ? 'bg-ink text-white' : 'bg-tint'}`}
             >
               <span>{weekdayLabel(d)}</span>
               <span className="font-extrabold">{formatDate(`${d}T04:00:00Z`).slice(5)}</span>
@@ -70,7 +70,7 @@ export function TimeChooser(props: {
                 type="button"
                 onClick={() => props.onPick(t)}
                 data-testid="time-option"
-                className="rounded-xl bg-white/50 py-2 text-sm font-bold hover:bg-white/60"
+                className="rounded-xl bg-tint py-2 text-sm font-bold hover:bg-tint-2"
               >
                 {formatTime(t)}
               </button>

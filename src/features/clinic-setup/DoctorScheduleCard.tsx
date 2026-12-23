@@ -89,7 +89,7 @@ export function DoctorScheduleCard() {
       <ErrorText>{error ?? data.error}</ErrorText>
       <ul className="mt-3 flex flex-col gap-2">
         {offDays.map((d) => (
-          <li key={d.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3 text-sm">
+          <li key={d.id} className="flex items-center gap-3 rounded-2xl bg-tint p-3 text-sm">
             <span className="flex-1">
               {date(d.workDate)} {d.note && `· ${d.note}`}
             </span>

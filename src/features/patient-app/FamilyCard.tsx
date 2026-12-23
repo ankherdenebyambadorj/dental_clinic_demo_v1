@@ -48,7 +48,7 @@ export function FamilyCard() {
             <button
               type="button"
               onClick={() => setOpen(c)}
-              className="flex w-full items-center gap-3 rounded-2xl bg-white/45 px-4 py-3 text-left hover:bg-white/60"
+              className="flex w-full items-center gap-3 rounded-2xl bg-tint px-4 py-3 text-left hover:bg-tint-2"
             >
               <span className="flex-1 font-bold">{c.fullName}</span>
               <ChevronRight aria-hidden className="h-5 w-5" />
@@ -92,7 +92,7 @@ function ChildSheet({ child, onClose }: { child: Child; onClose: () => void }) {
               {upcoming.length === 0 && <p className="text-sm">Ирэх цаг алга.</p>}
               <ul className="flex flex-col gap-1 text-sm">
                 {upcoming.map((a) => (
-                  <li key={a.id} className="rounded-2xl bg-white/45 px-3 py-2">
+                  <li key={a.id} className="rounded-2xl bg-tint px-3 py-2">
                     <span className="font-bold">{formatDateTime(a.startsAt)}</span> · {a.serviceName} · {a.doctorName} ·{' '}
                     {STATUS_LABELS[a.status]}
                   </li>
@@ -113,7 +113,7 @@ function ChildSheet({ child, onClose }: { child: Child; onClose: () => void }) {
                     <button
                       type="button"
                       onClick={() => setFile(f)}
-                      className="flex w-full items-center gap-2 rounded-2xl bg-white/45 px-3 py-2 text-left text-sm hover:bg-white/60"
+                      className="flex w-full items-center gap-2 rounded-2xl bg-tint px-3 py-2 text-left text-sm hover:bg-tint-2"
                     >
                       <FileText aria-hidden className="h-4 w-4 shrink-0" />
                       <span className="flex-1 truncate">{f.originalName}</span>

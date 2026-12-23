@@ -9,8 +9,8 @@ export interface FrameTab<T extends string> {
 }
 
 /**
- * The phone frame shared by the patient app (/app) and the doctor app (/doctor), after
- * design/glass/PatientGlass.dc.html: glass chip on top, glass pane, floating tab bar at the bottom.
+ * The phone frame shared by the patient app (/app) and the doctor app (/doctor), after the 2-A phone
+ * screens (docs/design/v2/): white top bar with the clinic and the open tab, cards, white tab bar below.
  */
 export function MobileFrame<T extends string>(props: {
   clinic: Clinic;
@@ -25,25 +25,22 @@ export function MobileFrame<T extends string>(props: {
   return (
     <div className="min-h-dvh text-ink">
       <div className="relative mx-auto flex min-h-dvh max-w-md flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 px-3.5 pt-5 pb-3">
-          <div className="glass flex h-14 min-w-0 items-center gap-2.5 rounded-[28px] py-1.5 pr-[18px] pl-1.5">
-            <ClinicLogo clinic={clinic} size={44} />
-            <h1 className="truncate text-base leading-tight font-extrabold" data-testid="clinic-name">
-              {clinic.name}
-            </h1>
+        <header className="sticky top-0 z-30 px-2.5 pt-3 pb-2">
+          <div className="glass flex h-16 min-w-0 items-center gap-3 rounded-[22px] px-3">
+            <ClinicLogo clinic={clinic} size={40} />
+            <div className="flex min-w-0 flex-1 flex-col">
+              <h1 className="truncate text-[15px] leading-tight font-extrabold" data-testid="clinic-name">
+                {clinic.name}
+              </h1>
+              <span className="muted truncate text-xs">{props.tabs.find((t) => t.tab === props.current)?.label}</span>
+            </div>
+            {props.badge && <span className="pill pill-info shrink-0 text-accent-2">{props.badge}</span>}
           </div>
-          {props.badge && (
-            <span className="glass ml-auto flex h-14 shrink-0 items-center rounded-[28px] px-5 text-[13px] font-extrabold">
-              {props.badge}
-            </span>
-          )}
         </header>
-        <main className="glass-pane rise mx-2.5 mb-[92px] flex flex-1 flex-col gap-3 rounded-[36px] p-3">
-          {props.children}
-        </main>
+        <main className="glass-pane rise mx-2.5 mb-[92px] flex flex-1 flex-col gap-3 pt-1">{props.children}</main>
         <nav
           aria-label="Цэс"
-          className="glass fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 mx-auto grid h-[66px] w-[calc(100%-20px)] max-w-[calc(28rem-20px)] gap-0 rounded-[33px] p-1.5"
+          className="glass fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto grid h-[68px] w-[calc(100%-20px)] max-w-[calc(28rem-20px)] gap-0 rounded-[24px] p-1.5"
           style={{ gridTemplateColumns: `repeat(${props.tabs.length}, minmax(0, 1fr))` }}
         >
           {props.tabs.map((t) => (
@@ -52,7 +49,7 @@ export function MobileFrame<T extends string>(props: {
               type="button"
               aria-current={props.current === t.tab ? 'page' : undefined}
               onClick={() => props.onTab(t.tab)}
-              className={`flex h-[52px] flex-col items-center justify-center gap-0.5 rounded-[26px] text-[10.5px] font-extrabold transition-colors ${props.current === t.tab ? 'bg-ink text-white shadow-[0_10px_22px_-10px_rgb(17_45_78/0.8)]' : 'text-ink hover:bg-white/60'}`}
+              className={`flex h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[10.5px] font-extrabold transition-colors ${props.current === t.tab ? 'bg-[#e3eefd] text-accent-2' : 'text-ink-2 hover:bg-tint'}`}
             >
               {t.icon}
               {t.label}

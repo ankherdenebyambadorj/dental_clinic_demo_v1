@@ -72,7 +72,7 @@ export function SettingsTab() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white/40 p-3">
+    <div className="rounded-2xl bg-tint p-3">
       <dt className="text-xs text-ink-2">{label}</dt>
       <dd>{value}</dd>
     </div>

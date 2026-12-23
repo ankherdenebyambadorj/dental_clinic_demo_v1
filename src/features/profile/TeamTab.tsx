@@ -33,7 +33,7 @@ export function TeamTab() {
         <Card title="Манай баг" testId="team-directory">
           <ul className="grid gap-2 sm:grid-cols-2">
             {staff.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
+              <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-tint p-3">
                 <Avatar url={s.photoUrl} name={s.fullName} />
                 <span>
                   {s.fullName} · {ROLE_LABELS[s.role]}
@@ -82,11 +82,7 @@ function AdminTeam() {
         <ErrorText>{team.error}</ErrorText>
         <ul className="flex flex-col gap-2">
           {team.data?.staff.map((m) => (
-            <li
-              key={m.id}
-              className="flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 p-3"
-              data-testid="team-row"
-            >
+            <li key={m.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-tint p-3" data-testid="team-row">
               <Avatar url={photoOf(m.id)} name={m.fullName || m.email} />
               <span className="flex-1">
                 {m.fullName || m.email} · {ROLE_LABELS[m.role]}
@@ -109,7 +105,7 @@ function AdminTeam() {
         {team.data?.invites.length === 0 && <Empty>Урилга алга.</Empty>}
         <ul className="flex flex-col gap-2">
           {team.data?.invites.map((i) => (
-            <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-white/40 p-3">
+            <li key={i.id} className="flex items-center gap-3 rounded-2xl bg-tint p-3">
               <span className="flex-1">
                 {i.email} · {ROLE_LABELS[i.role]}
               </span>
@@ -252,14 +248,15 @@ function DeactivateDialog(props: { member: Member; onClose: () => void; onSaved:
     setBusy(true);
     setError(null);
     try {
-      const res = await api<{ futureAppointments: number; sessionsRevoked: boolean }>(`/team/staff/${props.member.id}/deactivate`, {
-        token,
-        method: 'POST',
-      });
+      const res = await api<{ futureAppointments: number; sessionsRevoked: boolean }>(
+        `/team/staff/${props.member.id}/deactivate`,
+        {
+          token,
+          method: 'POST',
+        },
+      );
       const moved =
-        res.futureAppointments > 0
-          ? ` Ирэх ${res.futureAppointments} захиалгыг өөр эмч рүү шилжүүлнэ үү.`
-          : '';
+        res.futureAppointments > 0 ? ` Ирэх ${res.futureAppointments} захиалгыг өөр эмч рүү шилжүүлнэ үү.` : '';
       // The server already refuses them; a failed provider logout only means old tabs stay open until refresh.
       const sessions = res.sessionsRevoked ? '' : ' Нээлттэй цонхыг гаргаж чадсангүй, систем түүнийг хүлээж авахгүй.';
       toast(`Эрхийг хаалаа.${moved}${sessions}`);
@@ -275,8 +272,8 @@ function DeactivateDialog(props: { member: Member; onClose: () => void; onSaved:
     <Dialog title="Ажлаас гарсан" onClose={props.onClose}>
       <div className="flex flex-col gap-3">
         <p>
-          {props.member.fullName || props.member.email}-ийн нэвтрэх эрх шууд хаагдаж, бүх төхөөрөмжөөс гаргана. Үзлэг, төлбөр, файлын түүх
-          хадгалагдана.
+          {props.member.fullName || props.member.email}-ийн нэвтрэх эрх шууд хаагдаж, бүх төхөөрөмжөөс гаргана. Үзлэг,
+          төлбөр, файлын түүх хадгалагдана.
         </p>
         <ErrorText>{error}</ErrorText>
         <Button variant="danger" disabled={busy} onClick={() => void confirm()}>

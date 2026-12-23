@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-/** Glass building blocks for the phone apps (design/glass/PatientGlass.dc.html). */
+/** Building blocks for the phone apps, styled after the 2-A phone screens (docs/design/v2/). */
 export function Card({
   children,
   className = '',
@@ -80,7 +80,7 @@ export function Segments<T extends string>(props: {
           role="tab"
           aria-selected={props.value === o.value}
           onClick={() => props.onChange(o.value)}
-          className={`min-h-11 flex-1 rounded-[22px] px-3 text-[13.5px] font-bold transition-colors ${props.value === o.value ? 'bg-ink text-white' : 'text-ink'}`}
+          className={`min-h-10 flex-1 rounded-[20px] px-3 text-[13.5px] font-bold transition-colors ${props.value === o.value ? 'bg-ink text-white' : 'text-ink hover:bg-tint'}`}
         >
           {o.label}
         </button>
@@ -99,7 +99,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="sheet-up max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-[34px] bg-paper/95 px-[18px] pt-5 pb-[max(26px,env(safe-area-inset-bottom))] text-ink shadow-[0_-20px_50px_-20px_rgb(17_45_78/0.6)]"
+        className="sheet-up max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-[28px] bg-paper px-[18px] pt-5 pb-[max(26px,env(safe-area-inset-bottom))] text-ink shadow-[0_-20px_50px_-20px_rgb(17_45_78/0.6)]"
       >
         <div className="mb-3 flex items-center justify-between gap-4">
           <h2 className="text-[19px] font-extrabold">{title}</h2>

@@ -63,7 +63,7 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
               return (
                 <li
                   key={a.id}
-                  className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${wait?.kind === 'late' ? 'bg-bad-bg text-bad-fg' : 'bg-white/40'}`}
+                  className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${wait?.kind === 'late' ? 'bg-bad-bg text-bad-fg' : 'bg-tint'}`}
                   data-testid="today-item"
                   data-late={wait?.kind === 'late' || undefined}
                 >

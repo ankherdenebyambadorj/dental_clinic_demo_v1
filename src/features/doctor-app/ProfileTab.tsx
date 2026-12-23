@@ -15,7 +15,7 @@ const DAYS: [string, string][] = [
   ['sun', 'Ням'],
 ];
 const input =
-  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white disabled:opacity-60';
+  'w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-accent disabled:opacity-60';
 
 /** Профайл: photo, name, phone, working hours (set by the admin), settings, log out. */
 export function ProfileTab() {
@@ -57,7 +57,7 @@ export function ProfileTab() {
         ) : (
           <div
             aria-hidden
-            className="flex h-20 w-20 items-center justify-center rounded-full bg-white/60 text-3xl font-extrabold"
+            className="flex h-20 w-20 items-center justify-center rounded-full bg-tint text-3xl font-extrabold"
           >
             {initial}
           </div>

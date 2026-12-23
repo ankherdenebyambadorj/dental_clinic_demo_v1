@@ -12,7 +12,7 @@ export const WEEKDAYS = [
 
 type Day = (typeof WEEKDAYS)[number][0];
 
-const timeLook = 'rounded-xl border border-white/80 bg-white/50 px-2 py-1 text-ink';
+const timeLook = 'rounded-xl border border-ink/10 bg-tint px-2 py-1 text-ink';
 
 /** Working days with start and end time. A day without hours is closed. */
 export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChange: (v: WeekHours) => void }) {

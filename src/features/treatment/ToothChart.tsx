@@ -22,7 +22,7 @@ export function ToothChart(props: {
               ? 'bg-accent text-white'
               : mark === 'planned'
                 ? 'bg-warn-bg text-warn-fg'
-                : 'bg-white/45';
+                : 'bg-tint';
         return (
           <button
             key={t}
@@ -53,7 +53,7 @@ export function ToothChart(props: {
           Эмчлэх
         </span>
         <span className="flex items-center gap-1">
-          <span aria-hidden className="h-3 w-3 rounded bg-white/60 ring-1 ring-white" />
+          <span aria-hidden className="h-3 w-3 rounded bg-tint ring-1 ring-white" />
           Тэмдэглэлгүй
         </span>
       </div>

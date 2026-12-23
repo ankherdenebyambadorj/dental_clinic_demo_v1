@@ -49,7 +49,7 @@ function LinkRow(props: {
   const matches = useApi<{ patients: PatientListItem[] }>(props.patientId ? null : `/patients?q=${a.phone}`, token);
   const [target, setTarget] = useState(props.patientId ?? '');
   return (
-    <li className="rounded-2xl bg-white/40 p-3" data-testid="link-request">
+    <li className="rounded-2xl bg-tint p-3" data-testid="link-request">
       <div className="font-bold">
         {a.fullName || 'Нэргүй'} · {a.phone}
       </div>

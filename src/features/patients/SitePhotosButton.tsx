@@ -86,7 +86,7 @@ export function SitePhotosButton({ patientId, files }: { patientId: string; file
               </Button>
             )}
             {me.role === 'admin' && given && (
-              <div className="flex flex-col gap-2 border-t border-white/60 pt-3">
+              <div className="flex flex-col gap-2 border-t border-ink/10 pt-3">
                 {pair ? (
                   <>
                     <Field label="Гарчиг (өвчтөний нэргүй)">

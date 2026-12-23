@@ -30,7 +30,7 @@ export function TimeEntries(props: { client: TeamClient; month: string; onChange
   return (
     <ul className="flex flex-col gap-2" data-testid="time-entries">
       {entries.map((e) => (
-        <li key={e.id} className="rounded-2xl bg-white/40 p-3 text-sm" data-testid="time-entry">
+        <li key={e.id} className="rounded-2xl bg-tint p-3 text-sm" data-testid="time-entry">
           <div className="flex flex-wrap items-center gap-2">
             <b className="flex-1">
               {e.name} · {date(e.clockIn)} {time(e.clockIn)}

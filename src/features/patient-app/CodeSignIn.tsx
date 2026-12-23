@@ -44,7 +44,7 @@ export function CodeSignInForm({ auth }: { auth: AuthClient }) {
   };
   return (
     <form
-      className="flex flex-col gap-3 border-t border-white/50 pt-6"
+      className="flex flex-col gap-3 border-t border-ink/10 pt-6"
       onSubmit={(e) => void submit(e)}
       data-testid="code-sign-in"
     >

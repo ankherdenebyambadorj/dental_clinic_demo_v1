@@ -29,7 +29,7 @@ export function NoteTemplateButtons(props: {
       setMessage(errorMessage(err));
     }
   };
-  const chip = 'rounded-full bg-white/45 px-3 py-1 text-xs font-bold hover:bg-white/65 disabled:opacity-50';
+  const chip = 'rounded-full bg-tint px-3 py-1 text-xs font-bold hover:bg-tint-2 disabled:opacity-50';
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="note-template">
       {template && (

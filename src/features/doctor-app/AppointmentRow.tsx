@@ -20,7 +20,7 @@ export function AppointmentRow({
       <button
         type="button"
         onClick={onOpen}
-        className={`flex w-full items-center gap-3 rounded-2xl bg-white/40 px-3 py-2 text-left hover:bg-white/50 ${a.status === 'done' ? 'opacity-70' : ''}`}
+        className={`flex w-full items-center gap-3 rounded-2xl bg-tint px-3 py-2 text-left hover:bg-tint-2 ${a.status === 'done' ? 'opacity-70' : ''}`}
       >
         <span className="w-12 shrink-0 font-extrabold tabular-nums">{time(a.startsAt)}</span>
         <span className="min-w-0 flex-1">

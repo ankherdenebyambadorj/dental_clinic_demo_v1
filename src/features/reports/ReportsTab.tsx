@@ -74,7 +74,7 @@ function MonthlyReportsCard() {
           <li
             key={r.month}
             data-testid="monthly-report"
-            className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/40 p-3"
+            className="flex flex-wrap items-center gap-2 rounded-2xl bg-tint p-3"
           >
             <span className="flex-1">
               <b>{r.month.replace('-', '.')}</b>

@@ -12,7 +12,7 @@ const STEP_LABELS: Record<PlanStep['status'], string> = {
   cancelled: 'Цуцалсан',
 };
 const input =
-  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-white';
+  'w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink placeholder-ink-3 outline-none focus:border-accent';
 
 /** Active treatment plans of this patient: new plan, steps with tooth and service, step done. */
 export function PlansPanel({ patientId }: { patientId: string }) {
@@ -47,7 +47,7 @@ export function PlansPanel({ patientId }: { patientId: string }) {
           <h3 className="mb-2 font-extrabold">{p.title}</h3>
           <ol className="mb-3 flex flex-col gap-2">
             {p.steps.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2 rounded-2xl bg-white/40 px-3 py-2">
+              <li key={s.id} className="flex items-center justify-between gap-2 rounded-2xl bg-tint px-3 py-2">
                 <span className={s.status === 'cancelled' ? 'line-through opacity-60' : ''}>
                   {s.seq}. {s.serviceName ?? (s.note || 'Алхам')}
                   {s.tooth ? ` · шүд ${s.tooth}` : ''}

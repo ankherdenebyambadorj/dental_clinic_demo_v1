@@ -79,7 +79,7 @@ function Progress() {
           {progress.done}/{progress.total} алхам хийгдсэн
         </p>
         {next && (
-          <div className="mt-3 rounded-2xl bg-white/45 px-3 py-2" data-testid="next-step">
+          <div className="mt-3 rounded-2xl bg-tint px-3 py-2" data-testid="next-step">
             <p className="text-sm text-ink-2">Дараагийн алхам</p>
             <p className="font-bold">
               {next.serviceName ?? next.planTitle}
@@ -93,7 +93,7 @@ function Progress() {
         <Card key={p.id}>
           <div className="mb-2 flex items-center justify-between gap-2">
             <h3 className="font-extrabold">{p.title}</h3>
-            <span className="rounded-full bg-white/60 px-3 py-1 text-xs">{PLAN_LABELS[p.status]}</span>
+            <span className="rounded-full bg-tint px-3 py-1 text-xs">{PLAN_LABELS[p.status]}</span>
           </div>
           <p className="mb-2 text-sm text-ink-2">{p.doctorName}</p>
           <ol className="flex flex-col gap-1">
@@ -157,7 +157,7 @@ function Files() {
                 key={f.id}
                 type="button"
                 onClick={() => setOpen(f)}
-                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl bg-white/45 p-2 text-xs hover:bg-white/60"
+                className="flex aspect-square flex-col items-center justify-center gap-1 rounded-2xl bg-tint p-2 text-xs hover:bg-tint-2"
               >
                 <ImageIcon aria-hidden className="h-8 w-8" />
                 <span className="w-full truncate text-center">{f.originalName}</span>
@@ -176,7 +176,7 @@ function Files() {
                 <button
                   type="button"
                   onClick={() => setOpen(f)}
-                  className="flex w-full items-center gap-3 rounded-2xl bg-white/45 px-4 py-3 text-left hover:bg-white/60"
+                  className="flex w-full items-center gap-3 rounded-2xl bg-tint px-4 py-3 text-left hover:bg-tint-2"
                 >
                   <FileText aria-hidden className="h-5 w-5 shrink-0" />
                   <span className="flex-1 truncate">{f.originalName}</span>
@@ -211,7 +211,7 @@ function History() {
           </p>
           <p className="text-sm text-ink-2">{h.doctorName}</p>
           {h.advice && (
-            <p className="mt-2 rounded-2xl bg-white/45 px-3 py-2 text-sm whitespace-pre-line">
+            <p className="mt-2 rounded-2xl bg-tint px-3 py-2 text-sm whitespace-pre-line">
               <span className="font-bold">Эмчийн зөвлөгөө: </span>
               {h.advice}
             </p>

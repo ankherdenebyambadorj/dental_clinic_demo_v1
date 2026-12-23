@@ -28,7 +28,7 @@ export function NotesInbox(props: { client: TeamClient; onOpenPatient: (id: stri
           <li
             key={n.id}
             data-testid="inbox-note"
-            className={`rounded-2xl p-3 text-sm ${n.readAt ? 'bg-white/35' : 'border-l-4 border-ink bg-white/60'}`}
+            className={`rounded-2xl p-3 text-sm ${n.readAt ? 'bg-tint' : 'border-l-4 border-ink bg-tint'}`}
           >
             <p>
               <b>{n.patientName}</b> · {n.fromName}

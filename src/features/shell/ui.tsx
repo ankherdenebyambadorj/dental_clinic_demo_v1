@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-/** Glass building blocks shared by every staff screen (design/glass/GlassReception.dc.html). */
+/** Building blocks shared by every staff screen, styled after the 2-A dashboard design (docs/design/v2/). */
 export function Card(props: {
   title?: ReactNode;
   actions?: ReactNode;
@@ -141,11 +141,7 @@ export function Tabs<T extends string>(props: {
   label: string;
 }) {
   return (
-    <div
-      role="tablist"
-      aria-label={props.label}
-      className="glass inline-flex max-w-full gap-1 overflow-x-auto rounded-[28px] p-1"
-    >
+    <div role="tablist" aria-label={props.label} className="inline-flex max-w-full gap-2 overflow-x-auto p-0.5">
       {props.tabs.map((t) => (
         <button
           key={t.id}
@@ -153,8 +149,8 @@ export function Tabs<T extends string>(props: {
           role="tab"
           aria-selected={t.id === props.value}
           onClick={() => props.onChange(t.id)}
-          className={`min-h-11 shrink-0 rounded-[23px] px-5 text-[13.5px] font-bold whitespace-nowrap transition-colors ${
-            t.id === props.value ? 'bg-ink text-white' : 'text-ink hover:bg-white/70'
+          className={`min-h-10 shrink-0 rounded-[20px] border px-4 text-[13.5px] font-bold whitespace-nowrap transition-colors ${
+            t.id === props.value ? 'border-ink bg-ink text-white' : 'border-ink/10 bg-white text-ink hover:bg-[#f1f6fe]'
           }`}
         >
           {t.label}
@@ -187,7 +183,7 @@ export function Chip(props: {
       title={props.title}
       onClick={props.onClick}
       className={`min-h-11 rounded-full text-[12.5px] font-extrabold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${props.className ?? 'px-3.5'} ${
-        props.active ? 'bg-ink text-white' : 'border border-white/90 bg-white/60 text-ink hover:bg-white/90'
+        props.active ? 'bg-ink text-white' : 'border border-ink/10 bg-white text-ink hover:bg-[#f1f6fe]'
       }`}
     >
       {props.children}
@@ -219,7 +215,7 @@ export function Switch(props: { checked: boolean; onChange: (v: boolean) => void
 export function CountBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
-    <span className="ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-warn-strong px-1.5 text-[10.5px] font-extrabold text-white">
+    <span className="ml-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#dc2626] px-1.5 text-[10.5px] font-extrabold text-white">
       {n > 99 ? '99+' : n}
     </span>
   );
@@ -238,15 +234,23 @@ export function ErrorText({ children }: { children: ReactNode }) {
   );
 }
 
+/** "Демо Эмч Болд" -> "ДЭ"; an e-mail address -> its first letter. */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return '•';
+  if (words.length === 1 || name.includes('@')) return words[0].slice(0, 1).toUpperCase();
+  return (words[0].slice(0, 1) + words[1].slice(0, 1)).toUpperCase();
+}
+
 export function Avatar({ url, name, size = 40 }: { url: string | null; name: string; size?: number }) {
   const style = { width: size, height: size };
   if (url) return <img src={url} alt="" style={style} className="shrink-0 rounded-full bg-mist object-cover" />;
   return (
     <span
       style={style}
-      className="flex shrink-0 items-center justify-center rounded-full bg-accent font-extrabold text-white"
+      className="flex shrink-0 items-center justify-center rounded-full bg-[#d6e7fd] font-extrabold text-accent-2"
     >
-      {name.trim().slice(0, 1) || '•'}
+      {initials(name)}
     </span>
   );
 }

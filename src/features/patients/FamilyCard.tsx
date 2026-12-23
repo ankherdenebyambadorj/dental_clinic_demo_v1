@@ -35,7 +35,7 @@ export function FamilyCard({ patientId }: { patientId: string }) {
   };
 
   const row = (p: Person, role: string) => (
-    <li key={p.linkId} className="flex flex-col gap-2 rounded-2xl bg-white/40 p-3 text-sm" data-testid="family-row">
+    <li key={p.linkId} className="flex flex-col gap-2 rounded-2xl bg-tint p-3 text-sm" data-testid="family-row">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex-1">
           <b>{p.fullName}</b> · {role}
@@ -132,7 +132,7 @@ function AddChildDialog(props: { patientId: string; onClose: () => void; onDone:
         <ErrorText>{error ?? found.error}</ErrorText>
         <ul className="flex flex-col gap-2" data-testid="child-options">
           {options.map((p) => (
-            <li key={p.id} className="flex items-center gap-2 rounded-2xl bg-white/40 p-3 text-sm">
+            <li key={p.id} className="flex items-center gap-2 rounded-2xl bg-tint p-3 text-sm">
               <span className="flex-1">
                 {p.fullName} · {p.phone}
               </span>

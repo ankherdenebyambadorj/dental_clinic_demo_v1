@@ -30,7 +30,7 @@ export function RequestsAdmin({ client }: { client: TeamClient }) {
       {list.data && rows.length === 0 && <p className="muted text-sm">Хүсэлт алга.</p>}
       <ul className="flex flex-col gap-2">
         {rows.map((r) => (
-          <li key={r.id} data-testid="staff-request" className="rounded-2xl bg-white/40 p-3 text-sm">
+          <li key={r.id} data-testid="staff-request" className="rounded-2xl bg-tint p-3 text-sm">
             <div className="flex flex-wrap items-center gap-2">
               <span className="flex-1">
                 <b>
@@ -93,7 +93,7 @@ export function Timesheet({ client }: { client: TeamClient }) {
       <table className="w-full text-sm">
         <tbody>
           {rows.map((r) => (
-            <tr key={r.staffId} className="border-b border-white/50">
+            <tr key={r.staffId} className="border-b border-ink/10">
               <td className="py-2 font-bold">{r.name}</td>
               <td className="py-2">{r.days} өдөр</td>
               <td className="py-2 text-right">{minutesText(r.minutes)}</td>

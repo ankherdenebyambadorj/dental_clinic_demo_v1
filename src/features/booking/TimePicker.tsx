@@ -47,8 +47,8 @@ export function TimePicker(props: {
             props.value === s.startsAt
               ? 'bg-ink text-white'
               : s.ok
-                ? 'bg-white/50 hover:bg-white/75'
-                : 'cursor-not-allowed bg-white/30 text-ink-2'
+                ? 'bg-tint hover:bg-tint-2'
+                : 'cursor-not-allowed bg-tint text-ink-2'
           }`}
         >
           <span className="block font-bold tabular-nums">{s.time}</span>

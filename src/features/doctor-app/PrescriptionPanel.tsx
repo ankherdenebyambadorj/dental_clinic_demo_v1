@@ -15,7 +15,7 @@ type Prescription = {
 
 const EMPTY: Item = { drug: '', dose: '', instructions: '' };
 const input =
-  'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-sm text-ink placeholder-ink-3 outline-none focus:border-white';
+  'w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-sm text-ink placeholder-ink-3 outline-none focus:border-accent';
 
 /** "Жор": write a prescription for this visit, print it as a PDF with the clinic logo, or void it with a reason. */
 export function PrescriptionPanel({ visitId }: { visitId: string }) {
@@ -64,11 +64,11 @@ export function PrescriptionPanel({ visitId }: { visitId: string }) {
   };
 
   return (
-    <section className="flex flex-col gap-2 rounded-2xl bg-white/30 p-3" data-testid="prescriptions">
+    <section className="flex flex-col gap-2 rounded-2xl bg-tint p-3" data-testid="prescriptions">
       <h3 className="font-extrabold">Жор</h3>
       <ErrorText text={error} />
       {list.map((rx) => (
-        <div key={rx.id} className="rounded-2xl bg-white/45 p-3 text-sm" data-testid="prescription">
+        <div key={rx.id} className="rounded-2xl bg-tint p-3 text-sm" data-testid="prescription">
           <p className={rx.voidReason ? 'line-through opacity-60' : 'font-bold'}>
             {rx.items.map((it) => it.drug).join(', ')}
           </p>
@@ -120,7 +120,7 @@ export function PrescriptionPanel({ visitId }: { visitId: string }) {
       ) : (
         <div className="flex flex-col gap-2">
           {items.map((it, i) => (
-            <div key={i} className="flex flex-col gap-1 rounded-2xl bg-white/45 p-2">
+            <div key={i} className="flex flex-col gap-1 rounded-2xl bg-tint p-2">
               <input
                 className={input}
                 aria-label={`Эмийн нэр ${i + 1}`}

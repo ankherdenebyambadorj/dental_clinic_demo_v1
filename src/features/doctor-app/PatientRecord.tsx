@@ -95,7 +95,7 @@ function AllergyEditor({ patient, onSaved }: { patient: PatientItem; onSaved: ()
             <textarea
               rows={3}
               aria-label="Харшил"
-              className="w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink outline-none"
+              className="w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink outline-none"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Жишээ нь: Пенициллин, лидокаин"
@@ -125,7 +125,7 @@ function VisitsPanel({ patientId }: { patientId: string }) {
               type="button"
               disabled={!a.visitId}
               onClick={() => a.visitId && setVisitId(a.visitId)}
-              className="flex w-full justify-between gap-2 rounded-2xl bg-white/40 px-3 py-2 text-left enabled:hover:bg-white/50"
+              className="flex w-full justify-between gap-2 rounded-2xl bg-tint px-3 py-2 text-left enabled:hover:bg-tint-2"
             >
               <span>
                 <span className="block font-bold">{date(a.startsAt)}</span>

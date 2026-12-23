@@ -40,7 +40,7 @@ export function ServicesCard({ readOnly }: { readOnly: boolean }) {
         {services.map((s) => (
           <li
             key={s.id}
-            className={`flex flex-wrap items-center gap-3 rounded-2xl bg-white/40 px-3 py-2 ${s.active ? '' : 'opacity-60'}`}
+            className={`flex flex-wrap items-center gap-3 rounded-2xl bg-tint px-3 py-2 ${s.active ? '' : 'opacity-60'}`}
           >
             <span className="flex-1">
               {s.name} · {s.minutes} мин

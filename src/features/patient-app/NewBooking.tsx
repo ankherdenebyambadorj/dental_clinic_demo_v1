@@ -80,7 +80,7 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
       key={key}
       type="button"
       onClick={onClick}
-      className="flex w-full flex-col items-start rounded-2xl bg-white/45 px-4 py-3 text-left hover:bg-white/60"
+      className="flex w-full flex-col items-start rounded-2xl bg-tint px-4 py-3 text-left hover:bg-tint-2"
     >
       <span className="font-bold">{label}</span>
       {sub && <span className="text-sm text-ink-2">{sub}</span>}
@@ -91,7 +91,7 @@ export function NewBooking({ onDone }: { onDone: () => void }) {
     <Card testId="new-booking">
       <div className="mb-4 flex items-center gap-2">
         {step !== 'sent' && (
-          <button type="button" aria-label="Буцах" onClick={back} className="rounded-full p-1 hover:bg-white/40">
+          <button type="button" aria-label="Буцах" onClick={back} className="rounded-full p-1 hover:bg-tint-2">
             <ChevronLeft className="h-5 w-5" />
           </button>
         )}

@@ -122,7 +122,7 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
       {files.data?.files.length === 0 && <Empty text="Зураг, файл алга." />}
       <ul className="flex flex-col gap-2" data-testid="file-list">
         {files.data?.files.map((f) => (
-          <li key={f.id} className="rounded-2xl bg-white/40 px-3 py-2">
+          <li key={f.id} className="rounded-2xl bg-tint px-3 py-2">
             <button type="button" className="w-full text-left hover:underline" onClick={() => setOpen(f)}>
               <span className="block truncate font-bold">{f.originalName || 'Файл'}</span>
               <span className="text-xs text-ink-2">{dateTime(f.createdAt)}</span>
@@ -133,7 +133,7 @@ export function PhotosPanel({ patientId }: { patientId: string }) {
                 disabled={!canChange}
                 value={f.photoKind ?? ''}
                 onChange={(e) => void setKind(f, e.target.value)}
-                className="my-1 w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-1.5 text-sm text-ink [&>option]:text-ink"
+                className="my-1 w-full rounded-2xl border border-ink/10 bg-tint px-3 py-1.5 text-sm text-ink [&>option]:text-ink"
               >
                 {KIND_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>

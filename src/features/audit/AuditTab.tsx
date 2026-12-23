@@ -101,7 +101,7 @@ export function AuditTab() {
             data-testid="audit-row"
             data-important={e.important ? '1' : undefined}
             className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${
-              e.important ? 'border-l-4 border-warn-strong bg-warn-bg/70' : 'bg-white/40'
+              e.important ? 'border-l-4 border-warn-strong bg-warn-bg/70' : 'bg-tint'
             }`}
           >
             <span className="flex-1">

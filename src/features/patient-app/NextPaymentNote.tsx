@@ -6,7 +6,7 @@ export function NextPaymentNote({ payment }: { payment: NextPayment }) {
   return (
     <p
       data-testid="next-payment"
-      className={`mt-2 rounded-2xl px-3 py-2 text-sm ${payment.overdue ? 'bg-bad-bg text-bad-fg' : 'bg-white/45'}`}
+      className={`mt-2 rounded-2xl px-3 py-2 text-sm ${payment.overdue ? 'bg-bad-bg text-bad-fg' : 'bg-tint'}`}
     >
       {payment.overdue ? 'Хугацаа хэтэрсэн төлөлт' : 'Дараагийн төлөлт'}: <b>{formatDate(payment.dueDate)}</b> ·{' '}
       {formatMoney(payment.amount)}

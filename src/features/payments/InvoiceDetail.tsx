@@ -115,7 +115,7 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
             ['Буцаасан', s.refunded],
             ['Үлдэгдэл', s.balance],
           ].map(([label, v]) => (
-            <div key={label} className="rounded-2xl bg-white/40 p-3">
+            <div key={label} className="rounded-2xl bg-tint p-3">
               <dt className="text-xs text-ink-2">{label}</dt>
               <dd className="text-lg font-extrabold">{money(Number(v))}</dd>
             </div>

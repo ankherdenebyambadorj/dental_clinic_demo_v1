@@ -5,7 +5,7 @@ import { Button, ErrorText, Sheet } from '../mobile/ui';
 import { useDoctor } from './context';
 import type { DoctorAppointment } from './types';
 
-const field = 'w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink outline-none focus:border-white';
+const field = 'w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink outline-none focus:border-accent';
 
 /** "Өөр эмчид шилжүүлэх": asks reception or admin to move this appointment to another doctor. */
 export function TransferButton({ appointment: a, compact }: { appointment: DoctorAppointment; compact?: boolean }) {
@@ -18,7 +18,7 @@ export function TransferButton({ appointment: a, compact }: { appointment: Docto
           type="button"
           disabled={!canChange}
           onClick={() => setOpen(true)}
-          className="rounded-full px-3 py-1 text-xs font-bold hover:bg-white/50 disabled:opacity-40"
+          className="rounded-full px-3 py-1 text-xs font-bold hover:bg-tint-2 disabled:opacity-40"
         >
           Өөр эмчид шилжүүлэх
         </button>

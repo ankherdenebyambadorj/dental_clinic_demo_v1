@@ -26,7 +26,7 @@ export function HourlyChart(props: {
           >
             <span className="text-xs font-extrabold">{counts[i] || ''}</span>
             <span
-              className={`w-full rounded-t-lg transition ${props.hour === h ? 'bg-accent' : 'bg-accent/45 hover:bg-accent/70'}`}
+              className={`w-full rounded-[8px] transition ${props.hour === h || (props.hour === null && counts[i] === max && counts[i] > 0) ? 'bg-accent' : 'bg-[#bfdcfa] hover:bg-[#9cc8f6]'}`}
               style={{ height: `${(counts[i] / max) * 80 + 4}%` }}
             />
             <span className="text-[10px] leading-none font-bold text-ink-2 tabular-nums">{h}</span>

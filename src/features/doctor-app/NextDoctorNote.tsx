@@ -41,7 +41,7 @@ export function RecordSummary({ patientId }: { patientId: string }) {
               rows={4}
               maxLength={2000}
               aria-label="Дараагийн эмчид"
-              className="w-full rounded-2xl border border-white/80 bg-white/50 px-3 py-2 text-ink outline-none"
+              className="w-full rounded-2xl border border-ink/10 bg-tint px-3 py-2 text-ink outline-none"
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="Жишээ нь: 36-р шүдний суваг дараагийн удаа битүүлнэ"

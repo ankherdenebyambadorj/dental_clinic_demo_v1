@@ -35,7 +35,7 @@ export function BranchClockFields({ value, onChange }: { value: ClockDraft; onCh
     }
   };
   return (
-    <fieldset className="flex flex-col gap-3 rounded-2xl bg-white/40 p-3" data-testid="branch-clock">
+    <fieldset className="flex flex-col gap-3 rounded-2xl bg-tint p-3" data-testid="branch-clock">
       <legend className="px-1 font-bold">Ирцийн байршил</legend>
       <p className="muted text-xs">
         Ажилтан энэ цэгээс радиус дотор байхдаа л ирж, явсан цагаа бүртгэнэ. Хоосон бол энэ салбарт ирц бүртгэхгүй.
