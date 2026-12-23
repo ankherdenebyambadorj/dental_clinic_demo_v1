@@ -12,7 +12,8 @@ export const WEEKDAYS = [
 
 type Day = (typeof WEEKDAYS)[number][0];
 
-const timeLook = 'h-10 w-[92px] rounded-[12px] border border-[#d8e4f5] bg-white px-2 text-center font-bold text-ink';
+const timeLook =
+  'h-10 w-[84px] rounded-[12px] border border-[#d8e4f5] bg-white px-1 text-[13px] sm:w-[118px] sm:px-2 sm:text-sm text-center font-bold text-ink';
 
 /** Working days with start and end time. A day without hours is closed. */
 export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChange: (v: WeekHours) => void }) {
@@ -29,9 +30,9 @@ export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChang
         return (
           <div
             key={day}
-            className="flex min-h-[52px] flex-wrap items-center gap-2 border-b border-[#e3ebf6] py-1.5 text-sm last:border-b-0"
+            className="flex min-h-[52px] items-center gap-1.5 sm:gap-2 border-b border-[#e3ebf6] py-1.5 text-sm last:border-b-0"
           >
-            <label className="mr-auto flex w-32 items-center gap-3 font-bold">
+            <label className="mr-auto flex w-[100px] shrink-0 items-center gap-2.5 font-bold sm:w-32">
               <input
                 className="switch"
                 type="checkbox"
