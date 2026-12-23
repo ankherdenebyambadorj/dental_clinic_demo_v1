@@ -201,10 +201,7 @@ test('өвчтөн цаг цуцлахад хамгийн ойрын сул ца
     .filter({ hasText: DOCTOR.name })
     .getByRole('button', { name: 'Цуцлах' })
     .click();
-  await page
-    .getByRole('dialog', { name: 'Цагаа цуцлах уу?' })
-    .getByRole('button', { name: 'Тийм, цуцлах' })
-    .click();
+  await page.getByRole('dialog', { name: 'Цагаа цуцлах уу?' }).getByRole('button', { name: 'Тийм, цуцлах' }).click();
   const rebook = page.getByTestId('rebook');
   await expect(rebook.getByTestId('nearest-slot')).toBeVisible();
   await rebook.getByRole('button', { name: 'Энэ цагийг авах' }).click();
