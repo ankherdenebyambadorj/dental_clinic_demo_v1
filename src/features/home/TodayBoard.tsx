@@ -6,7 +6,7 @@ import { STATUS_LABELS, type DayAppointment, type Room } from '../../lib/types';
 import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { mainAction, runsTheDay } from './actions';
-import { AdminToday } from './AdminToday';
+import { RightNowCard, SeenTodayCard } from './AdminToday';
 import { roomBusy, roomTitle } from './roomName';
 import { HourlyChart } from './HourlyChart';
 import { lateness } from './lateness';
@@ -37,75 +37,96 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
     (a) => (hour === null || hourOf(a.startsAt) === hour) && (roomTab !== 'waiting' || a.status === 'arrived'),
   );
 
+  const listCard = (
+    <Card
+      title={roomTab === 'waiting' ? 'Хүлээлгийн өрөө' : 'Өнөөдрийн жагсаалт'}
+      testId="today-list"
+      actions={
+        <>
+          {watch && <span className="pill">Зөвхөн харах</span>}
+          <Button size="sm" variant="ghost" onClick={list.reload}>
+            Шинэчлэх
+          </Button>
+        </>
+      }
+    >
+      <ErrorText>{list.error}</ErrorText>
+      {!list.loading && shown.length === 0 && <Empty>Захиалга алга.</Empty>}
+      <ul className="flex flex-col gap-2">
+        {shown.map((a) => {
+          const action = mainAction(a.status, me.role);
+          const wait = lateness(a, now);
+          return (
+            <li
+              key={a.id}
+              className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${wait?.kind === 'late' ? 'bg-bad-bg text-bad-fg' : 'bg-tint'}`}
+              data-testid="today-item"
+              data-late={wait?.kind === 'late' || undefined}
+            >
+              <span className="w-12 font-extrabold tabular-nums">{time(a.startsAt)}</span>
+              <span className="min-w-40 flex-1">
+                <span className="block font-bold">
+                  {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}{' '}
+                  {a.needsReview && <ReviewMark />}
+                </span>
+                <span className={`block text-sm ${wait?.kind === 'late' ? '' : 'text-ink-2'}`}>
+                  {a.serviceName} · {a.doctorName} · {a.roomName}
+                </span>
+                {wait && (
+                  <span className="block text-sm font-extrabold" data-testid="wait-label">
+                    {wait.kind === 'late' ? `${wait.minutes} мин хоцорч байна` : `${wait.minutes} мин хүлээж байна`}
+                  </span>
+                )}
+              </span>
+              {a.callResult && a.callResult !== 'cancel' && a.status !== 'cancelled' && (
+                <span className="pill">{a.callResult === 'coming' ? 'Утсаар: ирнэ' : 'Утас аваагүй'}</span>
+              )}
+              <StatusPill status={a.status} />
+              {!watch && (
+                <Button
+                  size="sm"
+                  disabled={Boolean(action.disabledReason) || actions.busy}
+                  title={action.disabledReason}
+                  onClick={() => void actions.run(a)}
+                >
+                  {action.label}
+                  {action.disabledReason && <span className="text-xs">({action.disabledReason})</span>}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+
+  if (watch) {
+    // Canva admin "Нүүр · Өнөөдөр": right now and the rooms, then the hourly load and who was seen.
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <RightNowCard appts={appts} />
+          <RoomStatus rooms={rooms} appts={appts} />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <HourlyChart appointments={appts} hour={hour} onHour={setHour} />
+          </div>
+          <SeenTodayCard appts={appts} />
+        </div>
+        {listCard}
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="flex flex-col gap-4 lg:col-span-2">
         {room && <RoomPanel room={room} appts={appts} onChanged={list.reload} />}
-        {watch && !room && roomTab !== 'waiting' && <AdminToday appts={appts} />}
-        <Card
-          title={roomTab === 'waiting' ? 'Хүлээлгийн өрөө' : 'Өнөөдрийн жагсаалт'}
-          testId="today-list"
-          actions={
-            <>
-              {watch && <span className="pill">Зөвхөн харах</span>}
-              <Button size="sm" variant="ghost" onClick={list.reload}>
-                Шинэчлэх
-              </Button>
-            </>
-          }
-        >
-          <ErrorText>{list.error}</ErrorText>
-          {!list.loading && shown.length === 0 && <Empty>Захиалга алга.</Empty>}
-          <ul className="flex flex-col gap-2">
-            {shown.map((a) => {
-              const action = mainAction(a.status, me.role);
-              const wait = lateness(a, now);
-              return (
-                <li
-                  key={a.id}
-                  className={`flex flex-wrap items-center gap-3 rounded-2xl p-3 ${wait?.kind === 'late' ? 'bg-bad-bg text-bad-fg' : 'bg-tint'}`}
-                  data-testid="today-item"
-                  data-late={wait?.kind === 'late' || undefined}
-                >
-                  <span className="w-12 font-extrabold tabular-nums">{time(a.startsAt)}</span>
-                  <span className="min-w-40 flex-1">
-                    <span className="block font-bold">
-                      {a.patientName} {a.allergy && <span title={`Харшил: ${a.allergy}`}>⚠️</span>}{' '}
-                      {a.needsReview && <ReviewMark />}
-                    </span>
-                    <span className={`block text-sm ${wait?.kind === 'late' ? '' : 'text-ink-2'}`}>
-                      {a.serviceName} · {a.doctorName} · {a.roomName}
-                    </span>
-                    {wait && (
-                      <span className="block text-sm font-extrabold" data-testid="wait-label">
-                        {wait.kind === 'late' ? `${wait.minutes} мин хоцорч байна` : `${wait.minutes} мин хүлээж байна`}
-                      </span>
-                    )}
-                  </span>
-                  {a.callResult && a.callResult !== 'cancel' && a.status !== 'cancelled' && (
-                    <span className="pill">{a.callResult === 'coming' ? 'Утсаар: ирнэ' : 'Утас аваагүй'}</span>
-                  )}
-                  <StatusPill status={a.status} />
-                  {!watch && (
-                    <Button
-                      size="sm"
-                      disabled={Boolean(action.disabledReason) || actions.busy}
-                      title={action.disabledReason}
-                      onClick={() => void actions.run(a)}
-                    >
-                      {action.label}
-                      {action.disabledReason && <span className="text-xs">({action.disabledReason})</span>}
-                    </Button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
+        {listCard}
       </div>
       <div className="flex flex-col gap-4">
         <HourlyChart appointments={appts} hour={hour} onHour={setHour} />
-        {me.role === 'admin' && <RoomStatus rooms={rooms} appts={appts} />}
       </div>
       {actions.dialog}
     </div>

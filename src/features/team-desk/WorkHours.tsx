@@ -16,7 +16,7 @@ const WEEKDAYS_9_18: WeekHours = {
 };
 
 /** Own work days and hours (admin, reception). The server checks at least one day and from < to. */
-function WorkHoursForm(props: { initial: WeekHours; onSaved: () => void }) {
+function WorkHoursForm(props: { initial: WeekHours; onSaved: () => void; saveLabel?: string }) {
   const { token, refreshMe } = useStaff();
   const toast = useToast();
   const [hours, setHours] = useState<WeekHours>(props.initial);
@@ -47,8 +47,8 @@ function WorkHoursForm(props: { initial: WeekHours; onSaved: () => void }) {
     >
       <WeekHoursEditor value={hours} onChange={setHours} />
       {error && <p className="note-bad text-sm">{error}</p>}
-      <button type="submit" className="btn self-start" disabled={busy}>
-        Хадгалах
+      <button type="submit" className={props.saveLabel ? 'btn w-full' : 'btn self-start'} disabled={busy}>
+        {props.saveLabel ?? 'Хадгалах'}
       </button>
     </form>
   );
@@ -60,12 +60,15 @@ export function FirstWorkHoursDialog() {
   const [closed, setClosed] = useState(false);
   if (!me.needsWorkHours || closed) return null;
   return (
-    <Dialog title="Ажлын цагаа оруулна уу" onClose={() => setClosed(true)}>
+    <Dialog
+      title={`Тавтай морил, ${me.fullName || me.email}!`}
+      eyebrow="Анх нэвтрэх · 1 алхам"
+      onClose={() => setClosed(true)}
+    >
       <p className="muted mb-3 text-sm">
-        Долоо хоногт ажилладаг өдөр, цагаа сонгоно уу. «Хуваарь, чөлөө» хэсэгт эдгээр өдөр ажиллана гэж, бусад өдөр
-        «Амралт» гэж харагдана. Дараа нь Профайл → Хуваарь, чөлөө хэсгээс өөрчилж болно.
+        Долоо хоногийн ажлын өдөр, цагаа оруулна уу. Дараа нь Профайл → Хуваарь, чөлөө хэсгээс өөрчилж болно.
       </p>
-      <WorkHoursForm initial={WEEKDAYS_9_18} onSaved={() => setClosed(true)} />
+      <WorkHoursForm initial={WEEKDAYS_9_18} onSaved={() => setClosed(true)} saveLabel="Хадгалаад эхлэх" />
     </Dialog>
   );
 }

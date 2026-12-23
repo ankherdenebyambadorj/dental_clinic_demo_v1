@@ -34,13 +34,13 @@ export async function openWithEmail(
   // The dialog renders together with the menu, so it is either there now or not at all.
   const ask = workHoursDialog(page);
   if (!options.keepWorkHoursDialog && (await ask.isVisible())) {
-    await ask.getByRole('button', { name: 'Хадгалах' }).click();
+    await ask.getByRole('button', { name: 'Хадгалаад эхлэх' }).click();
     await expect(ask).toBeHidden();
   }
   return errors;
 }
 
-export const workHoursDialog = (page: Page) => page.getByRole('dialog', { name: 'Ажлын цагаа оруулна уу' });
+export const workHoursDialog = (page: Page) => page.getByRole('dialog', { name: /^Тавтай морил, / });
 
 export const rail = (page: Page) => page.getByRole('navigation', { name: 'Үндсэн цэс' });
 

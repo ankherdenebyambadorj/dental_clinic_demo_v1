@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from 'react';
 import type { Badges } from '../../lib/types';
 import { ROLE_LABELS } from '../../lib/types';
-import { CalendarDays, CircleUserRound, House, Users, Wallet } from 'lucide-react';
+import { Bell, CalendarDays, CircleUserRound, House, Search, Users, Wallet } from 'lucide-react';
 import { dayWithWeekday, isoDay } from '../../lib/format';
 import { useMedia } from '../../lib/useMedia';
 import { ClinicLogo, ToothMark } from '../shell/Glass';
 import { usePrefs } from '../shell/prefs';
 import { Avatar, CountBadge, Tabs } from '../shell/ui';
 import { useStaff, type SectionId } from './context';
+import { askPatientSearch } from './patientSearch';
 import { SECTION_LABELS, sectionsFor, type Tab } from './sections';
 
 const BADGE_OF: Partial<Record<SectionId, keyof Badges>> = {
@@ -100,6 +101,7 @@ export function StaffShell(props: {
                   </span>
                 )}
               </div>
+              <TopTools badges={props.badges} phone={layout === 'phone'} />
               {layout === 'phone' && user}
             </div>
             <Tabs label={`${title} хэсгүүд`} tabs={props.tabs} value={props.tab} onChange={props.onTab} />
@@ -108,6 +110,67 @@ export function StaffShell(props: {
           <main className="glass-pane flex min-w-0 flex-col gap-4">{props.children}</main>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Canva top right: "Өвчтөн, утас хайх" opens the patient list with the search filled, the bell opens Нүүр. */
+function TopTools({ badges, phone }: { badges: Badges | null; phone: boolean }) {
+  const { go } = useStaff();
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const pending = badges ? Object.values(badges).reduce((a, b) => a + b, 0) : 0;
+  const search = (
+    <form
+      role="search"
+      className="relative"
+      onSubmit={(e) => {
+        e.preventDefault();
+        askPatientSearch(q.trim());
+        go('patients', 'all');
+        setQ('');
+        setOpen(false);
+      }}
+    >
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-2"
+      />
+      <input
+        className="field h-11 w-full min-w-0 rounded-full pl-10 text-sm md:w-[260px]"
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Өвчтөн, утас хайх"
+        aria-label="Өвчтөн, утас хайх"
+      />
+    </form>
+  );
+  return (
+    <div className="flex shrink-0 items-center gap-2">
+      {phone ? (
+        <button
+          type="button"
+          className="glass flex h-10 w-10 items-center justify-center rounded-full"
+          aria-label="Өвчтөн хайх"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <Search aria-hidden className="h-[18px] w-[18px]" />
+        </button>
+      ) : (
+        search
+      )}
+      <button
+        type="button"
+        className="glass relative flex h-10 w-10 items-center justify-center rounded-full md:h-11 md:w-11"
+        aria-label={pending > 0 ? `Мэдэгдэл, ${pending} шинэ` : 'Мэдэгдэл'}
+        onClick={() => go('home')}
+      >
+        <Bell aria-hidden className="h-[18px] w-[18px]" />
+        {pending > 0 && <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-[#dc2626]" />}
+      </button>
+      {phone && open && <div className="fixed inset-x-3 top-[64px] z-50">{search}</div>}
     </div>
   );
 }
