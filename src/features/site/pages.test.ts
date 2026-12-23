@@ -41,7 +41,13 @@ describe('Вэбсайтын хуудас', () => {
 
   it('мэдэгдэхгүй хаяг "олдсонгүй" хуудас', () => {
     expect(pageOf('/nope')).toBe('not-found');
-    expect(pageOf('/services/x')).toBe('not-found');
+    expect(pageOf('/services/x/y')).toBe('not-found');
+    expect(pageOf('/dentists/a b')).toBe('not-found');
+  });
+
+  it('/services/<id> нэг үйлчилгээ, /dentists/<id> нэг эмчийн хуудас нээнэ (Хувилбар 2)', () => {
+    expect(routeOf('/services/s1')).toEqual({ page: 'services', id: 's1' });
+    expect(routeOf('/dentists/d1/')).toEqual({ page: 'doctors', id: 'd1' });
   });
 });
 

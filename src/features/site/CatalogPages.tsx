@@ -1,42 +1,56 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { bookHref } from '../booking/prefill';
 import { useLang, useT } from './i18n';
-import { DoctorCard, Loading, priceText, ServiceCard } from './SiteCards';
-import { BookBand, H2, PageHero, Section } from './SiteFrame';
-import { Icon, IconTile } from './Icons';
+import { Icon, IconBox, serviceIcon } from './Icons';
+import { priceFrom } from './nearest';
+import { DoctorCard, ServiceCard } from './SiteCards';
+import { PromotionsSection } from './SiteExtras';
+import { Eyebrow, Loading } from './SiteFrame';
 import type { SiteData } from './useSiteData';
 import { useDoctorNearest } from './useSiteMedia';
 
+function PageHead(props: { eyebrow: string; title: string; lead: string; children?: ReactNode }) {
+  return (
+    <section className="s-wrap s-hero">
+      <div className="s-between">
+        <div>
+          <Eyebrow>{props.eyebrow}</Eyebrow>
+          <h1 className="s-h1">{props.title}</h1>
+          <p className="s-lead">{props.lead}</p>
+        </div>
+        {props.children}
+      </div>
+    </section>
+  );
+}
+
+/** /services: every service as a design card (page 2's cards, all of them). */
 export function ServicesPage({ data }: { data: SiteData }) {
   const o = data.options;
   const t = useT();
   return (
     <>
-      <PageHero
+      <PageHead
+        eyebrow={t('Үйлчилгээ')}
         title={t('Үйлчилгээ')}
-        lead={t('Үзлэгээс имплант хүртэл нэг дор. Үнэ, үргэлжлэх хугацааг урьдчилан харна.')}
+        lead={t('Үнэ, хугацааг урьдчилан хараад шууд цаг захиална.')}
       />
-      <Section top={44}>
+      <section className="s-wrap s-sec-sm">
         {!o && <Loading error={data.error} />}
-        {o?.services.length === 0 && <p className="gi-mu">{t('Одоогоор үйлчилгээ бүртгэгдээгүй байна.')}</p>}
-        <div
-          className="gi-g gi-c4w"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 20 }}
-        >
+        {o?.services.length === 0 && <p className="s-mu">{t('Одоогоор үйлчилгээ бүртгэгдээгүй байна.')}</p>}
+        <div className="s-grid s-g4">
           {o?.services.map((s, i) => (
             <ServiceCard key={s.id} service={s} index={i} />
           ))}
         </div>
-      </Section>
-      <BookBand
-        title={t('Аль үйлчилгээ танд тохирохыг мэдэхгүй байна уу?')}
-        text={t('Үзлэгт ирээрэй. Эмч шалгаад, танд тохирох эмчилгээг тайлбарлаж өгнө.')}
-      />
+      </section>
     </>
   );
 }
 
 const ALL = 'all';
 
+/** /dentists: design page 4's doctors, every one, with the branch filter. */
 export function DoctorsPage({ data }: { data: SiteData }) {
   const o = data.options;
   const [branch, setBranch] = useState(ALL);
@@ -46,20 +60,25 @@ export function DoctorsPage({ data }: { data: SiteData }) {
   const chips = o && o.branches.length > 1 ? [{ id: ALL, name: t('Бүх салбар') }, ...o.branches] : [];
   return (
     <>
-      <PageHero title={t('Эмч нар')} lead={t('Салбараа сонгоод өөрт тохирох эмчийг үзээрэй.')}>
+      <PageHead
+        eyebrow={t('Эмч нар')}
+        title={t('Манай эмч нар')}
+        lead={t('Эмчээ өөрөө сонгоод, тухайн эмчийн сул цагаас захиална.')}
+      />
+      <section className="s-wrap s-sec-sm">
         {chips.length > 0 && (
           <div
-            className="gi-rise"
+            className="s-row"
             role="group"
             aria-label={t('Салбараар шүүх')}
-            style={{ marginTop: 40, display: 'flex', flexWrap: 'wrap', gap: 12 }}
+            style={{ flexWrap: 'wrap', marginBottom: 20 }}
           >
             {chips.map((c) => (
               <button
                 key={c.id}
                 type="button"
+                className="s-chip"
                 aria-pressed={branch === c.id}
-                className={branch === c.id ? 'gi-chip gi-sel' : 'gi-chip'}
                 onClick={() => setBranch(c.id)}
               >
                 {c.name}
@@ -67,156 +86,96 @@ export function DoctorsPage({ data }: { data: SiteData }) {
             ))}
           </div>
         )}
-      </PageHero>
-      <Section top={36}>
         {!o && <Loading error={data.error} />}
-        {o && doctors.length === 0 && <p className="gi-mu">{t('Энэ салбарт эмч бүртгэгдээгүй байна.')}</p>}
-        <div
-          className="gi-g gi-m2 gi-c3"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24 }}
-        >
-          {o &&
-            doctors.map((d, i) => (
-              <DoctorCard key={d.id} doctor={d} options={o} index={i} nearest={nearest.get(d.id)} />
-            ))}
+        {o && doctors.length === 0 && <p className="s-mu">{t('Энэ салбарт эмч бүртгэгдээгүй байна.')}</p>}
+        <div className="s-grid s-g4">
+          {o && doctors.map((d) => <DoctorCard key={d.id} doctor={d} options={o} nearest={nearest.get(d.id)} />)}
         </div>
-      </Section>
-      <BookBand
-        title={t('Эмчээ сонгоод цаг захиал')}
-        text={t('Захиалгын үеэр эмчээ сонгох, эсвэл «Аль ч эмч» гэж сонгож болно.')}
-      />
+      </section>
     </>
   );
 }
 
-const FAQ = [
-  [
-    'Цагаа хэрхэн захиалах вэ?',
-    'Вэбсайтаас салбар, эмч, цагаа сонгоод нэр, утсаа үлдээнэ. Сул цаг сонгосон тул захиалга шууд баталгаажна.',
-  ],
-  [
-    'Цагаа цуцлах, солих боломжтой юу?',
-    'Өвчтөний апп-аас эсвэл ресепшнд залгаж цуцлах, солих боломжтой. Цаг ойртсон бол ресепшнээр дамжуулна.',
-  ],
-  [
-    'Эмчилгээ өвдөлттэй юу?',
-    'Эмч эхлэхийн өмнө тайлбарлаж, шаардлагатай үед мэдээгүйжүүлнэ. Өвдөж байвал хэзээ ч хэлж болно.',
-  ],
-  ['Рентген зургаа хаанаас харах вэ?', 'Эмч зөвшөөрсний дараа таны өвчтөний апп-д харагдана.'],
-  ['Төлбөрөө хэрхэн төлөх вэ?', 'Ресепшнд бэлэн, картаар эсвэл дансаар төлнө. Төлсөн дүн таны апп-д бүртгэгдэнэ.'],
-] as const;
-
+/** /pricing: design page 8 "Үнийн жагсаалт" with search. */
 export function PricingPage({ data }: { data: SiteData }) {
   const o = data.options;
   const t = useT();
   const { lang } = useLang();
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const rows = o?.services.filter((s) => !q || s.name.toLowerCase().includes(q)) ?? [];
   return (
     <>
-      <PageHero
-        title={t('Ил тод үнэ')}
-        lead={t('Эмчилгээний үнийг эхлэхээс өмнө мэднэ. Нэмэлт зардал гарвал эмч танд урьдчилан хэлнэ.')}
-      />
-      <Section top={56}>
-        <div className="gi-reveal" style={{ marginBottom: 36 }}>
-          <H2>{t('Бүх үйлчилгээний үнэ')}</H2>
-          <p className="gi-mu" style={{ marginTop: 12 }}>
-            {t('Үнэ нь эмчилгээний нарийвчлалаас хамаарч өөрчлөгдөж болно. Эмч үзлэгийн дараа баталгаажуулна.')}
-          </p>
-        </div>
+      <PageHead
+        eyebrow={t('Үнэ')}
+        title={t('Үнийн жагсаалт')}
+        lead={t('Үнэ ₮-өөр. Эцсийн үнийг эмч үзлэгийн дараа тодорхойлно.')}
+      >
+        <label className="s-search" style={{ width: 'min(320px, 100%)' }}>
+          <Icon name="search" size={18} />
+          <input
+            className="s-field"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('Үйлчилгээ хайх')}
+            aria-label={t('Үйлчилгээ хайх')}
+          />
+        </label>
+      </PageHead>
+      <PromotionsSection />
+      <section className="s-wrap s-sec-sm">
         {!o && <Loading error={data.error} />}
         {o && (
-          <div className="gi-reveal" style={{ overflowX: 'auto' }}>
-            <table className="gi-pl" data-testid="price-table">
+          <div className="s-card s-pad" style={{ overflowX: 'auto' }}>
+            <table className="s-table" data-testid="price-table">
               <thead>
                 <tr>
-                  <th scope="col" style={{ width: '46%' }}>
-                    {t('Үйлчилгээ')}
-                  </th>
-                  <th scope="col" className="gi-pl-min" style={{ width: '20%' }}>
+                  <th scope="col">{t('Үйлчилгээ')}</th>
+                  <th scope="col" className="s-hide-phone">
                     {t('Хугацаа')}
                   </th>
-                  <th scope="col" style={{ width: '34%', textAlign: 'right' }}>
-                    {t('Үнэ')}
+                  <th scope="col">{t('Үнэ')}</th>
+                  <th scope="col" className="s-hide-phone">
+                    <span className="sr-only">{t('Захиалах')}</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {o.services.map((s) => (
+                {rows.map((s, i) => (
                   <tr key={s.id}>
-                    <th scope="row" style={{ fontWeight: 700 }}>
-                      {s.name}
+                    <th scope="row">
+                      <a href={`/services/${s.id}`} className="s-row s-b">
+                        <IconBox name={serviceIcon(s.name, i)} size="sm" />
+                        <span>
+                          {s.name}
+                          <span className="s-tiny s-mu s-only-phone" style={{ fontWeight: 400 }}>
+                            {s.minutes} {t('мин')}
+                          </span>
+                        </span>
+                      </a>
                     </th>
-                    <td className="gi-pl-min">
+                    <td className="s-hide-phone">
                       {s.minutes} {t('мин')}
                     </td>
-                    <td style={{ textAlign: 'right', fontWeight: 800 }}>{priceText(s.price, lang)}</td>
+                    <td className="s-b">{priceFrom(s.price, lang)}</td>
+                    <td className="s-end s-hide-phone">
+                      <a href={bookHref({ service: s.id })} className="s-btn3 s-btn-sm">
+                        {t('Захиалах')}
+                      </a>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {rows.length === 0 && <p className="s-mu s-small">{t('Хайлтад тохирох үйлчилгээ алга.')}</p>}
           </div>
         )}
-        <div
-          className="gi-reveal gi-glass"
-          style={{
-            marginTop: 24,
-            padding: '22px 28px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-            borderRadius: 22,
-          }}
-        >
-          <IconTile name="wallet" size={44} />
-          <span style={{ fontWeight: 700, color: 'var(--gi-ink)', fontSize: 17 }}>
-            {t('Бэлэн, картаар эсвэл дансаар төлнө.')}
-          </span>
-        </div>
-      </Section>
-      <Section top={112}>
-        <div
-          className="gi-g gi-stk gi-g12"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(12,minmax(0,1fr))', gap: 24, alignItems: 'start' }}
-        >
-          <div className="gi-reveal" style={{ gridColumn: 'span 4' }}>
-            <H2>{t('Түгээмэл асуулт')}</H2>
-            <p className="gi-mu" style={{ marginTop: 14 }}>
-              {t('Хариулт олдохгүй бол ресепшнд залгаарай.')}
-            </p>
-            <a
-              href="/faq"
-              style={{
-                marginTop: 16,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                fontWeight: 700,
-                color: 'var(--gi-accent-text)',
-              }}
-            >
-              {t('Бүх асуулт')}
-              <Icon name="right" />
-            </a>
-          </div>
-          <div
-            className="gi-reveal"
-            style={{ gridColumn: 'span 8', display: 'flex', flexDirection: 'column', gap: 14 }}
-          >
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="gi-faq gi-glass">
-                <summary style={{ fontWeight: 800, fontSize: 19, color: 'var(--gi-ink)' }}>
-                  {t(q)}
-                  <Icon name="down" className="gi-chev" />
-                </summary>
-                <p className="gi-mu" style={{ marginTop: 12, fontSize: 16 }}>
-                  {t(a)}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </Section>
-      <BookBand text={t('Үнийг мэдсэн бол одоо цагаа сонгоорой.')} />
+        <p className="s-row s-small s-mu" style={{ marginTop: 16 }}>
+          <Icon name="info" size={18} />
+          {t('Төлбөрийг эмнэлэг дээр, үзлэгийн дараа төлнө. Бэлэн, картаар эсвэл дансаар.')}
+        </p>
+      </section>
     </>
   );
 }
