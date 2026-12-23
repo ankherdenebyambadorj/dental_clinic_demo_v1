@@ -30,9 +30,9 @@ export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChang
         return (
           <div
             key={day}
-            className="flex min-h-[52px] items-center gap-1.5 sm:gap-2 border-b border-[#e3ebf6] py-1.5 text-sm last:border-b-0"
+            className="flex min-h-[52px] flex-wrap items-center gap-2 border-b border-[#e3ebf6] py-1.5 text-sm last:border-b-0"
           >
-            <label className="mr-auto flex w-[100px] shrink-0 items-center gap-2.5 font-bold sm:w-32">
+            <label className="flex w-full items-center gap-3 font-bold sm:mr-auto sm:w-32">
               <input
                 className="switch"
                 type="checkbox"
