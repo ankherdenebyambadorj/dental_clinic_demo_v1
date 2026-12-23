@@ -1266,6 +1266,16 @@ html[data-theme='dark'] .s-avatar {
   .s-chat-label {
     display: none;
   }
+  /* The booking bar is the booking link on phones. */
+  .s-chat-closed {
+    display: none;
+  }
+  /* The seven steps scroll sideways instead of squeezing their names. */
+  .s-steps {
+    grid-template-columns: repeat(7, 76px);
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .st *,
@@ -1645,4 +1655,12 @@ html[data-theme='dark'] .s-avatar {
   text-align: center;
   font-size: 22px;
   letter-spacing: 0.3em;
+}
+/* A cheap phone (data-lite, src/lib/device.ts): no blur and no motion. */
+html[data-lite='1'] .st *,
+html[data-lite='1'] .st *::before,
+html[data-lite='1'] .st *::after {
+  backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
 }

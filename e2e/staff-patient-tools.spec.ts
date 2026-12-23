@@ -99,7 +99,12 @@ async function openPatientApp(page: Page, path = '/app', firstRun = false): Prom
   return errors;
 }
 
-const menu = (page: Page) => page.getByRole('navigation', { name: 'Цэс' });
+/** The patient menu: the side list on wide screens, the chip row on phones (Canva /app). */
+const menu = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Өвчтөний цэс' })
+    .or(page.getByRole('group', { name: 'Өвчтөний цэс' }))
+    .filter({ visible: true });
 
 async function openPatientRecord(page: Page): Promise<void> {
   await rail(page).getByRole('button', { name: 'Өвчтөн' }).click();
@@ -141,10 +146,14 @@ test('ресепшнд «Апп холбох код» товч байхгүй; �
   await guide.getByRole('tab', { name: 'iPhone' }).click();
   await expect(guide).toContainText('Хуваалцах');
   await guide.getByRole('button', { name: 'Ойлголоо' }).click();
-  await expect(app.getByRole('heading', { name: `Сайн байна уу, ${PATIENT.name}` })).toBeVisible();
+  // Signed in: the Canva "Миний цагууд" page with the patient's own name.
+  await expect(app.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  await expect(app.locator('body')).toContainText(PATIENT.name);
   // Shown once only.
   await app.reload();
-  await expect(app.getByRole('heading', { name: `Сайн байна уу, ${PATIENT.name}` })).toBeVisible();
+  // Signed in: the Canva "Миний цагууд" page with the patient's own name.
+  await expect(app.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  await expect(app.locator('body')).toContainText(PATIENT.name);
   await expect(app.getByTestId('install-guide')).toHaveCount(0);
   expect(appErrors).toEqual([]);
   await app.close();
@@ -193,8 +202,8 @@ test('өвчтөн цаг цуцлахад хамгийн ойрын сул ца
     .getByRole('button', { name: 'Цуцлах' })
     .click();
   await page
-    .getByRole('dialog', { name: 'Цаг цуцлах' })
-    .getByRole('button', { name: 'Цуцлахыг баталгаажуулах' })
+    .getByRole('dialog', { name: 'Цагаа цуцлах уу?' })
+    .getByRole('button', { name: 'Тийм, цуцлах' })
     .click();
   const rebook = page.getByTestId('rebook');
   await expect(rebook.getByTestId('nearest-slot')).toBeVisible();
@@ -233,7 +242,7 @@ async function shot(page: Page, name: string, mode: Mode): Promise<void> {
   expect(overflow, `${name}: хэвтээ гүйлгэх`).toBeLessThanOrEqual(0);
   if (process.env.SCREENSHOTS) {
     await page.screenshot({
-      path: `docs/screenshots/2d/${name}-${mode.width}-${mode.scheme}.jpg`,
+      path: `docs/screenshots/r4/app-tools-${name}-${mode.width}-${mode.scheme}.jpg`,
       fullPage: true,
       quality: 70,
     });
@@ -253,7 +262,7 @@ for (const mode of MODES) {
     await expect(app.getByTestId('install-guide')).toBeVisible();
     await shot(app, 'install-guide', mode);
     await app.getByTestId('install-guide').getByRole('button', { name: 'Ойлголоо' }).click();
-    await expect(app.getByTestId('next-payment')).toBeVisible();
+    await expect(app.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
     await shot(app, 'home', mode);
     await menu(app).getByRole('button', { name: 'Эмчилгээ' }).click();
     await expect(app.getByTestId('next-step')).toBeVisible();
@@ -264,8 +273,10 @@ for (const mode of MODES) {
     await app.getByRole('dialog').getByRole('button', { name: 'Хаах', exact: true }).first().click();
     await menu(app).getByRole('button', { name: 'Төлбөр' }).click();
     await expect(app.getByTestId('invoice')).toBeVisible();
+    // The next instalment is shown with its invoice (the Canva /app has no home tab).
+    await expect(app.getByTestId('next-payment')).toBeVisible();
     await shot(app, 'payments', mode);
-    await menu(app).getByRole('button', { name: 'Профайл' }).click();
+    await menu(app).getByRole('button', { name: 'Миний профайл' }).click();
     await shot(app, 'profile', mode);
     expect(errors).toEqual([]);
 

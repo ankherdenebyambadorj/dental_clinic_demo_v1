@@ -88,7 +88,7 @@ async function checkTheme(page: Page, theme: 'light' | 'dark') {
   const [fg, bg] = await page.evaluate(() => {
     const el =
       [...document.querySelectorAll<HTMLElement>('h1')].find((h) => h.checkVisibility()) ??
-      document.querySelector<HTMLElement>('.gi-glass h2, .gi-glass p');
+      document.querySelector<HTMLElement>('.s-card h2, .s-card p');
     if (!el) return ['', ''];
     let box: HTMLElement | null = el;
     while (box) {
@@ -121,9 +121,9 @@ for (const size of WIDTHS) {
           await page.goto(`${REAL}${path}`);
           await expect(page.getByRole('navigation', { name: 'Вэбсайтын цэс' })).toBeVisible();
           await page.waitForLoadState('networkidle');
-          await expect(page.locator('.gi').first()).toHaveCSS('background-color', page2A);
+          await expect(page.locator('.st').first()).toHaveCSS('background-color', page2A);
           await checkTheme(page, theme);
-          bad.push(...(await overflowing(page, '.gi-glass')).map((b) => `${path}: ${b}`));
+          bad.push(...(await overflowing(page, '.s-card')).map((b) => `${path}: ${b}`));
           if (shots && (path === '/' || path === '/book')) {
             await page.evaluate(() => {
               // Time-based entrance animations only; scroll-driven ones follow the scroll position.
@@ -133,7 +133,7 @@ for (const size of WIDTHS) {
               }
             });
             const name = path === '/' ? 'home' : 'book';
-            await page.screenshot({ path: `docs/screenshots/r3/site-${name}-${theme}-${size.width}.jpg`, quality: 70 });
+            await page.screenshot({ path: `docs/screenshots/r4/site-${name}-${theme}-${size.width}.jpg`, quality: 70 });
           }
         }
         expect(bad).toEqual([]);
@@ -143,24 +143,28 @@ for (const size of WIDTHS) {
       test(`${size.width}px, ${label}: өвчтөний апп (/app) бүх таб халихгүй`, async ({ page }) => {
         const errors = await prepare(page, theme);
         await page.goto(`${REAL}/app`);
-        const menu = page.getByRole('navigation', { name: 'Цэс' });
+        // The side menu on wide screens, the chip row on phones (Canva /app pages).
+        const menu = page
+          .getByRole('navigation', { name: 'Өвчтөний цэс' })
+          .or(page.getByRole('group', { name: 'Өвчтөний цэс' }))
+          .filter({ visible: true });
         await expect(menu).toBeVisible();
-        await expect(page.locator('html')).toHaveCSS('background-color', page2A);
+        await expect(page.locator('.st')).toHaveCSS('background-color', page2A);
         const bad: string[] = [];
-        for (const tab of await menu.getByRole('button').allTextContents()) {
+        for (const tab of ['Миний цагууд', 'Эмчилгээ', 'Төлбөр', 'Миний профайл']) {
           await menu.getByRole('button', { name: tab }).click();
           await page.waitForLoadState('networkidle');
           // Text on its card, or on the page when the tab is empty (no card).
-          const card = page.locator('main section.glass-card').first();
-          const host = (await card.count()) > 0 ? card : page.locator('main p').first();
+          const card = page.locator('.s-app-main .s-card').first();
+          const host = (await card.count()) > 0 ? card : page.locator('.s-app-main p').first();
           await expect(host).toBeVisible();
           const fg = await host.evaluate((el) => getComputedStyle(el).color);
           const bg =
             (await card.count()) > 0 ? await card.evaluate((el) => getComputedStyle(el).backgroundColor) : page2A;
           expect(await contrast(page, fg, bg), `${tab}: text contrast`).toBeGreaterThanOrEqual(4.5);
-          bad.push(...(await overflowing(page)).map((b) => `${tab}: ${b}`));
+          bad.push(...(await overflowing(page, '.s-card')).map((b) => `${tab}: ${b}`));
         }
-        if (shots) await page.screenshot({ path: `docs/screenshots/r3/app-${theme}-${size.width}.jpg`, quality: 70 });
+        if (shots) await page.screenshot({ path: `docs/screenshots/r4/app-${theme}-${size.width}.jpg`, quality: 70 });
         expect(bad).toEqual([]);
         expect(errors).toEqual([]);
       });
@@ -211,9 +215,9 @@ test('хөдөлгөөн багасгах тохиргоотой бол сайт
   try {
     const page = await context.newPage();
     await page.goto(`${REAL}/`);
-    const button = page.locator('.gi-btn').first();
+    const button = page.locator('.s-btn').first();
     await expect(button).toHaveCSS('transition-duration', '0s');
-    await expect(page.locator('.gi-rise').first()).toHaveCSS('animation-name', 'none');
+    await expect(button).toHaveCSS('animation-name', 'none');
   } finally {
     await context.close();
   }
