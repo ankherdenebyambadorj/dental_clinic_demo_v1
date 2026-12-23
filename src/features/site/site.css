@@ -1353,7 +1353,9 @@ html[data-theme='dark'] .s-avatar {
   flex-direction: column;
 }
 .s-book-panel[aria-current='step'] {
-  box-shadow: 0 0 0 2px var(--s-accent), var(--s-shadow);
+  box-shadow:
+    0 0 0 2px var(--s-accent),
+    var(--s-shadow);
 }
 .s-book-body {
   display: flex;
