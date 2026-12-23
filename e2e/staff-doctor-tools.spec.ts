@@ -257,7 +257,7 @@ test('эмчийн мэргэшил, туршлага вэбсайтын эмч�
   await page.goto(`${REAL}/dentists`);
   const card = page.getByTestId('site-doctor').filter({ hasText: DOCTOR.name });
   await expect(card.getByTestId('doctor-qualifications')).toHaveText('Хүүхдийн шүдний эмч');
-  await expect(card).toContainText('7 жилийн туршлагатай');
+  await expect(card).toContainText('7 жил туршлага');
 });
 
 const MODES = [

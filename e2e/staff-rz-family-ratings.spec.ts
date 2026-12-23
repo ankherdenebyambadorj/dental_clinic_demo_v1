@@ -100,9 +100,18 @@ async function appPage(browser: Browser, colorScheme: 'light' | 'dark' = 'light'
   await page.addInitScript((e) => localStorage.setItem('dev-auth-email', e), PARENT_EMAIL);
   await page.addInitScript(() => localStorage.setItem('app-install-guide-seen', '1'));
   await page.goto(`${REAL}/app`);
-  await expect(page.getByRole('heading', { name: `Сайн байна уу, ${PARENT.name}` })).toBeVisible();
+  // Signed in: the Canva "Миний цагууд" page with the patient's own name.
+  await expect(page.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  await expect(page.locator('body')).toContainText(PARENT.name);
   return { page, errors };
 }
+
+/** The patient menu: the side list on wide screens, the chip row on phones (Canva /app). */
+const menu = (page: Page) =>
+  page
+    .getByRole('navigation', { name: 'Өвчтөний цэс' })
+    .or(page.getByRole('group', { name: 'Өвчтөний цэс' }))
+    .filter({ visible: true });
 
 async function profileTab(page: Page, name: string): Promise<void> {
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
@@ -155,6 +164,8 @@ test('ресепшн хүүхдийг эцэг эхэд холбоно; давх
 
 test('эцэг эх аппаасаа хүүхдийнхээ цаг, эмчилгээг харна', async ({ browser }) => {
   const { page, errors } = await appPage(browser);
+  // Family is on "Миний профайл" in the Canva /app pages.
+  await menu(page).getByRole('button', { name: 'Миний профайл' }).click();
   const family = page.getByTestId('family-card');
   await family.getByRole('button', { name: new RegExp(CHILD.name) }).click();
   const overview = page.getByTestId('child-overview');
@@ -191,13 +202,16 @@ test('өвчтөн үзлэгээ 5 одоор үнэлж, Google review хол�
       animations: 'disabled',
     });
   await page.reload();
-  await expect(page.getByRole('heading', { name: `Сайн байна уу, ${PARENT.name}` })).toBeVisible();
+  // Signed in: the Canva "Миний цагууд" page with the patient's own name.
+  await expect(page.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  await expect(page.locator('body')).toContainText(PARENT.name);
   await expect(page.getByTestId('rating-card')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
 test('харанхуй горим: гэр бүлийн хэсэг алдаагүй, хэвтээ гүйлгэхгүй', async ({ browser }) => {
   const { page, errors } = await appPage(browser, 'dark');
+  await menu(page).getByRole('button', { name: 'Миний профайл' }).click();
   await page
     .getByTestId('family-card')
     .getByRole('button', { name: new RegExp(CHILD.name) })

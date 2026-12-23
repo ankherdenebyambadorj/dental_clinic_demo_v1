@@ -205,10 +205,12 @@ test('зөвшөөрсөн үнэлгээг админ батлахад вэбс
 
 test('нүүрэнд урамшуулал, сэтгэгдэл; холбоо барих хуудсанд газрын зураг, "Зам заах"', async ({ browser }) => {
   const v = await visitor(browser);
-  await v.page.goto(`${REAL}/`);
+  // Canva pages: promotions on /pricing, reviews on /about.
+  await v.page.goto(`${REAL}/pricing`);
   await expect(v.page.getByTestId('site-promotion').filter({ hasText: 'Шинэ жилийн 20% хөнгөлөлт' })).toContainText(
     '2099.12.31',
   );
+  await v.page.goto(`${REAL}/about`);
   const review = v.page.getByTestId('site-review').filter({ hasText: 'огт өвдөөгүй' });
   await expect(review).toBeVisible();
   await expect(review).not.toContainText(PATIENT.name);
@@ -312,7 +314,8 @@ test('МН / EN товчоор англи болгоно; админы англ�
   await expect(v.page.getByTestId('site-faq').filter({ hasText: 'Is it good for children?' })).toBeVisible();
   await expect(v.page.locator('html')).toHaveAttribute('lang', 'en');
   // The choice stays after a reload; the home page shows the English offer.
-  await v.page.goto(`${REAL}/`);
+  // Canva pages: promotions on /pricing, reviews on /about.
+  await v.page.goto(`${REAL}/pricing`);
   await expect(v.page.getByTestId('site-promotion').filter({ hasText: 'New Year 20% off' })).toBeVisible();
   if (process.env.SCREENSHOTS)
     await v.page.screenshot({ path: `${SHOTS}/site-home-en-1440.jpg`, quality: 70, animations: 'disabled' });
