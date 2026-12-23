@@ -62,7 +62,11 @@ test('утас байвал утасны мөрийг харуулна', async (
   await fakeApi(page, { me: pending });
   await page.addInitScript(() => localStorage.setItem('dev-auth-email', 'p@example.com'));
   await page.goto('/app');
-  await expect(page.getByRole('link', { name: CLINIC.phone })).toHaveAttribute('href', `tel:${CLINIC.phone}`);
+  // The site footer carries the phone too; this checks the row on the sign-in card.
+  await expect(page.getByRole('main').getByRole('link', { name: CLINIC.phone })).toHaveAttribute(
+    'href',
+    `tel:${CLINIC.phone}`,
+  );
 });
 
 test('нэвтэрсний дараа /api/me сүлжээний алдаа гарвал "Failed to fetch" биш монгол мессеж', async ({ page }) => {
