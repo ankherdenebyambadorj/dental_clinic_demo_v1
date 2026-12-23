@@ -8,23 +8,16 @@ const SEED_DEMO_PHONE = '77000000';
 test('дууссан дэлгэц тохиргооны жинхэнэ утсыг харуулна, демо дугаарыг биш', async ({ page }) => {
   await page.goto(`${REAL_SERVER}/book`);
   await expect(page).toHaveTitle('Инээмсэглэл Демо Шүдний Эмнэлэг');
-  await page.getByRole('button', { name: /Зүүн салбар/ }).click();
+  await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Зүүн салбар' }).click();
   await page.getByRole('button', { name: /Шүдний ломбо/ }).click();
-  await page.getByRole('button', { name: 'Демо Эмч Тэмүүлэн' }).click();
+  await page.getByRole('button', { name: /Демо Эмч Тэмүүлэн/ }).click();
   // Days later than today, so a slot is free whatever the time of the run.
-  await page
-    .getByRole('button', { name: /^\d{4}\.\d{2}\.\d{2}/ })
-    .nth(2)
-    .click();
-  await page
-    .getByRole('button', { name: /^\d{2}:\d{2}$/ })
-    .first()
-    .click();
-  await page.getByLabel('Нэр').fill('Туршилт Онлайн');
+  await page.getByRole('group', { name: 'Өдөр сонгох' }).getByRole('button').nth(2).click();
+  await page.getByRole('group', { name: 'Цаг сонгох' }).getByRole('button').first().click();
+  await page.getByLabel('Нэр', { exact: true }).fill('Туршилт Онлайн');
+  await page.getByLabel('Утасны дугаар').fill('80009911');
   await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await page.getByLabel('Утас (8 орон)').fill('80009911');
-  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await page.getByRole('button', { name: 'Цаг баталгаажуулах' }).click();
   await expect(page.getByTestId('done-phone')).toHaveText(`Солих, цуцлах бол ${SETTINGS_PHONE} дугаарт залгана уу.`);
   await expect(page.locator('body')).not.toContainText(SEED_DEMO_PHONE);
 });

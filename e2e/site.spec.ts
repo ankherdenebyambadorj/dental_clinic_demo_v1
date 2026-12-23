@@ -54,13 +54,14 @@ async function open(page: Page, path: string, clinic: object = CLINIC): Promise<
   return errors;
 }
 
+/** The Canva top bar has five links; the home page is the logo and the results page is in the footer. */
 const PAGES = [
-  ['/', 'Инээмсэглэлдээ итгэлтэй байх тань эндээс эхэлнэ', 'Нүүр'],
-  ['/about', 'Бид инээмсэглэлийг л бодно', 'Бидний тухай'],
+  ['/', 'Эрүүл шүд, гэрэлтэй инээмсэглэл', null],
+  ['/about', 'Таны инээмсэглэлд зориулсан эмнэлэг', 'Бидний тухай'],
   ['/services', 'Үйлчилгээ', 'Үйлчилгээ'],
-  ['/dentists', 'Эмч нар', 'Эмч нар'],
-  ['/pricing', 'Ил тод үнэ', 'Үнэ'],
-  ['/results', 'Үр дүн ба манай орчин', 'Үр дүн'],
+  ['/dentists', 'Манай эмч нар', 'Эмч нар'],
+  ['/pricing', 'Үнийн жагсаалт', 'Үнэ'],
+  ['/results', 'Үр дүн ба манай орчин', null],
   ['/contact', 'Холбоо барих', 'Холбоо барих'],
 ] as const;
 
@@ -69,7 +70,8 @@ for (const [path, heading, link] of PAGES) {
     const errors = await open(page, path);
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Вэбсайтын цэс' });
-    await expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page');
+    if (link) await expect(nav.getByRole('link', { name: link, exact: true })).toHaveAttribute('aria-current', 'page');
+    else await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Цаг захиалах' })).toHaveAttribute('href', '/book');
     await expect(page.locator('footer')).toContainText(CLINIC.name);
     await expect(page).toHaveTitle(CLINIC.name);
@@ -82,8 +84,11 @@ test('нүүр хуудас үйлчилгээ, эмч, тоог серверэ�
   await expect(page.getByTestId('site-service')).toHaveCount(3);
   await expect(page.getByTestId('site-service').filter({ hasText: 'Ломбо' })).toContainText('150,000₮');
   await expect(page.getByTestId('site-doctor')).toHaveCount(2);
-  await expect(page.locator('.gi-stat').filter({ hasText: 'Салбар' })).toContainText('2');
-  await expect(page.locator('.gi-stat').filter({ hasText: 'Эмч' })).toContainText('2');
+  // The counts are on /about in the Canva design.
+  await page.goto('/about');
+  const stats = page.getByTestId('about-stats');
+  await expect(stats.locator('.s-card').filter({ hasText: 'салбар' })).toContainText('2');
+  await expect(stats.locator('.s-card').filter({ hasText: 'эмч' })).toContainText('2');
 });
 
 test('үнийн хүснэгт үйлчилгээ бүрийг ₮-өөр, 0 бол "Үнэгүй"', async ({ page }) => {
@@ -154,7 +159,7 @@ test('утсан дээр цэсийн товч цэс нээж, хуудас х
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await open(page, '/');
   await page.getByRole('button', { name: 'Цэс нээх' }).click();
-  await expect(page.locator('.gi-menu').getByRole('link', { name: 'Эмч нар' })).toBeVisible();
+  await expect(page.getByTestId('site-menu').getByRole('link', { name: 'Эмч нар' })).toBeVisible();
   await page.getByRole('button', { name: 'Цэсийг хаах' }).click();
   for (const path of ['/', '/services', '/pricing', '/contact']) {
     await page.goto(path);
