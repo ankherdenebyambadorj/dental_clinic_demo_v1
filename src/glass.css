@@ -351,3 +351,110 @@ html[data-lite] .motion-3d .tilt {
   transition: none !important;
   transform: none !important;
 }
+
+/* Sun/moon switch in the site header and the patient app (2-A, 2-C). */
+.theme-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: #eaf2fd;
+}
+.theme-switch button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #4b5a75;
+  cursor: pointer;
+}
+.theme-switch button[aria-pressed='true'] {
+  background: #fff;
+  color: #1d4ed8;
+  box-shadow: 0 4px 12px -6px rgb(15 42 74 / 0.45);
+}
+html[data-theme='dark'] .theme-switch {
+  background: rgb(255 255 255 / 0.08);
+}
+html[data-theme='dark'] .theme-switch button {
+  color: #a9b6cc;
+}
+html[data-theme='dark'] .theme-switch button[aria-pressed='true'] {
+  background: #2563eb;
+  color: #fff;
+}
+
+/*
+ * Dark theme of the patient app (/app), html[data-theme='dark'] only: the 2-C navy page with dark navy
+ * cards and light text, blue kept for actions. Contrast (WCAG AA): ink #e6edf8 on card #16223a 13:1,
+ * muted #a9b6cc 7.9:1, white on blue #2563eb 5.2:1. Staff pages never get data-theme.
+ */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  background: #0b1220;
+  --color-ink: #e6edf8;
+  --color-ink-2: #a9b6cc;
+  --color-ink-3: #8b9ab3;
+  --color-mist: #0b1220;
+  --color-paper: #16223a;
+  --color-tint: #1c2a45;
+  --color-tint-2: #233453;
+  --color-info-bg: #1e3a66;
+  --color-ok-bg: #123622;
+  --color-ok-fg: #86efac;
+  --color-warn-bg: #3d2a0a;
+  --color-warn-fg: #fcd34d;
+  --color-warn-strong: #b45309;
+  --color-bad-bg: #3f1518;
+  --color-bad-fg: #fca5a5;
+}
+html[data-theme='dark'] .glass,
+html[data-theme='dark'] .glass-card,
+html[data-theme='dark'] .glass-solo,
+html[data-theme='dark'] .glass-dialog {
+  background: #16223a;
+  border-color: rgb(148 163 184 / 0.18);
+  box-shadow: 0 20px 44px -28px rgb(0 0 0 / 0.8);
+}
+html[data-theme='dark'] .glass-item {
+  background: #1c2a45;
+  border-color: rgb(148 163 184 / 0.14);
+}
+html[data-theme='dark'] button.glass-item:hover:not(:disabled),
+html[data-theme='dark'] a.glass-item:hover {
+  background: #233453;
+}
+html[data-theme='dark'] .glass-scrim {
+  background: rgb(2 6 23 / 0.6);
+}
+html[data-theme='dark'] .btn2,
+html[data-theme='dark'] .btn-bad,
+html[data-theme='dark'] .field {
+  background: #1c2a45;
+  border-color: rgb(148 163 184 / 0.28);
+}
+html[data-theme='dark'] .btn2:hover:not(:disabled) {
+  background: #233453;
+}
+html[data-theme='dark'] .pill {
+  background: #233453;
+}
+/* Selected chips and segments are navy on light pages; on the navy page they turn blue. */
+html[data-theme='dark'] .bg-ink,
+html[data-theme='dark'] .pill-ink {
+  background-color: #2563eb;
+  color: #fff;
+}
+html[data-theme='dark'] .nav-on {
+  background-color: #2563eb;
+  color: #fff;
+}
+html[data-theme='dark'] .page-wash {
+  background:
+    radial-gradient(circle at 90% 6%, rgb(30 58 138 / 0.35) 0 21%, transparent 21.2%),
+    radial-gradient(circle at 2% 98%, rgb(30 58 138 / 0.3) 0 17%, transparent 17.2%), rgb(11 18 32 / 0.94);
+}

@@ -5,6 +5,7 @@ import { api, ApiError, downloadFile } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
 import type { Clinic } from '../clinic/useClinic';
 import { MobileFrame, type FrameTab } from '../mobile/MobileFrame';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { Button, Card } from '../mobile/ui';
 import { useTabRoute } from '../mobile/useTabRoute';
 import { OfflineBanner } from '../pwa/OfflineBanner';
@@ -105,7 +106,7 @@ export function PatientApp(props: {
   }, [state, token, clinic, canChange, savedAt, reload, update, offlineCopyEnabled, patient.id, auth, user]);
 
   return (
-    <MobileFrame clinic={clinic} tabs={TABS} current={tab} onTab={(t) => go(t)}>
+    <MobileFrame clinic={clinic} tabs={TABS} current={tab} onTab={(t) => go(t)} headerEnd={<ThemeSwitch />}>
       {(!online || savedAt) && state.kind === 'ready' && <OfflineBanner savedAt={savedAt} />}
       {state.kind === 'loading' && <p className="text-center text-ink-2">Ачаалж байна…</p>}
       {state.kind === 'error' && (

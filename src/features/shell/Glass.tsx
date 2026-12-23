@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
 
 /** One centred frosted-glass card over the video background (sign-in, pending link, errors, loading). */
-export function GlassPage({ children }: { children: ReactNode }) {
+export function GlassPage({ children, corner }: { children: ReactNode; corner?: ReactNode }) {
   return (
     <main className="flex min-h-dvh items-center justify-center p-5 text-ink">
+      {corner && <div className="fixed top-4 right-4 z-10">{corner}</div>}
       <section className="glass-solo rise relative w-full max-w-sm p-7 sm:p-8">{children}</section>
     </main>
   );

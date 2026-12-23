@@ -31,7 +31,7 @@ export function ServiceStep(props: { options: BookingOptions; draft: Draft; onPi
             <span className="text-[16.5px] font-extrabold">{s.name}</span>
             <span className="gi-mu text-[13px]">{s.minutes} минут</span>
           </span>
-          <span className="text-[15px] font-extrabold text-[#6A4CF0]">
+          <span className="text-[15px] font-extrabold text-[var(--gi-accent-text)]">
             {s.price > 0 ? formatMoney(s.price) : 'Үнэгүй'}
           </span>
         </Choice>

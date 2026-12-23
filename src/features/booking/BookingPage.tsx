@@ -130,12 +130,12 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
             style={{ gridColumn: 'span 7', borderRadius: 'calc(36px*var(--rs) + 8px)' }}
           >
             {options && step !== 'done' && (
-              <div className="flex flex-col gap-3 border-b border-white/85 bg-white/40 px-6 pt-5 pb-4">
+              <div className="flex flex-col gap-3 border-b border-[var(--gi-line)] bg-[var(--gi-soft-bg)] px-6 pt-5 pb-4">
                 <div className="grid grid-cols-[96px_minmax(0,1fr)_96px] items-center">
                   {index > 0 ? (
                     <button
                       type="button"
-                      className="min-h-11 text-left text-base font-bold text-[#112D4E]"
+                      className="min-h-11 text-left text-base font-bold text-[var(--gi-ink)]"
                       onClick={() => go(STEPS[index - 1])}
                     >
                       ‹ Буцах
@@ -143,7 +143,7 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
                   ) : (
                     <span />
                   )}
-                  <span className="text-center text-[15px] font-extrabold text-[#112D4E]">Цаг захиалах</span>
+                  <span className="text-center text-[15px] font-extrabold text-[var(--gi-ink)]">Цаг захиалах</span>
                   <span data-testid="step-counter" className="gi-mu text-right text-[13px] font-bold">
                     Алхам {index + 1}/{STEPS.length}
                   </span>
@@ -256,7 +256,7 @@ export function BookingPage({ clinic }: { clinic: Clinic }) {
                             <dd className="flex-1 text-right text-[15px] font-extrabold">
                               {answerText(s, draft, options)}
                             </dd>
-                            <span aria-hidden className="text-[12.5px] font-bold text-[#6A4CF0]">
+                            <span aria-hidden className="text-[12.5px] font-bold text-[var(--gi-accent-text)]">
                               Засах
                             </span>
                           </button>

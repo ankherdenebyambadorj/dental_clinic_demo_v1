@@ -7,6 +7,7 @@ import { PrefsProvider, usePrefs } from './features/shell/prefs';
 import { DoctorArea } from './features/doctor-app/DoctorArea';
 import { PatientArea } from './features/patient-app/PatientArea';
 import { SiteApp } from './features/site/SiteApp';
+import { applyTheme, savedTheme, siteStorage } from './features/theme/theme';
 import { StaffArea } from './features/staff/StaffArea';
 
 /**
@@ -20,6 +21,7 @@ export default function App() {
     return null;
   }
   const area = areaOf(window.location.pathname);
+  applyTheme(document.documentElement, area, savedTheme(siteStorage()));
   const publicPage = area === 'site' || area === 'booking';
   return (
     <PrefsProvider>

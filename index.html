@@ -19,6 +19,14 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // Site theme before the first paint: a saved dark choice on the website, /book and /app.
+      // Staff pages and the doctor app stay light. Same key as src/features/theme/theme.ts.
+      try {
+        if (!/^\/(staff|doctor)(\/|$)/.test(location.pathname) && localStorage.getItem('site-theme') === 'dark')
+          document.documentElement.dataset.theme = 'dark';
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

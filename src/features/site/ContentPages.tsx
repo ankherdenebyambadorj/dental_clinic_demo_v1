@@ -102,7 +102,7 @@ export function BlogPage({ clinicName }: { clinicName: string }) {
               <span className="gi-mu" style={{ fontSize: 14, fontWeight: 700 }}>
                 {day(p.publishedAt)}
               </span>
-              <h2 style={{ marginTop: 8, fontSize: 22, fontWeight: 800, color: '#112D4E' }}>
+              <h2 style={{ marginTop: 8, fontSize: 22, fontWeight: 800, color: 'var(--gi-ink)' }}>
                 {pick(lang, p.title, p.titleEn)}
               </h2>
               {p.excerpt && (
@@ -110,7 +110,7 @@ export function BlogPage({ clinicName }: { clinicName: string }) {
                   {pick(lang, p.excerpt, p.excerptEn)}
                 </p>
               )}
-              <span style={{ marginTop: 14, display: 'inline-block', fontWeight: 700, color: '#6A4CF0' }}>
+              <span style={{ marginTop: 14, display: 'inline-block', fontWeight: 700, color: 'var(--gi-accent-text)' }}>
                 {t('Унших')} →
               </span>
             </a>
@@ -160,7 +160,10 @@ export function ArticlePage({ slug, clinicName }: { slug: string; clinicName: st
         >
           <Paragraphs text={pick(lang, post.body, post.bodyEn)} />
         </article>
-        <a href="/blog" style={{ marginTop: 24, display: 'inline-block', fontWeight: 700, color: '#6A4CF0' }}>
+        <a
+          href="/blog"
+          style={{ marginTop: 24, display: 'inline-block', fontWeight: 700, color: 'var(--gi-accent-text)' }}
+        >
           ← {t('Бүх нийтлэл')}
         </a>
       </Section>

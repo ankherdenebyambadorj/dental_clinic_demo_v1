@@ -168,7 +168,7 @@ export function PricingPage({ data }: { data: SiteData }) {
           }}
         >
           <IconTile name="wallet" size={44} />
-          <span style={{ fontWeight: 700, color: '#112D4E', fontSize: 17 }}>
+          <span style={{ fontWeight: 700, color: 'var(--gi-ink)', fontSize: 17 }}>
             {t('Бэлэн, картаар эсвэл дансаар төлнө.')}
           </span>
         </div>
@@ -191,7 +191,7 @@ export function PricingPage({ data }: { data: SiteData }) {
                 alignItems: 'center',
                 gap: 8,
                 fontWeight: 700,
-                color: '#6A4CF0',
+                color: 'var(--gi-accent-text)',
               }}
             >
               {t('Бүх асуулт')}
@@ -204,7 +204,7 @@ export function PricingPage({ data }: { data: SiteData }) {
           >
             {FAQ.map(([q, a]) => (
               <details key={q} className="gi-faq gi-glass">
-                <summary style={{ fontWeight: 800, fontSize: 19, color: '#112D4E' }}>
+                <summary style={{ fontWeight: 800, fontSize: 19, color: 'var(--gi-ink)' }}>
                   {t(q)}
                   <Icon name="down" className="gi-chev" />
                 </summary>

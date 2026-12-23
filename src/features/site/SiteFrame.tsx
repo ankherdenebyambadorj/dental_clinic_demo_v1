@@ -3,6 +3,7 @@ import type { Clinic } from '../clinic/useClinic';
 import { useLang, useT } from './i18n';
 import { Icon } from './Icons';
 import { BOOK_URL, clinicHours, hoursLines, SITE_PAGES, type SitePage } from './pages';
+import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { LangSwitch, MessengerButton } from './SiteChat';
 import './site.css';
 
@@ -49,8 +50,8 @@ export function BrandMark({ clinic, size = 42 }: { clinic: Clinic; size?: number
         width: size,
         height: size,
         borderRadius: size / 3,
-        background: 'linear-gradient(135deg,#3F72AF,#6A4CF0)',
-        boxShadow: '0 10px 20px -10px rgba(106,76,240,.7), inset 0 1px 0 rgba(255,255,255,.4)',
+        background: 'var(--gi-accent)',
+        boxShadow: '0 10px 20px -10px rgba(37,99,235,.7), inset 0 1px 0 rgba(255,255,255,.4)',
       }}
       className="grid shrink-0 place-items-center"
     >
@@ -100,7 +101,7 @@ export function SiteNav({
           padding: '0 12px 0 22px',
         }}
       >
-        <a href={brandHref} className="flex min-w-0 items-center gap-3 text-[18px] font-extrabold text-[#112D4E]">
+        <a href={brandHref} className="flex min-w-0 items-center gap-3 text-[18px] font-extrabold text-[var(--gi-ink)]">
           <BrandMark clinic={clinic} />
           <span className="max-w-[320px] truncate">{clinic.name}</span>
         </a>
@@ -117,6 +118,7 @@ export function SiteNav({
           ))}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <ThemeSwitch />
           <LangSwitch clinic={clinic} />
           <a href={BOOK_URL} className="gi-btn gi-navcta" style={{ minHeight: 48, padding: '0 24px' }}>
             {t('Цаг захиалах')}
@@ -217,7 +219,7 @@ export function BookBand({ title = 'Цагаа нэг минутад захиа�
           borderRadius: 'calc(48px*var(--rs))',
           padding: 'calc(72px*var(--bs))',
           color: '#fff',
-          background: 'linear-gradient(135deg,#112D4E 0%,#3F72AF 55%,#6A4CF0 100%)',
+          background: 'var(--gi-banner)',
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
@@ -251,14 +253,14 @@ export function SiteFooter({ clinic }: { clinic: Clinic }) {
       style={{
         position: 'relative',
         overflow: 'hidden',
-        background: '#0B1020',
+        background: 'var(--gi-deep)',
         color: '#fff',
         borderRadius: 'calc(56px*var(--rs)) calc(56px*var(--rs)) 0 0',
         fontSize: 16,
       }}
     >
-      <Orb size={520} color="#3F72AF" opacity={0.45} style={{ left: -140, top: -200 }} />
-      <Orb size={460} color="#6A4CF0" opacity={0.4} style={{ right: -120, bottom: -220 }} delay="-8s" />
+      <Orb size={520} color="var(--gi-orb-1)" opacity={0.45} style={{ left: -140, top: -200 }} />
+      <Orb size={460} color="var(--gi-orb-2)" opacity={0.4} style={{ right: -120, bottom: -220 }} delay="-8s" />
       <div
         className="gi-pad"
         style={{
@@ -371,8 +373,8 @@ export function SiteShell(props: {
   return (
     <>
       <div className={props.stickyBook === false ? 'gi' : 'gi gi-has-sticky'}>
-        <Orb size={640} color="#6A4CF0" opacity={0.3} style={{ right: -140, top: -120 }} />
-        <Orb size={560} color="#3F72AF" opacity={0.28} style={{ left: -180, top: 220 }} delay="-6s" />
+        <Orb size={640} color="var(--gi-orb-2)" opacity={0.3} style={{ right: -140, top: -120 }} />
+        <Orb size={560} color="var(--gi-orb-1)" opacity={0.28} style={{ left: -180, top: 220 }} delay="-6s" />
         <SiteNav clinic={props.clinic} active={props.active} brandHref={props.brandHref} />
         <main>{props.children}</main>
         <SiteFooter clinic={props.clinic} />

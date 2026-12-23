@@ -13,7 +13,7 @@ export function BookingIntro({ index, done }: { index: number; done: boolean }) 
         borderRadius: 'calc(40px*var(--rs) + 8px)',
         padding: 'calc(48px*var(--bs) + 8px)',
         color: '#fff',
-        background: 'linear-gradient(150deg,#112D4E 0%,#3F72AF 55%,#6A4CF0 100%)',
+        background: 'var(--gi-banner)',
       }}
     >
       <h1 className="gi-h2" style={{ fontSize: 40, lineHeight: 1.12, fontWeight: 800, letterSpacing: '-0.02em' }}>
@@ -40,8 +40,8 @@ export function BookingIntro({ index, done }: { index: number; done: boolean }) 
                 width: 36,
                 height: 36,
                 borderRadius: '50%',
-                background: '#fff',
-                color: '#112D4E',
+                background: 'var(--gi-card)',
+                color: 'var(--gi-ink)',
                 display: 'grid',
                 placeItems: 'center',
                 fontWeight: 800,

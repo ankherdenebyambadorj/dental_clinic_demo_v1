@@ -7,7 +7,11 @@ import type { Page } from '@playwright/test';
  */
 export async function overflowing(page: Page, selector = 'section.glass-card'): Promise<string[]> {
   return page.evaluate((selector) => {
-    for (const a of document.getAnimations()) a.finish();
+    for (const a of document.getAnimations()) {
+      // Entrance animations only. Endless decoration (the website's floating lights) cannot finish, and
+      // scroll-driven effects follow the scroll position; neither moves the layout.
+      if (a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+    }
     const bad: string[] = [];
     const doc = document.documentElement;
     if (doc.scrollWidth > doc.clientWidth + 1) bad.push(`page: ${doc.scrollWidth}px > ${doc.clientWidth}px`);

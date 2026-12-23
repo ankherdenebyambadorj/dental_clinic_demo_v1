@@ -61,7 +61,7 @@ export function ContactPage({ clinic }: { clinic: Clinic }) {
             </div>
             <p className="gi-mu" style={{ fontSize: 14 }}>
               {t('Өмнө нь манайд үзүүлсэн бол өвчтөний апп-аас цаг, төлбөр, эмчилгээгээ харж болно.')}{' '}
-              <a href="/app" style={{ color: '#6A4CF0', fontWeight: 700 }}>
+              <a href="/app" style={{ color: 'var(--gi-accent-text)', fontWeight: 700 }}>
                 {t('Өвчтөний апп')}
               </a>
             </p>
@@ -145,7 +145,7 @@ export function ContactPage({ clinic }: { clinic: Clinic }) {
                       alignItems: 'center',
                       gap: 8,
                       fontWeight: 700,
-                      color: '#6A4CF0',
+                      color: 'var(--gi-accent-text)',
                     }}
                   >
                     {t('Газрын зураг дээр харах')}
@@ -196,7 +196,7 @@ function InfoCard({ icon, label, children }: { icon: IconName; label: string; ch
         <div className="gi-mu" style={{ fontSize: 14, fontWeight: 600 }}>
           {label}
         </div>
-        <div style={{ marginTop: 2, fontSize: 19, fontWeight: 800, color: '#112D4E', lineHeight: 1.35 }}>
+        <div style={{ marginTop: 2, fontSize: 19, fontWeight: 800, color: 'var(--gi-ink)', lineHeight: 1.35 }}>
           {children}
         </div>
       </div>
