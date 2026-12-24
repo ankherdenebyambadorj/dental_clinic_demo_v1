@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { ApiError } from '../../lib/api';
 import { DicomView } from './DicomView';
 import { ErrorText } from './ui';
+import { useDismiss } from '../../lib/useDismiss';
 
 export interface ViewableFile {
   id: string;
@@ -25,6 +26,7 @@ export function FileViewer(props: {
   onClose: () => void;
 }) {
   const { file, getLink, canDownload: canChange, onClose } = props;
+  useDismiss(true, onClose);
   // The link function may be a new arrow on every render; only a new file opens a new link.
   const linkRef = useRef(getLink);
   useEffect(() => {
