@@ -195,6 +195,12 @@ for (const role of ['admin', 'reception', 'doctor'] as const) {
     await expect(bell).toHaveAttribute('aria-label', 'Мэдэгдэл');
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
+    // A click anywhere outside the panel closes it too.
+    await bell.click();
+    await expect(panel).toBeVisible();
+    await page.getByRole('heading', { level: 1 }).click();
+    await expect(panel).toBeHidden();
+    await expect(bell).toHaveAttribute('aria-expanded', 'false');
     // Seen stays seen after a reload.
     await page.reload();
     await expect(page.getByRole('navigation', { name: 'Үндсэн цэс' })).toBeVisible();
