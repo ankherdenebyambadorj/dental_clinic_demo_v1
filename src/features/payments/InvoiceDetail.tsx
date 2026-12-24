@@ -146,10 +146,16 @@ export function InvoiceDetail({ id, onBack }: { id: string; onBack: () => void }
                 </Chip>
               ))}
             </div>
-            <Button size="sm" variant="ghost" onClick={() => setAmount(String(s.balance))}>
+            {/* Until the invoice has loaded again after a payment, the balance shown is the old one. */}
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={busy || data.loading}
+              onClick={() => setAmount(String(s.balance))}
+            >
               Бүтэн
             </Button>
-            <Button disabled={!amount || busy} onClick={() => void pay()}>
+            <Button disabled={!amount || busy || data.loading} onClick={() => void pay()}>
               Төлбөр бүртгэх
             </Button>
             {s.qpayEnabled && (

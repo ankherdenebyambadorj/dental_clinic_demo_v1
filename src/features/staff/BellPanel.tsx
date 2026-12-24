@@ -52,7 +52,11 @@ export function BellButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         data-testid="bell"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          // Opening shows the newest list even if a live update is still on its way.
+          if (!open) list.reload();
+          setOpen(!open);
+        }}
       >
         <Bell aria-hidden className="h-[18px] w-[18px]" />
         {fresh > 0 && (
