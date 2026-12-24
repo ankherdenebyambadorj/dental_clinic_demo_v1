@@ -1,12 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import type { Badges } from '../../lib/types';
 import { ROLE_LABELS } from '../../lib/types';
-import { Bell, CalendarDays, CircleUserRound, House, Search, Users, Wallet } from 'lucide-react';
+import { CalendarDays, CircleUserRound, House, Search, Users, Wallet } from 'lucide-react';
 import { dayWithWeekday, isoDay } from '../../lib/format';
 import { useMedia } from '../../lib/useMedia';
 import { ClinicLogo, ToothMark } from '../shell/Glass';
 import { usePrefs } from '../shell/prefs';
 import { Avatar, CountBadge, Tabs } from '../shell/ui';
+import { BellButton } from './BellPanel';
 import { useStaff, type SectionId } from './context';
 import { askPatientSearch } from './patientSearch';
 import { SECTION_LABELS, sectionsFor, type Tab } from './sections';
@@ -101,7 +102,7 @@ export function StaffShell(props: {
                   </span>
                 )}
               </div>
-              <TopTools badges={props.badges} phone={layout === 'phone'} />
+              <TopTools phone={layout === 'phone'} />
               {layout === 'phone' && user}
             </div>
             <Tabs label={`${title} хэсгүүд`} tabs={props.tabs} value={props.tab} onChange={props.onTab} />
@@ -114,12 +115,11 @@ export function StaffShell(props: {
   );
 }
 
-/** Canva top right: "Өвчтөн, утас хайх" opens the patient list with the search filled, the bell opens Нүүр. */
-function TopTools({ badges, phone }: { badges: Badges | null; phone: boolean }) {
+/** Canva top right: "Өвчтөн, утас хайх" opens the patient list with the search filled, the bell opens what is waiting (BellPanel). */
+function TopTools({ phone }: { phone: boolean }) {
   const { go } = useStaff();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
-  const pending = badges ? Object.values(badges).reduce((a, b) => a + b, 0) : 0;
   const search = (
     <form
       role="search"
@@ -161,15 +161,7 @@ function TopTools({ badges, phone }: { badges: Badges | null; phone: boolean }) 
       ) : (
         search
       )}
-      <button
-        type="button"
-        className="glass relative flex h-10 w-10 items-center justify-center rounded-full md:h-11 md:w-11"
-        aria-label={pending > 0 ? `Мэдэгдэл, ${pending} шинэ` : 'Мэдэгдэл'}
-        onClick={() => go('home')}
-      >
-        <Bell aria-hidden className="h-[18px] w-[18px]" />
-        {pending > 0 && <span className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-[#dc2626]" />}
-      </button>
+      <BellButton />
       {phone && open && <div className="fixed inset-x-3 top-[64px] z-50">{search}</div>}
     </div>
   );

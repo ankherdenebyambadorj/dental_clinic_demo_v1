@@ -29,6 +29,7 @@ import { reportRoutes } from './features/reports/reports.routes';
 import { siteRoutes } from './features/site/site.routes';
 import { clockRoutes } from './features/team-desk/clock.routes';
 import { teamDeskRoutes } from './features/team-desk/team-desk.routes';
+import { notificationRoutes } from './features/notifications/notifications.routes';
 import { moneyOpsRoutes } from './features/money-ops/money-ops.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
 import { teamRoutes } from './features/team/team.routes';
@@ -137,6 +138,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(transferRoutes(deps));
   api.use(siteRoutes(deps));
   api.use(teamDeskRoutes(deps));
+  api.use(notificationRoutes(deps));
   api.use(clockRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
