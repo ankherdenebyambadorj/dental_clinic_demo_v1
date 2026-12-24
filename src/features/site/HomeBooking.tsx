@@ -59,7 +59,7 @@ export function BookingPreview({ options }: { options: BookingOptions | null }) 
   return (
     <section className="s-wrap s-sec">
       <div className="s-split">
-        <div>
+        <div className="s-sticky-col">
           <Eyebrow>{t('Цаг захиалга')}</Eyebrow>
           <h2 className="s-h2">{t('Цагаа хэдхэн товшилтоор')}</h2>
           <p className="s-lead">
@@ -95,7 +95,7 @@ export function BookingPreview({ options }: { options: BookingOptions | null }) 
             </div>
           )}
         </div>
-        <div className="s-card s-pad-lg" data-testid="booking-preview">
+        <div className="s-card s-pad-lg s-preview" data-testid="booking-preview">
           <div className="s-row">
             <a href={bookHref({})} className="s-back" aria-label={t('Цаг захиалах')}>
               <Icon name="back" size={18} />

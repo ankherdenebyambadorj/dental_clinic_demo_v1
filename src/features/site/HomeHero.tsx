@@ -57,7 +57,10 @@ export function Hero(props: { clinic: Clinic; options: BookingOptions | null; ne
           </div>
         </div>
         <div className="s-stage" aria-hidden>
-          <div style={{ display: 'grid', placeItems: 'center', minHeight: 440, padding: '40px 20px' }}>
+          <div
+            className="s-hero-art"
+            style={{ display: 'grid', placeItems: 'center', minHeight: 440, padding: '40px 20px' }}
+          >
             <ToothArt />
           </div>
           {next && (
