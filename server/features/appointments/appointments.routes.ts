@@ -7,6 +7,7 @@ import { parseInput } from '../../lib/validate';
 import { currentStaff, requireStaff } from '../auth/auth.middleware';
 import * as service from './appointments.service';
 import { dayAvailability } from './availability.service';
+import { doctorCalendar } from './calendar.service';
 import { freeRoomsFor, seatPatient } from './seat.service';
 
 const createSchema = z.object({
@@ -32,6 +33,16 @@ const moveSchema = z.object({
   roomId: idField('Өрөө').optional(),
 });
 
+const calendarSchema = z.object({
+  from: dateField,
+  days: z.coerce
+    .number({ message: 'Хоногийн тоо буруу байна.' })
+    .int()
+    .min(1, 'Дор хаяж 1 хоног.')
+    .max(42, 'Хамгийн ихдээ 42 хоног.'),
+  doctorId: idField('Эмч').optional(),
+});
+
 export function appointmentRoutes(deps: AppDeps): Router {
   const r = Router();
   const now = () => deps.clock.now();
@@ -42,6 +53,16 @@ export function appointmentRoutes(deps: AppDeps): Router {
     handle(async (req, res) => {
       const date = parseInput(dateField, req.query.date);
       res.json({ appointments: await service.listForDay(deps.db, currentStaff(req), date) });
+    }),
+  );
+
+  // The «Захиалга» schedule: day, week or month of doctors' hours and appointments.
+  r.get(
+    '/appointments/calendar',
+    requireStaff('appointments.view'),
+    handle(async (req, res) => {
+      const q = parseInput(calendarSchema, req.query);
+      res.json(await doctorCalendar(deps.db, currentStaff(req), q.from, q.days, q.doctorId));
     }),
   );
 

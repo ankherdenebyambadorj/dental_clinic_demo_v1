@@ -16,9 +16,11 @@ describe('цэс ба таб эрхээр', () => {
 
   it('эмч Төлбөр харахгүй; баталгаажуулах хүсэлтийн таб хэнд ч байхгүй', () => {
     expect(sectionsFor('doctor')).not.toContain('payments');
-    expect(ids(tabsFor('booking', 'doctor', []))).toEqual(['day']);
-    expect(ids(tabsFor('booking', 'reception', []))).toEqual(['day']);
-    expect(ids(tabsFor('booking', 'admin', []))).toEqual(['day']);
+    // Round 5: day, week and month views; still no confirmation-requests tab.
+    for (const role of ['doctor', 'reception', 'admin'] as const) {
+      expect(ids(tabsFor('booking', role, []))).toEqual(['day', 'week', 'month']);
+      expect(ids(tabsFor('booking', role, []))).not.toContain('requests');
+    }
   });
 
   it('Нүүр таб өрөөний жагсаалтаас үүснэ, админд хугацааны таб', () => {
