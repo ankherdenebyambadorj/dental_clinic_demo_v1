@@ -1,4 +1,5 @@
 import { CalendarDays, Stethoscope, Sun, UserRound } from 'lucide-react';
+import { useLiveUpdates } from '../../lib/live';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, downloadFile } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
@@ -36,6 +37,8 @@ const offline = () => new ApiError(0, 'offline', OFFLINE_MESSAGE);
 export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorId: string; auth: AuthClient | null }) {
   const { clinic, token, doctorId, auth } = props;
   const { state, online, reload } = useDoctorData(token, doctorId, clinic);
+  // Changes made by reception or an admin show here without a reload.
+  useLiveUpdates(token);
   const [tab, setTab] = useTabRoute('/doctor', TAB_NAMES);
   const [patientId, setPatientId] = useState<string | null>(null);
   const [offlineCopyEnabled, setCopyEnabled] = useState(doctorSnapshot.isEnabled());

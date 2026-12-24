@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLiveUpdates } from '../../lib/live';
 import { useApi } from '../../lib/useApi';
 import type { Badges, Branch, DirectoryStaff, Room, Service, StaffMe } from '../../lib/types';
 import type { Clinic } from '../clinic/useClinic';
@@ -33,6 +34,8 @@ export function StaffApp(props: {
   onSignOut: () => void;
 }) {
   const { me, token } = props;
+  // Changes made on any other screen show here without a reload.
+  useLiveUpdates(token);
   const rooms = useApi<{ rooms: Room[] }>('/rooms', token);
   const branches = useApi<{ branches: Branch[] }>('/branches', token);
   const services = useApi<{ services: Service[] }>('/services', token);

@@ -45,6 +45,8 @@ import { notifyRoutes } from './features/notify/notify.routes';
 import { clinicalRoutes } from './features/clinical/clinical.routes';
 import { familyRoutes } from './features/family/family.routes';
 import { seoRoutes, websiteRoutes } from './features/website/website.routes';
+import { LiveHub } from './features/live/live.hub';
+import { liveRoutes, publishWrites } from './features/live/live.routes';
 
 /** What the browser needs to start Google sign-in. Only the publishable key is exposed. */
 export type PublicAuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
@@ -73,6 +75,8 @@ export interface AppDeps {
   authDbTimeoutMs?: number;
   /** Any API request without an answer after this gets 503 JSON. Default 30 s. */
   responseDeadlineMs?: number;
+  /** Tells open staff screens what changed (server-sent events). One per process by default. */
+  live?: LiveHub;
 }
 
 /** The API. Static files for the web app are added by server/index.ts. */
@@ -94,6 +98,10 @@ export function createApp(deps: AppDeps): Express {
       authDbTimeoutMs: deps.authDbTimeoutMs,
     }),
   );
+
+  const live = deps.live ?? new LiveHub();
+  api.use(publishWrites(live));
+  api.use(liveRoutes(live));
 
   const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
   // Before /me: the patient's QPay routes live under /me as well.

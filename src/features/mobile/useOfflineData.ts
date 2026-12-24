@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLiveTick } from '../../lib/live';
 import { latestOnly } from './latest';
 import { ApiError } from '../../lib/api';
 import type { Clinic } from '../clinic/useClinic';
@@ -42,20 +43,25 @@ export function useOfflineData<T>(opts: {
   // A reload (for example after a payment) must not be overwritten by an older load that finishes later.
   const [run] = useState(() => latestOnly<T>());
 
-  const load = useCallback(async () => {
-    if (!token || !owner) return;
-    try {
-      const result = await run(() => fetch(token));
-      if (!result.latest) return;
-      const data = result.value;
-      store.save(owner, { clinic, data });
-      setState({ kind: 'ready', data, savedAt: null });
-    } catch (err) {
-      const copy = unreachable(err) ? savedState(store, owner) : null;
-      if (copy) return setState(copy);
-      setState({ kind: 'error', message: err instanceof ApiError ? err.message : OFFLINE_MESSAGE });
-    }
-  }, [store, token, owner, clinic, fetch, run]);
+  /** quiet: a live update; a failure then keeps what is shown. */
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!token || !owner) return;
+      try {
+        const result = await run(() => fetch(token));
+        if (!result.latest) return;
+        const data = result.value;
+        store.save(owner, { clinic, data });
+        setState({ kind: 'ready', data, savedAt: null });
+      } catch (err) {
+        if (quiet) return;
+        const copy = unreachable(err) ? savedState(store, owner) : null;
+        if (copy) return setState(copy);
+        setState({ kind: 'error', message: err instanceof ApiError ? err.message : OFFLINE_MESSAGE });
+      }
+    },
+    [store, token, owner, clinic, fetch, run],
+  );
 
   useEffect(() => {
     // Fetches on mount and when the network comes back; state is only set after the request.
@@ -63,9 +69,20 @@ export function useOfflineData<T>(opts: {
     if (online) void load();
   }, [online, load]);
 
+  // Another screen changed something (lib/live): load again without a loading state.
+  const live = useLiveTick();
+  useEffect(() => {
+    // State is only set after the request.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (live > 0 && online) void load(true);
+    // Only a new tick starts this; the effect above covers the rest.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live]);
+
   const update = useCallback((patch: Partial<T>) => {
     setState((s) => (s.kind === 'ready' ? { ...s, data: { ...s.data, ...patch } } : s));
   }, []);
 
-  return useMemo(() => ({ state, online, reload: load, update }), [state, online, load, update]);
+  const reload = useCallback(() => load(), [load]);
+  return useMemo(() => ({ state, online, reload, update }), [state, online, reload, update]);
 }
