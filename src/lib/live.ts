@@ -9,19 +9,26 @@ import { useEffect, useSyncExternalStore } from 'react';
 let tick = 0;
 const listeners = new Set<() => void>();
 let pending: ReturnType<typeof setTimeout> | null = null;
+let lastBump = 0;
+/** A busy clinic writes often: every open screen loads again at most this often. */
+const MIN_GAP_MS = 1_500;
 
 function bump(): void {
+  // A hidden tab loads once when it is shown again (see useLiveUpdates).
+  if (typeof document !== 'undefined' && document.hidden) return;
+  lastBump = Date.now();
   tick += 1;
   for (const l of listeners) l();
 }
 
-/** Several changes in a row load once. */
+/** Several changes in a row load once: shortly after the first, then at most every MIN_GAP_MS. */
 function bumpSoon(): void {
   if (pending) return;
+  const wait = Math.max(250, lastBump + MIN_GAP_MS - Date.now());
   pending = setTimeout(() => {
     pending = null;
     bump();
-  }, 250);
+  }, wait);
 }
 
 function subscribe(listener: () => void): () => void {
@@ -40,7 +47,10 @@ const MAX_PAUSE = 30_000;
 /** Reads one stream until it ends; calls onChange for every change event. */
 async function readStream(token: string, signal: AbortSignal, onOpen: () => void): Promise<void> {
   const res = await fetch('/api/live', { headers: { Authorization: `Bearer ${token}` }, signal });
-  if (!res.ok || !res.body) throw new Error(`live ${res.status}`);
+  // Anything but an event stream (an old server, a proxy page) counts as a failed connection, so it
+  // is tried again later with a longer pause and never triggers a reload.
+  const stream = res.headers.get('content-type')?.startsWith('text/event-stream');
+  if (!res.ok || !res.body || !stream) throw new Error(`live ${res.status}`);
   onOpen();
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
@@ -96,4 +106,9 @@ export function useLiveUpdates(token: string | null): void {
       window.removeEventListener('focus', onVisible);
     };
   }, [token]);
+}
+
+/** A live reload keeps the old object when nothing changed, so screens built from it do not reset. */
+export function sameOrNew<T>(old: T | null, fresh: T): T {
+  return old !== null && JSON.stringify(old) === JSON.stringify(fresh) ? old : fresh;
 }

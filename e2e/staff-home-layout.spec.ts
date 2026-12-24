@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { overflowing } from './support/layout';
-import { openAs, rail } from './support/staff';
+import { networkSettled, openAs, rail } from './support/staff';
 
 // R2.9: every home card for every role, at a laptop, a wide screen and a phone, without horizontal overflow.
 const WIDTHS = [
@@ -42,7 +42,7 @@ for (const size of WIDTHS) {
           await tabs.nth(i).click();
           await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
           // Lists load after the tab opens; wait until the network is quiet before measuring.
-          await page.waitForLoadState('networkidle');
+          await networkSettled(page);
           const label = await tabs.nth(i).textContent();
           expect([...(await overflowing(page)), ...(await wrapped(page))], `${role} · ${label}`).toEqual([]);
           if (process.env.SCREENSHOTS && i === 0) {

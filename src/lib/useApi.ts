@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, errorMessage } from './api';
-import { useLiveTick } from './live';
+import { sameOrNew, useLiveTick } from './live';
 
 export interface Loaded<T> {
   data: T | null;
@@ -40,7 +40,9 @@ export function useApi<T>(path: string | null, token: string): Loaded<T> {
     if (path === null || live === 0) return;
     let alive = true;
     api<T>(path, { token })
-      .then((data) => alive && setState((s) => (s.key === key ? { key, data, error: null } : s)))
+      .then(
+        (data) => alive && setState((s) => (s.key === key ? { key, data: sameOrNew(s.data, data), error: null } : s)),
+      )
       .catch(() => undefined);
     return () => {
       alive = false;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLiveTick } from '../../lib/live';
+import { sameOrNew, useLiveTick } from '../../lib/live';
 import { api, errorMessage } from '../../lib/api';
 
 /** How a team screen talks to the API; the staff web and the doctor app pass their own. */
@@ -30,7 +30,8 @@ export function useTeamData<T>(client: TeamClient, path: string | null, valid: (
       .get<T>(path)
       .then((d) => {
         if (!alive) return;
-        setData(d !== null && typeof d === 'object' && valid(d) ? d : null);
+        const fresh = d !== null && typeof d === 'object' && valid(d) ? d : null;
+        setData((old) => (fresh === null ? null : sameOrNew(old, fresh)));
         setError(null);
       })
       .catch((err: unknown) => alive && setError(errorMessage(err)));

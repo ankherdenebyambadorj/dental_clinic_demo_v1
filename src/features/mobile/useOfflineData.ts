@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useLiveTick } from '../../lib/live';
+import { sameOrNew, useLiveTick } from '../../lib/live';
 import { latestOnly } from './latest';
 import { ApiError } from '../../lib/api';
 import type { Clinic } from '../clinic/useClinic';
@@ -52,7 +52,11 @@ export function useOfflineData<T>(opts: {
         if (!result.latest) return;
         const data = result.value;
         store.save(owner, { clinic, data });
-        setState({ kind: 'ready', data, savedAt: null });
+        setState((old) =>
+          old.kind === 'ready' && !old.savedAt && sameOrNew(old.data, data) === old.data
+            ? old
+            : { kind: 'ready', data, savedAt: null },
+        );
       } catch (err) {
         if (quiet) return;
         const copy = unreachable(err) ? savedState(store, owner) : null;

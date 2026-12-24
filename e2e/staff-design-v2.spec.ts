@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { overflowing } from './support/layout';
-import { openAs, openWithEmail, rail } from './support/staff';
+import { networkSettled, openAs, openWithEmail, rail } from './support/staff';
 
 // Round 3: the 2-A dashboard design on every staff page and in the doctor app, light only, at a laptop,
 // a wide screen and a phone, without horizontal overflow.
@@ -34,7 +34,7 @@ async function checkTabs(page: Page, section: string): Promise<string[]> {
   for (let i = 0; i < count; i += 1) {
     await tabs.nth(i).click();
     await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
-    await page.waitForLoadState('networkidle');
+    await networkSettled(page);
     const label = (await tabs.nth(i).textContent()) ?? '';
     bad.push(...(await overflowing(page)).map((b) => `${section} › ${label}: ${b}`));
   }
@@ -78,7 +78,7 @@ for (const size of WIDTHS) {
               .getByRole('tab')
               .first()
               .click();
-            await page.waitForLoadState('networkidle');
+            await networkSettled(page);
             await shot(page, `staff-${role}-${SLUG[section] ?? 'section'}-${size.width}`);
           }
         }
@@ -96,7 +96,7 @@ for (const size of WIDTHS) {
       const bad: string[] = [];
       for (const label of await menu.getByRole('button').allTextContents()) {
         await menu.getByRole('button', { name: label }).click();
-        await page.waitForLoadState('networkidle');
+        await networkSettled(page);
         bad.push(...(await overflowing(page)).map((b) => `${label}: ${b}`));
         if (label === 'Өнөөдөр') await shot(page, `doctor-app-${size.width}`, false);
       }
