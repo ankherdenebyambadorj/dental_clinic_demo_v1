@@ -55,14 +55,20 @@ export const workHoursDialog = (page: Page) => page.getByRole('dialog', { name: 
 export const rail = (page: Page) => page.getByRole('navigation', { name: 'Үндсэн цэс' });
 
 /** Opens a side-rail section and every top tab in it. */
+/** Matches an element whose whole text is exactly this. */
+export function exactText(text: string): RegExp {
+  return new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+}
+
 export async function visitAllTabs(page: Page, section: string): Promise<void> {
   await rail(page).getByRole('button', { name: section }).click();
   await expect(rail(page).getByRole('button', { name: section })).toHaveAttribute('aria-current', 'page');
   const tabs = page.getByRole('tablist', { name: `${section} хэсгүүд` }).getByRole('tab');
-  const count = await tabs.count();
-  for (let i = 0; i < count; i += 1) {
-    await tabs.nth(i).click();
-    await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
+  // By name, not by position: live updates can add a tab (a new room) while the test runs.
+  for (const label of await tabs.allTextContents()) {
+    const tab = tabs.filter({ hasText: exactText(label) });
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
   }
 }
 

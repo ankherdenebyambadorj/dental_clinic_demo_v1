@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { overflowing } from './support/layout';
-import { networkSettled, openAs, rail } from './support/staff';
+import { exactText, networkSettled, openAs, rail } from './support/staff';
 
 // R2.9: every home card for every role, at a laptop, a wide screen and a phone, without horizontal overflow.
 const WIDTHS = [
@@ -37,13 +37,14 @@ for (const size of WIDTHS) {
         const tabs = page.getByRole('tablist', { name: 'Нүүр хэсгүүд' }).getByRole('tab');
         await expect(tabs.first()).toBeVisible();
         await expect(page.locator('section.glass-card').first()).toBeVisible();
-        const count = await tabs.count();
-        for (let i = 0; i < count; i += 1) {
-          await tabs.nth(i).click();
-          await expect(tabs.nth(i)).toHaveAttribute('aria-selected', 'true');
+        // By name, not by position: live updates can add a tab (a new room) while the test runs.
+        const labels = await tabs.allTextContents();
+        for (const [i, label] of labels.entries()) {
+          const tab = tabs.filter({ hasText: exactText(label) });
+          await tab.click();
+          await expect(tab).toHaveAttribute('aria-selected', 'true');
           // Lists load after the tab opens; wait until the network is quiet before measuring.
           await networkSettled(page);
-          const label = await tabs.nth(i).textContent();
           expect([...(await overflowing(page)), ...(await wrapped(page))], `${role} · ${label}`).toEqual([]);
           if (process.env.SCREENSHOTS && i === 0) {
             await page.screenshot({
