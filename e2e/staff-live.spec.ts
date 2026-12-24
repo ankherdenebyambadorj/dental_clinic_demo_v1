@@ -178,6 +178,9 @@ for (const role of ['admin', 'reception', 'doctor'] as const) {
     await bell.click();
     const panel = page.getByRole('dialog', { name: 'Мэдэгдлүүд' });
     await expect(panel.getByTestId('bell-item').filter({ hasText: title })).toBeVisible();
+    if (process.env.SCREENSHOTS) {
+      await page.screenshot({ path: `docs/screenshots/r5/bell-${role}-1366.jpg`, quality: 70 });
+    }
     await panel.getByRole('button', { name: 'Бүгдийг харсан' }).click();
     await expect(page.getByTestId('bell-dot')).toHaveCount(0);
     await expect(bell).toHaveAttribute('aria-label', 'Мэдэгдэл');
