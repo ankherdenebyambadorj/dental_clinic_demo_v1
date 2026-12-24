@@ -14,6 +14,10 @@ test('админ 102 өрөөнд эмч онооно (тохиргоо хэвэ
   await expect(page.getByTestId('right-now')).toBeVisible();
   await expect(page.getByTestId('room-status')).toHaveCount(0);
   await expect(page.getByText('Өрөөний төлөв')).toHaveCount(0);
+  if (process.env.SCREENSHOTS) {
+    await expect(page.getByRole('status')).toHaveCount(0, { timeout: 10_000 });
+    await page.screenshot({ path: 'docs/screenshots/r5/admin-home-no-room-status-1366.jpg', quality: 70 });
+  }
 
   // Put it back, so other tests see the plain room name.
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
