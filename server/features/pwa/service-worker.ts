@@ -3,7 +3,7 @@ import type { PwaArea } from './pwa-areas';
 /**
  * Offline support for one area. Only the app shell is cached (the page, built JS/CSS,
  * manifest and icons). Never cached: /api (patient data), file links, X-rays and any
- * other origin (signed Storage links), and the background video and poster under /media/
+ * other origin (signed Storage links), and website pictures under /media/
  * (normal HTTP caching only). The app keeps its own read-only copy of the
  * last data and blocks every change while offline.
  */

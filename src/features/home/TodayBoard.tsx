@@ -7,7 +7,7 @@ import { Button, Card, Empty, ErrorText } from '../shell/ui';
 import { useStaff } from '../staff/context';
 import { mainAction, runsTheDay } from './actions';
 import { RightNowCard, SeenTodayCard } from './AdminToday';
-import { roomBusy, roomTitle } from './roomName';
+import { roomBusy } from './roomName';
 import { HourlyChart } from './HourlyChart';
 import { lateness } from './lateness';
 import { useNow } from '../../lib/useNow';
@@ -101,19 +101,14 @@ export function TodayBoard({ roomTab, refreshKey = 0 }: { roomTab: string | null
   );
 
   if (watch) {
-    // Canva admin "Нүүр · Өнөөдөр": right now and the rooms, then the hourly load and who was seen.
+    // Admin "Нүүр · Өнөөдөр": right now and who was seen, then the hourly load (no room status card).
     return (
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 lg:grid-cols-2">
           <RightNowCard appts={appts} />
-          <RoomStatus rooms={rooms} appts={appts} />
-        </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <HourlyChart appointments={appts} hour={hour} onHour={setHour} />
-          </div>
           <SeenTodayCard appts={appts} />
         </div>
+        <HourlyChart appointments={appts} hour={hour} onHour={setHour} />
         {listCard}
       </div>
     );
@@ -191,32 +186,5 @@ function Info({ label, value, warn }: { label: string; value: string; warn?: boo
       <div className="text-xs text-ink-2">{label}</div>
       <div className="font-bold">{value}</div>
     </div>
-  );
-}
-
-/** Admin only: each room by its doctor's name, and whether a treatment is running there right now. */
-function RoomStatus({ rooms, appts }: { rooms: Room[]; appts: DayAppointment[] }) {
-  const { staff } = useStaff();
-  const visible = rooms.filter((r) => r.active);
-  return (
-    <Card title="Өрөөний төлөв" testId="room-status">
-      <ul className="flex flex-col gap-2">
-        {visible.map((r) => {
-          const busy = roomBusy(r, appts);
-          return (
-            <li
-              key={r.id}
-              className="glass-item flex min-h-12 flex-wrap items-center justify-between gap-2 px-3.5 py-2"
-              data-testid="room-status-item"
-            >
-              <span className="min-w-0 font-extrabold break-words">{roomTitle(r, staff)}</span>
-              <span className={`pill shrink-0 whitespace-nowrap ${busy ? 'pill-warn' : 'pill-ok'}`}>
-                {roomState(busy)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </Card>
   );
 }

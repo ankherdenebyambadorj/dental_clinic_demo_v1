@@ -2,7 +2,6 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 
 /** Per-device look and reminder choices. Business limits live on the server. */
 export interface Prefs {
-  movingBackground: boolean;
   motion3d: boolean;
   callReminders: boolean;
   /** Minutes before the appointment; null = the clinic default. */
@@ -12,7 +11,6 @@ export interface Prefs {
 }
 
 const DEFAULTS: Prefs = {
-  movingBackground: true,
   motion3d: true,
   callReminders: true,
   leadMinutes: null,

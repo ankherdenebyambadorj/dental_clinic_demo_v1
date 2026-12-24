@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { openAs, rail, toast } from './support/staff';
 
-test('админ 102 өрөөнд эмч онооно; Нүүрийн өрөөний төлөвт "Сарнай эмчийн өрөө" гэж харагдана', async ({ page }) => {
+test('админ 102 өрөөнд эмч онооно (тохиргоо хэвээр); Нүүрэнд өрөөний төлөвийн карт гарахгүй', async ({ page }) => {
   const errors = await openAs(page, 'admin');
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
   await page.getByRole('tablist', { name: 'Профайл хэсгүүд' }).getByRole('tab', { name: 'Эмнэлэг' }).click();
@@ -9,16 +9,11 @@ test('админ 102 өрөөнд эмч онооно; Нүүрийн өрөөн
   await doctorOf102.selectOption({ label: 'Демо Эмч Сарнай' });
   await toast(page, 'Өрөөнд эмч оноолоо');
 
+  // Round 5: the «Өрөөний төлөв» card is gone from the admin's home.
   await rail(page).getByRole('button', { name: 'Нүүр' }).click();
-  const status = page.getByTestId('room-status');
-  await expect(status).toContainText('Сарнай эмчийн өрөө');
-  await expect(status.getByTestId('room-status-item').filter({ hasText: 'Сарнай эмчийн өрөө' })).toContainText(
-    /Сул|Эмчилгээ явж байна/,
-  );
-  // No cleaning step any more: no "ready" buttons in the card.
-  await expect(status.getByRole('button')).toHaveCount(0);
-  if (process.env.SCREENSHOTS)
-    await status.screenshot({ path: 'docs/screenshots/r2d/room-status-1440.jpg', quality: 80 });
+  await expect(page.getByTestId('right-now')).toBeVisible();
+  await expect(page.getByTestId('room-status')).toHaveCount(0);
+  await expect(page.getByText('Өрөөний төлөв')).toHaveCount(0);
 
   // Put it back, so other tests see the plain room name.
   await rail(page).getByRole('button', { name: 'Профайл' }).click();
@@ -34,6 +29,7 @@ test('ресепшн, эмчид өрөөний төлөвийн карт хар
     await openAs(page, role);
     await expect(page.getByTestId('today-list')).toBeVisible();
     await expect(page.getByTestId('room-status')).toHaveCount(0);
+    await expect(page.getByText('Өрөөний төлөв')).toHaveCount(0);
     await page.context().close();
   }
 });

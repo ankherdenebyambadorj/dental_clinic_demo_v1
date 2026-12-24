@@ -324,7 +324,7 @@
   animation: glass-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* 2-A page: pale blue with two large faint circles, over the background video. */
+/* 2-A page: pale blue with two large faint circles (no video or photo behind it). */
 .page-wash {
   background:
     radial-gradient(circle at 90% 6%, rgb(213 231 253 / 0.95) 0 21%, transparent 21.2%),

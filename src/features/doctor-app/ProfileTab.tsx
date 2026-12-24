@@ -1,7 +1,6 @@
 import { LogOut } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { errorMessage } from '../../lib/api';
-import { MovingBackgroundSwitch } from '../background/MovingBackgroundSwitch';
 import { Button, Card, ErrorText, Switch } from '../mobile/ui';
 import { useDoctor } from './context';
 
@@ -174,7 +173,6 @@ export function ProfileTab() {
           checked={offlineCopyEnabled}
           onChange={setOfflineCopyEnabled}
         />
-        <MovingBackgroundSwitch />
         <p className="text-xs text-ink-2">
           Зураг, рентген, файл, үзлэгийн тэмдэглэл хэзээ ч төхөөрөмжид хадгалагдахгүй.
         </p>
