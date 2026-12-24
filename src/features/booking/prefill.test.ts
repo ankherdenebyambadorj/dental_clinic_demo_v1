@@ -41,4 +41,18 @@ describe('Вэбсайтаас /book руу сонголт дамжуулах', 
     expect(bookHref({ doctor: 'd1' })).toBe('/book?doctor=d1');
     expect(bookHref({})).toBe('/book');
   });
+
+  it('эмчийн хуудаснаас сонгосон нээлттэй өдөр дамжиж, цагийн асуултаас эхэлнэ', () => {
+    const r = prefillFromQuery('?service=s1&doctor=d1&date=2026-12-21', options);
+    expect(r.draft.date).toBe('2026-12-21');
+    expect(r.step).toBe('time');
+    expect(bookHref({ service: 's1', doctor: 'd1', date: '2026-12-21' })).toBe(
+      '/book?service=s1&doctor=d1&date=2026-12-21',
+    );
+  });
+
+  it('салбар хаалттай өдөр эсвэл буруу огноо дамжихгүй', () => {
+    expect(prefillFromQuery('?service=s1&doctor=d1&date=2026-12-22', options).draft.date).toBeNull();
+    expect(prefillFromQuery('?service=s1&doctor=d1&date=tomorrow', options).draft.date).toBeNull();
+  });
 });

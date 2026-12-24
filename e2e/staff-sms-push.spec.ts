@@ -261,7 +261,9 @@ test('SMS асаалттай үед өвчтөн бүртгэлтэй утас, 
   await screen.getByRole('textbox', { name: 'SMS код' }).fill(code);
   if (process.env.SCREENSHOTS) await page.screenshot({ path: 'docs/screenshots/r2f/phone-code-390.jpg', quality: 70 });
   await screen.getByRole('button', { name: 'Нэвтрэх' }).click();
-  await expect(page.getByRole('heading', { name: `Сайн байна уу, ${PHONE_PATIENT.name}` })).toBeVisible();
+  // Signed in: the Canva "Миний цагууд" page with the patient's own name.
+  await expect(page.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  await expect(page.locator('body')).toContainText(PHONE_PATIENT.name);
   const [log] = await sql<{ kind: string; appointment_id: string | null }>(
     'select kind, appointment_id from public.sms_log where patient_id = $1',
     [PHONE_PATIENT.id],

@@ -5,7 +5,7 @@ import { usePatient } from './context';
 import { formatDate, formatMoney } from './format';
 import { totalBalance } from './HomeTab';
 import { NextPaymentNote } from './NextPaymentNote';
-import { Button, Card, Empty, Sheet } from '../mobile/ui';
+import { Button, Card, Empty, Sheet } from './ui';
 import { QpayPanel } from '../payments/QpayPanel';
 
 /** Balance and invoices. Paid at reception, or with QPay from here when the clinic has switched it on. */

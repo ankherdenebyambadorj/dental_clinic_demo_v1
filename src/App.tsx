@@ -22,7 +22,8 @@ export default function App() {
   }
   const area = areaOf(window.location.pathname);
   applyTheme(document.documentElement, area, savedTheme(siteStorage()));
-  const publicPage = area === 'site' || area === 'booking';
+  // The website, booking and patient pages draw their own Canva background (site.css).
+  const publicPage = area === 'site' || area === 'booking' || area === 'patient';
   return (
     <PrefsProvider>
       {!publicPage && <Background />}

@@ -5,6 +5,7 @@ import { HomePage } from './HomePage';
 import { pick, LangProvider, useLang } from './i18n';
 import { AboutPage, ResultsPage } from './InfoPages';
 import { ContactPage, NotFoundPage } from './ContactPage';
+import { DoctorPage, ServicePage } from './DetailPages';
 import { routeOf } from './pages';
 import { SiteShell } from './SiteFrame';
 import { useSiteData } from './useSiteData';
@@ -31,11 +32,18 @@ function SitePages({ clinic: original }: { clinic: Clinic }) {
   };
 
   return (
-    <SiteShell clinic={clinic} active={page === 'not-found' ? null : page}>
+    <SiteShell
+      clinic={clinic}
+      active={page === 'not-found' ? null : page}
+      services={data.options?.services ?? []}
+      stickyBook
+    >
       {page === 'home' && <HomePage clinic={clinic} data={data} />}
-      {page === 'about' && <AboutPage clinic={clinic} />}
-      {page === 'services' && <ServicesPage data={data} />}
-      {page === 'doctors' && <DoctorsPage data={data} />}
+      {page === 'about' && <AboutPage clinic={clinic} data={data} />}
+      {page === 'services' && !route.id && <ServicesPage data={data} />}
+      {page === 'services' && route.id && <ServicePage id={route.id} data={data} />}
+      {page === 'doctors' && !route.id && <DoctorsPage data={data} />}
+      {page === 'doctors' && route.id && <DoctorPage id={route.id} data={data} />}
       {page === 'pricing' && <PricingPage data={data} />}
       {page === 'results' && <ResultsPage />}
       {page === 'contact' && <ContactPage clinic={clinic} />}

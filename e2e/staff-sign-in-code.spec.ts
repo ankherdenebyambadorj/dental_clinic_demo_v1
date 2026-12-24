@@ -100,7 +100,9 @@ test('ресепшний 6 оронтой кодоор Google-гүй нэвтэ�
       animations: 'disabled',
     });
   await form.getByRole('button', { name: 'Кодоор нэвтрэх' }).click();
-  await expect(app.getByRole('heading', { name: `Сайн байна уу, ${PATIENT.name}` })).toBeVisible();
+  // Signed in: the Canva "Миний цагууд" page with the patient's own name.
+  await expect(app.getByRole('heading', { name: 'Миний цагууд' })).toBeVisible();
+  await expect(app.locator('body')).toContainText(PATIENT.name);
   await app.goto(`${REAL}/app/profile`);
   await expect(app.getByTestId('code-session-note')).toBeVisible();
   // The same code does not work twice.

@@ -1,221 +1,115 @@
-import { useState, type CSSProperties } from 'react';
-import { formatMoney } from '../booking/format';
+import { useState } from 'react';
 import type { BookingOptions, Doctor, Service } from '../booking/flow';
-import { useLang, useT } from './i18n';
-import { Icon, IconTile, serviceIcon } from './Icons';
 import { bookHref } from '../booking/prefill';
-import { fromPriceText, nearestText } from './nearest';
-import { cssVars } from './SiteFrame';
+import { useLang, useT } from './i18n';
+import { Icon, IconBox, serviceIcon } from './Icons';
+import { nearestText, priceFrom } from './nearest';
 
-/** Illustrations of the clinic rooms. Demo pictures: a clinic replaces them in public/media/site/. */
+/** Room pictures shipped with the app; a clinic replaces them in public/media/site/ or uploads its own. */
 export const ROOM_PHOTOS = {
   reception: { src: '/media/site/reception.jpg', label: 'Угтах ресепшн' },
   waiting: { src: '/media/site/waiting-room.jpg', label: 'Хүлээлгийн өрөө' },
   kids: { src: '/media/site/kids-corner.jpg', label: 'Хүүхдийн булан' },
   treatment: { src: '/media/site/treatment-room.jpg', label: 'Эмчилгээний өрөө' },
-  xray: { src: '/media/site/xray-room.jpg', label: 'Рентген өрөө' },
-  sterile: { src: '/media/site/sterilization.jpg', label: 'Ариутгалын хэсэг' },
 } as const;
 
-export function Photo(props: { src: string; label: string; className?: string; style?: CSSProperties }) {
-  const t = useT();
-  return (
-    <div className={`gi-zoom gi-photo ${props.className ?? ''}`} style={{ borderRadius: 28, ...props.style }}>
-      <img src={props.src} alt={t(props.label)} loading="lazy" />
-      <span className="gi-cap">
-        <i />
-        {t(props.label)}
-      </span>
-    </div>
-  );
-}
-
-export function Loading({ error }: { error: string | null }) {
-  const t = useT();
-  if (error)
-    return (
-      <p
-        role="alert"
-        className="gi-glass"
-        style={{ padding: '18px 24px', color: 'var(--gi-alert-text)', fontWeight: 700 }}
-      >
-        {error}
-      </p>
-    );
-  return (
-    <p role="status" className="gi-mu" style={{ fontWeight: 700 }}>
-      {t('Ачаалж байна…')}
-    </p>
-  );
-}
-
-export function priceText(price: number, lang: 'mn' | 'en' = 'mn'): string {
-  if (price > 0) return formatMoney(price);
-  return lang === 'en' ? 'Free' : 'Үнэгүй';
-}
-
+/** "Үйлчилгээ" card: icon, name, starting price, length and a link to the service page. */
 export function ServiceCard({ service, index }: { service: Service; index: number }) {
   const t = useT();
   const { lang } = useLang();
   return (
-    <div
-      className="gi-glass gi-card gi-pop"
-      data-testid="site-service"
-      style={{
-        ...cssVars({ '--i': index % 3 }),
-        padding: 'calc(28px*var(--cs))',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 14,
-        borderRadius: 26,
-      }}
-    >
-      <IconTile name={serviceIcon(service.name, index)} />
-      <h3 style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.25 }}>{service.name}</h3>
-      <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--gi-rule)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 }}>
-          <span style={{ fontWeight: 800, fontSize: 17, color: 'var(--gi-ink)' }} data-testid="service-price">
-            {fromPriceText(service.price, lang)}
-          </span>
-          <span className="gi-mu" style={{ fontSize: 14 }}>
-            ~{service.minutes} {t('мин')}
-          </span>
+    <article className="s-card s-service" data-testid="site-service">
+      <IconBox name={serviceIcon(service.name, index)} size="lg" />
+      <h3 className="s-h3">
+        <a href={`/services/${service.id}`}>{service.name}</a>
+      </h3>
+      <div className="s-service-foot">
+        <div>
+          <div className="s-tiny s-mu">{t('Үнэ')}</div>
+          <div className="s-b" style={{ color: 'var(--s-link)' }} data-testid="service-price">
+            {priceFrom(service.price, lang)}
+          </div>
         </div>
-        <a
-          href={bookHref({ service: service.id })}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            marginTop: 12,
-            fontWeight: 700,
-            fontSize: 15,
-            color: 'var(--gi-accent-text)',
-          }}
-        >
-          {t('Цаг захиалах')}
-          <Icon name="right" size={18} />
-        </a>
+        <span className="s-row s-small s-mu" style={{ gap: 6 }}>
+          <Icon name="clock" size={16} />
+          {service.minutes} {t('мин')}
+          <a
+            className="s-round-go"
+            href={bookHref({ service: service.id })}
+            aria-label={`${service.name}: ${t('Захиалах')}`}
+          >
+            <Icon name="right" size={18} />
+          </a>
+        </span>
       </div>
+    </article>
+  );
+}
+
+/** A photo, or the person mark on a pale tile when there is none. */
+export function Portrait({ src, alt, fill = false }: { src: string | null; alt: string; fill?: boolean }) {
+  return (
+    <div className="s-photo" style={fill ? { height: '100%' } : undefined}>
+      {src ? (
+        <img src={src} alt={alt} style={{ objectPosition: '50% 18%' }} />
+      ) : (
+        <svg viewBox="0 0 24 24" width="38%" height="38%" fill="currentColor" aria-hidden opacity={0.45}>
+          <circle cx="12" cy="8" r="4.2" />
+          <path d="M3.5 21c.9-4.6 4.3-7 8.5-7s7.6 2.4 8.5 7z" />
+        </svg>
+      )}
     </div>
   );
 }
 
-function initials(name: string): string {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(-2)
-      .map((w) => w.charAt(0))
-      .join('')
-      .toUpperCase() || '?'
-  );
-}
-
-export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; index: number; nearest?: string }) {
+/** "Манай эмч нар" card: photo, name, speciality, experience and "Цаг авах". */
+export function DoctorCard(props: { doctor: Doctor; options: BookingOptions; nearest?: string; row?: boolean }) {
   const { doctor } = props;
   const branch = props.options.branches.find((b) => b.id === doctor.branchId);
   const t = useT();
   const { lang } = useLang();
   return (
-    <div
-      className="gi-glass gi-card gi-pop"
-      data-testid="site-doctor"
-      style={{ ...cssVars({ '--i': props.index % 3 }), padding: 14 }}
-    >
-      <div className="gi-zoom" style={{ aspectRatio: '4 / 5', borderRadius: 20 }}>
-        {doctor.photoUrl ? (
-          <img src={doctor.photoUrl} alt={`${doctor.fullName} ${t('эмч')}`} style={{ objectPosition: '50% 14%' }} />
-        ) : (
-          <div
-            aria-hidden
-            style={{
-              width: '100%',
-              height: '100%',
-              display: 'grid',
-              placeItems: 'center',
-              background: 'var(--gi-soft)',
-              color: 'var(--gi-accent-text)',
-              fontSize: 72,
-              fontWeight: 800,
-            }}
-          >
-            {initials(doctor.fullName)}
-          </div>
-        )}
-      </div>
-      <div style={{ padding: '20px 14px 12px' }}>
-        <h3 style={{ fontSize: 21, fontWeight: 800 }}>{doctor.fullName}</h3>
+    <article className={props.row ? 's-card s-doctor s-doctor-row' : 's-card s-doctor'} data-testid="site-doctor">
+      <a href={`/dentists/${doctor.id}`} tabIndex={-1} aria-hidden>
+        <Portrait src={doctor.photoUrl} alt="" />
+      </a>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, padding: '4px 6px 0' }}>
+        <h3 className="s-h3" style={{ fontSize: 18 }}>
+          <a href={`/dentists/${doctor.id}`}>{doctor.fullName}</a>
+        </h3>
         {doctor.qualifications && (
-          <p className="gi-mu" style={{ marginTop: 6, fontSize: 14.5 }} data-testid="doctor-qualifications">
+          <p className="s-small s-mu" data-testid="doctor-qualifications">
             {doctor.qualifications}
           </p>
         )}
         {doctor.experienceYears !== null && doctor.experienceYears > 0 && (
-          <p style={{ marginTop: 4, fontSize: 14, fontWeight: 700, color: 'var(--gi-accent-text)' }}>
-            {doctor.experienceYears} {t('жилийн туршлагатай')}
+          <p className="s-row s-small s-b" style={{ gap: 6 }}>
+            <Icon name="clock" size={16} />
+            {doctor.experienceYears} {t('жил туршлага')}
           </p>
         )}
+        {branch && props.options.branches.length > 1 && <p className="s-tiny s-mu">{branch.name}</p>}
         {props.nearest && (
-          <p
-            style={{ marginTop: 10, fontSize: 14.5, fontWeight: 700, color: 'var(--gi-ok-text)' }}
-            data-testid="doctor-nearest"
-          >
-            {t('Ойрын сул цаг:')} {nearestText(props.nearest, undefined, lang)}
+          <p className="s-tiny s-b" style={{ color: 'var(--s-ok-text)' }} data-testid="doctor-nearest">
+            {t('Сул цаг:')} {nearestText(props.nearest, undefined, lang)}
           </p>
         )}
-        <div
-          style={{
-            marginTop: 16,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-            flexWrap: 'wrap',
-          }}
-        >
-          {branch && (
-            <span
-              style={{
-                padding: '6px 14px',
-                borderRadius: 999,
-                background: 'rgba(63,114,175,.12)',
-                color: 'var(--gi-ink)',
-                fontWeight: 600,
-                fontSize: 14,
-              }}
-            >
-              {branch.name}
-            </span>
-          )}
-          <a
-            href={bookHref({ doctor: doctor.id })}
-            style={{ fontWeight: 700, fontSize: 15, color: 'var(--gi-accent-text)' }}
-          >
-            {t('Цаг авах')}
-          </a>
-        </div>
+        <a href={bookHref({ doctor: doctor.id })} className="s-btn3 s-btn-sm" style={{ marginTop: 6 }}>
+          {t('Цаг авах')} <Icon name="right" size={16} />
+        </a>
       </div>
-    </div>
+    </article>
   );
 }
 
-/** Before and after pictures; the line moves with the slider. `example` marks sample pictures. */
+/** Before and after pictures with a slider. `example` marks the sample pictures. */
 export function CompareSlider(props: { before: string; after: string; label: string; example?: boolean }) {
   const { before, after, label, example = true } = props;
   const [pos, setPos] = useState(50);
   const t = useT();
-  const img = {
-    position: 'absolute',
-    inset: 0,
-    width: '100%',
-    height: '100%',
-    objectFit: 'cover',
-    display: 'block',
-  } as const;
+  const img = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' } as const;
   return (
-    <div style={{ position: 'relative', aspectRatio: '4 / 3', borderRadius: 22, overflow: 'hidden' }}>
+    <div className="s-photo" style={{ aspectRatio: '4 / 3' }}>
       <img src={after} alt={`${label}: ${t('дараа')}`} style={img} loading="lazy" />
       <img
         src={before}
@@ -223,75 +117,37 @@ export function CompareSlider(props: { before: string; after: string; label: str
         style={{ ...img, clipPath: `inset(0 ${100 - pos}% 0 0)` }}
         loading="lazy"
       />
-      <span className="gi-cap" style={{ pointerEvents: 'none' }}>
-        <i style={{ background: '#B58A52', boxShadow: '0 0 0 4px rgba(181,138,82,.25)' }} />
+      <span className="s-tag" style={{ position: 'absolute', left: 12, bottom: 12 }}>
         {t('Өмнө')}
       </span>
-      <span className="gi-cap" style={{ left: 'auto', right: 16, pointerEvents: 'none' }}>
-        <i />
+      <span className="s-tag" style={{ position: 'absolute', right: 12, bottom: 12 }}>
         {t('Дараа')}
       </span>
       {example && (
-        <span
-          className="gi-glass"
-          style={{
-            position: 'absolute',
-            left: 18,
-            top: 18,
-            padding: '8px 16px',
-            borderRadius: 999,
-            fontWeight: 700,
-            fontSize: 14,
-            color: 'var(--gi-ink)',
-            pointerEvents: 'none',
-          }}
-        >
+        <span className="s-tag" style={{ position: 'absolute', left: 12, top: 12 }}>
           {t('Жишээ зураг')}
         </span>
       )}
       <input
         type="range"
-        className="gi-range"
         min={0}
         max={100}
         step={1}
         value={pos}
         onChange={(e) => setPos(Number(e.target.value))}
         aria-label={t('Өмнө ба дараах зургийг харьцуулах')}
+        style={{ position: 'absolute', left: 12, right: 12, bottom: 48, width: 'calc(100% - 24px)' }}
       />
-      <div
-        className="gi-handle"
-        style={{
-          position: 'absolute',
-          top: 0,
-          bottom: 0,
-          left: `${pos}%`,
-          width: 3,
-          marginLeft: -1.5,
-          background: 'var(--gi-card)',
-          boxShadow: '0 0 24px rgba(37,99,235,.6)',
-          pointerEvents: 'none',
-        }}
-      >
-        <span
-          style={{
-            position: 'absolute',
-            left: '50%',
-            top: '50%',
-            width: 52,
-            height: 52,
-            margin: '-26px 0 0 -26px',
-            borderRadius: '50%',
-            background: 'var(--gi-card)',
-            display: 'grid',
-            placeItems: 'center',
-            color: 'var(--gi-accent-text)',
-            boxShadow: '0 14px 30px -10px rgba(17,45,78,.5)',
-          }}
-        >
-          <Icon name="arrows" />
-        </span>
-      </div>
     </div>
+  );
+}
+
+/** A picture with a short caption, or the image mark and caption when the file is missing. */
+export function Picture({ src, label, tall = false }: { src: string | null; label: string; tall?: boolean }) {
+  const t = useT();
+  return (
+    <figure className="s-photo" style={{ minHeight: tall ? 300 : 140, height: '100%', margin: 0 }}>
+      {src ? <img src={src} alt={t(label)} loading="lazy" /> : <Icon name="image" size={40} />}
+    </figure>
   );
 }

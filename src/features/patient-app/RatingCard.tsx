@@ -1,7 +1,7 @@
 import { Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ApiError } from '../../lib/api';
-import { Button, Card, ErrorText, Switch } from '../mobile/ui';
+import { Button, Card, ErrorText, Switch } from './ui';
 import { usePatient } from './context';
 import { formatDate } from './format';
 

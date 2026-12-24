@@ -15,3 +15,9 @@ export function nearestText(startsAt: string, now: Date = new Date(), lang: 'mn'
   if (day === addDays(today, 1)) return `${lang === 'en' ? 'Tomorrow' : 'Маргааш'} ${time(startsAt)}`;
   return `${date(startsAt)} ${time(startsAt)}`;
 }
+
+/** "150,000₮-өөс" as in the design; a free service says so. */
+export function priceFrom(price: number, lang: 'mn' | 'en' = 'mn'): string {
+  if (price <= 0) return lang === 'en' ? 'Free' : 'Үнэгүй';
+  return lang === 'en' ? `from ${formatMoney(price)}` : `${formatMoney(price)}-өөс`;
+}

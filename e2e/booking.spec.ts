@@ -72,18 +72,18 @@ async function fakeApi(page: Page, opts: FakeOpts = {}) {
   return bodies;
 }
 
-async function fillUntilConfirm(page: Page, branch = 'Төв салбар') {
-  await page.getByRole('button', { name: new RegExp(branch) }).click();
+async function pickUntilInfo(page: Page, branch = 'Төв салбар') {
+  await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: branch }).click();
   await page.getByRole('button', { name: /Ломбо/ }).click();
-  await page.getByRole('button', { name: 'Аль ч эмч' }).click();
-  await page
-    .getByRole('button', { name: /^\d{4}\.\d{2}\.\d{2}/ })
-    .first()
-    .click();
-  await page.getByRole('button', { name: '10:00' }).click();
-  await page.getByLabel('Нэр').fill('Туршилт Бат');
-  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await page.getByLabel('Утас (8 орон)').fill('88001122');
+  await page.getByRole('button', { name: /Аль ч эмч/ }).click();
+  await page.getByRole('group', { name: 'Өдөр сонгох' }).getByRole('button').first().click();
+  await page.getByRole('group', { name: 'Цаг сонгох' }).getByRole('button', { name: '10:00' }).click();
+}
+
+async function fillUntilConfirm(page: Page, branch = 'Төв салбар') {
+  await pickUntilInfo(page, branch);
+  await page.getByLabel('Нэр', { exact: true }).fill('Туршилт Бат');
+  await page.getByLabel('Утасны дугаар').fill('88001122');
   await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
 }
 
@@ -91,8 +91,8 @@ test('эмнэлгийн нэр гарчиг болж, вэб сайт руу х
   await fakeApi(page);
   await page.goto('/book');
   await expect(page).toHaveTitle(CLINIC.name);
-  await expect(page.getByRole('link', { name: CLINIC.name })).toHaveAttribute('href', CLINIC.siteUrl);
-  await expect(page.getByTestId('step-counter')).toHaveText('Алхам 1/8');
+  await expect(page.getByRole('link', { name: CLINIC.name }).first()).toHaveAttribute('href', CLINIC.siteUrl);
+  await expect(page.getByTestId('step-counter')).toHaveText('1 / 6');
 });
 
 test('бүх алхмыг дуусгаж, сонгосон салбарын утсыг харуулна', async ({ page }) => {
@@ -102,8 +102,8 @@ test('бүх алхмыг дуусгаж, сонгосон салбарын ут
   await expect(
     page.getByText('Сул цаг сонгосон тул захиалга шууд баталгаажна. Солих, цуцлах бол 24 цагийн өмнө залгана.'),
   ).toBeVisible();
-  await expect(page.getByTestId('step-counter')).toHaveText('Алхам 8/8');
-  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('6 / 6');
+  await page.getByRole('button', { name: 'Цаг баталгаажуулах' }).click();
   await expect(page.getByTestId('done-phone')).toHaveText('Солих, цуцлах бол 70110033 дугаарт залгана уу.');
   expect(bodies[0]).toMatchObject({
     branchId: 'b1',
@@ -118,50 +118,43 @@ test('салбарт утас байхгүй бол эмнэлгийн утсы�
   await fakeApi(page);
   await page.goto('/book');
   await fillUntilConfirm(page, 'Зүүн салбар');
-  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await page.getByRole('button', { name: 'Цаг баталгаажуулах' }).click();
   await expect(page.getByTestId('done-phone')).toHaveText('Солих, цуцлах бол 70110022 дугаарт залгана уу.');
 
   const other = await page.context().newPage();
   await fakeApi(other, { clinic: { ...CLINIC, phone: null } });
   await other.goto('/book');
   await fillUntilConfirm(other, 'Зүүн салбар');
-  await other.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await other.getByRole('button', { name: 'Цаг баталгаажуулах' }).click();
   await expect(other.getByTestId('done-phone')).toHaveText('Солих, цуцлах бол эмнэлэг рүү залгана уу.');
 });
 
 test('нэр, утас буруу бол талбарын доор алдаа гаргана', async ({ page }) => {
   await fakeApi(page);
   await page.goto('/book');
-  await page.getByRole('button', { name: /Төв салбар/ }).click();
-  await page.getByRole('button', { name: /Ломбо/ }).click();
-  await page.getByRole('button', { name: 'Аль ч эмч' }).click();
-  await page
-    .getByRole('button', { name: /^\d{4}\.\d{2}\.\d{2}/ })
-    .first()
-    .click();
-  await page.getByRole('button', { name: '10:00' }).click();
-  await page.getByLabel('Нэр').fill('Б');
+  await pickUntilInfo(page);
+  await page.getByLabel('Нэр', { exact: true }).fill('Б');
+  await page.getByLabel('Утасны дугаар').fill('88001122');
   await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await expect(page.locator('#field-error')).toContainText('2 тэмдэгт');
-  await page.getByLabel('Нэр').fill('Бо');
+  await expect(page.getByRole('alert')).toContainText('2 тэмдэгт');
+  await page.getByLabel('Нэр', { exact: true }).fill('Бо');
+  await page.getByLabel('Утасны дугаар').fill('8800112');
   await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await page.getByLabel('Утас (8 орон)').fill('8800112');
-  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await expect(page.locator('#field-error')).toContainText('8 оронтой');
+  await expect(page.getByRole('alert')).toContainText('8 оронтой');
 });
 
 test('салбар солиход тохирохгүй эмч арилж, эмчийн алхам руу буцна', async ({ page }) => {
   await fakeApi(page);
   await page.goto('/book');
-  await page.getByRole('button', { name: /Төв салбар/ }).click();
+  await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Төв салбар' }).click();
   await page.getByRole('button', { name: /Ломбо/ }).click();
-  await page.getByRole('button', { name: 'Туршилт Эмч Болд' }).click();
-  await expect(page.getByText('Аль өдөр ирэх вэ?')).toBeVisible();
-  await page.getByRole('button', { name: 'Төв салбар' }).click(); // the chip
-  await page.getByRole('button', { name: /Зүүн салбар/ }).click();
-  await expect(page.getByText('Аль эмчид үзүүлэх вэ?')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Туршилт Эмч Болд' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Туршилт Эмч Сарнай' })).toBeVisible();
+  await page.getByRole('button', { name: /Туршилт Эмч Болд/ }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('3 / 6');
+  await page.getByRole('button', { name: 'Үйлчилгээ засах' }).click();
+  await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Зүүн салбар' }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('2 / 6');
+  await expect(page.getByRole('button', { name: /Туршилт Эмч Болд/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Туршилт Эмч Сарнай/ })).toBeVisible();
 });
 
 test('цаг саяхан авагдсан бол цагийн алхам руу монгол мессежтэй буцна', async ({ page }) => {
@@ -169,18 +162,19 @@ test('цаг саяхан авагдсан бол цагийн алхам руу
   await fakeApi(page, { booking: () => ({ status: 409, json: { code: 'slot_taken', message } }) });
   await page.goto('/book');
   await fillUntilConfirm(page);
-  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
-  await expect(page.getByText('Хэдэн цагт ирэх вэ?')).toBeVisible();
+  await page.getByRole('button', { name: 'Цаг баталгаажуулах' }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('4 / 6');
   await expect(page.getByRole('alert')).toHaveText(message);
-  await page.getByRole('button', { name: '10:30' }).click();
-  await expect(page.getByText('Захиалгаа шалгана уу')).toBeVisible();
+  await page.getByRole('group', { name: 'Цаг сонгох' }).getByRole('button', { name: '10:30' }).click();
+  await expect(page.getByRole('button', { name: 'Цаг баталгаажуулах' })).toBeVisible();
 });
 
-test('‹ Буцах өмнөх алхам руу шилжинэ', async ({ page }) => {
+test('Буцах өмнөх алхам руу шилжинэ', async ({ page }) => {
   await fakeApi(page);
   await page.goto('/book');
-  await page.getByRole('button', { name: /Төв салбар/ }).click();
-  await expect(page.getByTestId('step-counter')).toHaveText('Алхам 2/8');
-  await page.getByRole('button', { name: '‹ Буцах' }).click();
-  await expect(page.getByText('Аль салбарт очих вэ?')).toBeVisible();
+  await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Төв салбар' }).click();
+  await page.getByRole('button', { name: /Ломбо/ }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('2 / 6');
+  await page.getByRole('button', { name: 'Буцах' }).click();
+  await expect(page.getByTestId('step-counter')).toHaveText('1 / 6');
 });

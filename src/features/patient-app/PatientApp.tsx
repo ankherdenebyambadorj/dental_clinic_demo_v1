@@ -1,30 +1,28 @@
 import { InstallGuideSheet, useFirstRunGuide } from './InstallGuide';
-import { CalendarDays, House, Stethoscope, UserRound, Wallet } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, downloadFile } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
 import type { Clinic } from '../clinic/useClinic';
-import { MobileFrame, type FrameTab } from '../mobile/MobileFrame';
-import { ThemeSwitch } from '../theme/ThemeSwitch';
-import { Button, Card } from '../mobile/ui';
+import { Icon, type IconName } from '../site/Icons';
+import { SiteShell } from '../site/SiteFrame';
+import { Button, Card } from './ui';
 import { useTabRoute } from '../mobile/useTabRoute';
 import { OfflineBanner } from '../pwa/OfflineBanner';
 import { OFFLINE_MESSAGE } from '../pwa/useOnline';
 import { BookingsTab } from './BookingsTab';
 import { PatientContext, type PatientCtx } from './context';
-import { HomeTab, type Tab } from './HomeTab';
+import type { Tab } from './HomeTab';
 import { PaymentsTab } from './PaymentsTab';
 import { ProfileTab } from './ProfileTab';
 import { TreatmentTab } from './TreatmentTab';
 import type { LinkedPatient } from './types';
 import { patientSnapshot, usePatientData } from './usePatientData';
 
-const TABS: FrameTab<Tab>[] = [
-  { tab: 'home', label: 'Нүүр', icon: <House className="h-5 w-5" /> },
-  { tab: 'bookings', label: 'Захиалга', icon: <CalendarDays className="h-5 w-5" /> },
-  { tab: 'treatment', label: 'Эмчилгээ', icon: <Stethoscope className="h-5 w-5" /> },
-  { tab: 'payments', label: 'Төлбөр', icon: <Wallet className="h-5 w-5" /> },
-  { tab: 'profile', label: 'Профайл', icon: <UserRound className="h-5 w-5" /> },
+const TABS: { tab: Tab; label: string; icon: IconName }[] = [
+  { tab: 'bookings', label: 'Миний цагууд', icon: 'calendar' },
+  { tab: 'treatment', label: 'Эмчилгээ', icon: 'tooth' },
+  { tab: 'payments', label: 'Төлбөр', icon: 'wallet' },
+  { tab: 'profile', label: 'Миний профайл', icon: 'user' },
 ];
 
 const TAB_NAMES = TABS.map((t) => t.tab);
@@ -105,28 +103,89 @@ export function PatientApp(props: {
     };
   }, [state, token, clinic, canChange, savedAt, reload, update, offlineCopyEnabled, patient.id, auth, user]);
 
+  const showNotifications = () => {
+    go('profile');
+    requestAnimationFrame(() => document.getElementById('notifications')?.scrollIntoView({ block: 'start' }));
+  };
+  const siteUser = state.kind === 'ready' ? { name: state.data.patient.fullName, href: '/app/profile' } : undefined;
+
   return (
-    <MobileFrame clinic={clinic} tabs={TABS} current={tab} onTab={(t) => go(t)} headerEnd={<ThemeSwitch />}>
-      {(!online || savedAt) && state.kind === 'ready' && <OfflineBanner savedAt={savedAt} />}
-      {state.kind === 'loading' && <p className="text-center text-ink-2">Ачаалж байна…</p>}
-      {state.kind === 'error' && (
-        <Card>
-          <p role="alert">{state.message}</p>
-          <Button className="mt-4 w-full" onClick={() => void reload()}>
-            Дахин оролдох
-          </Button>
-        </Card>
-      )}
-      {ctx && (
-        <PatientContext.Provider value={ctx}>
-          {tab === 'home' && <HomeTab go={go} />}
-          {tab === 'bookings' && <BookingsTab startNew={newBooking} onNewDone={() => setNewBooking(false)} />}
-          {tab === 'treatment' && <TreatmentTab />}
-          {tab === 'payments' && <PaymentsTab />}
-          {tab === 'profile' && <ProfileTab />}
-          {guideOpen && <InstallGuideSheet onClose={closeGuide} />}
-        </PatientContext.Provider>
-      )}
-    </MobileFrame>
+    <SiteShell clinic={clinic} active={null} user={siteUser} stickyBook={false}>
+      <div className="s-wrap s-app">
+        <nav className="s-card s-app-menu" aria-label="Өвчтөний цэс">
+          {state.kind === 'ready' && (
+            <div className="s-row" style={{ padding: '0 8px 12px' }}>
+              <span className="s-avatar">
+                <Icon name="user" size={18} />
+              </span>
+              <span style={{ minWidth: 0 }}>
+                <span className="s-b s-small" style={{ display: 'block' }}>
+                  {state.data.patient.fullName}
+                </span>
+                <span className="s-tiny s-mu">{state.data.patient.phone}</span>
+              </span>
+            </div>
+          )}
+          <hr />
+          {TABS.map((t) => (
+            <button
+              key={t.tab}
+              type="button"
+              aria-current={tab === t.tab ? 'page' : undefined}
+              onClick={() => go(t.tab)}
+            >
+              <Icon name={t.icon} size={18} />
+              {t.label}
+            </button>
+          ))}
+          <button type="button" onClick={showNotifications}>
+            <Icon name="bell" size={18} />
+            Мэдэгдэл
+          </button>
+          <hr />
+          {ctx && (
+            <button type="button" onClick={ctx.signOut}>
+              <Icon name="out" size={18} />
+              Гарах
+            </button>
+          )}
+        </nav>
+        <div className="s-app-main">
+          <div className="s-app-chips" role="group" aria-label="Өвчтөний цэс">
+            {TABS.map((t) => (
+              <button
+                key={t.tab}
+                type="button"
+                className="s-chip"
+                aria-pressed={tab === t.tab}
+                aria-current={tab === t.tab ? 'page' : undefined}
+                onClick={() => go(t.tab)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {(!online || savedAt) && state.kind === 'ready' && <OfflineBanner savedAt={savedAt} />}
+          {state.kind === 'loading' && <p className="s-mu">Ачаалж байна…</p>}
+          {state.kind === 'error' && (
+            <Card>
+              <p role="alert">{state.message}</p>
+              <Button className="s-btn-block" onClick={() => void reload()}>
+                Дахин оролдох
+              </Button>
+            </Card>
+          )}
+          {ctx && (
+            <PatientContext.Provider value={ctx}>
+              {tab === 'bookings' && <BookingsTab startNew={newBooking} onNewDone={() => setNewBooking(false)} />}
+              {tab === 'treatment' && <TreatmentTab />}
+              {tab === 'payments' && <PaymentsTab />}
+              {tab === 'profile' && <ProfileTab />}
+              {guideOpen && <InstallGuideSheet onClose={closeGuide} />}
+            </PatientContext.Provider>
+          )}
+        </div>
+      </div>
+    </SiteShell>
   );
 }

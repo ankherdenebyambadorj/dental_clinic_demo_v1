@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { pick, useLang, useT } from './i18n';
-import { Loading } from './SiteCards';
-import { BookBand, cssVars, PageHero, Section } from './SiteFrame';
-import { usePublic, type Faq, type Post, type PostSummary } from './useSiteContent';
+import { Icon } from './Icons';
+import { FaqList } from './SiteExtras';
+import { Eyebrow, Loading } from './SiteFrame';
+import { usePublic, type Post, type PostSummary } from './useSiteContent';
 
 /** The browser tab title of an article page; the server sets the same one for search engines. */
 function usePageTitle(title: string | null, clinicName: string) {
@@ -28,45 +29,31 @@ function Paragraphs({ text }: { text: string }) {
   );
 }
 
-const day = (iso: string) => {
-  const d = new Date(iso);
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ulaanbaatar' }).format(d);
-  return parts.replaceAll('-', '.');
-};
+const day = (iso: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ulaanbaatar' }).format(new Date(iso)).replaceAll('-', '.');
+
+function Head({ eyebrow, title, lead }: { eyebrow: string; title: string; lead: string }) {
+  return (
+    <section className="s-wrap s-hero">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h1 className="s-h1">{title}</h1>
+      {lead && <p className="s-lead">{lead}</p>}
+    </section>
+  );
+}
 
 export function FaqPage() {
   const t = useT();
-  const { lang } = useLang();
-  const { data, error } = usePublic<{ faqs: Faq[] }>('/public/faqs');
-  const faqs = data?.faqs ?? null;
   return (
     <>
-      <PageHero title={t('Түгээмэл асуулт')} lead={t('Үйлчлүүлэгчдийн ихэвчлэн асуудаг асуулт, хариулт.')} />
-      <Section top={40}>
-        {!faqs && <Loading error={error} />}
-        {faqs && faqs.length === 0 && (
-          <p className="gi-mu" style={{ fontWeight: 700 }}>
-            {t('Асуулт хараахан нэмэгдээгүй байна. Асуух зүйлээ ресепшнээс асуугаарай.')}
-          </p>
-        )}
-        <div style={{ display: 'grid', gap: 16, maxWidth: 860 }}>
-          {faqs?.map((f, i) => (
-            <details
-              key={f.id}
-              className="gi-glass gi-faq gi-pop"
-              data-testid="site-faq"
-              style={{ ...cssVars({ '--i': i % 4 }) }}
-              open={i === 0}
-            >
-              <summary>{pick(lang, f.question, f.questionEn)}</summary>
-              <div className="gi-mu" style={{ marginTop: 12, fontSize: 17 }}>
-                <Paragraphs text={pick(lang, f.answer, f.answerEn)} />
-              </div>
-            </details>
-          ))}
-        </div>
-      </Section>
-      <BookBand text={t('Өөр асуулт байвал ресепшнд залгаарай, эсвэл цагаа онлайнаар захиалаарай.')} />
+      <Head
+        eyebrow={t('Асуулт')}
+        title={t('Түгээмэл асуулт')}
+        lead={t('Үйлчлүүлэгчдийн ихэвчлэн асуудаг асуулт, хариулт.')}
+      />
+      <section className="s-wrap s-sec-sm" style={{ maxWidth: 900, marginInline: 'auto' }}>
+        <FaqList emptyText={t('Асуулт хараахан нэмэгдээгүй байна. Асуух зүйлээ ресепшнээс асуугаарай.')} />
+      </section>
     </>
   );
 }
@@ -79,44 +66,25 @@ export function BlogPage({ clinicName }: { clinicName: string }) {
   usePageTitle(t('Блог'), clinicName);
   return (
     <>
-      <PageHero title={t('Блог')} lead={t('Шүдний эрүүл мэндийн зөвлөгөө, эмнэлгийн мэдээ.')} />
-      <Section top={40}>
+      <Head eyebrow={t('Блог')} title={t('Блог')} lead={t('Шүдний эрүүл мэндийн зөвлөгөө, эмнэлгийн мэдээ.')} />
+      <section className="s-wrap s-sec-sm">
         {!posts && <Loading error={error} />}
-        {posts && posts.length === 0 && (
-          <p className="gi-mu" style={{ fontWeight: 700 }}>
-            {t('Нийтлэл хараахан алга.')}
-          </p>
-        )}
-        <div
-          className="gi-g gi-c3t2"
-          style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24 }}
-        >
-          {posts?.map((p, i) => (
-            <a
-              key={p.slug}
-              href={`/blog/${p.slug}`}
-              className="gi-glass gi-card gi-pop"
-              data-testid="site-post"
-              style={{ ...cssVars({ '--i': i % 3 }), padding: 'calc(28px*var(--cs))', display: 'block' }}
-            >
-              <span className="gi-mu" style={{ fontSize: 14, fontWeight: 700 }}>
-                {day(p.publishedAt)}
-              </span>
-              <h2 style={{ marginTop: 8, fontSize: 22, fontWeight: 800, color: 'var(--gi-ink)' }}>
+        {posts && posts.length === 0 && <p className="s-mu">{t('Нийтлэл хараахан алга.')}</p>}
+        <div className="s-grid s-g3">
+          {posts?.map((p) => (
+            <a key={p.slug} href={`/blog/${p.slug}`} className="s-card s-pad" data-testid="site-post">
+              <span className="s-tiny s-mu s-b">{day(p.publishedAt)}</span>
+              <h2 className="s-h3" style={{ marginTop: 6 }}>
                 {pick(lang, p.title, p.titleEn)}
               </h2>
-              {p.excerpt && (
-                <p className="gi-mu" style={{ marginTop: 8, fontSize: 16 }}>
-                  {pick(lang, p.excerpt, p.excerptEn)}
-                </p>
-              )}
-              <span style={{ marginTop: 14, display: 'inline-block', fontWeight: 700, color: 'var(--gi-accent-text)' }}>
-                {t('Унших')} →
+              {p.excerpt && <p className="s-small s-mu">{pick(lang, p.excerpt, p.excerptEn)}</p>}
+              <span className="s-link s-small" style={{ marginTop: 12 }}>
+                {t('Унших')} <Icon name="right" size={16} />
               </span>
             </a>
           ))}
         </div>
-      </Section>
+      </section>
     </>
   );
 }
@@ -129,45 +97,41 @@ export function ArticlePage({ slug, clinicName }: { slug: string; clinicName: st
   usePageTitle(post ? pick(lang, post.title, post.titleEn) : null, clinicName);
   if (missing) {
     return (
-      <PageHero title={t('Нийтлэл олдсонгүй')} lead={t('Энэ нийтлэл устсан эсвэл хараахан нийтлэгдээгүй байна.')}>
-        <div style={{ marginTop: 32 }}>
-          <a href="/blog" className="gi-btn">
-            {t('Бүх нийтлэл')}
-          </a>
-        </div>
-      </PageHero>
+      <section className="s-wrap s-hero">
+        <h1 className="s-h1">{t('Нийтлэл олдсонгүй')}</h1>
+        <p className="s-lead">{t('Энэ нийтлэл устсан эсвэл хараахан нийтлэгдээгүй байна.')}</p>
+        <a href="/blog" className="s-btn" style={{ marginTop: 24 }}>
+          {t('Бүх нийтлэл')}
+        </a>
+      </section>
     );
   }
-  if (!post) {
-    return (
-      <Section top={64}>
-        <Loading error={error} />
-      </Section>
-    );
-  }
+  if (!post) return <Loading error={error} />;
   return (
     <>
-      <PageHero title={pick(lang, post.title, post.titleEn)} lead={pick(lang, post.excerpt, post.excerptEn)}>
-        <p className="gi-mu" style={{ marginTop: 16, fontWeight: 700 }}>
-          {day(post.publishedAt)}
-        </p>
-      </PageHero>
-      <Section top={24}>
+      <section className="s-wrap s-hero">
+        <nav className="s-crumbs" aria-label={t('Хуудасны зам')}>
+          <a href="/blog">{t('Блог')}</a>
+          <span aria-hidden>›</span>
+          <span className="s-tiny">{day(post.publishedAt)}</span>
+        </nav>
+        <h1 className="s-h1" style={{ marginTop: 12 }}>
+          {pick(lang, post.title, post.titleEn)}
+        </h1>
+        {post.excerpt && <p className="s-lead">{pick(lang, post.excerpt, post.excerptEn)}</p>}
+      </section>
+      <section className="s-wrap s-sec-sm">
         <article
-          className="gi-glass"
+          className="s-card s-pad-lg"
           data-testid="site-article"
-          style={{ maxWidth: 820, padding: 'calc(44px*var(--cs))', borderRadius: 32, fontSize: 18, lineHeight: 1.7 }}
+          style={{ maxWidth: 820, fontSize: 18, lineHeight: 1.7 }}
         >
           <Paragraphs text={pick(lang, post.body, post.bodyEn)} />
         </article>
-        <a
-          href="/blog"
-          style={{ marginTop: 24, display: 'inline-block', fontWeight: 700, color: 'var(--gi-accent-text)' }}
-        >
-          ← {t('Бүх нийтлэл')}
+        <a href="/blog" className="s-link" style={{ marginTop: 20 }}>
+          <Icon name="back" size={16} /> {t('Бүх нийтлэл')}
         </a>
-      </Section>
-      <BookBand text={t('Салбар, эмч, цагаа сонгоод нэр, утсаа үлдээхэд л хангалттай.')} />
+      </section>
     </>
   );
 }

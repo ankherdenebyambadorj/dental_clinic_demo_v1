@@ -1,7 +1,7 @@
 import { FileDown } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '../../lib/api';
-import { Button, ErrorText, Segments, Sheet } from '../mobile/ui';
+import { Button, ErrorText, Segments, Sheet } from './ui';
 import { usePatient } from './context';
 
 type Purpose = 'insurance' | 'employer';

@@ -67,14 +67,16 @@ test.describe('утсан дээр', () => {
     const box = await sticky.boundingBox();
     expect(box && box.y + box.height).toBeGreaterThan(780);
     const filling = page.getByTestId('site-service').filter({ hasText: 'Шүдний ломбо' });
-    await expect(filling.getByTestId('service-price')).toHaveText('80,000₮-аас эхлэх');
+    // Canva: "[Үнэ]₮-өөс" (from … tugriks).
+    await expect(filling.getByTestId('service-price')).toHaveText('80,000₮-өөс');
     await expect(filling).toContainText('45 мин');
-    await filling.getByRole('link', { name: 'Цаг захиалах' }).click();
+    await filling.getByRole('link', { name: 'Шүдний ломбо: Захиалах' }).click();
     await expect(page).toHaveURL(/\/book\?service=/);
     // The service is chosen already: after the branch comes the doctor.
-    await page.getByRole('button', { name: /Төв салбар/ }).click();
-    await expect(page.getByRole('heading', { name: /эмч/i })).toBeVisible();
-    await expect(page.getByLabel('Таны сонголт')).toContainText('Шүдний ломбо');
+    await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Төв салбар' }).click();
+    await expect(page.getByTestId('step-counter')).toHaveText('2 / 6');
+    await expect(page.getByRole('heading', { name: '2. Эмч сонгох' })).toBeVisible();
+    await expect(page.getByText('Шүдний ломбо · 45 мин').first()).toBeVisible();
     await expect(page.getByTestId('sticky-book')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
@@ -83,32 +85,33 @@ test.describe('утсан дээр', () => {
 test('эмч бүрийн ойрын сул цаг харагдаж, эмчийн холбоос салбар, эмчийг сонгосон /book нээнэ', async ({ page }) => {
   const errors = await visit(page, '/dentists');
   const doctor = page.getByTestId('site-doctor').filter({ hasText: 'Демо Эмч Сарнай' });
-  await expect(doctor.getByTestId('doctor-nearest')).toContainText('Ойрын сул цаг:');
+  await expect(doctor.getByTestId('doctor-nearest')).toContainText('Сул цаг:');
   await doctor.getByRole('link', { name: 'Цаг авах' }).click();
   await expect(page).toHaveURL(/\/book\?doctor=/);
   // The branch and doctor are known: the service is asked, then the day (the doctor step is skipped).
-  await expect(page.getByLabel('Таны сонголт')).toContainText('Төв салбар');
+  const branches = page.getByRole('group', { name: 'Салбар сонгох' });
+  await expect(branches.getByRole('button', { name: 'Төв салбар' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /Шүдний ломбо/ }).click();
-  await expect(page.getByRole('heading', { name: 'Аль өдөр ирэх вэ?' })).toBeVisible();
-  await expect(page.getByLabel('Таны сонголт')).toContainText('Демо Эмч Сарнай');
+  await expect(page.getByRole('heading', { name: '3. Өдөр сонгох' })).toBeVisible();
+  await page.getByRole('button', { name: 'Эмч засах' }).click();
+  await expect(page.getByRole('button', { name: /Демо Эмч Сарнай/ })).toHaveAttribute('aria-pressed', 'true');
   expect(errors).toEqual([]);
 });
 
 test('/book: "Хамгийн ойрын сул цаг" цаг сонгож, илгээсний дараа календарийн файл татна', async ({ page }) => {
   const errors = await visit(page, '/book');
-  await page.getByRole('button', { name: /Төв салбар/ }).click();
+  await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Төв салбар' }).click();
   await page.getByRole('button', { name: /Үзлэг, зөвлөгөө/ }).click();
   await page.getByRole('button', { name: /Аль ч эмч/ }).click();
   await page.getByRole('button', { name: 'Хамгийн ойрын сул цаг' }).click();
-  await expect(page.getByRole('textbox', { name: 'Нэр' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Нэр' }).fill('Туршилт Календарь');
+  await expect(page.getByRole('textbox', { name: 'Нэр', exact: true })).toBeVisible();
+  await page.getByRole('textbox', { name: 'Нэр', exact: true }).fill('Туршилт Календарь');
+  await page.getByRole('textbox', { name: 'Утасны дугаар' }).fill('99002402');
   await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await page.getByRole('textbox', { name: 'Утас (8 орон)' }).fill('99002402');
-  await page.getByRole('button', { name: 'Үргэлжлүүлэх' }).click();
-  await page.getByRole('button', { name: 'Захиалга илгээх' }).click();
+  await page.getByRole('button', { name: 'Цаг баталгаажуулах' }).click();
   await expect(page.getByTestId('booking-done')).toBeVisible();
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Календарьт нэмэх' }).click();
+  await page.getByRole('button', { name: 'Хуанлид нэмэх' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('tsag.ics');
   const text = await (await file.createReadStream()).toArray();
@@ -156,7 +159,8 @@ test('админ галерей, аппын зураг оруулж, зөвшө�
   expect(errors).toEqual([]);
 
   const visitor = await browser.newPage();
-  const visitorErrors = await visit(visitor, '/');
+  // Gallery and the app section are on /about in the Canva pages.
+  const visitorErrors = await visit(visitor, '/about');
   await expect(visitor.getByTestId('site-gallery').locator('img')).toHaveCount(1);
   await expect(visitor.getByTestId('site-gallery').locator('img')).toHaveAttribute('loading', 'lazy');
   await expect(visitor.getByTestId('site-app').locator('img')).toHaveCount(1);
@@ -178,12 +182,9 @@ test('хямд утас: blur, хөдөлгөөнгүй хөнгөн горим'
   const page = await context.newPage();
   const errors = await visit(page, '/');
   await expect(page.locator('html')).toHaveAttribute('data-lite', '1');
-  const blur = await page
-    .locator('.gi-glass')
-    .first()
-    .evaluate((el) => getComputedStyle(el).backdropFilter);
-  expect(blur).toBe('none');
-  await expect(page.locator('.gi-orb').first()).toBeHidden();
+  const nav = page.locator('.s-nav').first();
+  expect(await nav.evaluate((el) => getComputedStyle(el).backdropFilter)).toBe('none');
+  await expect(nav).toHaveCSS('transition-duration', '0s');
   expect(errors).toEqual([]);
   await context.close();
 });
@@ -201,7 +202,7 @@ async function shot(page: Page, name: string, mode: Mode): Promise<void> {
   expect(overflow, `${name}: хэвтээ гүйлгэх`).toBeLessThanOrEqual(0);
   if (process.env.SCREENSHOTS) {
     await page.screenshot({
-      path: `docs/screenshots/2e/${name}-${mode.width}-${mode.scheme}.jpg`,
+      path: `docs/screenshots/r4/web-${name}-${mode.width}-${mode.scheme}.jpg`,
       fullPage: true,
       quality: 70,
     });
@@ -220,8 +221,11 @@ for (const mode of MODES) {
     });
     const page = await context.newPage();
     const errors = await visit(page, '/');
-    await expect(page.getByTestId('site-app')).toBeVisible();
+    await expect(page.getByTestId('booking-preview')).toBeVisible();
     await shot(page, 'home', mode);
+    await page.goto(`${REAL}/about`);
+    await expect(page.getByTestId('site-app')).toBeVisible();
+    await shot(page, 'about', mode);
     await page.goto(`${REAL}/services`);
     await expect(page.getByTestId('service-price').first()).toBeVisible();
     await shot(page, 'services', mode);
@@ -232,7 +236,7 @@ for (const mode of MODES) {
     await expect(page.getByTestId('site-results')).toBeVisible();
     await shot(page, 'results', mode);
     await page.goto(`${REAL}/book`);
-    await page.getByRole('button', { name: /Төв салбар/ }).click();
+    await page.getByRole('group', { name: 'Салбар сонгох' }).getByRole('button', { name: 'Төв салбар' }).click();
     await page.getByRole('button', { name: /Үзлэг, зөвлөгөө/ }).click();
     await page.getByRole('button', { name: /Аль ч эмч/ }).click();
     await expect(page.getByRole('button', { name: 'Хамгийн ойрын сул цаг' })).toBeVisible();

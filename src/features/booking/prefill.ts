@@ -1,12 +1,14 @@
 import { EMPTY_DRAFT, STEPS, nextStep, type BookingOptions, type Draft, type Step } from './flow';
+import { isOpenOn } from './format';
 
 export const BOOK_PATH = '/book';
 
 /** A /book link that carries the service or doctor picked on the website. */
-export function bookHref(pick: { service?: string; doctor?: string }): string {
+export function bookHref(pick: { service?: string; doctor?: string; date?: string }): string {
   const q = new URLSearchParams();
   if (pick.service) q.set('service', pick.service);
   if (pick.doctor) q.set('doctor', pick.doctor);
+  if (pick.date) q.set('date', pick.date);
   const s = q.toString();
   return s ? `${BOOK_PATH}?${s}` : BOOK_PATH;
 }
@@ -26,6 +28,9 @@ export function prefillFromQuery(search: string, options: BookingOptions): { dra
     branchId: branch?.id ?? null,
     doctorId: branch && doctor ? doctor.id : null,
   };
+  // A day picked on a doctor's page (YYYY-MM-DD) is kept when the branch is open then; the server checks again.
+  const day = q.get('date');
+  if (branch && day && /^\d{4}-\d{2}-\d{2}$/.test(day) && isOpenOn(branch.hours, day)) draft.date = day;
   const step: Step = draft.branchId === null ? STEPS[0] : nextStep(STEPS[0], draft);
   return { draft, step };
 }

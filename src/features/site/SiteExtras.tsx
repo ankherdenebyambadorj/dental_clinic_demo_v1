@@ -1,12 +1,41 @@
 import { pick, useLang, useT } from './i18n';
-import { cssVars, H2, Section } from './SiteFrame';
-import { usePublic, type Promotion, type Reviews } from './useSiteContent';
+import { Icon } from './Icons';
+import { Loading } from './SiteFrame';
+import { usePublic, type Faq, type Promotion, type Reviews } from './useSiteContent';
+
+/** Questions the admin entered (Вэбсайт tab), as the design's accordion. */
+export function FaqList({ limit, columns = 1, emptyText }: { limit?: number; columns?: 1 | 2; emptyText?: string }) {
+  const t = useT();
+  const { lang } = useLang();
+  const { data, error } = usePublic<{ faqs: Faq[] }>('/public/faqs');
+  const faqs = data?.faqs ?? null;
+  if (!faqs) return <Loading error={error} />;
+  if (faqs.length === 0) return emptyText ? <p className="s-mu s-small">{emptyText}</p> : null;
+  return (
+    <div className={columns === 2 ? 's-grid s-g2' : 's-grid'} style={{ gap: 12, alignItems: 'start' }}>
+      {faqs.slice(0, limit).map((f, i) => (
+        <details key={f.id} className="s-faq" data-testid="site-faq" open={i === 0}>
+          <summary>
+            {pick(lang, f.question, f.questionEn)}
+            <Icon name="down" size={18} />
+          </summary>
+          <p style={{ whiteSpace: 'pre-line' }}>{pick(lang, f.answer, f.answerEn)}</p>
+        </details>
+      ))}
+      {limit !== undefined && faqs.length > limit && (
+        <a href="/faq" className="s-link s-small">
+          {t('Бүх асуулт')} <Icon name="right" size={16} />
+        </a>
+      )}
+    </div>
+  );
+}
 
 function Stars({ n, label }: { n: number; label: string }) {
   return (
-    <span aria-label={label} style={{ color: '#F5A524', letterSpacing: 2, fontSize: 18 }}>
+    <span aria-label={label} style={{ color: '#d97706', letterSpacing: 2 }}>
       {'★'.repeat(n)}
-      <span style={{ color: '#cbd5e1' }}>{'★'.repeat(5 - n)}</span>
+      <span style={{ color: 'var(--s-line)' }}>{'★'.repeat(5 - n)}</span>
     </span>
   );
 }
@@ -20,50 +49,33 @@ export function ReviewsSection() {
   if (reviews.length === 0 && !google) return null;
   const starsLabel = (n: number) => `${n} ${t('од')}`;
   return (
-    <Section>
-      <div className="gi-reveal" style={{ marginBottom: 40 }}>
-        <H2>{t('Үйлчлүүлэгчдийн сэтгэгдэл')}</H2>
-        <p className="gi-mu" style={{ marginTop: 12 }}>
-          {t('Үзлэгийн дараа үнэлгээ өгч, нийтлэхийг зөвшөөрсөн үйлчлүүлэгчдийн сэтгэгдэл. Нэрийг харуулахгүй.')}
-        </p>
-      </div>
-      <div
-        className="gi-g gi-c3t2"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24 }}
-      >
+    <section className="s-wrap s-sec">
+      <h2 className="s-h2">{t('Үйлчлүүлэгчдийн сэтгэгдэл')}</h2>
+      <p className="s-lead">
+        {t('Үзлэгийн дараа үнэлгээ өгч, нийтлэхийг зөвшөөрсөн үйлчлүүлэгчдийн сэтгэгдэл. Нэрийг харуулахгүй.')}
+      </p>
+      <div className="s-grid s-g3" style={{ marginTop: 24 }}>
         {reviews.map((r, i) => (
-          <figure
-            key={`${r.month}-${i}`}
-            className="gi-glass gi-card gi-pop"
-            data-testid="site-review"
-            style={{ ...cssVars({ '--i': i % 3 }), margin: 0, padding: 'calc(28px*var(--cs))' }}
-          >
+          <figure key={`${r.month}-${i}`} className="s-card s-pad" data-testid="site-review" style={{ margin: 0 }}>
             <Stars n={r.stars} label={starsLabel(r.stars)} />
-            {r.comment && (
-              <blockquote style={{ margin: '12px 0 0', fontSize: 17, color: 'var(--gi-ink)' }}>
-                “{r.comment}”
-              </blockquote>
-            )}
-            <figcaption className="gi-mu" style={{ marginTop: 12, fontSize: 14 }}>
+            {r.comment && <blockquote style={{ margin: '10px 0 0' }}>“{r.comment}”</blockquote>}
+            <figcaption className="s-tiny s-mu" style={{ marginTop: 10 }}>
               {t('Үйлчлүүлэгч')} · {r.month.replace('-', '.')}
             </figcaption>
           </figure>
         ))}
       </div>
       {google && (
-        <div style={{ marginTop: 32 }} data-testid="google-reviews">
-          <p style={{ fontWeight: 800, color: 'var(--gi-ink)', fontSize: 18 }}>
+        <div style={{ marginTop: 28 }} data-testid="google-reviews">
+          <p className="s-b">
             Google: {google.rating.toFixed(1)} ★ · {google.total} {t('сэтгэгдэл')}
           </p>
-          <div
-            className="gi-g gi-c3t2"
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 24, marginTop: 16 }}
-          >
+          <div className="s-grid s-g3" style={{ marginTop: 14 }}>
             {google.reviews.map((r, i) => (
-              <figure key={`${r.author}-${i}`} className="gi-glass gi-card" style={{ margin: 0, padding: 24 }}>
+              <figure key={`${r.author}-${i}`} className="s-card s-pad" style={{ margin: 0 }}>
                 <Stars n={r.stars} label={starsLabel(r.stars)} />
-                <blockquote style={{ margin: '10px 0 0', fontSize: 16 }}>{r.text}</blockquote>
-                <figcaption className="gi-mu" style={{ marginTop: 10, fontSize: 14 }}>
+                <blockquote style={{ margin: '10px 0 0' }}>{r.text}</blockquote>
+                <figcaption className="s-tiny s-mu" style={{ marginTop: 10 }}>
                   {r.author} · Google
                 </figcaption>
               </figure>
@@ -71,7 +83,7 @@ export function ReviewsSection() {
           </div>
         </div>
       )}
-    </Section>
+    </section>
   );
 }
 
@@ -83,41 +95,26 @@ export function PromotionsSection() {
   const list = data?.promotions ?? [];
   if (list.length === 0) return null;
   return (
-    <Section top={64}>
-      <div
-        className="gi-g gi-c2"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(2,minmax(0,1fr))', gap: 24 }}
-        aria-label={t('Урамшуулал')}
-        role="region"
-      >
-        {list.map((p, i) => (
+    <section className="s-wrap s-sec-sm">
+      <div className="s-grid s-g2" aria-label={t('Урамшуулал')} role="region">
+        {list.map((p) => (
           <article
             key={p.id}
-            className="gi-glass gi-card gi-pop"
+            className="s-card s-pad"
             data-testid="site-promotion"
-            style={{
-              ...cssVars({ '--i': i % 2 }),
-              padding: 'calc(30px*var(--cs))',
-              borderLeft: '6px solid var(--gi-accent)',
-            }}
+            style={{ borderLeft: '6px solid var(--s-accent)' }}
           >
-            <span className="gi-mu" style={{ fontSize: 13, fontWeight: 800, letterSpacing: '0.06em' }}>
-              {t('УРАМШУУЛАЛ')}
-            </span>
-            <h3 style={{ marginTop: 6, fontSize: 24, fontWeight: 800, color: 'var(--gi-ink)' }}>
+            <span className="s-tag">{t('УРАМШУУЛАЛ')}</span>
+            <h3 className="s-h3" style={{ marginTop: 8 }}>
               {pick(lang, p.title, p.titleEn)}
             </h3>
-            {p.body && (
-              <p className="gi-mu" style={{ marginTop: 8, fontSize: 16 }}>
-                {pick(lang, p.body, p.bodyEn)}
-              </p>
-            )}
-            <p style={{ marginTop: 12, fontSize: 14, fontWeight: 700, color: 'var(--gi-accent-text)' }}>
+            {p.body && <p className="s-small s-mu">{pick(lang, p.body, p.bodyEn)}</p>}
+            <p className="s-tiny s-b" style={{ marginTop: 8, color: 'var(--s-link)' }}>
               {t('Дуусах өдөр:')} {p.endsOn.replaceAll('-', '.')}
             </p>
           </article>
         ))}
       </div>
-    </Section>
+    </section>
   );
 }
