@@ -58,7 +58,9 @@ test('ресепшний бүртгэсэн өвчтөн админы нээлт
   expect(errors).toEqual([]);
 });
 
-test('урсгал тасарвал дахин холбогдож, алдсан өөрчлөлтөө ачаална; таб руу буцахад шинэчилнэ', async ({ browser }) => {
+test('урсгал тасарвал дахин холбогдож, алдсан өөрчлөлтөө ачаална; нуугдсан таб буцаж харагдахад шинэчилнэ', async ({
+  browser,
+}) => {
   const reception = await (await browser.newContext()).newPage();
   // No stream at first (as after a network drop): the screen keeps trying with a growing pause.
   let blocked = true;
@@ -73,15 +75,22 @@ test('урсгал тасарвал дахин холбогдож, алдсан 
   blocked = false;
   await expect(reception.getByTestId('announcement').filter({ hasText: title })).toBeVisible({ timeout: 20_000 });
 
-  // Fallback: coming back to the tab loads again.
+  // A hidden tab skips live reloads; showing it again loads what it missed.
   const second = `Таб руу буцах ${Date.now()}`;
-  await reception.unroute('**/api/live');
-  await reception.route('**/api/live', (route) => route.abort());
+  const setHidden = (hidden: boolean) =>
+    reception.evaluate((h) => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => h });
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (h ? 'hidden' : 'visible') });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await setHidden(true);
   await reception.request.post(`${REAL}/api/announcements`, {
     headers: as(EMAILS.admin),
     data: { title: second, body: 'Таб идэвхжихэд ачаална.' },
   });
-  await reception.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await reception.waitForTimeout(3_000);
+  await expect(reception.getByTestId('announcement').filter({ hasText: second })).toHaveCount(0);
+  await setHidden(false);
   await expect(reception.getByTestId('announcement').filter({ hasText: second })).toBeVisible({ timeout: 10_000 });
   // The refused /api/live requests are the test's own doing.
   expect(errors.filter((e) => !e.startsWith('Failed to load resource'))).toEqual([]);

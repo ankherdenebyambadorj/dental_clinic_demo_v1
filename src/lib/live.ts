@@ -4,18 +4,25 @@ import { useEffect, useSyncExternalStore } from 'react';
  * Live updates on the staff screens (/staff and /doctor). The server sends a short event after any
  * change made by anyone (GET /api/live, server-sent events); every open list then loads again. The
  * stream is read with fetch so the sign-in token goes in a header. Lost connections are opened again
- * with a growing pause, and coming back to the tab loads everything again as a fallback.
+ * with a growing pause. Coming back to the tab loads everything again when the stream was down or
+ * changes came while the tab was hidden; while the stream is open, the lists are already current.
  */
 let tick = 0;
 const listeners = new Set<() => void>();
 let pending: ReturnType<typeof setTimeout> | null = null;
 let lastBump = 0;
+/** A change arrived while the tab was hidden. */
+let missed = false;
 /** A busy clinic writes often: every open screen loads again at most this often. */
 const MIN_GAP_MS = 1_500;
 
 function bump(): void {
   // A hidden tab loads once when it is shown again (see useLiveUpdates).
-  if (typeof document !== 'undefined' && document.hidden) return;
+  if (typeof document !== 'undefined' && document.hidden) {
+    missed = true;
+    return;
+  }
+  missed = false;
   lastBump = Date.now();
   tick += 1;
   for (const l of listeners) l();
@@ -76,16 +83,19 @@ export function useLiveUpdates(token: string | null): void {
     const abort = new AbortController();
     let pause = MIN_PAUSE;
     let first = true;
+    let connected = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
 
     const connect = () => {
       readStream(token, abort.signal, () => {
+        connected = true;
         pause = MIN_PAUSE;
         // After a drop or a failed start, changes may have been missed: load once on connecting.
         if (!first) bumpSoon();
       })
         .catch(() => undefined)
         .finally(() => {
+          connected = false;
           first = false;
           if (abort.signal.aborted) return;
           timer = setTimeout(connect, pause);
@@ -95,7 +105,7 @@ export function useLiveUpdates(token: string | null): void {
     connect();
 
     const onVisible = () => {
-      if (document.visibilityState === 'visible') bumpSoon();
+      if (document.visibilityState === 'visible' && (missed || !connected)) bumpSoon();
     };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
