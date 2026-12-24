@@ -88,10 +88,6 @@ export const EN: Record<string, string> = {
     'Know the price before you start and see your payments in the patient app.',
 
   // Photos and cards
-  'Угтах ресепшн': 'Reception',
-  'Хүлээлгийн өрөө': 'Waiting room',
-  'Хүүхдийн булан': "Children's corner",
-  'Эмчилгээний өрөө': 'Treatment room',
   'Рентген өрөө': 'X-ray room',
   'Ариутгалын хэсэг': 'Sterilisation area',
   'Ачаалж байна…': 'Loading…',

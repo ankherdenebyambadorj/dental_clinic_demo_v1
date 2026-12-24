@@ -1,7 +1,8 @@
 import type { Clinic } from '../clinic/useClinic';
 import { useT } from './i18n';
 import { Icon } from './Icons';
-import { CompareSlider, Picture, ROOM_PHOTOS } from './SiteCards';
+import { SceneArt, smileArt, type SceneKind } from './SceneArt';
+import { CompareSlider, Picture } from './SiteCards';
 import { FaqList, ReviewsSection } from './SiteExtras';
 import { Eyebrow } from './SiteFrame';
 import type { SiteData } from './useSiteData';
@@ -98,10 +99,10 @@ export function AboutPage({ clinic, data }: { clinic: Clinic; data: SiteData }) 
           </div>
           <div className="s-grid s-g2" style={{ gridAutoRows: 170 }}>
             <div style={{ gridRow: 'span 2' }}>
-              <Picture src={photo(0) ?? ROOM_PHOTOS.reception.src} label={ROOM_PHOTOS.reception.label} tall />
+              <AboutTile src={photo(0)} scene="clinic" tall />
             </div>
-            <Picture src={photo(1) ?? ROOM_PHOTOS.treatment.src} label={ROOM_PHOTOS.treatment.label} />
-            <Picture src={photo(2) ?? ROOM_PHOTOS.waiting.src} label={ROOM_PHOTOS.waiting.label} />
+            <AboutTile src={photo(1)} scene="chair" />
+            <AboutTile src={photo(2)} scene="care" />
           </div>
         </div>
       </section>
@@ -122,6 +123,20 @@ export function AboutPage({ clinic, data }: { clinic: Clinic; data: SiteData }) 
       <AppSection shots={media.app} />
       <ReviewsSection />
     </>
+  );
+}
+
+/** The clinic's own photo, or a drawing in the hero style until one is uploaded. */
+function AboutTile({ src, scene, tall = false }: { src: string | null; scene: SceneKind; tall?: boolean }) {
+  if (src) return <Picture src={src} label="Эмнэлгийн зураг" tall={tall} />;
+  return (
+    <figure
+      className="s-photo"
+      style={{ minHeight: tall ? 300 : 140, height: '100%', margin: 0 }}
+      data-testid="about-art"
+    >
+      <SceneArt kind={scene} />
+    </figure>
   );
 }
 
@@ -163,8 +178,8 @@ export function ResultsPage() {
           <div className="s-split">
             <div className="s-card" style={{ padding: 12 }}>
               <CompareSlider
-                before="/media/site/smile-before.jpg"
-                after="/media/site/smile-after.jpg"
+                before={smileArt('before')}
+                after={smileArt('after')}
                 label={t('Гажиг засал, цайруулалт')}
               />
             </div>
@@ -179,20 +194,14 @@ export function ResultsPage() {
           </div>
         )}
       </section>
-      <section className="s-wrap s-sec">
-        <h2 className="s-h2">{t('Манай орчин')}</h2>
-        <div style={{ marginTop: 20 }}>
-          {media.gallery.length > 0 ? (
+      {media.gallery.length > 0 && (
+        <section className="s-wrap s-sec">
+          <h2 className="s-h2">{t('Манай орчин')}</h2>
+          <div style={{ marginTop: 20 }}>
             <GalleryGrid images={media.gallery} />
-          ) : (
-            <div className="s-grid s-g4" style={{ gridAutoRows: 200 }}>
-              {Object.values(ROOM_PHOTOS).map((p) => (
-                <Picture key={p.src} src={p.src} label={p.label} />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </>
   );
 }
