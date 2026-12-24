@@ -89,6 +89,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(express.json({ limit: '100kb' }));
   api.use(requestLog);
   api.use(responseDeadline(deps.responseDeadlineMs ?? 30_000));
+  const live = deps.live ?? new LiveHub();
   api.use(
     authenticate({
       db: deps.db,
@@ -96,10 +97,11 @@ export function createApp(deps: AppDeps): Express {
       adminEmail: deps.adminEmail,
       authTimeoutMs: deps.authTimeoutMs,
       authDbTimeoutMs: deps.authDbTimeoutMs,
+      // A first sign-in that turns an invite into a staff row happens on a GET: announce it here.
+      onStaffClaimed: () => live.publish('team'),
     }),
   );
 
-  const live = deps.live ?? new LiveHub();
   api.use(publishWrites(live));
   api.use(liveRoutes(live));
 

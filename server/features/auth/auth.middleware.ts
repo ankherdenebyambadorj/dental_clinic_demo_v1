@@ -35,6 +35,8 @@ export function authenticate(deps: {
   adminEmail: string | null;
   authTimeoutMs?: number;
   authDbTimeoutMs?: number;
+  /** Called after a sign-in created or linked a staff row (an accepted invite, the first admin). */
+  onStaffClaimed?: () => void;
 }): RequestHandler {
   const timeoutMs = deps.authTimeoutMs ?? DEFAULT_AUTH_TIMEOUT_MS;
   const dbTimeoutMs = deps.authDbTimeoutMs ?? DEFAULT_AUTH_DB_TIMEOUT_MS;
@@ -70,6 +72,7 @@ export function authenticate(deps: {
       const resolving = resolvePrincipal(deps.db, identity, deps.adminEmail, {
         dbTimeoutMs,
         onStep: (s) => (step = s),
+        onClaimed: deps.onStaffClaimed,
       });
       // Lone lookups have no server-side limit: the request still gets its answer in time.
       req.principal = await withTimeout(resolving, dbTimeoutMs + 2_000, () => new AuthDbTimeoutError(dbTimeoutMs));
