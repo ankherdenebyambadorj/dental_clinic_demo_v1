@@ -21,10 +21,8 @@ type Dashboard = {
   revenueByDoctor: { id: string | null; name: string | null; revenue: number }[];
 };
 
-const PERIOD_LABEL: Record<string, string> = { today: 'Өнөөдөр', week: 'Сүүлийн 7 хоног', month: 'Энэ сар' };
-
 /** Admin cards for today, 7 days or this month, from real records. */
-export function AdminCards({ period }: { period: string }) {
+export function AdminCards({ period, children }: { period: string; children?: ReactNode }) {
   const { token } = useStaff();
   const data = useApi<Dashboard>(`/reports/dashboard?period=${period}`, token);
   const d = data.data;
@@ -32,7 +30,6 @@ export function AdminCards({ period }: { period: string }) {
   return (
     <div className="flex flex-col gap-4" data-testid="admin-cards">
       <ErrorText>{data.error}</ErrorText>
-      <p className="text-sm text-ink-2">{PERIOD_LABEL[period]}</p>
       <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         <Stat
           label="Орлого"
@@ -77,6 +74,7 @@ export function AdminCards({ period }: { period: string }) {
           <Count label="Ирээгүй" dot="bg-[#dc2626]" value={d ? String(d.noShow) : '…'} />
         </div>
       </Card>
+      {children}
       <div className="grid gap-4 lg:grid-cols-2">
         <RevenueByDoctorCard rows={d?.revenueByDoctor ?? null} />
         <CancellationCard />

@@ -26,7 +26,7 @@ export function MySchedule(props: { client: TeamClient; me: TeamMe }) {
   const act = useAction(reload);
   return (
     <div className="flex flex-col gap-4" data-testid="my-schedule">
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
         {(days.data?.days ?? []).map((d) => (
           <li
             key={d.date}

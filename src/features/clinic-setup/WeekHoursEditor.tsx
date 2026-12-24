@@ -12,7 +12,8 @@ export const WEEKDAYS = [
 
 type Day = (typeof WEEKDAYS)[number][0];
 
-const timeLook = 'rounded-xl border border-ink/10 bg-tint px-2 py-1 text-ink';
+const timeLook =
+  'h-10 w-[84px] rounded-[12px] border border-[#d8e4f5] bg-white px-1 text-[13px] sm:w-[118px] sm:px-2 sm:text-sm text-center font-bold text-ink';
 
 /** Working days with start and end time. A day without hours is closed. */
 export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChange: (v: WeekHours) => void }) {
@@ -23,13 +24,17 @@ export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChang
     onChange(next);
   };
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col">
       {WEEKDAYS.map(([day, label]) => {
         const hours = value[day];
         return (
-          <div key={day} className="flex flex-wrap items-center gap-2 text-sm">
-            <label className="flex w-28 items-center gap-2">
+          <div
+            key={day}
+            className="flex min-h-[52px] flex-wrap items-center gap-2 border-b border-[#e3ebf6] py-1.5 text-sm last:border-b-0"
+          >
+            <label className="flex w-full items-center gap-3 font-bold sm:mr-auto sm:w-32">
               <input
+                className="switch"
                 type="checkbox"
                 checked={!!hours}
                 onChange={(e) => setDay(day, e.target.checked ? ['09:00', '18:00'] : null)}
@@ -45,7 +50,7 @@ export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChang
                   value={hours[0]}
                   onChange={(e) => setDay(day, [e.target.value, hours[1]])}
                 />
-                –
+                <span className="text-ink-2">–</span>
                 <input
                   aria-label={`${label} дуусах`}
                   type="time"
@@ -55,7 +60,7 @@ export function WeekHoursEditor({ value, onChange }: { value: WeekHours; onChang
                 />
               </>
             ) : (
-              <span className="text-ink-2">Амарна</span>
+              <span className="pill text-ink-2">Амралт</span>
             )}
           </div>
         );

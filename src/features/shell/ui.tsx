@@ -106,7 +106,13 @@ export function Select(props: {
   );
 }
 
-export function Dialog(props: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Dialog(props: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  eyebrow?: string;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && props.onClose();
     window.addEventListener('keydown', onKey);
@@ -122,7 +128,10 @@ export function Dialog(props: { title: string; onClose: () => void; children: Re
         className={`glass-dialog rise max-h-[90dvh] w-full overflow-y-auto p-6 ${props.wide ? 'max-w-3xl' : 'max-w-[460px]'}`}
       >
         <header className="mb-4 flex items-start justify-between gap-4">
-          <h2 className="text-xl font-extrabold">{props.title}</h2>
+          <div>
+            {props.eyebrow && <span className="pill pill-info mb-2 text-accent-2">{props.eyebrow}</span>}
+            <h2 className="text-xl font-extrabold">{props.title}</h2>
+          </div>
           <button type="button" aria-label="Хаах" className="btn2 btn-sm min-w-11 text-xl" onClick={props.onClose}>
             ×
           </button>

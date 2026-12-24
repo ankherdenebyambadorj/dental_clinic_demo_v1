@@ -182,7 +182,7 @@ test('шинэ ресепшн анх нэвтрэхэд ажлын цагаа о
   await ask.getByRole('checkbox', { name: 'Баасан' }).uncheck();
   await ask.getByLabel('Даваа дуусах').fill('17:00');
   await shotHours(page, 'first-sign-in');
-  await ask.getByRole('button', { name: 'Хадгалах' }).click();
+  await ask.getByRole('button', { name: 'Хадгалаад эхлэх' }).click();
   await expect(ask).toBeHidden();
 
   await profileTab(page, 'Хуваарь, чөлөө');

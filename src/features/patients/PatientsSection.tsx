@@ -6,6 +6,7 @@ import type { PatientListItem } from '../../lib/types';
 import { useToast } from '../shell/toast';
 import { Button, Card, Dialog, Empty, ErrorText, Field, TextInput } from '../shell/ui';
 import { useStaff } from '../staff/context';
+import { onPatientSearch, takePatientSearch } from '../staff/patientSearch';
 import { DuplicateWarning, useDuplicateCheck } from './duplicates';
 import { LinkRequests } from './LinkRequests';
 import { PatientRecord } from './PatientRecord';
@@ -13,8 +14,9 @@ import { PatientRecord } from './PatientRecord';
 /** Search with filters Бүгд / Өнөөдөр / Үлдэгдэлтэй; a patient id in the route opens the record. */
 export function PatientsSection({ tab, detail }: { tab: string; detail: string }) {
   const { token, me, go } = useStaff();
-  const [q, setQ] = useState('');
-  const [debounced, setDebounced] = useState('');
+  const [q, setQ] = useState(takePatientSearch);
+  const [debounced, setDebounced] = useState(q);
+  useEffect(() => onPatientSearch(setQ), []);
   const [adding, setAdding] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setDebounced(q.trim()), 250);

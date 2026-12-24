@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Clinic } from '../clinic/useClinic';
-import { ClinicHeader, GlassButton, GlassPage } from '../shell/Glass';
+import { MapPin, ShieldCheck, UserRound } from 'lucide-react';
+import { ClinicLogo, GlassButton } from '../shell/Glass';
 import type { AuthClient } from './authClient';
 import { isInFrame } from './frame';
 
@@ -27,7 +28,16 @@ function GoogleIcon() {
   );
 }
 
-/** One glass card: clinic name and logo from the clinic details, one Google button. */
+const POINTS = [
+  { icon: UserRound, title: 'Эрх тус бүрийн цэс', text: 'Админ, ресепшн, эмч' },
+  { icon: MapPin, title: 'Ирц автоматаар', text: 'Эмнэлэг дээр нэвтрэхэд ирсэн цаг бүртгэгдэнэ' },
+  { icon: ShieldCheck, title: 'Бүх үйлдэл аудитад', text: 'Хэн, хэзээ, юу хийснийг харна' },
+];
+
+/**
+ * Canva dashboard page 1: "Ажилтны самбар" on the left, the sign-in card on the right (stacked on phones).
+ * Sign-in is Google only, so the design's e-mail and password fields are one Google button.
+ */
 export function SignInScreen({ clinic, auth, extra }: { clinic: Clinic; auth: AuthClient; extra?: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
@@ -41,10 +51,38 @@ export function SignInScreen({ clinic, auth, extra }: { clinic: Clinic; auth: Au
   };
 
   return (
-    <GlassPage>
-      <div className="flex flex-col gap-8">
-        <ClinicHeader clinic={clinic} />
-        <GlassButton variant="ghost" onClick={signIn}>
+    <main className="mx-auto grid min-h-dvh w-full max-w-[1040px] content-center items-center gap-5 px-4 py-8 md:grid-cols-2 md:gap-16 md:px-8">
+      <section className="glass flex flex-col gap-4 rounded-[28px] p-6 md:p-9">
+        <span className="flex items-center gap-3">
+          <ClinicLogo clinic={clinic} size={40} />
+          <span className="text-[15px] font-extrabold" data-testid="clinic-name">
+            {clinic.name}
+          </span>
+        </span>
+        <h1 className="text-[28px] leading-tight font-extrabold tracking-tight md:text-[36px]">Ажилтны самбар</h1>
+        <p className="muted text-sm">
+          Админ, ресепшн, эмч тус бүр өөрийн эрхээр нэвтэрч, зөвхөн өөрт хэрэгтэй хэсгээ харна.
+        </p>
+        <ul className="hidden flex-col gap-4 pt-3 md:flex">
+          {POINTS.map((p) => (
+            <li key={p.title} className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-white text-accent shadow-sm">
+                <p.icon aria-hidden className="h-[18px] w-[18px]" />
+              </span>
+              <span>
+                <span className="block text-sm font-extrabold">{p.title}</span>
+                <span className="muted block text-xs">{p.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="glass flex flex-col gap-4 rounded-[28px] p-6 md:p-8">
+        <div>
+          <h2 className="text-[24px] font-extrabold">Нэвтрэх</h2>
+          <p className="muted text-sm">Ажлын Google бүртгэлээрээ нэвтэрнэ үү.</p>
+        </div>
+        <GlassButton onClick={signIn}>
           <GoogleIcon />
           Google-ээр нэвтрэх
         </GlassButton>
@@ -53,8 +91,12 @@ export function SignInScreen({ clinic, auth, extra }: { clinic: Clinic; auth: Au
             {error}
           </p>
         )}
+        <p className="flex items-start gap-2 rounded-[16px] bg-[#e7f8ee] p-3 text-xs font-bold text-[#15803d]">
+          <MapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          Эмнэлэг дээр нэвтэрвэл ирсэн цаг автоматаар бүртгэгдэнэ. Байршил хадгалахгүй.
+        </p>
         {extra}
-      </div>
-    </GlassPage>
+      </section>
+    </main>
   );
 }

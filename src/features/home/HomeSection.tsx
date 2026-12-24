@@ -18,14 +18,13 @@ export function HomeSection({ tab }: { tab: string }) {
   if (me.role === 'admin') {
     return (
       <>
-        <AdminCards period={tab} />
+        <AdminCards period={tab}>{tab === 'today' && <TodayBoard roomTab={null} />}</AdminCards>
         {tab === 'today' && (
           <div className="grid gap-4 xl:grid-cols-3">
             <HomeTeamCards />
           </div>
         )}
         {tab === 'today' && <DoctorSignals />}
-        {tab === 'today' && <TodayBoard roomTab={null} />}
       </>
     );
   }

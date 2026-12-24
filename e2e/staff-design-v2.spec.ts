@@ -22,7 +22,7 @@ const SLUG: Record<string, string> = {
 
 async function shot(page: Page, name: string, fullPage = true) {
   if (!shots) return;
-  await page.screenshot({ path: `docs/screenshots/r3/${name}.jpg`, quality: 70, fullPage });
+  await page.screenshot({ path: `docs/screenshots/r4/${name}.jpg`, quality: 70, fullPage });
 }
 
 /** Opens every tab of the section that is open now and checks each one. */
@@ -45,6 +45,15 @@ for (const size of WIDTHS) {
   test.describe(`${size.width}px`, () => {
     // The built-in page closes after each test: an open page keeps animating the background.
     test.use({ viewport: size, colorScheme: 'dark' });
+    test(`${size.width}px: ажилтны нэвтрэх хуудас (Canva 1) халихгүй, Google товчтой`, async ({ page }) => {
+      await page.goto('http://localhost:5175/staff');
+      await expect(page.getByRole('heading', { name: 'Ажилтны самбар' })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Нэвтрэх' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Google-ээр нэвтрэх' })).toBeVisible();
+      expect(await overflowing(page)).toEqual([]);
+      await shot(page, `staff-sign-in-${size.width}`, false);
+    });
+
     for (const role of ROLES) {
       test(`${size.width}px, ${role}: 2-A загвар, бүх хуудас хэвтээ чиглэлд халихгүй, харанхуй систем дээр ч цайвар`, async ({
         page,
