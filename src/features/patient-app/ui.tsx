@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../site/Icons';
+import { useDismiss } from '../../lib/useDismiss';
 
 /** Building blocks of the patient pages, in the website's Canva style (site.css, s- classes). */
 export function Card({
@@ -88,6 +89,7 @@ export function Segments<T extends string>(props: {
 
 /** A dialog: a bottom sheet on phones, a centred card on wider screens (design pages 14 and 43). */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useDismiss(true, onClose);
   // Portal: a fixed layer inside a card would be trapped in that card.
   return createPortal(
     <div className="st-layer">

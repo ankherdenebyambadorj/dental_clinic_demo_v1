@@ -43,11 +43,6 @@ export function SettingsTab() {
               onChange={(requestSound) => set({ requestSound })}
             />
           )}
-          <Switch
-            label="Хөдөлгөөнтэй дэвсгэр"
-            checked={prefs.movingBackground}
-            onChange={(movingBackground) => set({ movingBackground })}
-          />
           <Switch label="3D хөдөлгөөн" checked={prefs.motion3d} onChange={(motion3d) => set({ motion3d })} />
         </div>
       </Card>
