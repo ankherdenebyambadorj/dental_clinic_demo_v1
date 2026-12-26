@@ -1,3 +1,4 @@
+import { MapArt } from './SceneArt';
 import type { Clinic } from '../clinic/useClinic';
 import { useLang, useT } from './i18n';
 import { Icon, IconBox } from './Icons';
@@ -112,10 +113,10 @@ function MapBox({ clinic }: { clinic: Clinic }) {
       href={clinic.address ? mapUrl(clinic.address) : '/contact'}
       target={clinic.address ? '_blank' : undefined}
       rel="noreferrer"
-      className="s-map"
-      style={{ display: 'grid', placeItems: 'center', color: 'var(--s-accent)' }}
+      className="s-map s-map-drawn"
     >
-      <span className="s-row s-small s-b">
+      <MapArt />
+      <span className="s-row s-small s-b s-map-label">
         <Icon name="pin" />
         {t('Газрын зураг дээр харах')}
       </span>

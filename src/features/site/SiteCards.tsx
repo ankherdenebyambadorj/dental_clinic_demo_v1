@@ -5,14 +5,6 @@ import { useLang, useT } from './i18n';
 import { Icon, IconBox, serviceIcon } from './Icons';
 import { nearestText, priceFrom } from './nearest';
 
-/** Room pictures shipped with the app; a clinic replaces them in public/media/site/ or uploads its own. */
-export const ROOM_PHOTOS = {
-  reception: { src: '/media/site/reception.jpg', label: 'Угтах ресепшн' },
-  waiting: { src: '/media/site/waiting-room.jpg', label: 'Хүлээлгийн өрөө' },
-  kids: { src: '/media/site/kids-corner.jpg', label: 'Хүүхдийн булан' },
-  treatment: { src: '/media/site/treatment-room.jpg', label: 'Эмчилгээний өрөө' },
-} as const;
-
 /** "Үйлчилгээ" card: icon, name, starting price, length and a link to the service page. */
 export function ServiceCard({ service, index }: { service: Service; index: number }) {
   const t = useT();

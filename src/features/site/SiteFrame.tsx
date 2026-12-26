@@ -39,7 +39,7 @@ export interface SiteUser {
   href: string;
 }
 
-/** Top bar: clinic, page links, theme switch, sign-in, booking; a menu button below 1100px. */
+/** Top bar: clinic, page links, theme switch, the signed-in patient, booking; a menu button below 1100px. */
 export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandHref?: string; user?: SiteUser }) {
   const [open, setOpen] = useState(false);
   const t = useT();
@@ -78,7 +78,8 @@ export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandH
           <span className="s-hide-tab">
             <LangSwitch clinic={props.clinic} />
           </span>
-          <span className="s-hide-tab">{account}</span>
+          {/* Design page 1: no sign-in button in the bar; it stays in the menu and the footer. */}
+          {props.user && <span className="s-hide-tab">{account}</span>}
           <a href={BOOK_URL} className="s-btn s-btn-sm s-hide-phone">
             {t('Цаг захиалах')}
           </a>
