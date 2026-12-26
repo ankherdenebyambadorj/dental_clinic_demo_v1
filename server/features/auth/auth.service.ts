@@ -15,6 +15,8 @@ export interface ResolveOptions {
   /** Statement and lock limit inside the claim transaction. */
   dbTimeoutMs: number;
   onStep?: (step: ResolveStep) => void;
+  /** Runs once a new or linked staff row is committed, so open team lists can load again. */
+  onClaimed?: () => void;
 }
 
 /**
@@ -45,7 +47,10 @@ export async function resolvePrincipal(
   if (identity.emailVerified) {
     step('claim_staff');
     const claimed = await claimStaff(db, identity, adminEmail, options);
-    if (claimed) return { kind: 'staff', identity, staff: claimed };
+    if (claimed) {
+      if (claimed.isNew) options.onClaimed?.();
+      return { kind: 'staff', identity, staff: claimed.staff };
+    }
   }
 
   step('patient_lookup');
@@ -59,7 +64,7 @@ async function claimStaff(
   identity: VerifiedIdentity,
   adminEmail: string | null,
   options: ResolveOptions,
-): Promise<StaffRow | null> {
+): Promise<{ staff: StaffRow; isNew: boolean } | null> {
   return db.transaction(async (tx) => {
     // A waiting lock or a slow statement fails (and rolls back) instead of holding the request forever.
     const limit = `${Math.max(1, Math.round(options.dbTimeoutMs))}ms`;
@@ -74,13 +79,13 @@ async function claimStaff(
       await repo.lockFirstAdmin(tx);
     }
     const claimedMeanwhile = await repo.findStaffByAuthUser(tx, identity.userId);
-    if (claimedMeanwhile) return claimedMeanwhile.active ? claimedMeanwhile : null;
+    if (claimedMeanwhile) return claimedMeanwhile.active ? { staff: claimedMeanwhile, isNew: false } : null;
 
     const existing = await repo.findStaffByEmail(tx, identity.email);
     if (existing && !existing.authUserId && existing.active) {
       const linked = await repo.linkStaffAuthUser(tx, existing.id, identity.userId);
       await writeAudit(tx, SYSTEM_ACTOR, 'staff.link_account', 'staff', linked.id);
-      return linked;
+      return { staff: linked, isNew: true };
     }
 
     const invite = await repo.findOpenInvite(tx, identity.email);
@@ -97,7 +102,7 @@ async function claimStaff(
         inviteId: invite.id,
         role: created.role,
       });
-      return created;
+      return { staff: created, isNew: true };
     }
 
     if (firstAdminCandidate) {
@@ -118,7 +123,7 @@ async function claimStaff(
             fullName: '',
           });
       await writeAudit(tx, SYSTEM_ACTOR, 'staff.create_first_admin', 'staff', admin.id);
-      return admin;
+      return { staff: admin, isNew: true };
     }
     return null;
   });

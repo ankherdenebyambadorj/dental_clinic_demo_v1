@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import pg from 'pg';
 import { E2E_DATABASE_URL } from './global-setup';
-import { openAs, rail } from './support/staff';
+import { networkSettled, openAs, rail } from './support/staff';
 
 // Step 3B reports and money on the real server (fake QPay) and a local database, all fake data.
 test.describe.configure({ mode: 'serial' });
@@ -201,7 +201,7 @@ for (const mode of MODES) {
     ];
     for (const [name, open] of screens) {
       await open();
-      await page.waitForLoadState('networkidle');
+      await networkSettled(page);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(overflow, `${name}: хэвтээ гүйлгэх`).toBeLessThanOrEqual(0);
       if (process.env.SCREENSHOTS) {

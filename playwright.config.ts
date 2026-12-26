@@ -18,7 +18,17 @@ export default defineConfig({
     { name: 'production', testMatch: 'crawl.spec.ts', use: { baseURL: PRODUCTION_URL } },
     // Staff tests change clinic settings on the shared database, so they run after the others.
     // Real server and database, many screens per test: 60 s, as CI machines are about twice as slow.
-    { name: 'staff', testMatch: 'staff-*.spec.ts', dependencies: ['screens', 'production'], timeout: 60_000 },
+    {
+      name: 'staff',
+      testMatch: 'staff-*.spec.ts',
+      testIgnore: 'staff-live*.spec.ts',
+      dependencies: ['screens', 'production'],
+      timeout: 60_000,
+    },
+    // Two or three people signed in at once, making changes the others must see. These write
+    // announcements, requests, bookings and payments, so they run after the staff tests, not
+    // next to tests that count those things.
+    { name: 'live', testMatch: 'staff-live*.spec.ts', dependencies: ['staff'], timeout: 60_000 },
   ],
   webServer: [
     // Screens only: the API is faked per test.

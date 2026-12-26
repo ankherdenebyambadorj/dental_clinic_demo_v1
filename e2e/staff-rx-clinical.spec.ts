@@ -139,8 +139,11 @@ test('админ үйлчилгээний тэмдэглэлийн загвар 
   await toast(page, 'Хадгаллаа');
 
   const card = page.getByTestId('dicom-card');
-  await card.getByRole('switch', { name: 'DICOM файл хүлээн авч, харуулах' }).click();
+  const dicom = card.getByRole('switch', { name: 'DICOM файл хүлээн авч, харуулах' });
+  await dicom.click();
   await toast(page, 'Хадгаллаа');
+  // The toast above may still be the one from the service save: wait for the saved switch itself.
+  await expect(dicom).toBeChecked();
   if (process.env.SCREENSHOTS)
     await card.screenshot({ path: 'docs/screenshots/3d/dicom-switch-1440.jpg', quality: 70, animations: 'disabled' });
   expect(errors).toEqual([]);

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { sameOrNew, useLiveTick } from '../../lib/live';
 import { api, errorMessage } from '../../lib/api';
 
 /** How a team screen talks to the API; the staff web and the doctor app pass their own. */
@@ -20,6 +21,8 @@ export function useTeamData<T>(client: TeamClient, path: string | null, valid: (
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  // Changes made on other screens load again too (lib/live).
+  const live = useLiveTick();
   useEffect(() => {
     if (path === null) return;
     let alive = true;
@@ -27,7 +30,8 @@ export function useTeamData<T>(client: TeamClient, path: string | null, valid: (
       .get<T>(path)
       .then((d) => {
         if (!alive) return;
-        setData(d !== null && typeof d === 'object' && valid(d) ? d : null);
+        const fresh = d !== null && typeof d === 'object' && valid(d) ? d : null;
+        setData((old) => (fresh === null ? null : sameOrNew(old, fresh)));
         setError(null);
       })
       .catch((err: unknown) => alive && setError(errorMessage(err)));
@@ -36,7 +40,7 @@ export function useTeamData<T>(client: TeamClient, path: string | null, valid: (
     };
     // `client` and `valid` are created per render by callers; the path and version decide a refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, version]);
+  }, [path, version, live]);
   return { data, error, reload };
 }
 

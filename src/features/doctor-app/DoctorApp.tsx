@@ -1,4 +1,5 @@
 import { CalendarDays, Stethoscope, Sun, UserRound } from 'lucide-react';
+import { useLiveUpdates } from '../../lib/live';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api, ApiError, downloadFile } from '../../lib/api';
 import type { AuthClient } from '../auth/authClient';
@@ -36,6 +37,8 @@ const offline = () => new ApiError(0, 'offline', OFFLINE_MESSAGE);
 export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorId: string; auth: AuthClient | null }) {
   const { clinic, token, doctorId, auth } = props;
   const { state, online, reload } = useDoctorData(token, doctorId, clinic);
+  // Changes made by reception or an admin show here without a reload.
+  useLiveUpdates(token);
   const [tab, setTab] = useTabRoute('/doctor', TAB_NAMES);
   const [patientId, setPatientId] = useState<string | null>(null);
   const [offlineCopyEnabled, setCopyEnabled] = useState(doctorSnapshot.isEnabled());
@@ -69,26 +72,34 @@ export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorI
   const savedAt = state.kind === 'ready' ? state.savedAt : null;
   const canChange = Boolean(token) && online && !savedAt;
 
-  const ctx = useMemo<DoctorCtx | null>(() => {
-    if (state.kind !== 'ready') return null;
-    const live = () => {
+  // Stable while the token stays the same: a live reload of the doctor's data must not make open
+  // sheets (a visit being written) load their own data again and lose what was typed.
+  const calls = useMemo(() => {
+    const signedIn = () => {
       if (!token || !navigator.onLine) throw offline();
       return token;
     };
+    const read: DoctorCtx['read'] = async (path) => api(path, { token: signedIn() });
+    const change: DoctorCtx['change'] = async (path, body, method = 'POST') =>
+      api(path, { token: signedIn(), body, method });
+    const download: DoctorCtx['download'] = async (path, fileName) => downloadFile(path, signedIn(), fileName);
+    const upload: DoctorCtx['upload'] = async (path, file) => {
+      const form = new FormData();
+      form.append('file', file);
+      return api(path, { token: signedIn(), formData: form });
+    };
+    return { read, change, download, upload };
+  }, [token]);
+
+  const ctx = useMemo<DoctorCtx | null>(() => {
+    if (state.kind !== 'ready') return null;
     return {
       clinic,
       data: state.data,
       canChange,
       savedAt,
       reload,
-      read: async (path) => api(path, { token: live() }),
-      change: async (path, body, method = 'POST') => api(path, { token: live(), body, method }),
-      download: async (path, fileName) => downloadFile(path, live(), fileName),
-      upload: async (path, file) => {
-        const form = new FormData();
-        form.append('file', file);
-        return api(path, { token: live(), formData: form });
-      },
+      ...calls,
       openPatient: (id) => {
         setPatientId(id);
         setTab('patients');
@@ -101,7 +112,7 @@ export function DoctorApp(props: { clinic: Clinic; token: string | null; doctorI
       },
       signOut: () => void startSignOut(),
     };
-  }, [state, token, clinic, canChange, savedAt, reload, offlineCopyEnabled, doctorId, startSignOut, setTab]);
+  }, [state, calls, clinic, canChange, savedAt, reload, offlineCopyEnabled, doctorId, startSignOut, setTab]);
 
   return (
     <MobileFrame clinic={clinic} badge="Эмч" tabs={TABS} current={tab} onTab={go}>

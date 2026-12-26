@@ -29,6 +29,7 @@ import { reportRoutes } from './features/reports/reports.routes';
 import { siteRoutes } from './features/site/site.routes';
 import { clockRoutes } from './features/team-desk/clock.routes';
 import { teamDeskRoutes } from './features/team-desk/team-desk.routes';
+import { notificationRoutes } from './features/notifications/notifications.routes';
 import { moneyOpsRoutes } from './features/money-ops/money-ops.routes';
 import { settingsRoutes } from './features/settings/settings.routes';
 import { teamRoutes } from './features/team/team.routes';
@@ -45,6 +46,8 @@ import { notifyRoutes } from './features/notify/notify.routes';
 import { clinicalRoutes } from './features/clinical/clinical.routes';
 import { familyRoutes } from './features/family/family.routes';
 import { seoRoutes, websiteRoutes } from './features/website/website.routes';
+import { LiveHub } from './features/live/live.hub';
+import { liveRoutes, publishWrites } from './features/live/live.routes';
 
 /** What the browser needs to start Google sign-in. Only the publishable key is exposed. */
 export type PublicAuthConfig = { mode: 'supabase'; supabaseUrl: string; publishableKey: string } | { mode: 'dev' };
@@ -73,6 +76,8 @@ export interface AppDeps {
   authDbTimeoutMs?: number;
   /** Any API request without an answer after this gets 503 JSON. Default 30 s. */
   responseDeadlineMs?: number;
+  /** Tells open staff screens what changed (server-sent events). One per process by default. */
+  live?: LiveHub;
 }
 
 /** The API. Static files for the web app are added by server/index.ts. */
@@ -85,6 +90,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(express.json({ limit: '100kb' }));
   api.use(requestLog);
   api.use(responseDeadline(deps.responseDeadlineMs ?? 30_000));
+  const live = deps.live ?? new LiveHub();
   api.use(
     authenticate({
       db: deps.db,
@@ -92,8 +98,13 @@ export function createApp(deps: AppDeps): Express {
       adminEmail: deps.adminEmail,
       authTimeoutMs: deps.authTimeoutMs,
       authDbTimeoutMs: deps.authDbTimeoutMs,
+      // A first sign-in that turns an invite into a staff row happens on a GET: announce it here.
+      onStaffClaimed: () => live.publish('team'),
     }),
   );
+
+  api.use(publishWrites(live));
+  api.use(liveRoutes(live));
 
   const clinic = createClinicInfo(deps.db, deps.storage, deps.clock);
   // Before /me: the patient's QPay routes live under /me as well.
@@ -127,6 +138,7 @@ export function createApp(deps: AppDeps): Express {
   api.use(transferRoutes(deps));
   api.use(siteRoutes(deps));
   api.use(teamDeskRoutes(deps));
+  api.use(notificationRoutes(deps));
   api.use(clockRoutes(deps));
   api.use((_req, _res, next) => next(notFound('Ийм хаяг алга. Хуудсаа шинэчилнэ үү.')));
 
