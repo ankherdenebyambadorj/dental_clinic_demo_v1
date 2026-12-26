@@ -49,8 +49,8 @@ test('админ: бүх хэсэг, өнөөдрийг зөвхөн харах,
   const now = page.getByTestId('right-now-item').filter({ hasText: 'Демо Бат-Эрдэнэ' });
   await expect(now).toContainText('Демо Эмч Болд');
   await expect(now).toContainText('101 өрөө');
-  // Room status (admin only): a running treatment, otherwise free.
-  await expect(page.getByTestId('room-status-item').filter({ hasText: /^101/ })).toContainText('Эмчилгээ явж байна');
+  // Round 5: no room status card on the admin's home any more.
+  await expect(page.getByTestId('room-status')).toHaveCount(0);
   if (process.env.SCREENSHOTS)
     await page.screenshot({ path: 'docs/screenshots/r2b/admin-today-1440.jpg', quality: 70 });
 
@@ -73,7 +73,6 @@ test('админ: бүх хэсэг, өнөөдрийг зөвхөн харах,
   await expect(seen).toContainText('Демо Эмч Болд');
   await expect(seen).toContainText('101 өрөө');
   await expect(seen).not.toContainText('…');
-  await expect(page.getByTestId('room-status-item').filter({ hasText: /^101/ })).toContainText('Сул');
 
   // Bill → partial payment → refund, from the payments section.
   await rail(page).getByRole('button', { name: 'Төлбөр' }).click();

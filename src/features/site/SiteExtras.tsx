@@ -54,7 +54,7 @@ export function ReviewsSection() {
       <p className="s-lead">
         {t('Үзлэгийн дараа үнэлгээ өгч, нийтлэхийг зөвшөөрсөн үйлчлүүлэгчдийн сэтгэгдэл. Нэрийг харуулахгүй.')}
       </p>
-      <div className="s-grid s-g3" style={{ marginTop: 24 }}>
+      <div className="s-hrow" style={{ marginTop: 24 }} data-testid="review-row">
         {reviews.map((r, i) => (
           <figure key={`${r.month}-${i}`} className="s-card s-pad" data-testid="site-review" style={{ margin: 0 }}>
             <Stars n={r.stars} label={starsLabel(r.stars)} />

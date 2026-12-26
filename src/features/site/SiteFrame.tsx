@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { useDismiss } from '../../lib/useDismiss';
 import type { Clinic } from '../clinic/useClinic';
 import { ThemeSwitch } from '../theme/ThemeSwitch';
 import { useLang, useT } from './i18n';
@@ -6,6 +7,7 @@ import { Icon } from './Icons';
 import { BOOK_URL, clinicHours, hoursLines, NAV, SITE_PAGES, type SitePage } from './pages';
 import { LangSwitch, MessengerButton } from './SiteChat';
 import './site.css';
+import './motion.css';
 
 export { BOOK_URL };
 
@@ -39,9 +41,19 @@ export interface SiteUser {
   href: string;
 }
 
-/** Top bar: clinic, page links, theme switch, sign-in, booking; a menu button below 1100px. */
+/** Top bar: clinic, page links, theme switch, the signed-in patient, booking; a menu button below 1100px. */
 export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandHref?: string; user?: SiteUser }) {
   const [open, setOpen] = useState(false);
+  const head = useRef<HTMLElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
+  useDismiss(
+    open,
+    () => {
+      setOpen(false);
+      burger.current?.focus();
+    },
+    head,
+  );
   const t = useT();
   const links = NAV.flatMap((id) => SITE_PAGES.filter((p) => p.id === id));
   const current = (id: SitePage) => (id === props.active ? 'page' : undefined);
@@ -58,7 +70,7 @@ export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandH
     </a>
   );
   return (
-    <header className="s-head s-wrap">
+    <header className="s-head s-wrap" ref={head}>
       <nav aria-label={t('Вэбсайтын цэс')} className="s-nav">
         <a href={props.brandHref ?? '/'} className="s-brand">
           <BrandMark clinic={props.clinic} />
@@ -78,11 +90,13 @@ export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandH
           <span className="s-hide-tab">
             <LangSwitch clinic={props.clinic} />
           </span>
-          <span className="s-hide-tab">{account}</span>
+          {/* Design page 1: no sign-in button in the bar; it stays in the menu and the footer. */}
+          {props.user && <span className="s-hide-tab">{account}</span>}
           <a href={BOOK_URL} className="s-btn s-btn-sm s-hide-phone">
             {t('Цаг захиалах')}
           </a>
           <button
+            ref={burger}
             type="button"
             className="s-burger"
             aria-label={open ? t('Цэсийг хаах') : t('Цэс нээх')}
@@ -94,7 +108,12 @@ export function SiteNav(props: { clinic: Clinic; active: SitePage | null; brandH
         </div>
       </nav>
       {open && (
-        <div className="s-menu s-card" data-testid="site-menu">
+        // Picking a page or a tool closes the menu (anchors and same-page links included).
+        <div
+          className="s-menu s-card"
+          data-testid="site-menu"
+          onClick={(e) => (e.target as Element).closest('a') && setOpen(false)}
+        >
           {SITE_PAGES.map((p) => (
             <a key={p.id} href={p.path} aria-current={current(p.id)}>
               {t(p.label)}
@@ -220,6 +239,7 @@ export function SiteShell(props: {
   return (
     <>
       <div className={sticky ? 'st st-sticky' : 'st'}>
+        <div className="s-progress" aria-hidden />
         <SiteNav clinic={props.clinic} active={props.active} brandHref={props.brandHref} user={props.user} />
         <main>{props.children}</main>
         <SiteFooter clinic={props.clinic} services={props.services ?? []} />

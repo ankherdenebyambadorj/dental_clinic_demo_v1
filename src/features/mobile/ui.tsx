@@ -1,6 +1,7 @@
 import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useDismiss } from '../../lib/useDismiss';
 
 /** Building blocks for the phone apps, styled after the 2-A phone screens (docs/design/v2/). */
 export function Card({
@@ -91,6 +92,7 @@ export function Segments<T extends string>(props: {
 
 /** Bottom sheet over a dimmed screen. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  useDismiss(true, onClose);
   // Portal: a fixed layer inside a glass card (backdrop-filter) would be trapped in that card.
   return createPortal(
     <div className="glass-scrim fixed inset-0 z-40 flex items-end justify-center" onClick={onClose}>

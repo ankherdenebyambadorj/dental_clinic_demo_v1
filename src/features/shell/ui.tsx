@@ -120,7 +120,12 @@ export function Dialog(props: {
   }, [props]);
   // Portal: a fixed layer inside a glass card (backdrop-filter) would be trapped in that card.
   return createPortal(
-    <div className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
+    <div
+      className="glass-scrim fixed inset-0 z-50 flex items-center justify-center p-4"
+      role="presentation"
+      // A press on the dimmed area around the dialog closes it, like Esc.
+      onPointerDown={(e) => e.target === e.currentTarget && props.onClose()}
+    >
       <div
         role="dialog"
         aria-modal="true"

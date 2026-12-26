@@ -1664,3 +1664,29 @@ html[data-lite='1'] .st *::after {
   animation: none !important;
   transition: none !important;
 }
+.s-scene {
+  width: 100%;
+  height: 100%;
+  max-height: 340px;
+}
+.s-map-drawn {
+  position: relative;
+  display: grid;
+  place-items: end start;
+  overflow: hidden;
+  color: var(--s-accent);
+}
+.s-map-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.s-map-label {
+  position: relative;
+  margin: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--s-card);
+  box-shadow: var(--s-shadow);
+}

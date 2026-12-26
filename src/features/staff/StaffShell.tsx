@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { Badges } from '../../lib/types';
 import { ROLE_LABELS } from '../../lib/types';
 import { CalendarDays, CircleUserRound, House, Search, Users, Wallet } from 'lucide-react';
 import { dayWithWeekday, isoDay } from '../../lib/format';
+import { useDismiss } from '../../lib/useDismiss';
 import { useMedia } from '../../lib/useMedia';
 import { ClinicLogo, ToothMark } from '../shell/Glass';
 import { usePrefs } from '../shell/prefs';
@@ -120,6 +121,8 @@ function TopTools({ phone }: { phone: boolean }) {
   const { go } = useStaff();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
+  const searchBox = useRef<HTMLDivElement>(null);
+  useDismiss(open, () => setOpen(false), searchBox);
   const search = (
     <form
       role="search"
@@ -149,20 +152,22 @@ function TopTools({ phone }: { phone: boolean }) {
   return (
     <div className="flex shrink-0 items-center gap-2">
       {phone ? (
-        <button
-          type="button"
-          className="glass flex h-10 w-10 items-center justify-center rounded-full"
-          aria-label="Өвчтөн хайх"
-          aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
-        >
-          <Search aria-hidden className="h-[18px] w-[18px]" />
-        </button>
+        <div ref={searchBox} className="contents">
+          <button
+            type="button"
+            className="glass flex h-10 w-10 items-center justify-center rounded-full"
+            aria-label="Өвчтөн хайх"
+            aria-expanded={open}
+            onClick={() => setOpen((o) => !o)}
+          >
+            <Search aria-hidden className="h-[18px] w-[18px]" />
+          </button>
+          {open && <div className="fixed inset-x-3 top-[64px] z-50">{search}</div>}
+        </div>
       ) : (
         search
       )}
       <BellButton />
-      {phone && open && <div className="fixed inset-x-3 top-[64px] z-50">{search}</div>}
     </div>
   );
 }
@@ -227,9 +232,11 @@ function UserMenu(props: {
   onSignOut: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useDismiss(open, () => setOpen(false), box);
   const { layout } = props;
   return (
-    <div className="relative">
+    <div className="relative" ref={box}>
       <button
         type="button"
         aria-haspopup="menu"
@@ -273,7 +280,15 @@ function UserMenu(props: {
           >
             Профайл
           </button>
-          <button type="button" role="menuitem" className="btn w-full" onClick={props.onSignOut}>
+          <button
+            type="button"
+            role="menuitem"
+            className="btn w-full"
+            onClick={() => {
+              setOpen(false);
+              props.onSignOut();
+            }}
+          >
             Гарах
           </button>
         </div>
