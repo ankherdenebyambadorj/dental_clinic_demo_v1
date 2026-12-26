@@ -31,8 +31,12 @@ export function tabsFor(section: SectionId, role: Role, roomTabs: Tab[]): Tab[] 
           ]
         : [...roomTabs, { id: 'waiting', label: 'Хүлээлгэ' }];
     case 'booking':
-      // Online bookings are confirmed at once, so there is no requests tab.
-      return [{ id: 'day', label: 'Өдрийн хуваарь' }];
+      // Online bookings are confirmed at once, so there is no requests tab. Week and month show one doctor.
+      return [
+        { id: 'day', label: 'Өдрийн хуваарь' },
+        { id: 'week', label: '7 хоног' },
+        { id: 'month', label: 'Сар' },
+      ];
     case 'treatment':
       return [
         { id: 'plans', label: 'Идэвхтэй төлөвлөгөө' },
