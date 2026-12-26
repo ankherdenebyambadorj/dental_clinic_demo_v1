@@ -14,7 +14,7 @@ const ROLES = ['admin', 'reception', 'doctor'] as const;
 async function wrapped(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const bad: string[] = [];
-    for (const el of document.querySelectorAll<HTMLElement>('[data-testid="room-status"] .pill')) {
+    for (const el of document.querySelectorAll<HTMLElement>('[data-testid="room-panel"] .pill')) {
       const line = parseFloat(getComputedStyle(el).lineHeight) || 20;
       if (el.getBoundingClientRect().height > line * 1.8) bad.push(`pill wraps: «${el.textContent}»`);
     }

@@ -3,7 +3,7 @@ import { BookingPage } from './features/booking/BookingPage';
 import { useSession } from './features/auth/useSession';
 import { useClinic, type Clinic } from './features/clinic/useClinic';
 import { GlassBackground } from './features/background/GlassBackground';
-import { PrefsProvider, usePrefs } from './features/shell/prefs';
+import { PrefsProvider } from './features/shell/prefs';
 import { DoctorArea } from './features/doctor-app/DoctorArea';
 import { PatientArea } from './features/patient-app/PatientArea';
 import { SiteApp } from './features/site/SiteApp';
@@ -26,16 +26,10 @@ export default function App() {
   const publicPage = area === 'site' || area === 'booking' || area === 'patient';
   return (
     <PrefsProvider>
-      {!publicPage && <Background />}
+      {!publicPage && <GlassBackground />}
       <Routes area={area} />
     </PrefsProvider>
   );
-}
-
-/** One video background behind the signed-in apps; the device setting can turn it into a still image. */
-function Background() {
-  const { prefs } = usePrefs();
-  return <GlassBackground moving={prefs.movingBackground} />;
 }
 
 function Routes({ area }: { area: Area }) {
