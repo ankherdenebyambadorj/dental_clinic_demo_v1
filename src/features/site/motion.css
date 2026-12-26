@@ -1,0 +1,183 @@
+/*
+ * Scroll motion for the website, /book and /app (never staff). Every effect is a CSS scroll-driven
+ * animation of opacity, transform or clip-path, so nothing moves the layout and the browser does the
+ * work off the main thread. Browsers without scroll timelines simply show the page as it is.
+ * Off with prefers-reduced-motion and on cheap phones (html[data-lite]).
+ */
+
+/* 10. Smooth scroll for in-page links. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.st) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* 6. Sticky: the text beside the home booking preview stays in view while the card scrolls past. */
+@media (min-width: 1100px) {
+  .s-sticky-col {
+    position: sticky;
+    top: 120px;
+    align-self: start;
+  }
+}
+
+/* 8. A horizontal card row with snap points. */
+.s-hrow {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(280px, calc((100% - 40px) / 3));
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  padding: 4px 4px 16px;
+  margin: 0 -4px;
+}
+.s-hrow > * {
+  scroll-snap-align: start;
+}
+@media (max-width: 699px) {
+  .s-hrow {
+    grid-auto-columns: 82%;
+  }
+}
+
+/* 9. Reading progress bar. */
+.s-progress {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-lite='1']) .st {
+      /* 9. Scroll progress bar along the top edge. */
+      & .s-progress {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 60;
+        height: 3px;
+        background: var(--s-accent);
+        transform-origin: 0 50%;
+        animation: m-grow linear both;
+        animation-timeline: scroll(root block);
+      }
+
+      /* 3. Parallax: the background rings and the hero drawing drift slower than the page. */
+      &::before {
+        animation: m-drift linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 1400px;
+      }
+      & .s-stage .s-hero-art {
+        animation: m-float linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 900px;
+      }
+
+      /* 1. Fade and slide up: section content as it enters. */
+      & main :is(.s-sec, .s-sec-sm) > :not(.s-h2, .s-grid, .s-hrow),
+      & .s-foot > .s-wrap > * {
+        animation: m-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+
+      /* 5. Heading reveal: the line wipes in from the left while rising. */
+      & main .s-h2 {
+        animation: m-wipe linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 90%;
+      }
+
+      /* 2. Staggered grids: each later card starts a little further into the scroll. */
+      & main .s-grid > * {
+        animation: m-up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 75%;
+      }
+      & main .s-grid > :nth-child(3n + 2) {
+        animation-range: entry 12% entry 87%;
+      }
+      & main .s-grid > :nth-child(3n + 3) {
+        animation-range: entry 24% entry 99%;
+      }
+
+      /* 4. Scale in: pictures, drawings and the booking preview card. */
+      & main :is(.s-photo, .s-map, .s-preview),
+      & main .s-hrow > * {
+        animation: m-scale linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 80%;
+      }
+    }
+  }
+}
+
+/* /book and /app steps change without scrolling: each new step card rises in once. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite='1']) .st :is(.s-book-pair, .s-app-main) > * {
+    animation: m-in 0.32s ease-out both;
+  }
+}
+
+@keyframes m-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes m-drift {
+  to {
+    transform: translateY(420px);
+  }
+}
+@keyframes m-float {
+  to {
+    transform: translateY(90px);
+  }
+}
+@keyframes m-up {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes m-wipe {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+@keyframes m-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes m-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

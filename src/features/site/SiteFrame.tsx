@@ -6,6 +6,7 @@ import { Icon } from './Icons';
 import { BOOK_URL, clinicHours, hoursLines, NAV, SITE_PAGES, type SitePage } from './pages';
 import { LangSwitch, MessengerButton } from './SiteChat';
 import './site.css';
+import './motion.css';
 
 export { BOOK_URL };
 
@@ -221,6 +222,7 @@ export function SiteShell(props: {
   return (
     <>
       <div className={sticky ? 'st st-sticky' : 'st'}>
+        <div className="s-progress" aria-hidden />
         <SiteNav clinic={props.clinic} active={props.active} brandHref={props.brandHref} user={props.user} />
         <main>{props.children}</main>
         <SiteFooter clinic={props.clinic} services={props.services ?? []} />

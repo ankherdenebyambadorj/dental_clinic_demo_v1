@@ -1,5 +1,6 @@
 import type { Clinic } from '../clinic/useClinic';
 import { useT } from './i18n';
+import { CountUp } from './CountUp';
 import { Icon } from './Icons';
 import { SceneArt, smileArt, type SceneKind } from './SceneArt';
 import { CompareSlider, Picture } from './SiteCards';
@@ -90,7 +91,7 @@ export function AboutPage({ clinic, data }: { clinic: Clinic; data: SiteData }) 
               {stats.map((s) => (
                 <div key={s.label} className="s-card s-pad" style={{ padding: 18 }}>
                   <div className="s-b" style={{ fontSize: 30, color: 'var(--s-link)' }}>
-                    {s.n}
+                    <CountUp value={s.n} />
                   </div>
                   <div className="s-small s-mu">{t(s.label)}</div>
                 </div>
